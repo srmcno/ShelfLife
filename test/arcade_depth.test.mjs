@@ -481,6 +481,24 @@ test('medals only rise, count ordinary runs and seed from the old thresholds', (
   assert.deepEqual(LEGACY_TIERS.stack, [6, 14, 25]);
 });
 
+test('modern arcade backups retain their medals across reloads at legacy score thresholds', () => {
+  const s = household();
+  const run = finishRun(s, 'stack', 6, 'g0', NOW, () => 0);
+  assert.equal(run.tier, 0);
+  assert.deepEqual(s.arcade.medals, {});
+  const backup = JSON.parse(JSON.stringify(s));
+  const restored = normalizeState(backup);
+  assert.deepEqual(restored.arcade, s.arcade);
+  assert.deepEqual(normalizeState(restored).arcade, restored.arcade);
+  assert.deepEqual(normalizeArcade({ best: { stack: 26 }, medals: { stack: 1 } }).medals, { stack: 1 });
+  assert.deepEqual(normalizeArcade({ best: { stack: 26 }, medals: { stack: 0, frenzy: 2 } }).medals, { frenzy: 2 });
+  assert.deepEqual(normalizeArcade({ best: { stack: 1 }, medals: { stack: 3 } }).medals, { stack: 3 });
+  assert.deepEqual(normalizeArcade({ best: { stack: 26 } }).medals, { stack: 3 });
+  for (const medals of [null, [], 0, 'invalid']) {
+    assert.deepEqual(normalizeArcade({ best: { stack: 26 }, medals }).medals, { stack: 3 });
+  }
+});
+
 test('arenas unlock by lifetime runs or by medals, and the next one is named', () => {
   const a = blankArcade();
   assert.deepEqual(unlockedThemes(a).map(t => t.id), ['dusk']);

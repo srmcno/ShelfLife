@@ -56,14 +56,15 @@ export function nextUnlock(a) {
 export function normalizeArcade(raw, residents = []) {
   const out = blankArcade();
   if (!raw || typeof raw !== 'object') return out;
+  const legacyMedals = !raw.medals || typeof raw.medals !== 'object' || Array.isArray(raw.medals);
   for (const id of Object.keys(ARCADE_BY_ID)) {
     const best = raw.best?.[id], plays = raw.plays?.[id];
     if (Number.isFinite(best) && best > 0) out.best[id] = Math.floor(Math.min(best, 1e6));
     if (Number.isFinite(plays) && plays > 0) out.plays[id] = Math.floor(Math.min(plays, 1e7));
-    // Medals only ever go up. An older save has none, so they are seeded from
-    // the best score against the thresholds that applied when it was set.
+    // Only saves predating the medal map need the old score thresholds.
+    // A modern empty map means no medals were earned under the current rules.
     const medal = Number(raw.medals?.[id]);
-    const seeded = out.best[id] ? skulls(LEGACY_TIERS[id], out.best[id]) : 0;
+    const seeded = legacyMedals && out.best[id] ? skulls(LEGACY_TIERS[id], out.best[id]) : 0;
     const have = Number.isFinite(medal) ? Math.max(0, Math.min(3, Math.floor(medal))) : 0;
     if (Math.max(have, seeded) > 0) out.medals[id] = Math.max(have, seeded);
     // Lifetime records: a few named numbers per game, each a positive whole number.
