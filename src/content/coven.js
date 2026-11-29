@@ -21,23 +21,23 @@ export const NAME_A = [
   ['late-fee', 'Late Fee'], ['wrong-spoon', 'Wrong Spoon'], ['lukewarm', 'Lukewarm'], ['small-print', 'Small Print'],
   ['back-step', 'Back Step'], ['spare-key', 'Spare Key'], ['unread-post', 'Unread Post'], ['moth', 'Moth'],
   ['seventh-candle', 'Seventh Candle'], ['low-tide', 'Low Tide'], ['last-biscuit', 'Last Biscuit'], ['dripping-tap', 'Dripping Tap'],
-  ['borrowed-ladder', 'Borrowed Ladder'], ['airing-cupboard', 'Airing Cupboard'], ['lost-glove', 'Lost Glove'], ['good-china', 'Good China'],
+  ['borrowed-ladder', 'Borrowed Ladder'], ['airing-cupboard', 'Linen Closet'], ['lost-glove', 'Lost Glove'], ['good-china', 'Good China'],
   ['loose-floorboard', 'Loose Floorboard'], ['overdue-book', 'Overdue Book'], ['bleak-midweek', 'Bleak Midweek'], ['third-funeral', 'Third Funeral'],
-  ['wet-weekend', 'Wet Weekend'], ['unclaimed-parcel', 'Unclaimed Parcel'], ['tepid-bath', 'Tepid Bath'], ['standing-order', 'Standing Order'],
+  ['wet-weekend', 'Wet Weekend'], ['unclaimed-parcel', 'Unclaimed Parcel'], ['tepid-bath', 'Tepid Bath'], ['standing-order', 'Autopay'],
   ['crooked-portrait', 'Crooked Portrait'], ['spare-room', 'Spare Room'], ['final-notice', 'Final Notice'], ['unmarked-jar', 'Unmarked Jar'],
-  ['slow-cooker', 'Slow Cooker'], ['grey-cardigan', 'Grey Cardigan'], ['sunday-best', 'Sunday Best'], ['jumble-sale', 'Jumble Sale'],
-  ['creaking-stair', 'Creaking Stair'], ['mildew', 'Mildew'], ['eternal-draught', 'Eternal Draught'], ['open-verdict', 'Open Verdict'],
+  ['slow-cooker', 'Slow Cooker'], ['grey-cardigan', 'Grey Cardigan'], ['sunday-best', 'Sunday Best'], ['jumble-sale', 'Yard Sale'],
+  ['creaking-stair', 'Creaking Stair'], ['mildew', 'Mildew'], ['eternal-draught', 'Eternal Draft'], ['open-verdict', 'Open Verdict'],
   ['half-moon', 'Half Moon'], ['unread-minutes', 'Unread Minutes'], ['eternal-kettle', 'Eternal Kettle'], ['fourth-cousin', 'Fourth Cousin'],
   ['burnt-toast', 'Burnt Toast'], ['doily', 'Doily'], ['quiet-hour', 'Quiet Hour'], ['unpaid-invoice', 'Unpaid Invoice']
 ];
 export const NAME_B = [
   ['sisterhood', 'Sisterhood'], ['society', 'Society'], ['committee', 'Committee'], ['order', 'Order'], ['guild', 'Guild'],
-  ['coven', 'Coven'], ['circle', 'Circle'], ['parish-council', 'Parish Council'], ['residents', 'Residents’ Association'],
+  ['coven', 'Coven'], ['circle', 'Circle'], ['parish-council', 'HOA Board'], ['residents', 'Residents’ Association'],
   ['book-club', 'Book Club'], ['brotherhood', 'Brotherhood'], ['fellowship', 'Fellowship'], ['lodge', 'Lodge'], ['syndicate', 'Syndicate'],
   ['chapter', 'Chapter'], ['congregation', 'Congregation'], ['auxiliary', 'Auxiliary'], ['consortium', 'Consortium'], ['tribunal', 'Tribunal'],
   ['league', 'League'], ['assembly', 'Assembly'], ['conclave', 'Conclave'], ['choir', 'Choir'], ['fan-club', 'Fan Club'],
   ['support-group', 'Support Group'], ['watch', 'Neighbourhood Watch'], ['working-group', 'Working Group'], ['benevolent-fund', 'Benevolent Fund'],
-  ['quiz-team', 'Quiz Team'], ['rota', 'Rota'], ['whist-drive', 'Whist Drive'], ['historical-society', 'Historical Society']
+  ['quiz-team', 'Quiz Team'], ['rota', 'Chore Chart'], ['whist-drive', 'Bingo Night'], ['historical-society', 'Historical Society']
 ];
 // How the two halves meet. Ids 0 to 3 travel to the server.
 export const NAME_FORMS = ['The {a} {b}', '{b} of the {a}', 'The {b} of the {a}', '{b} for the {a}'];
@@ -78,14 +78,14 @@ export const COUNTER_WORDS = {
 };
 export const GOALS = [
   { id: 'emergency-12', counter: 'emergency', per: 12, title: 'Minor Catastrophes', line: 'Resolve {n} emergencies between you.', aside: 'Nothing ambitious. The ceiling can stay where it is.' },
-  { id: 'emergency-15', counter: 'emergency', per: 15, title: 'Disaster Tourism', line: 'Resolve {n} emergencies between you.', aside: 'Bring a flask. Wave at the vicar.' },
+  { id: 'emergency-15', counter: 'emergency', per: 15, title: 'Disaster Tourism', line: 'Resolve {n} emergencies between you.', aside: 'Bring a flask. Wave at the priest.' },
   { id: 'emergency-18', counter: 'emergency', per: 18, title: 'A Week of Small Fires', line: 'Resolve {n} emergencies between you.', aside: 'Each one is somebody’s fault. The minutes will say whose.' },
   { id: 'emergency-24', counter: 'emergency', per: 24, title: 'Crisis Management, Loosely', line: 'Resolve {n} emergencies between you.', aside: 'The committee has bought a fire blanket. It is decorative.' },
   { id: 'coffin-3', counter: 'coffin', per: 3, title: 'Window Shopping at the Undertaker', line: 'Open {n} coffins between you.', aside: 'Just looking, thank you. Just looking inside.' },
   { id: 'coffin-4', counter: 'coffin', per: 4, title: 'Something in the Box', line: 'Open {n} coffins between you.', aside: 'Shake it first. Listen. Decide you did not hear that.' },
   { id: 'coffin-5', counter: 'coffin', per: 5, title: 'Bulk Coffins', line: 'Open {n} coffins between you.', aside: 'The undertaker has started saying “Ah, it’s you lot.”' },
   { id: 'care-25', counter: 'care', per: 25, title: 'The Laying On of Hands', line: 'Care for residents {n} times between you.', aside: 'Feed, fuss, wash. Mostly wash.' },
-  { id: 'care-32', counter: 'care', per: 32, title: 'Bath Night, All Week', line: 'Care for residents {n} times between you.', aside: 'Someone will hide in the airing cupboard. Let them.' },
+  { id: 'care-32', counter: 'care', per: 32, title: 'Bath Night, All Week', line: 'Care for residents {n} times between you.', aside: 'Someone will hide in the linen closet. Let them.' },
   { id: 'care-40', counter: 'care', per: 40, title: 'Smother Them', line: 'Care for residents {n} times between you.', aside: 'Affection, applied firmly and without warning.' },
   { id: 'court-2', counter: 'court', per: 2, title: 'Small Claims Season', line: 'Hear {n} Shelf Court cases between you.', aside: 'Everybody is suing everybody. It is very healthy.' },
   { id: 'court-3', counter: 'court', per: 3, title: 'The Bench Is Still Warm', line: 'Hear {n} Shelf Court cases between you.', aside: 'Bring your own wig. The communal one has a history.' },
@@ -97,7 +97,7 @@ export const GOALS = [
   { id: 'omen-4', counter: 'omen', per: 4, title: 'Reading the Signs', line: 'Turn over {n} omens between you.', aside: 'One a night each. The candle keeps count. The candle is petty.' },
   { id: 'omen-5', counter: 'omen', per: 5, title: 'Faith, of a Kind', line: 'Turn over {n} omens between you.', aside: 'Believe in nothing, but check it every evening.' },
   { id: 'chore-9', counter: 'chore', per: 9, title: 'Domestic Penance', line: 'Finish {n} chores between you.', aside: 'The unholy ones. The holy ones are somebody else’s department.' },
-  { id: 'chore-12', counter: 'chore', per: 12, title: 'The Mop Rota', line: 'Finish {n} chores between you.', aside: 'Your name is on it. Twice. In different handwriting.' },
+  { id: 'chore-12', counter: 'chore', per: 12, title: 'The Mop Schedule', line: 'Finish {n} chores between you.', aside: 'Your name is on it. Twice. In different handwriting.' },
   { id: 'docket-3', counter: 'docket', per: 3, title: 'Court Is in Session, Apparently', line: 'Air the docket {n} times between you.', aside: 'One case a day each. The usher has been told.' },
   { id: 'daily-3', counter: 'daily', per: 3, title: 'Challenge Accepted, Grudgingly', line: 'Finish {n} daily challenges between you.', aside: 'Today’s modifier is unfair. So was yesterday’s. Carry on.' },
   { id: 'daily-4', counter: 'daily', per: 4, title: 'The Daily Grind', line: 'Finish {n} daily challenges between you.', aside: 'Four days each. The other three are for recovering.' }
@@ -121,9 +121,9 @@ export const COVEN_CURIOS = [
   { id: 'cv-spoon', name: 'The Communal Spoon', line: 'Shared by all, washed by none. It is signed out on a sheet, and the sheet is overdue.' },
   { id: 'cv-candle', name: 'Candle Stub, Group Owned', line: 'Lit at every meeting. Never once allowed to finish.' },
   { id: 'cv-mug', name: 'Mug: World’s Okayest Coven', line: 'A gift from a member who has since left. The handle left first.' },
-  { id: 'cv-rota', name: 'The Rota', line: 'Who does what, and when. Your name appears four times in pen and once in something darker.' },
+  { id: 'cv-rota', name: 'The Chore Chart', line: 'Who does what, and when. Your name appears four times in pen and once in something darker.' },
   { id: 'cv-badge', name: 'Membership Badge, Laminated', line: 'Proof of belonging. The photograph is of someone else, and they look happier.' },
-  { id: 'cv-tin', name: 'The Biscuit Tin of Dues', line: 'Dues are paid in custard creams. The treasurer is under investigation.' },
+  { id: 'cv-tin', name: 'The Cookie Tin of Dues', line: 'Dues are paid in stale cookies. The treasurer is under investigation.' },
   { id: 'cv-gavel', name: 'A Very Small Gavel', line: 'For the chair. The chair is a stool. Nobody has said so.' }
 ];
 export const COVEN_CURIO_BY_ID = Object.fromEntries(COVEN_CURIOS.map(c => [c.id, c]));
@@ -133,7 +133,7 @@ export const SIGIL_FRAMES = [
   { id: 'ivy', name: 'Ivy, Creeping', line: 'It was not planted. It arrived and made itself a fixture.' },
   { id: 'stubs', name: 'Ring of Stubs', line: 'Seven candles, all nearly finished, none permitted to be.' },
   { id: 'lace', name: 'Funeral Lace', line: 'Borrowed from a wake. Returned to nobody.' },
-  { id: 'bunting', name: 'Bunting, Black', line: 'For the summer fête. The summer fête was cancelled. The bunting stays.' },
+  { id: 'bunting', name: 'Bunting, Black', line: 'For the block party. The block party was cancelled. The bunting stays.' },
   { id: 'thorns', name: 'Thorns, Administrative', line: 'Each thorn is a form. Each form is in triplicate.' },
   { id: 'gilt', name: 'Gilt, Borrowed', line: 'From a frame in a house where nobody will notice for a while.' }
 ];
@@ -173,7 +173,7 @@ export const AWARDS = [
   { id: 'hands', stat: 'care', title: 'Most Hands On, Allegedly', lines: [
     '{name} cared for residents {n} times. The residents have asked for a little less of it.',
     '{n} acts of care from {name}. At least one resident has been washed against its will and is still damp about it.',
-    '{name} fed, fussed and washed {n} times. The flannel has applied for leave.'] },
+    '{name} fed, fussed and washed {n} times. The washcloth has applied for leave.'] },
   { id: 'bench', stat: 'court', title: 'Most Time Spent in Court Voluntarily', lines: [
     '{name} heard {n} cases. Nobody made them. That is the troubling part.',
     '{n} Shelf Court cases. {name} has started saying “sustained” at dinner.',
@@ -291,8 +291,8 @@ export const COVEN_LINES = {
     'The founding papers are signed. {coven} has one member and a very confident sigil.'
   ],
   joined: [
-    'You are in {coven}. Somebody has already put you on the rota.',
-    'Welcome to {coven}. The dues are a custard cream. Pay them to the tin.',
+    'You are in {coven}. Somebody has already put you on the chore chart.',
+    'Welcome to {coven}. The dues are a stale cookie. Pay them to the tin.',
     'You join {coven}. Everyone looks up, nods, and goes back to what they were not doing.'
   ],
   left: [

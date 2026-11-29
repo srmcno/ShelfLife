@@ -56,7 +56,7 @@ export const CASES_EXTRA = [
     messy: 'The cook is woken. The soup stops. For a week everyone is polite, hungry and unwilling to be the one who says whose grandmother it was.' },
 
   { id: 'hat', title: 'The man in the hat across the road', object: 'hat',
-    beats: ['A man in a hat is standing across the road, writing in a notebook. {p} says he is from the council. {q} says he is from the other council, the one that does the consequences.',
+    beats: ['A man in a hat is standing across the road, writing in a notebook. {p} says he is from city hall. {q} says he is from the other city hall, the one that does the consequences.',
       '{p} will not face him until it has been properly seen to. Give useful care or play a game together. It wants the household to look as though it has nothing to hide, which takes a bath and a snack.',
       'The best view of the road is from B1. Move {p} there with the binoculars, which are a teaspoon. It holds the teaspoon to its face and confirms that he is still across the road.',
       '{p} says he has stood there for eleven days. {q} says he has stood there since before the shelf was built, in a different hat. Neither can say where he goes at night. Both are sure it is somewhere cheaper.',
@@ -88,7 +88,7 @@ export const CASES_EXTRA = [
   { id: 'pelham', title: 'The place laid for Mr Pelham', object: 'place setting',
     beats: ['A place has been laid at the end of the shelf for someone who does not live here. There is a plate, a napkin and a name card in careful handwriting: “Mr Pelham.” {p} did not lay it. {q} did not lay it. Both are sitting with their backs to it.',
       '{p} will tell you what it knows about Mr Pelham, after useful care or a game together. It says it has never met him, but it has opinions about the way he eats.',
-      'Mr Pelham’s place faces B1, where the draught is. Move {p} there so they can see each other. It calls this a standoff. The chair makes no comment, which {p} takes as a win and also as a threat.',
+      'Mr Pelham’s place faces B1, where the draft is. Move {p} there so they can see each other. It calls this a standoff. The chair makes no comment, which {p} takes as a win and also as a threat.',
       '{p} says Mr Pelham is a retired inspector who pays board. {q} says he is a retired nothing who does not. Both agree that his plate is warmer than it should be and that the napkin has been used.',
       'The salt has moved to Mr Pelham’s side. Somebody asked for it. Earn their confidence with a game, or two more useful care actions, to find out who was listening that closely.',
       '{q} invented Mr Pelham in a bad week. He has been listening ever since. He never interrupts, always agrees, and once, in private, said it was all your fault. {q} says he is only being honest. Decide whether the chair stays.'],
@@ -112,6 +112,6 @@ export const CASES_EXTRA = [
       '{p} says the drip is keeping time for something enormous. {q} says it is a tap. They have placed bets. {p} has staked its whole collection of buttons. {q} has put up its dignity, which is smaller.',
       'The bowl is nearly full. {p} has called the shelf to the edge of B1 to watch. Earn their confidence with a game, or two more useful care actions, before the last drop falls. Somebody has made banners.',
       'The bowl overflows at seven past three. Nothing happens. The silence is described as “enormous,” which is the word they had ready. It is a tap in the flat upstairs, and {p} would like it left on. Decide whether to call the plumber.'],
-    good: 'The tap is left to drip. A second bowl is set out, then a third, and a rota drawn up. By Friday it is the oldest tradition on the shelf. Nobody knows what it counts down to, and the tradition has asked not to be told.',
+    good: 'The tap is left to drip. A second bowl is set out, then a third, and a chore chart drawn up. By Friday it is the oldest tradition on the shelf. Nobody knows what it counts down to, and the tradition has asked not to be told.',
     messy: 'The tap is fixed. The silence that follows is declared the loneliest on record. By evening somebody is dripping onto B1 on purpose, every nine seconds, with a thimble.' }
 ];

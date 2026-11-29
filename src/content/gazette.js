@@ -7,7 +7,7 @@ export const GAZETTE_HEADLINES = {
     'Household expands against all medical and legal advice',
     'Arrival reported. Luggage: none. Grudges: already laminated',
     'Shelf gains tenant, loses elbow room and plausible deniability',
-    'Neighbours peer over hedge at newcomer, lock the biscuit tin',
+    'Neighbours peer over hedge at newcomer, lock the cookie tin',
     'Vacancy filled before the previous tenant finished haunting it',
     'Stranger given a name and a shelf, in that order',
     'Local shelf “not full”, insists owner while measuring the ceiling',

@@ -91,7 +91,7 @@ export const COURT_CASES = [
         ['d', 'No.']], [
         ['judge', '{d}. “Nap” is not a legal term. In 1702 I told my wife I was going for a nap.'],
         ['d', 'What happened?'],
-        ['judge', 'She had me buried by teatime. I never did finish the nap.']]) },
+        ['judge', 'She had me buried by dinner. I never did finish the nap.']]) },
       { ask: 'Ask {d} if Keith has any family.', clue: 'There is now a second Keith, Keith’s cousin, in {p}’s sock drawer. {d} put him there.', happen: 'outburst', party: 'p', lines: alt([
         ['d', 'A cousin. Also Keith. He came round asking for Keith, and I panicked.'],
         ['judge', 'Where is the second Keith, {d}?'],
@@ -511,7 +511,7 @@ export const COURT_CASES = [
         ['judge', 'I have no brain, {p}, and it still hurts.']]) },
       { ask: 'Ask the bailiff for the drawer’s record.', clue: 'Seventeen complaints about the whispering drawer are on file. The newest was filed by {p}, a week before it lent the sock.', lines: alt([
         ['bailiff', 'Seventeen complaints about that drawer, Your Honour. They all say “whispering”. The oldest is in Latin. The newest is from {p}.'],
-        ['npc', 'That drawer whispered at my christening. I thought it was the vicar. It was not the vicar. The vicar was in the drawer.', 'uncle']], [
+        ['npc', 'That drawer whispered at my baptism. I thought it was the priest. It was not the priest. The vicar was in the drawer.', 'uncle']], [
         ['bailiff', 'Seventeen complaints about that drawer, Your Honour. The newest is from {p}, filed a week before it lent the sock.'],
         ['judge', 'Who else complained?'],
         ['npc', 'Me. In 1790. They told me to put a sock in it.', 'uncle']]) },
@@ -818,7 +818,7 @@ export const COURT_CASES = [
       { ask: 'Ask {d} what it would do with everything.', sass: true, lines: alt([
         ['d', 'Get a bigger slot. A second spoon. Visit {p}’s grave every week.'],
         ['judge', '{p} is not dead.'],
-        ['d', 'Fortnightly, then.']], [
+        ['d', 'Every two weeks, then.']], [
         ['d', 'Spend it wisely, Your Honour. A throne. A moat. Staff.'],
         ['judge', '{d}, everything {p} owns is one spoon, and the spoon is promised to a moth. You forged a will to rob a moth.']]) }
     ],
@@ -1251,8 +1251,8 @@ export const COURT_CASES = [
     claim: '{p} is suing {d} for one leg, lent for the sack race and never given back.',
     asking: 'The leg, and half the medal it won',
     plaintiff: alt([
-      ['p', 'I lent {d} my left leg for the sack race. One race. Back by teatime.'],
-      ['p', 'That was a fortnight ago. I have been hopping ever since. You try hopping to a bowl.'],
+      ['p', 'I lent {d} my left leg for the sack race. One race. Back by dinner.'],
+      ['p', 'That was two weeks ago. I have been hopping ever since. You try hopping to a bowl.'],
       ['judge', 'Why would anyone lend out a leg?'],
       ['p', '{d} said it was for charity. The charity was {d}.']
     ], [
@@ -1271,7 +1271,7 @@ export const COURT_CASES = [
     questions: [
       { ask: 'Ask {d} whose name is on the leg.', clue: 'There is a name tape sewn inside the top of the leg. It says {p}.', lines: alt([
         ['d', 'Nobody’s. It is a leg. Legs do not have names.'],
-        ['narrator', '(The bailiff turns down the top of the leg. Inside, sewn in like a school jumper, is a name tape. It says {p}.)'],
+        ['narrator', '(The bailiff turns down the top of the leg. Inside, sewn in like a school sweater, is a name tape. It says {p}.)'],
         ['d', 'That could be any {p}.']], [
         ['d', 'Mine, Your Honour.'],
         ['narrator', '(The bailiff folds back the top of the leg. Sewn inside is a little name tape. It says {p}.)'],
@@ -1295,7 +1295,7 @@ export const COURT_CASES = [
         ['p', 'I have sat in a pot of soil every night since the race.'],
         ['judge', 'And?'],
         ['p', 'Something is coming up. It is a radish.']], [
-        ['p', 'Your Honour, I have been hopping for a fortnight.'],
+        ['p', 'Your Honour, I have been hopping for two weeks.'],
         ['judge', 'Then grow another one, {p}. Starfish manage it. Worms manage it. I once watched a juror grow a second chin during my summing-up.']]) },
       { ask: 'Ask {d} what the leg has been doing since the race.', happen: 'outburst', party: 'p', lines: alt([
         ['d', 'Light training. A jog on Tuesdays. It has had an offer from a centipede.'],
@@ -1303,13 +1303,13 @@ export const COURT_CASES = [
         ['d', 'The leg is weighing it up. It would be one of a hundred, but it would be first team.']], [
         ['d', 'It has really come out of itself, Your Honour. Tap on Mondays. It has been asked to model for a stocking catalogue.'],
         ['p', 'IT NEVER DID TAP FOR ME.']]) },
-      { ask: 'Ask {p} whether there was any agreement.', clue: '{d} wrote “BACK BY TEATIME. PROMISE.” on {p}’s other leg in felt pen, and signed it.', lines: alt([
+      { ask: 'Ask {p} whether there was any agreement.', clue: '{d} wrote “BACK BY DINNER. PROMISE.” on {p}’s other leg in Sharpie, and signed it.', lines: alt([
         ['p', 'There was. {d} wrote it on my other leg, so I would not lose it.'],
-        ['narrator', '({p} holds up its other leg. On it, in felt pen: “BACK BY TEATIME. PROMISE. {d}”)'],
+        ['narrator', '({p} holds up its other leg. On it, in Sharpie: “BACK BY DINNER. PROMISE. {d}”)'],
         ['d', 'It has smudged. It could say anything.'],
         ['judge', 'It says PROMISE, {d}. In capitals. With a smiley face.']], [
         ['p', 'In writing, Your Honour. {d} wrote it on my other leg.'],
-        ['narrator', '({p} lifts the other leg to show the court, and falls over. From the floor, the leg reads, in felt pen: “BACK BY TEATIME. PROMISE. {d}”)'],
+        ['narrator', '({p} lifts the other leg to show the court, and falls over. From the floor, the leg reads, in Sharpie: “BACK BY DINNER. PROMISE. {d}”)'],
         ['d', 'Your Honour, would you trust a leg to somebody who falls over that easily?']]) }
     ],
     rulings: {
@@ -1317,7 +1317,7 @@ export const COURT_CASES = [
         ['judge', 'Judgment for {p}. A leg lent for one race is lent for one race. It goes back tonight, with the medal.'],
         ['d', 'And if it does not want to go?'],
         ['judge', 'Then it can walk. It is a leg.']], [
-        ['judge', 'Judgment for {p}. That leg was lent, labelled and promised back by teatime. It is well past teatime. It is nearly the next teatime.'],
+        ['judge', 'Judgment for {p}. That leg was lent, labelled and promised back by dinner. It is well past dinner. It is nearly the next dinner.'],
         ['judge', '{d} returns the leg tonight. The medal stays with the leg. The leg earned it.']]),
       defendant: alt([
         ['judge', 'Judgment for {d}. The leg has made its choice, and this court will not stand in the way of a leg.'],
@@ -1450,18 +1450,18 @@ export const COURT_CASES = [
       ['p', 'Out loud, Your Honour. To everybody.']
     ]),
     defendant: alt([
-      ['d', 'I bought it, Your Honour. Mrs Widow’s jumble sale. It was in a box with a wig and three spoons.'],
+      ['d', 'I bought it, Your Honour. Mrs Widow’s yard sale. It was in a box with a wig and three spoons.'],
       ['d', 'I have been very happy with it. I feel things now. Mostly the pulse.']
     ], [
       ['d', 'Your Honour, it is a second-hand pulse. It is not new. It skips a bit. It waltzes when it is nervous.'],
-      ['d', 'I paid two souls for it at a jumble sale. There was a wig in the same box. I did not take the wig. I have limits.']
+      ['d', 'I paid two souls for it at a yard sale. There was a wig in the same box. I did not take the wig. I have limits.']
     ]),
     questions: [
-      { ask: 'Call the seller.', clue: 'Mrs Widow sold {d} the pulse at her jumble sale. It was her late husband’s.', lines: alt([
+      { ask: 'Call the seller.', clue: 'Mrs Widow sold {d} the pulse at her yard sale. It was her late husband’s.', lines: alt([
         ['npc', 'I sold {d} that pulse on Wednesday. Two souls. It was my late husband’s.', 'widow'],
         ['judge', 'He did not want it?'],
         ['npc', 'He had stopped using it. I kept it in my sewing box for forty years. He never could keep still.', 'widow']], [
-        ['npc', 'I sold it to {d} at my jumble sale, Your Honour. Two souls. It was my late husband’s.', 'widow'],
+        ['npc', 'I sold it to {d} at my yard sale, Your Honour. Two souls. It was my late husband’s.', 'widow'],
         ['judge', 'Did your husband not mind?'],
         ['npc', 'I asked him. He did not say anything. He never did say much at breakfast.', 'widow']]) },
       { ask: 'Have the bailiff take {d}’s pulse.', clue: '{d}’s pulse is in three-four time. It waltzes.', lines: alt([
@@ -1713,39 +1713,39 @@ export const COURT_CASES = [
   {
     id: 'tontine', title: 'The Tontine', truth: 'both',
     claim: '{p} is suing {d} for not dying. They have had a bet since 1908: last one left gets the tin.',
-    asking: 'One tin of travel sweets, unopened since 1908, and for {d} to get on with it',
+    asking: 'One tin of hard candies, unopened since 1908, and for {d} to get on with it',
     plaintiff: alt([
-      ['p', 'In 1908 {d} and I made a bet. One tin of travel sweets. Whoever is left at the end gets the tin.'],
+      ['p', 'In 1908 {d} and I made a bet. One tin of hard candies. Whoever is left at the end gets the tin.'],
       ['p', 'That was a long time ago, and {d} is still here. I have been extremely patient.'],
       ['judge', 'That is a tontine. They were banned. People kept falling down the stairs.'],
       ['p', 'I have not pushed anybody. I have only been hopeful near stairs.']
     ], [
-      ['p', 'Your Honour, in 1908 {d} and I shook hands on a tin of travel sweets. Last one standing gets the tin.'],
+      ['p', 'Your Honour, in 1908 {d} and I shook hands on a tin of hard candies. Last one standing gets the tin.'],
       ['p', 'I have been standing ever since. My legs are very tired. {d} will not sit down.'],
       ['judge', 'Sit down in what sense?'],
       ['p', 'Forever, Your Honour. I am being delicate.']
     ]),
     defendant: alt([
-      ['d', 'I am not dying for a tin of sweets, Your Honour. I have looked into dying. It is not worth it for sweets.'],
+      ['d', 'I am not dying for a tin of candy, Your Honour. I have looked into dying. It is not worth it for candy.'],
       ['d', 'And a bet is a bet. I intend to be the one left. I am very good at being left.']
     ], [
       ['d', 'Your Honour, I made a promise in 1908 and I intend to keep it. I promised to outlive {p}.'],
       ['d', 'I am in no hurry. I have looked at the stairs. I avoid the stairs.']
     ]),
     questions: [
-      { ask: 'Have the bailiff open the tin.', clue: 'The sweets in the tin are buttons, each one carefully painted to look like a sweet.', lines: alt([
-        ['narrator', '(The bailiff prises the lid off. The tin is full of buttons, each one painted, quite carefully, to look like a sweet.)'],
-        ['judge', 'Who paints buttons to look like sweets?'],
+      { ask: 'Have the bailiff open the tin.', clue: 'The candies in the tin are buttons, each one carefully painted to look like a candy.', lines: alt([
+        ['narrator', '(The bailiff pries the lid off. The tin is full of buttons, each one painted, quite carefully, to look like a candy.)'],
+        ['judge', 'Who paints buttons to look like candy?'],
         ['d', 'Somebody with a lot of time, Your Honour. So, any of us.'],
-        ['bailiff', '(chewing) These are not sweets.']], [
-        ['narrator', '(The bailiff eases the lid off. The tin is full of buttons, each one painted, with great care, to look like a sweet.)'],
+        ['bailiff', '(chewing) These are not candy.']], [
+        ['narrator', '(The bailiff eases the lid off. The tin is full of buttons, each one painted, with great care, to look like a candy.)'],
         ['p', 'I have been guarding that tin since 1908.'],
-        ['judge', 'Then you have been guarding a haberdashery.']]) },
-      { ask: 'Ask {d} what flavour the sweets were.', clue: '{d} knows the sweets were lemon and slightly fizzy. The tin only says ASSORTED.', lines: alt([
+        ['judge', 'Then you have been guarding a sewing kit.']]) },
+      { ask: 'Ask {d} what flavor the candies were.', clue: '{d} knows the sweets were lemon and slightly fizzy. The tin only says ASSORTED.', lines: alt([
         ['d', 'Lemon. Slightly fizzy. A bit dusty by the end, but lovely.'],
         ['judge', 'The tin says ASSORTED.'],
         ['d', 'Does it? Then I have no idea. Never met them.']], [
-        ['judge', 'What flavour were the sweets, {d}?'],
+        ['judge', 'What flavor were the candies, {d}?'],
         ['d', 'Lemon. Slightly fizzy. They make your ears go hot.'],
         ['judge', 'The tin says ASSORTED.'],
         ['d', 'Lemon is a sort of assorted.']]) },
@@ -1776,7 +1776,7 @@ export const COURT_CASES = [
         ['p', 'Open it. Eat one. Visit {d}. Eat another one.'],
         ['judge', 'Visit {d} where?'],
         ['p', 'I have picked out a spot. It has a view.']], [
-        ['p', 'Open it at {d}’s graveside, Your Honour. Slowly. One sweet at a time.'],
+        ['p', 'Open it at {d}’s graveside, Your Honour. Slowly. One candy at a time.'],
         ['p', 'I have been practising the crunch. You can hear it from the back.'],
         ['d', 'YOU WILL NOT CRUNCH AT MY GRAVE.']]) }
     ],
@@ -1789,7 +1789,7 @@ export const COURT_CASES = [
         ['narrator', '({p} opens the tin. Buttons. Every one of them painted, lovingly, by somebody who had a very long time to think about it.)'],
         ['p', 'Oh.']]),
       defendant: alt([
-        ['judge', 'Judgment for {d}. This court does not hurry anybody along. Not even for sweets.'],
+        ['judge', 'Judgment for {d}. This court does not hurry anybody along. Not even for candy.'],
         ['narrator', '({d} takes the tin home and gives it a shake. It rattles like buttons. {d} does not look surprised.)']], [
         ['judge', 'Judgment for {d}. Nobody has won anything until somebody stops, and nobody on this shelf has ever stopped.'],
         ['judge', 'The tin stays shut. The bet goes on. I will see you both back here in a thousand years.']]),
@@ -1802,8 +1802,8 @@ export const COURT_CASES = [
     },
     hallway: {
       p: ['I can wait. I’ve waited since 1908. The tin will rust before I do.',
-        'I’ll outlast {d}. I’ve outlasted three kings and a biscuit tin.',
-        'I’m going to paint some real sweets and put them in the tin. Then we’ll see.'],
+        'I’ll outlast {d}. I’ve outlasted three kings and a cookie tin.',
+        'I’m going to paint some real candy and put them in the tin. Then we’ll see.'],
       d: ['Lemon. They were lemon. I think about them most days.',
         '1908. I still remember the taste. I think about it more than I think about {p}.',
         'I’m going to live forever out of spite. Well. I was anyway. But now it’s spite.']
@@ -1811,35 +1811,35 @@ export const COURT_CASES = [
   },
   {
     id: 'borrowed-name', title: 'Squelch', truth: 'plaintiff',
-    claim: '{p} is suing {d} for borrowing {p}’s name for the summer fête and bringing it back with a nickname.',
+    claim: '{p} is suing {d} for borrowing {p}’s name for the county fair and bringing it back with a nickname.',
     asking: 'Its name back as lent, and for everybody to stop doing the noise',
     plaintiff: alt([
-      ['p', 'I lent {d} my name for one afternoon, Your Honour. The summer fête. {d} is banned from the fête under its own.'],
+      ['p', 'I lent {d} my name for one afternoon, Your Honour. The county fair. {d} is banned from the fair under its own.'],
       ['p', 'It came back on Monday with a nickname. The whole shelf calls me Squelch now.'],
       ['judge', 'Why Squelch?'],
       ['p', 'Nobody will tell me. They just do the noise.']
     ], [
       ['p', 'My name has been on this shelf since 1846. It has never been in any trouble. It has never been anywhere.'],
-      ['p', 'I lent it to {d} for one fête. Now, when I walk past, the eggcups go “squelch”.'],
+      ['p', 'I lent it to {d} for one fair. Now, when I walk past, the eggcups go “squelch”.'],
       ['judge', 'The eggcups.'],
       ['p', 'They had not said a word since 1846, Your Honour.']
     ]),
     defendant: alt([
       ['d', 'I gave the name back on Monday, Your Honour, as agreed. I even gave it a wipe.'],
       ['judge', 'Why did it need a wipe?'],
-      ['d', 'I would not know, Your Honour. I was not at the fête. {p} was. It is on every form.']
+      ['d', 'I would not know, Your Honour. I was not at the fair. {p} was. It is on every form.']
     ], [
-      ['d', 'I have not asked {p} what happened at the fête, Your Honour. It is none of my business.'],
-      ['d', 'Whatever {p} did at that fête is between {p} and the jam.'],
-      ['p', 'I WAS NOT AT THE FÊTE.'],
-      ['d', 'That is not what the programme says.']
+      ['d', 'I have not asked {p} what happened at the fair, Your Honour. It is none of my business.'],
+      ['d', 'Whatever {p} did at that fair is between {p} and the jam.'],
+      ['p', 'I WAS NOT AT THE FAIR.'],
+      ['d', 'That is not what the program says.']
     ]),
     questions: [
-      { ask: 'Ask {d} why it is banned from the fête.', clue: '{d} is banned from the fête for getting into the tombola. It needed another name to get back in.', lines: alt([
-        ['d', 'Last year. The tombola. I would rather not go into it.'],
+      { ask: 'Ask {d} why it is banned from the fair.', clue: '{d} is banned from the fair for getting into the raffle drum. It needed another name to get back in.', lines: alt([
+        ['d', 'Last year. The raffle drum. I would rather not go into it.'],
         ['judge', 'Go into it.'],
         ['d', 'That was the problem. I went into it. Somebody won me. They had wanted the bath salts.']], [
-        ['d', 'The tombola, Your Honour. I got into it, and went round twice.'],
+        ['d', 'The raffle drum, Your Honour. I got into it, and went round twice.'],
         ['d', 'They banned me for life. There is a photograph of me on the gate, next to the wasp.'],
         ['judge', 'So you needed somebody else’s name to get back in.'],
         ['d', 'The wasp just wears a hat.']]) },
@@ -1857,15 +1857,15 @@ export const COURT_CASES = [
         ['npc', 'I judged the jam, Your Honour. I lifted the lid of the third jar, and something climbed out.', 'raven'],
         ['judge', 'Did it say anything?'],
         ['npc', 'It said, “Nobody tell {p}.” Then it wiped its eyes and asked if it had placed.', 'raven']]) },
-      { ask: 'Have the bailiff look in {d}’s ears.', clue: 'Four days after the fête, there is still raspberry jam in {d}’s ears.', lines: alt([
+      { ask: 'Have the bailiff look in {d}’s ears.', clue: 'Four days after the fair, there is still raspberry jam in {d}’s ears.', lines: alt([
         ['narrator', '(The bailiff puts a finger in {d}’s ear. He takes it out. He looks at it. He licks it.)'],
         ['bailiff', 'Raspberry, Your Honour.'],
         ['judge', 'That was evidence, Bailiff.'],
         ['bailiff', 'It was, Your Honour. There is more in the other ear.']], [
-        ['narrator', '(The bailiff shines a torch into {d}’s ear and leans in.)'],
-        ['bailiff', 'Raspberry jam, Your Honour. Four days after the fête. Still setting.'],
+        ['narrator', '(The bailiff shines a flashlight into {d}’s ear and leans in.)'],
+        ['bailiff', 'Raspberry jam, Your Honour. Four days after the fair. Still setting.'],
         ['d', 'That is wax, Your Honour. It runs in the family.'],
-        ['judge', 'With pips in?'],
+        ['judge', 'With seeds in it?'],
         ['d', 'We are a very fruity family.']]) },
       { ask: 'Tell {p} the nickname suits it.', sass: true, lines: alt([
         ['judge', '{p}. You are four inches tall. You are faintly damp. When you sat down just now, you made a noise.'],
@@ -1873,7 +1873,7 @@ export const COURT_CASES = [
         ['narrator', '(The whole courtroom does the noise.)']], [
         ['p', 'Your Honour, I am not a Squelch.'],
         ['judge', '{p}, nicknames stick because they fit. At school they called me Bones. I was eleven. They were just early.']]) },
-      { ask: 'Ask {d} where the rosette for third place is.', happen: 'outburst', party: 'p', lines: alt([
+      { ask: 'Ask {d} where the ribbon for third place is.', happen: 'outburst', party: 'p', lines: alt([
         ['d', 'It was won by {p}, Your Honour. It has {p}’s name on it. If {p} has lost it, I cannot help that.'],
         ['d', 'Typical Squelch.']], [
         ['d', 'On {p}’s slot, Your Honour, pinned up where everybody can see it. It is {p}’s rosette, after all.'],
@@ -1885,20 +1885,20 @@ export const COURT_CASES = [
         ['judge', '{d} will stand on the top shelf every morning this week and tell everybody exactly who went squelch.'],
         ['d', 'Then they will call ME Squelch.'],
         ['judge', 'Yes.']], [
-        ['judge', 'Judgment for {p}. {d} took a borrowed name to a fête, sat it in a jar of jam, and handed it back with a wipe.'],
+        ['judge', 'Judgment for {p}. {d} took a borrowed name to a fair, sat it in a jar of jam, and handed it back with a wipe.'],
         ['judge', 'The nickname goes to its rightful owner. {d}, you are Squelch now.'],
         ['narrator', '(As {d} leaves, the bailiff does the noise. He does not mean to. It just comes out.)']]),
       defendant: alt([
-        ['judge', 'Judgment for {d}. The records are clear. {p} went to the fête, {p} got into the jam, and {p} came third.'],
+        ['judge', 'Judgment for {d}. The records are clear. {p} went to the fair, {p} got into the jam, and {p} came third.'],
         ['p', 'I have never been in a jam in my LIFE.'],
         ['judge', 'You are in one now.']], [
         ['judge', 'Judgment for {d}. {p} lent the name. What the name did next is the name’s business.'],
         ['judge', 'Case closed. Mind how you sit down, Squelch.']]),
       both: alt([
-        ['judge', 'You are both to blame. {p}, you do not lend your name to a known tombola risk. {d}, you do not take a borrowed name into jam.'],
+        ['judge', 'You are both to blame. {p}, you do not lend your name to a known raffle-drum risk. {d}, you do not take a borrowed name into jam.'],
         ['judge', 'You will share the nickname. {p} is Squelch on weekdays. {d} is Squelch at weekends.'],
         ['narrator', '(From the gallery, very quietly, somebody does the noise twice.)']], [
-        ['judge', 'You are both idiots. One of you lent its name to a creature banned from a tombola. The other one wore it into a jar.'],
+        ['judge', 'You are both idiots. One of you lent its name to a creature banned from a raffle drum. The other one wore it into a jar.'],
         ['judge', 'Neither of you may use a name for a month. You will be known as “the plaintiff” and “that one”.'],
         ['d', 'Which one am I?'],
         ['judge', 'You know which one you are.']])
@@ -1908,7 +1908,7 @@ export const COURT_CASES = [
         'I’m entering next year’s jam. As me. I’ll win it. Then we’ll see who’s Squelch.',
         'I’ve started sitting down very slowly. It helps. It doesn’t help.'],
       d: ['Third place. Out of three. In somebody else’s name. I have never been prouder.',
-        'I’ve already borrowed a name for the harvest supper. I won’t say whose. They’ll find out at the trifle.',
+        'I’ve already borrowed a name for the neighborhood potluck. I won’t say whose. They’ll find out at the Jell-O salad.',
         'Squelch is a lovely name. Nobody had noticed {p} since 1846. You’re welcome.']
     }
   },
@@ -1940,19 +1940,19 @@ export const COURT_CASES = [
       { ask: 'Have the bailiff roll a marble along the shelf.', clue: 'The shelf has sloped towards {d} since Thursday night. Before that it was dead level.', lines: alt([
         ['narrator', '(The bailiff sets a marble down outside {p}’s slot. It rolls, quite briskly, the whole way to {d}, and stops against {d}’s foot.)'],
         ['judge', 'The shelf slopes.'],
-        ['bailiff', 'Only since Thursday night, Your Honour. Before that you could have played snooker on it. I did.']], [
+        ['bailiff', 'Only since Thursday night, Your Honour. Before that you could have played pool on it. I did.']], [
         ['narrator', '(The bailiff sets a marble down at {p}’s end. It sets off towards {d} at once, like it has somewhere to be.)'],
         ['bailiff', 'Downhill all the way, Your Honour. Since Thursday night. Before that, dead level.'],
         ['judge', 'How can you be sure?'],
         ['bailiff', 'I sleep on it, Your Honour. On Thursday night I woke up at {d}’s end.']]) },
-      { ask: 'Have the bailiff look under {p}’s end of the shelf.', clue: 'A pub beer mat, folded very tight, is propping up {p}’s end of the shelf. {d} is the only resident who has been to a pub.', happen: 'throw', lines: alt([
-        ['narrator', '(The bailiff crawls under {p}’s end of the shelf and comes out with a beer mat, folded eight times, very hard.)'],
-        ['bailiff', 'From the Fox and Hounds, Your Honour. Only one resident on this shelf has ever been to the Fox and Hounds.'],
-        ['d', 'Once. In a coat pocket. I did not even have a drink. I only came back with a beer mat.']], [
-        ['bailiff', 'A beer mat, Your Honour, from a pub. Folded until it is harder than the shelf. It is holding up {p}’s end.'],
-        ['judge', 'Has anybody on this shelf ever been to a pub?'],
+      { ask: 'Have the bailiff look under {p}’s end of the shelf.', clue: 'A bar coaster, folded very tight, is propping up {p}’s end of the shelf. {d} is the only resident who has been to a dive bar.', happen: 'throw', lines: alt([
+        ['narrator', '(The bailiff crawls under {p}’s end of the shelf and comes out with a bar coaster, folded eight times, very hard.)'],
+        ['bailiff', 'From the local dive bar, Your Honour. Only one resident on this shelf has ever been to the local dive bar.'],
+        ['d', 'Once. In a coat pocket. I did not even have a drink. I only came back with a bar coaster.']], [
+        ['bailiff', 'A bar coaster, Your Honour, from a dive bar. Folded until it is harder than the shelf. It is holding up {p}’s end.'],
+        ['judge', 'Has anybody on this shelf ever been to a dive bar?'],
         ['narrator', '(Everybody turns and looks at {d}.)'],
-        ['d', 'It was ONE pub.']]) },
+        ['d', 'It was ONE dive bar.']]) },
       { ask: 'Call a witness who was up in the night.', clue: 'Geoffrey saw Colin roll past at three on Friday morning, with {d} walking beside him saying “good boy”.', lines: alt([
         ['npc', 'I saw Colin go past at three on Friday morning, Your Honour. At a steady walking pace, for a rock.', 'woodlouse'],
         ['judge', 'Was he alone?'],
@@ -1988,8 +1988,8 @@ export const COURT_CASES = [
         ['judge', '{d} will carry Colin home tonight. Nine inches. Uphill.'],
         ['d', 'He is heavier now. He has moss.'],
         ['judge', 'Lift with your knees.']], [
-        ['judge', 'Judgment for {p}. {d} propped up a shelf with a pub beer mat and walked a rock downhill saying “good boy”. That is not love. That is a gradient.'],
-        ['narrator', '(The bailiff moves the beer mat to {d}’s end. Colin rolls, slowly, all the way home. {p} weeps. Colin does not. Colin is a rock.)']]),
+        ['judge', 'Judgment for {p}. {d} propped up a shelf with a bar coaster and walked a rock downhill saying “good boy”. That is not love. That is a gradient.'],
+        ['narrator', '(The bailiff moves the bar coaster to {d}’s end. Colin rolls, slowly, all the way home. {p} weeps. Colin does not. Colin is a rock.)']]),
       defendant: alt([
         ['judge', 'Judgment for {d}. Colin has moss for the first time in his life. This court will not part a rock from its moss.'],
         ['p', 'He is MY rock.'],
@@ -1999,14 +1999,14 @@ export const COURT_CASES = [
       both: alt([
         ['judge', 'You are both unwell. One of you walks a rock. The other one kidnapped the rock and reads it geology.'],
         ['judge', 'Colin will live exactly halfway, at four and a half inches, and nobody touches the shelf.'],
-        ['narrator', '(By morning there are beer mats under both ends. The shelf is perfectly level, and an inch higher.)']], [
-        ['judge', 'You are both fools. Colin goes to the rockery, with other rocks, where nobody walks him and nobody reads to him.'],
-        ['narrator', '(Colin is put in the rockery. He fits in at once. By teatime neither of them can tell which one he is.)']])
+        ['narrator', '(By morning there are bar coasters under both ends. The shelf is perfectly level, and an inch higher.)']], [
+        ['judge', 'You are both fools. Colin goes to the rock garden, with other rocks, where nobody walks him and nobody reads to him.'],
+        ['narrator', '(Colin is put in the rock garden. He fits in at once. By dinner neither of them can tell which one he is.)']])
     },
     hallway: {
       p: ['I’ve got a new rock. He’s called Colin as well. It’s not the same. He moves even less.',
         'I walk past {d}’s end every morning. Colin never looks up. Colin never looked up. It still hurts.',
-        'I’ve put two beer mats under {d}’s end. Let’s see how Colin likes a hill now.'],
+        'I’ve put two bar coasters under {d}’s end. Let’s see how Colin likes a hill now.'],
       d: ['He’ll roll back. They always roll back. I know which end to lift.',
         'I’ve told Colin it isn’t his fault. He took it like a rock.',
         'I’m keeping the moss. Nobody said anything about the moss.']
@@ -2056,7 +2056,7 @@ export const COURT_CASES = [
         ['p', '“Chapter One. It is 1840. I am on the shelf. To my left, {d}. To my right, a cotton reel.”'],
         ['p', '“The cotton reel does not move. Neither do I. Neither does {d}. This continues.”'],
         ['judge', 'For how long?'],
-        ['p', 'Until chapter nine, Your Honour. Then there is a draught.']]) },
+        ['p', 'Until chapter nine, Your Honour. Then there is a draft.']]) },
       { ask: 'Ask the bailiff how the book is selling.', lines: alt([
         ['bailiff', 'One copy, Your Honour. I bought it.'],
         ['judge', 'Did you enjoy it?'],
@@ -2269,7 +2269,7 @@ export const COURT_CASES = [
         ['d', 'Very popular, Your Honour. You can swap your teacup week for four nights in the toast rack.'],
         ['judge', 'What is the toast rack like?'],
         ['d', 'You sleep standing up, between two slices. It is very continental.']], [
-        ['d', 'Very flexible, Your Honour. Swap your week in the teacup for a fortnight in the sugar bowl.'],
+        ['d', 'Very flexible, Your Honour. Swap your week in the teacup for two weeks in the sugar bowl.'],
         ['judge', 'Is there a catch?'],
         ['d', 'Only the spoon, Your Honour. It comes round at four.']]) }
     ],
@@ -2417,7 +2417,7 @@ export const HAPPENINGS = {
       'THIS IS EXACTLY WHAT HAPPENED IN 1843 AND NOBODY LISTENED THEN EITHER.',
       'I DEMAND TO SPEAK TO THE JUDGE’S MANAGER. WHO IS THE JUDGE’S MANAGER. IS IT GOD. GET HIM.',
       'I AM FOUR INCHES OF PURE FURY. THREE AND A HALF. THE REST IS HAT.',
-      'YOU WILL ALL BE HEARING FROM MY SOLICITOR. MY SOLICITOR IS A SPOON. IT IS A VERY SHARP SPOON.',
+      'YOU WILL ALL BE HEARING FROM MY LAWYER. MY LAWYER IS A SPOON. IT IS A VERY SHARP SPOON.',
       'I HAVE BEEN WRONGED IN THIS SLOT AND THE NEXT ONE, AND I WILL BE WRONGED IN THE ONE AFTER THAT. I CAN FEEL IT.',
       'EVERYBODY LOOK AT ME. NO. NOT LIKE THAT. LIKE YOU ARE SORRY.',
       'THIS IS MY INDOOR VOICE. MY OUTDOOR VOICE BROKE A WINDOW IN 1912.',
@@ -2444,7 +2444,7 @@ export const HAPPENINGS = {
       { intro: [['narrator', '({j} has fallen asleep and is talking in its sleep. It is giving evidence. None of it is about this case.)']],
         gavel: [['judge', 'Bailiff, wake that juror.'], ['narrator', '(The bailiff pokes {j} with a pencil. {j} wakes up, says “Mother?”, and goes very quiet.)']],
         let: [['narrator', '({j} sleeps on, still giving evidence. At one point it objects to itself. The judge sustains it.)']] },
-      { intro: [['narrator', '({j} has nodded off with its eyes open. The bailiff only notices because it has not blinked since the adverts.)']],
+      { intro: [['narrator', '({j} has nodded off with its eyes open. The bailiff only notices because it has not blinked since the commercials.)']],
         gavel: [['narrator', '(The gavel comes down. {j} wakes so fast it falls out of the jury box and is put back in the wrong way round.)']],
         let: [['judge', 'Leave it. It is the only one of us having a nice time.']] }
     ] },
@@ -2465,7 +2465,7 @@ export const HAPPENINGS = {
       { intro: [['audience', '(A ghost in row two stands up: “{p} IS A FRAUD. I WENT ON A DATE WITH {p} IN 1850.”)']],
         gavel: [['judge', 'Sit down or be exorcised. Bailiff, exorcise him a little.'], ['bailiff', '(The bailiff flicks salt at the ghost. The ghost sits down, lightly seasoned.)']],
         let: [['audience', '(The ghost describes the date in detail. It was a picnic. It rained. {p} ate the blanket.)'], ['p', 'IT WAS A VERY GOOD BLANKET.']] },
-      { intro: [['audience', '(A ghost at the back stands up: “{d} OWES ME A SHILLING. SINCE 1790. WITH INTEREST, THAT IS STILL ONE SHILLING.”)']],
+      { intro: [['audience', '(A ghost at the back stands up: “{d} OWES ME A NICKEL. SINCE 1790. WITH INTEREST, THAT IS STILL ONE NICKEL.”)']],
         gavel: [['judge', 'Sit down. Debts die with the debtor.'], ['audience', '(The ghost: “NOBODY HERE HAS EVER DIED.” The judge thinks about this and sits down himself.)']],
         let: [['audience', '(The ghost produces an IOU, written on a leaf, dated 1790. It is very convincing. The jury passes it round and one of them eats it.)']] },
       { intro: [['audience', '(A ghost shouts from the gallery: “I LIVED IN THAT SLOT BEFORE ANY OF YOU. IT WAS LOVELY. YOU HAVE RUINED IT.”)']],
@@ -2527,7 +2527,7 @@ export const OPENERS = [
   'Justice is blind. Our judge has no eyes at all. This is SHELF COURT.',
   'From the second shelf of a cabinet in a house you will never find: this is SHELF COURT.',
   'Today: a grudge, a grievance, and a skeleton with a hammer. This is SHELF COURT.',
-  'The following programme contains scenes of pettiness that some viewers may find relatable. This is SHELF COURT.',
+  'The following show contains scenes of pettiness that some viewers may find relatable. This is SHELF COURT.',
   'Somebody wronged somebody. Somebody wants souls. Somebody is going to cry on camera. This is SHELF COURT.',
   'Four inches tall. Four hundred years of grudges. This is SHELF COURT.',
   'Live, allegedly, from the shelf. This is SHELF COURT.',
@@ -2567,7 +2567,7 @@ export const JUDGE_ENTRANCES = [
   'I have judged kings. I have judged a man who married a hedge. Today I judge you. It is not a promotion.',
   'Sit. Do not speak unless spoken to. Do not cry unless it is funny.',
   'Somebody has put a raisin on my bench. Bailiff. We will discuss this later.',
-  'This is a court of law. It is also a television programme. Try to be interesting, then try to be honest, in that order.',
+  'This is a court of law. It is also a television show. Try to be interesting, then try to be honest, in that order.',
   'I was buried with my gavel. They had to dig me up for this. Make it worth it.',
   'I have one rule: do not lie to me. I have one other rule: do not bore me. You will break at least one.',
   'Good. You are both here. You are both small. You are both, I can already tell, wrong about something.',
@@ -2617,10 +2617,10 @@ export const ADS = [
   { brand: 'THE DAMP', lines: ['Is your home too dry? Too bright? Too cheerful?', 'Call The Damp. We creep in. We never leave.'] },
   { brand: 'SPOON LAWYERS DIRECT', lines: ['Been hurt by a spoon? Hurt somebody with a spoon? Own a spoon?', 'Spoon Lawyers Direct. No win, no spoon.'] },
   { brand: 'LIDS R US', lines: ['Lids for coffins. Lids for jars. Lids for things that must never come out.', 'Lids R Us. Some things are better left closed.'] },
-  { brand: 'MRS WIDOW’S JUMBLE', lines: ['Everything must go. Some of it keeps coming back.', 'This week: a wig, three spoons, and a box that knocks.'] },
+  { brand: 'MRS WIDOW’S YARD SALE', lines: ['Everything must go. Some of it keeps coming back.', 'This week: a wig, three spoons, and a box that knocks.'] },
   { brand: 'GRAVE EXPECTATIONS', lines: ['Plots available now. Quiet neighbours. Excellent drainage.', 'Grave Expectations estate agents. You will be here a very long time.'] },
   { brand: 'WISPLEY’S HAUNTING LESSONS', lines: ['Learn to moan in just six weeks.', 'Chain rattling for beginners, Tuesdays. Bring your own chain.'] },
-  { brand: 'BONE-GLO', lines: ['Is your skeleton looking dull? Bone-Glo brings back the shine.', 'As used by Judge Mortis. Judge Mortis did not agree to this advert.'] },
+  { brand: 'BONE-GLO', lines: ['Is your skeleton looking dull? Bone-Glo brings back the shine.', 'As used by Judge Mortis. Judge Mortis did not agree to this commercial.'] },
   { brand: 'THE DRAWER', lines: ['Lonely? Open the drawer.', 'Do not open the drawer.'] },
   { brand: 'SIR REGINALD’S LAP SERVICE', lines: ['Is your lap going to waste?', 'Sir Reginald will sit on it. Rates negotiable. Sir Reginald is not.'] },
   { brand: 'UNCLE’S EVENING CLASSES', lines: ['Whittling. Knitting. Sitting Very Still.', 'Two of the three are taught by Uncle. He will not say which.'] },
@@ -2638,7 +2638,7 @@ export const BREAK_IN = [
   'We’ll be right back after these messages from people who are also dead.',
   'Don’t go anywhere. You can’t. You’re on a shelf.',
   'After the break: more of this. Brace yourselves.',
-  'Stay with us. The bailiff has promised not to eat anything during the adverts. He has promised this before.',
+  'Stay with us. The bailiff has promised not to eat anything during the commercials. He has promised this before.',
   'We are going to a short break while the judge’s jaw is reattached.',
   'Coming up: justice. Before that: things you can buy.',
   'Don’t touch that dial. Nobody here can reach it anyway.',
@@ -2704,7 +2704,7 @@ export const JURY_ALL_AGREE = [
   'A unanimous verdict. The bailiff is so moved he eats a raisin in celebration.'
 ];
 export const JURY_ALL_DISAGREE = [
-  'The jury disagrees with you. Unanimously. One of them is writing to its MP.',
+  'The jury disagrees with you. Unanimously. One of them is writing to its congressman.',
   'Nobody on the jury agrees with you. Nobody. Not even the one who was not paying attention.',
   'The jury disagrees, six to nothing. They have started a small chant.',
   'The whole jury is against you. The lamp has dimmed in protest.',

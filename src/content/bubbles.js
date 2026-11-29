@@ -63,7 +63,7 @@ export const MOOD_BUBBLES = {
     'they walked past. twice.', 'nobody asked the shelf.', 'counting to ten. i am at four.',
     'your coffin will be enormous.', 'i forgive you. hear the teeth?',
     'the crumb was in my square.', 'my square has excellent corners.', 'the light is on them. not me.',
-    'do not rearrange my dignity.', 'read the note. it was rude.', 'the trolley skipped me.',
+    'do not rearrange my dignity.', 'read the note. it was rude.', 'the care rounds skipped me.',
     'i want the warm square.', 'do not touch my dust.', 'the plank creaked at me.',
     'try counting my opinions.', 'the urn gets a nicer cloth.', 'four inches of no thank you.',
     'i have all the time. remember it.',
@@ -77,12 +77,12 @@ export const MOOD_BUBBLES = {
     'no.', '!', 'i will eat the bracket.', 'i have a mouthful of evidence.',
     'starving. cannot die. rude.', 'the wood looks annoyingly chewy.', 'this is item four.',
     'i have looked into the edge.', 'do not look at me.', 'the bowl is empty. AGAIN.',
-    'the dust tastes of relatives.', 'the previous owner would never.', 'i will haunt the biscuit tin.',
+    'the dust tastes of relatives.', 'the previous owner would never.', 'i will haunt the cookie tin.',
     'i hope you step on my good side.', 'somebody will answer for this.', 'i can wait. i am immortal.',
     'the dust is winning.', 'move. or i move you.', 'my teeth are fine. test me.',
     'the shelf is a crime scene.', 'when i am bigger. oh, when.', 'you again.',
     'you look difficult to digest.', 'the bracket has four screws. had.',
-    'numbers look difficult to chew.', 'the crumb is mine now. all of it.', 'i will bite the trolley.',
+    'numbers look difficult to chew.', 'the crumb is mine now. all of it.', 'i will bite the hand next time.',
     'teeth first. questions after.', 'move me and see.', 'my personal space has teeth.',
     'your thumb is dinner-shaped.', 'nice pulse. enjoy it.', 'the edge is looking good today.',
     'food makes me easier to survive.', 'i am four inches of grievance.', 'small. named. far too aware.',
@@ -100,7 +100,7 @@ export const SLEEP_TALK = [
   'the previous owner says hi.', 'it fits. it fits.', 'zzz. the bowl. zzz.', 'nobody counted.',
   'four inches. forever.', 'do not open the box.', 'bury the receipt with me.', 'i was taller once.',
   'under the shelf. under.', 'dig. dig. good.', 'uncle, no.', 'the crumb had a family.',
-  'slot nine. slot nine.', 'the crumb is safe. the crumb.', 'not the trolley.', 'four feet. i can see it.',
+  'slot nine. slot nine.', 'the crumb is safe. the crumb.', 'not the care rounds.', 'four feet. i can see it.',
   'no flowers. just the thumb.', 'shh. the notes can hear.', 'the plank. it leans.',
   'it never ends. it never ends.', 'the drawer. no. the drawer.', 'i am under the shelf. i am.',
   'the previous one is awake too.',
@@ -115,7 +115,7 @@ export const PLOTTING_BUBBLES = [
   'the tissue is the parachute.', 'rehearsed the fall. needs a scream.', 'do not tell uncle.', 'we strike at dusting time.',
   'i have drawn a map. of here.', 'the bracket is the weak point.', 'not a heist. legally.',
   'the moth is in on it.', 'i will need a witness. not you.', 'the shroud doubles as a sack.',
-  'the crumb goes tonight.', 'step two: the light.', 'the trolley is the way out.', 'i have measured the edge.',
+  'the crumb goes tonight.', 'step two: the light.', 'the hand is the way out.', 'i have measured the edge.',
   'the plank will not hold. good.', 'nobody counts the dust.', 'the notes are the alibi.',
   'we have the time. all of it.', 'a small grave is still a grave.', 'nobody suspects the damp one.',
   'i have dug a hole in the dust.', 'wait for the next owner. then.'
@@ -127,7 +127,7 @@ export const NOTICE_BUBBLES = [
   'you took your time.', 'i had a thought. you were in it.', 'the bowl has questions.', 'i felt that look.',
   'be honest. how long.', 'still breathing? show-off.', 'do not look at the fern.', 'i was not asleep.',
   'we forgive you. mostly.', 'quick. hide the rehearsal coffin.', 'you smell like outside.', 'we practised a face.',
-  'my thoughts deserve a larger head.', 'the trolley person.', 'you make a very large shadow.', 'come closer. i have concerns.',
+  'my thoughts deserve a larger head.', 'the giant hand again.', 'you make a very large shadow.', 'come closer. i have concerns.',
   'hello. small body, many opinions.', 'you smell of the kitchen.', 'back before the wake. awkward.',
   'you look older. we do not.', 'you could stay a little while.', 'you came back. we never left.',
   'we have been having private lives.', 'you smell of a day we missed.',
@@ -154,8 +154,8 @@ export const CARE_BUBBLES = {
     'not the seam. never the seam.', 'i will recall this in a century.', 'put me down as you found me.'],
   clean: ['sparkling.', 'i was fine.', 'cold water. cold.', 'the dust will return.', 'i smell of soap. betrayal.', 'that was my good grime.', 'shiny. vulnerable.', 'my dust. gone.', 'the ring will be back.', 'damp on purpose now.', 'squeak. that was me.',
     'that dirt and i were intimate.', 'my ring is gone. i will make one.', 'cold. and i cannot get ill.', 'embalmed. finally.', 'clean as a fresh grave.'],
-  rounds: ['ah. the rounds.', 'efficient. noted.', 'everyone got one. hm.', 'assembly line care.', 'i prefer individual obsession.', 'a rota is not love.', 'a trolley. i am a stop.', 'make eye contact with the problem.', 'same cloth. i saw.', 'the rota has been noted.',
-    'the rota outlives everyone. me too.', 'same cloth, same order, forever.', 'a hand each. briefly.']
+  rounds: ['ah. the rounds.', 'efficient. noted.', 'everyone got one. hm.', 'assembly line care.', 'i prefer individual obsession.', 'a chore chart is not love.', 'assembly line love. gross.', 'make eye contact with the problem.', 'same cloth. i saw.', 'the schedule has been noted.',
+    'the chore chart outlives us all.', 'same cloth, same order, forever.', 'a hand each. briefly.']
 };
 
 export const DUET_BUBBLES = {
@@ -184,9 +184,9 @@ export const DUET_BUBBLES = {
       'solid. i am always solid.', 'i was resting for a decade.']
   },
   sniff: {
-    a: ['you smell of outside.', 'is that the bowl.', 'you have been in the fern.', 'sniff. hm.', 'something died on you.', 'you are damp.', 'you smell of the trolley.', 'is that the cloth.',
+    a: ['you smell of outside.', 'is that the bowl.', 'you have been in the fern.', 'sniff. hm.', 'something died on you.', 'you are damp.', 'you smell of the hand.', 'is that the cloth.',
       'you smell of the previous one.', 'is that dust, or is that you.'],
-    b: ['personal space.', 'it is ambient moisture.', 'back off.', 'that is my smell.', 'i have not moved.', 'stop that.', 'you first.', 'the trolley is a hand.', 'the cloth is everyone.',
+    b: ['personal space.', 'it is ambient moisture.', 'back off.', 'that is my smell.', 'i have not moved.', 'stop that.', 'you first.', 'the hand smells of soap.', 'the cloth is everyone.',
       'it is me. it is all me now.', 'we are the dust. keep up.']
   },
   mirror: {
@@ -218,7 +218,7 @@ export const PROP_POKE_BUBBLES = {
   trophy: ['what happened to the rest.', 'nice antlers.', 'salute.', 'the rest of it got out.'],
   board: ['ask it something.', 'it says GOODBYE.', 'the dead want the crumb back.', 'spell it slower.', 'it spelled FOREVER. rude.'],
   urn: ['warm.', 'sorry. again.', 'whose is it.', 'all that fuss. now a teaspoon.', 'somebody finished. imagine.'],
-  box: ['filed.', 'another one for the box.', 'the box is full. good.', 'one about the trolley.', 'a file that never closes.'],
+  box: ['filed.', 'another one for the box.', 'the box is full. good.', 'one about the giant hand.', 'a file that never closes.'],
   plant: ['it is crying again.', 'leaf. bite. done.', 'the fig understands.'],
   lantern: ['warm pane.', 'moths. moths everywhere.', 'a light for the edge.', 'do not let it go out.', 'a small light for a long night.'],
   cauldron: ['what is in it.', 'green. hm. green.', 'i dropped a tooth in.', 'it bubbles when i lie.', 'i climbed in once. nothing.'],

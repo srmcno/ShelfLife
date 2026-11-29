@@ -45,7 +45,7 @@ const BASE_EMERGENCIES = [
     choices: [
       { label: 'Ask a question', outcomes: [
         { tone: 'weird', stamp: 'IT ANSWERED', text: 'You ask whether anyone is there. It spells N-O. Then, after a long pause, S-O-R-R-Y.', souls: 16 },
-        { tone: 'bad', stamp: 'EXPOSED', text: 'It spells your full name, your first address and the thing you did in Year Six. {a} gives it a standing ovation.', souls: 20, grudge: 'a' },
+        { tone: 'bad', stamp: 'EXPOSED', text: 'It spells your full name, your first address and the thing you did in sixth grade. {a} gives it a standing ovation.', souls: 20, grudge: 'a' },
         { tone: 'good', stamp: 'CONTACT', text: 'It spells “FEED {a}”. You do. The planchette sighs with relief and slides off the board to lie down.', souls: 14, a: { food: 30 } }
       ] },
       { label: 'Put it in the drawer', outcomes: [
@@ -82,7 +82,7 @@ const BASE_EMERGENCIES = [
         { tone: 'bad', stamp: 'BREACH', text: 'The quarantine lasts four minutes. You now also want to bite something. You bite a biscuit. It is fine. You bite another.', souls: 12, grudge: 'b' }
       ] },
       { label: 'Let it spread', outcomes: [
-        { tone: 'weird', stamp: 'OUTBREAK', text: 'By teatime the lamp is biting. The lamp cannot bite. The lamp is managing.', souls: 22 },
+        { tone: 'weird', stamp: 'OUTBREAK', text: 'By dinner the lamp is biting. The lamp cannot bite. The lamp is managing.', souls: 22 },
         { tone: 'good', stamp: 'BONDED', text: '{a} and {b} bite each other affectionately for an hour and then fall asleep in a small, damp pile.', souls: 18, a: { fuss: 25 }, b: { fuss: 25 } }
       ] }
     ] },
@@ -116,7 +116,7 @@ const BASE_EMERGENCIES = [
       ] },
       { label: 'Use them as a nightlight', outcomes: [
         { tone: 'good', stamp: 'USEFUL', text: 'The whole shelf sleeps better. {a} has never felt so needed. Its teeth have started to hum, but that is a problem for Thursday.', souls: 18, bond: 'a', a: { food: 20 } },
-        { tone: 'weird', stamp: 'RADIANT', text: 'Moths arrive from four postcodes to worship {a}. {a} starts taking confessions.', souls: 20 }
+        { tone: 'weird', stamp: 'RADIANT', text: 'Moths arrive from four zip codes to worship {a}. {a} starts taking confessions.', souls: 20 }
       ] }
     ] },
   { id: 'small-door', title: 'There is a small door at the back of the shelf that was not there yesterday. {a} is holding the key.', art: 'door',
@@ -271,7 +271,7 @@ const BASE_EMERGENCIES = [
       ] },
       { label: 'Raise the rent', outcomes: [
         { tone: 'good', stamp: 'LANDLORD', text: 'He pays without complaint, in old coins and one gold tooth. {a} is appointed rent collector and takes it deeply seriously.', souls: 22, curio: true },
-        { tone: 'weird', stamp: 'UNION', text: 'He unionises the walls. The skirting board is on strike. {a} is crossing the picket line with snacks.', souls: 18 }
+        { tone: 'weird', stamp: 'UNION', text: 'He unionises the walls. The baseboard is on strike. {a} is crossing the picket line with snacks.', souls: 18 }
       ] }
     ] },
   { id: 'raisin-funeral', title: '{a} is holding a funeral for a raisin. {b} is giving the eulogy. It is going on too long.', pair: true, art: 'grave',
@@ -354,7 +354,7 @@ const BASE_EMERGENCIES = [
   { id: 'exhume', title: '{a} has learned a new word. The word is “exhume”.', art: 'shovel',
     choices: [
       { label: 'Explain what it means', outcomes: [
-        { tone: 'weird', stamp: 'INSPIRED', text: 'You explain. {a} nods slowly, looks at the garden, and asks where you keep the torch.', souls: 18 },
+        { tone: 'weird', stamp: 'INSPIRED', text: 'You explain. {a} nods slowly, looks at the garden, and asks where you keep the flashlight.', souls: 18 },
         { tone: 'bad', stamp: 'APPLIED', text: 'You explain. By morning the plant pot is empty, the plant is on the shelf, and {a} is asking it questions.', souls: 16, grudge: 'a' }
       ] },
       { label: 'Teach a nicer word', outcomes: [
@@ -414,7 +414,7 @@ const BASE_EMERGENCIES = [
       ] },
       { label: 'Point out it can’t die', outcomes: [
         { tone: 'bad', stamp: 'OFFENDED', text: '“Not with that attitude,” says {a}, deeply wounded, and turns to face the wall for the rest of the day.', souls: 12, grudge: 'a' },
-        { tone: 'weird', stamp: 'LOOPHOLE', text: '{a} says it has found a loophole: “burial is a lifestyle”. It has moved into the biscuit tin with your things and is refusing visitors.', souls: 20 }
+        { tone: 'weird', stamp: 'LOOPHOLE', text: '{a} says it has found a loophole: “burial is a lifestyle”. It has moved into the cookie tin with your things and is refusing visitors.', souls: 20 }
       ] }
     ] },
   { id: 'raven', title: 'The raven is back. It would like a word with {a}. In private.', art: 'raven',
@@ -531,7 +531,7 @@ const BASE_EMERGENCIES = [
     choices: [
       { label: 'Measure it again', outcomes: [
         { tone: 'weird', stamp: 'ON RECORD', text: 'Same again. There is a pencil mark for every year, going up the frame, back to 1790. The oldest one is above the handle.', souls: 22 },
-        { tone: 'good', stamp: 'RECOUNTED', text: 'You measure from the floor this time, not the skirting board. It has grown an eighth of an inch. {a} tells everyone, twice.', souls: 14, bond: 'a' }
+        { tone: 'good', stamp: 'RECOUNTED', text: 'You measure from the floor this time, not the baseboard. It has grown an eighth of an inch. {a} tells everyone, twice.', souls: 14, bond: 'a' }
       ] },
       { label: 'Draw the line a bit higher', outcomes: [
         { tone: 'good', stamp: 'TALLER', text: '{a} stands against the new line for a long time, very straight, then goes to show the others. It walks taller all day. It is the same height.', souls: 16, a: { fuss: 20 } },
@@ -545,7 +545,7 @@ const BASE_EMERGENCIES = [
         { tone: 'bad', stamp: 'UNPICKED', text: 'You snip the wrong thread. A seam gives and a little stuffing gets out. {a} pushes it back in, looking at you the whole time.', souls: 12, grudge: 'a' }
       ] },
       { label: 'See where it goes', outcomes: [
-        { tone: 'weird', stamp: 'FOLLOWED', text: 'The thread runs under the skirting board, along the hall and down into the cellar. Something at the other end is pulling too.', souls: 22, curio: true },
+        { tone: 'weird', stamp: 'FOLLOWED', text: 'The thread runs under the baseboard, along the hall and down into the cellar. Something at the other end is pulling too.', souls: 22, curio: true },
         { tone: 'good', stamp: 'KNITWEAR', text: 'It keeps pulling until it is noticeably thinner, then knits the thread into a scarf and puts it on. It is mostly scarf now. It looks well.', souls: 18, bond: 'a' }
       ] }
     ] },
@@ -556,7 +556,7 @@ const BASE_EMERGENCIES = [
         { tone: 'weird', stamp: 'MILK IN', text: 'You pour it out with a splash of milk. {a}’s voice comes back noticeably posher. It has started saying “one”.', souls: 18 }
       ] },
       { label: 'Leave it to brew', outcomes: [
-        { tone: 'weird', stamp: 'STRONG', text: 'By teatime the teapot is talking in {a}’s voice and saying nicer things than {a} ever has. {a} sits beside it, mouthing along, furious.', souls: 20 },
+        { tone: 'weird', stamp: 'STRONG', text: 'By dinner the teapot is talking in {a}’s voice and saying nicer things than {a} ever has. {a} sits beside it, mouthing along, furious.', souls: 20 },
         { tone: 'bad', stamp: 'OVERBREWED', text: 'You leave it too long. {a} gets its voice back dark and bitter, and uses it mainly to describe you.', souls: 14, grudge: 'a' }
       ] }
     ] },
@@ -600,7 +600,7 @@ const BASE_EMERGENCIES = [
         { tone: 'good', stamp: 'COUNTED', text: 'Nationality: “shelf”. Occupation: “resident”. Date of birth: a small drawing of a candle. {a} is very proud to be counted.', souls: 16, bond: 'a' }
       ] },
       { label: 'Post it as it is', outcomes: [
-        { tone: 'weird', stamp: 'FOLLOW-UP', text: 'A man from the council comes to ask about the resident aged “yes”. {a} answers the door. He looks down, and down, and leaves.', souls: 18 },
+        { tone: 'weird', stamp: 'FOLLOW-UP', text: 'A man from city hall comes to ask about the resident aged “yes”. {a} answers the door. He looks down, and down, and leaves.', souls: 18 },
         { tone: 'bad', stamp: 'INCOMPLETE', text: 'The form comes back stamped INCOMPLETE. {a} reads the word several times and lies face down in the bowl.', souls: 10 }
       ] }
     ] },
@@ -615,7 +615,7 @@ const BASE_EMERGENCIES = [
         { tone: 'weird', stamp: 'FURNITURE', text: 'By Friday the others treat it as furniture. Somebody has put a cup of tea on it. There will be a ring.', souls: 16 }
       ] }
     ] },
-  { id: 'vicar', title: 'The vicar has come round to bless the house. {a} has gone very quiet in the fruit bowl.', art: 'bottle',
+  { id: 'vicar', title: 'The priest has come round to bless the house. {a} has gone very quiet in the fruit bowl.', art: 'bottle',
     choices: [
       { label: 'Let him bless {a}', outcomes: [
         { tone: 'weird', stamp: 'FIZZING', text: 'A drop of holy water lands on {a}. It fizzes gently, like a tablet in a glass, and asks him to do that again.', souls: 18 },
@@ -641,7 +641,7 @@ const BASE_EMERGENCIES = [
   { id: 'jam-stuck', title: '{a} and {b} have been stuck together with jam since breakfast.', pair: true, art: 'jar',
     choices: [
       { label: 'Soak them apart', outcomes: [
-        { tone: 'good', stamp: 'UNSTUCK', text: 'They come apart in the washing-up bowl with a noise like a plaster. Each keeps a patch of the other’s colour. Neither is giving it back.', souls: 16, a: { clean: 20 }, b: { clean: 20 } },
+        { tone: 'good', stamp: 'UNSTUCK', text: 'They come apart in the dishpan with a noise like a Band-Aid. Each keeps a patch of the other’s colour. Neither is giving it back.', souls: 16, a: { clean: 20 }, b: { clean: 20 } },
         { tone: 'bad', stamp: 'PRUNED', text: 'It takes four soaks. {b} comes out wrinkled like a fingertip and blames {a} for all of it, including the wrinkles.', souls: 14, grudge: 'b' }
       ] },
       { label: 'Let them get used to it', outcomes: [
@@ -663,7 +663,7 @@ const BASE_EMERGENCIES = [
   { id: 'hide-and-seek', title: '{a} has been hiding from {b} since 1987. {b} stopped looking in 1988 and never said.', pair: true, art: 'shadow',
     choices: [
       { label: 'Tell {a} it is over', outcomes: [
-        { tone: 'bad', stamp: 'FORFEIT', text: '{a} comes out from behind the bread bin, grey with dust, and asks {b} where it went. {b} says it went to get a snack. In 1988.', souls: 14, grudge: 'a' },
+        { tone: 'bad', stamp: 'FORFEIT', text: '{a} comes out from behind the breadbox, grey with dust, and asks {b} where it went. {b} says it went to get a snack. In 1988.', souls: 14, grudge: 'a' },
         { tone: 'good', stamp: 'CHAMPION', text: '{a} comes out and everyone declares it the winner at once. It gets a medal and a bath. It needed the bath more.', souls: 16, bond: 'a', a: { clean: 25 } }
       ] },
       { label: 'Find {a} yourself', outcomes: [
@@ -744,7 +744,7 @@ const BASE_RANKS = [
   { at: 160, title: 'Faintly Cursed', line: 'Milk curdles in the fridge when you walk past. The milk had it coming.' },
   { at: 320, title: 'Neighbourhood Concern', line: 'A leaflet has been posted through your door. It is about you. It has pictures.' },
   { at: 560, title: 'Under Investigation', line: 'A man in a hat has started standing across the road. He is taking notes. So are the residents, about him.' },
-  { at: 900, title: 'Condemned Property', line: 'The council has put a notice on the door. The residents have framed it.' },
+  { at: 900, title: 'Condemned Property', line: 'City hall has put a notice on the door. The residents have framed it.' },
   { at: 1400, title: 'Local Legend', line: 'Children dare each other to touch your gate. One of them did. He is on shelf three now. He seems happy.' },
   { at: 2100, title: 'Officially Haunted', line: 'You have received a certificate. The ghosts have signed it too.' },
   { at: 3000, title: 'Portal-Adjacent', line: 'The cupboard under the stairs now opens onto somewhere else on Tuesdays. Keep a coat in there.' },
@@ -781,7 +781,7 @@ export const CHORES = [
   { id: 'wash', deed: 'care:clean', need: 2, label: 'Hose down the damp', line: 'Wash residents 2 times' },
   { id: 'mayhem', deed: 'mayhem', need: 2, label: 'Deal with the fallout', line: 'Resolve 2 emergencies' },
   { id: 'mayhem3', deed: 'mayhem', need: 3, label: 'Triage the chaos', line: 'Resolve 3 emergencies' },
-  { id: 'rounds', deed: 'rounds', need: 1, label: 'Push the trolley', line: 'Do the rounds once' },
+  { id: 'rounds', deed: 'rounds', need: 1, label: 'Do the rounds', line: 'Do the rounds once' },
   { id: 'game', deed: 'game', need: 1, label: 'Play with your food', line: 'Finish a Playroom game' },
   { id: 'coffin', deed: 'coffin', need: 1, label: 'Open a coffin', line: 'Open 1 coffin' },
   { id: 'check', deed: 'check', need: 1, label: 'Read the complaints', line: 'Check the shelf for notes' },

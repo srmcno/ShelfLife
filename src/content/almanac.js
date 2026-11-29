@@ -125,18 +125,18 @@ export const WEEKLY_POOL = [
    what is stamped on the curio: g:<glyph> from art/mayhem-glyphs.js or
    c:<shape> from art/curios.js. `form` is the shape of the object. */
 const FLAG_HOOKS_26 = [
-  'Somewhere behind the skirting board, something took notes.',
+  'Somewhere behind the baseboard, something took notes.',
   'The wall was thin there. It is thinner now.',
   '{a} swears the candle burned a different colour while it happened.',
   'A pumpkin on the windowsill turned to watch. Nobody has carved it. It has an expression anyway.',
-  'The draught came from inside the wall. {a} has asked it to leave a forwarding address.',
+  'The draft came from inside the wall. {a} has asked it to leave a forwarding address.',
   'Something knocked twice, politely, from the far side. It sounded like a tradesman.',
   'The Thin Season ruling: if it happened near a mirror, it counts double. Nobody has said for what.',
   'Every shadow in the room was pointing the same way, and it was not away from the light.'
 ];
 const FLAG_HOOKS_27 = [
   'The wall is thinner than last year and has stopped pretending it is not.',
-  '{a} swears the rota had this down for Thursday. The rota is wrong, and also on fire.',
+  '{a} swears the chore chart had this down for Thursday. The chore chart is wrong, and also on fire.',
   'Something on the far side applied for a visitor’s pass. It has been granted. It is already in.',
   'A second pumpkin, unrequested, has appeared next to the first. They are not speaking.',
   'The cupboard door opened and closed by itself. It looked like it had remembered something.',
@@ -186,7 +186,7 @@ export const CHAPTERS = [
     blurb: 'The longest night of the year, and the shelf has been decorated against its will. There are lights on it. Some are not electric.',
     curios: [
       { id: 'al3-advent', name: 'Advent Calendar, Door 25', form: 'card', mark: 'g:door', text: 'Nobody knows what is behind it, because the calendar stops at 24. It has begun to sweat.' },
-      { id: 'al3-tinsel', name: 'Tinsel, Ongoing', form: 'coin', mark: 'c:ribbon', text: 'Found in the hoover, the bath and a resident. It has been in the family for generations. So has the resident.' },
+      { id: 'al3-tinsel', name: 'Tinsel, Ongoing', form: 'coin', mark: 'c:ribbon', text: 'Found in the vacuum, the bath and a resident. It has been in the family for generations. So has the resident.' },
       { id: 'al3-mulled', name: 'Mulled Formaldehyde', form: 'bottle', mark: 'g:bottle', text: 'A festive jar of the usual. Smells of cloves and a hospital. Served warm to guests who are, to a man, suspicious.' },
       { id: 'al3-pie', name: 'The Last Mince Pie', form: 'plate', mark: 'g:cake', text: 'Left out for a visitor. The visitor ate it and left a note about the pastry. The note is the real present.' }
     ],
@@ -365,10 +365,10 @@ export const CHAPTERS = [
     id: 'thin-2027', no: 13, name: 'The Thin Season, Second Sitting', month: 'October 2027', from: '2027-10-01', to: '2027-11-02',
     flagship: true, season: 'thin-season', motif: 'moon',
     colors: { a: '#36103F', b: '#12061A', glow: '#FF7A3C' },
-    blurb: 'The wall has thinned again, this time with gusto. The residents have drawn up a rota. The rota is already behind.',
+    blurb: 'The wall has thinned again, this time with gusto. The residents have drawn up a chore chart. The chore chart is already behind.',
     curios: [
       { id: 'al13-costume', name: 'Tombstone Costume, Child’s Size', form: 'pouch', mark: 'g:photo', text: 'Worn by a trick-or-treater who stood very still all night. The neighbours were generous. The neighbours have not been back.' },
-      { id: 'al13-draught', name: 'The Draught From Inside', form: 'shard', mark: 'g:shadow', text: 'Comes out of the cupboard and goes back in again. Has a route. Has, it is said, a family.' },
+      { id: 'al13-draught', name: 'The Draft From Inside', form: 'shard', mark: 'g:shadow', text: 'Comes out of the cupboard and goes back in again. Has a route. Has, it is said, a family.' },
       { id: 'al13-pumpkin', name: 'Pumpkin, Second Opinion', form: 'cloche', mark: 'g:cake', text: 'The first one said yes. This one is checking. It is thorough, and orange, and a little behind with its notes.' },
       { id: 'al13-skeleton-key', name: 'Skeleton Key to the Same Skeleton', form: 'medal', mark: 'g:key', text: 'Opens everything on the shelf and, regrettably, the skeleton. Do not use it on the skeleton. It has asked.' }
     ],

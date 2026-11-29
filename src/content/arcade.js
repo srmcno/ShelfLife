@@ -64,7 +64,7 @@ export const FRENZY_WAVES = {
   warm: { name: 'Dinner is served', line: 'Everything that falls is food. Mostly.' },
   feast: { name: 'The feast', line: 'Hearts and teeth. The water has gone to church.' },
   procession: { name: 'Holy procession', line: 'Mind the gaps. The Church does not.' },
-  draught: { name: 'Draughty larder', line: 'A window is open and it is not saying which.' },
+  draught: { name: 'Drafty pantry', line: 'A window is open and it is not saying which.' },
   boss: { name: 'Brother Aldous', line: 'He has brought the good water, in quantity.' }
 };
 export const FRENZY_BOSS_LINES = {
@@ -131,8 +131,8 @@ export const ARCADE_QUIPS = {
   stack: [
     ['The coffins fell over. Everyone inside is fine. Everyone inside is annoyed.', 'A small pile. More of a heap. More of a crime scene.', '{n} watched it collapse and applauded anyway.'],
     ['A tidy little mausoleum. {n} has moved in on the top floor.', 'Respectable. The undertaker nodded once.', '{n} is sitting on top, pretending it planned this.'],
-    ['A tower of coffins. The council is concerned. {n} is thrilled.', 'You can see the church from up there. The church can see you.', 'The top coffin can see its own funeral from here.'],
-    ['A skyscraper of the dead. Aircraft have been diverted.', '{n} is so high up it has met a bat socially.', 'The tallest pile of coffins in the parish. Possibly the country.']
+    ['A tower of coffins. City hall is concerned. {n} is thrilled.', 'You can see the church from up there. The church can see you.', 'The top coffin can see its own funeral from here.'],
+    ['A skyscraper of the dead. Aircraft have been diverted.', '{n} is so high up it has met a bat socially.', 'The tallest pile of coffins in the county. Possibly the country.']
   ],
   seance: [
     ['The spirits hung up. {n} says they were rude first.', 'You summoned something. It asked to speak to someone else.', 'The candles went out in a disappointed way.'],

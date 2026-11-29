@@ -31,8 +31,8 @@ export const QUIET_EXTRA = [
   'Quiet. The clock in the drawer has stopped ticking so it can hear better.',
   'Nothing is on fire. The kettle is under investigation.',
   'A calm interval. Someone is wrapping a present in the dark, and it is not for you.',
-  'No emergencies. The biscuit tin has moved six inches and nobody will say who.',
-  'Quiet on the shelf. Something is being very patient in the skirting board.',
+  'No emergencies. The cookie tin has moved six inches and nobody will say who.',
+  'Quiet on the shelf. Something is being very patient in the baseboard.',
   'Nothing to report. A resident has asked you not to take that as good news.',
   'All calm. The curtain moved, but there is no curtain.'
 ];

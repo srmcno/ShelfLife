@@ -56,7 +56,7 @@ export const HEX_DECK = [
     title: '{b} has opened the drawer under {a}. The drawer remembers everything {a} ever put in it, and would like to go through it item by item.',
     choices: [
       { label: 'Shut the drawer', how: 'by shutting the drawer', outcomes: [
-        { tone: 'good', stamp: 'CLOSED', text: 'It shuts with the click of a solicitor’s briefcase. {a} pretends nothing happened. A voice inside says “we will speak again” in exactly the tone of {a}’s mother.', souls: 14, report: '{c} was shown out, along with the drawer’s opinions.' },
+        { tone: 'good', stamp: 'CLOSED', text: 'It shuts with the click of a lawyer’s briefcase. {a} pretends nothing happened. A voice inside says “we will speak again” in exactly the tone of {a}’s mother.', souls: 14, report: '{c} was shown out, along with the drawer’s opinions.' },
         { tone: 'weird', stamp: 'ITEMISED', text: 'The drawer will not shut until it has read the inventory aloud. One button, two teeth (not {a}’s), a receipt for “a favour”. {a} demands a lawyer. The drawer is a lawyer.', souls: 19, curio: true, report: 'The drawer read out the inventory. {f}’s resident is seeking representation.' }
       ] },
       { label: 'Let it talk', how: 'by letting the drawer talk', outcomes: [
@@ -97,7 +97,7 @@ export const HEX_DECK = [
       ] },
       { label: 'Let {a} grow into it', how: 'by leaving it up', outcomes: [
         { tone: 'good', stamp: 'FLATTERED', text: '{a} decides it is an improvement and starts standing like the portrait: one hand on a globe that is not there. It is a good look.', souls: 16, a: { fuss: 15 }, fits: STAGEY, report: '{f}’s resident has adopted the pose. There is no globe. It does not matter.' },
-        { tone: 'weird', stamp: 'SITTING', text: 'The person in the portrait arrives at teatime to collect it and stays for the biscuits. Nobody can bring themselves to ask who they are. They are still there.', souls: 21, rebound: true, report: 'The person in the portrait turned up and has not left.' }
+        { tone: 'weird', stamp: 'SITTING', text: 'The person in the portrait arrives at dinner to collect it and stays for the biscuits. Nobody can bring themselves to ask who they are. They are still there.', souls: 21, rebound: true, report: 'The person in the portrait turned up and has not left.' }
       ] }
     ] },
   { id: 'reverse-charge-seance', name: 'A Reverse-Charge Séance', art: 'planchette', blurb: 'The dead call. You pay.',
@@ -133,7 +133,7 @@ export const HEX_DECK = [
       ] },
       { label: 'Give it back to {b}', how: 'by returning the tooth', outcomes: [
         { tone: 'good', stamp: 'RETURNED', text: '{b} accepts the tooth, counts its own teeth, and goes very quiet. Nobody knows whose it was. Nobody is going to ask.', souls: 14, report: 'The tooth came back. {c} counted and went very quiet.' },
-        { tone: 'weird', stamp: 'TRADED', text: '{b} swaps it for another tooth, then another. By teatime there is a small market. {a} owns three molars and an interest in a canine.', souls: 21, rebound: true, curio: true, report: 'It became a market. {f}’s resident owns three molars now.' }
+        { tone: 'weird', stamp: 'TRADED', text: '{b} swaps it for another tooth, then another. By dinner there is a small market. {a} owns three molars and an interest in a canine.', souls: 21, rebound: true, curio: true, report: 'It became a market. {f}’s resident owns three molars now.' }
       ] }
     ] },
   { id: 'the-midnight-bell', name: 'The Midnight Bell', art: 'clock', blurb: 'Rings at midnight. Every hour.',
@@ -204,7 +204,7 @@ export const HEX_DECK = [
         { tone: 'weird', stamp: 'HARMONY', text: 'From under the soil, the spoon is joined by a fork in harmony. {a} did not bury a fork. Nobody in this house owns a fork.', souls: 19, rebound: true, report: 'A fork turned up in harmony. Nobody owns a fork.' }
       ] },
       { label: 'Hum along', how: 'by humming along', outcomes: [
-        { tone: 'good', stamp: 'DUET', text: '{a} finds the harmony on the first try. They perform it at teatime. A neighbour bangs on the wall in time, which counts as applause.', souls: 17, bond: 'a', fits: ['hummer', 'theatrical', 'understudy'], report: 'They hummed along and found the harmony. Even the neighbour joined in.' },
+        { tone: 'good', stamp: 'DUET', text: '{a} finds the harmony on the first try. They perform it at dinner. A neighbour bangs on the wall in time, which counts as applause.', souls: 17, bond: 'a', fits: ['hummer', 'theatrical', 'understudy'], report: 'They hummed along and found the harmony. Even the neighbour joined in.' },
         { tone: 'weird', stamp: 'EARWORM', text: 'Now {a} cannot stop humming either. The spoon has gone quiet, smug. {a} hums through meals, baths and a very serious conversation about the will.', souls: 18, report: 'The spoon stopped. {f}’s resident has not. It hummed through the will.' }
       ] }
     ] },
@@ -229,7 +229,7 @@ export const HEX_DECK = [
       ] },
       { label: 'Stay in and wait', how: 'by waiting it out', outcomes: [
         { tone: 'good', stamp: 'HOSTED', text: 'The fairies arrive for a dance and turn out to be terrible dancers. {a} teaches them a waltz. They leave a tip.', souls: 18, curio: true, report: '{f}’s resident taught the fairies to waltz and was tipped.' },
-        { tone: 'weird', stamp: 'LOCAL', text: '{a} stays in the ring so long it gets the vote there. It is now on the parish council of a carpet and takes it extremely seriously.', souls: 16, fits: OFFICIAL, report: 'They stayed in the ring and joined its council. Meetings are Thursdays.' }
+        { tone: 'weird', stamp: 'LOCAL', text: '{a} stays in the ring so long it gets the vote there. It is now on the HOA of a carpet and takes it extremely seriously.', souls: 16, fits: OFFICIAL, report: 'They stayed in the ring and joined its council. Meetings are Thursdays.' }
       ] }
     ] },
   { id: 'candle-that-wont', name: 'The Candle That Won’t', art: 'candle', blurb: 'Won’t light. Won’t go out. Won’t say why.',
@@ -273,7 +273,7 @@ export const HEX_DECK = [
     choices: [
       { label: 'Eat it', how: 'by eating the cake', outcomes: [
         { tone: 'good', stamp: 'ACCEPTED', text: 'It is a very good cake. {a} accepts the apology in full and in advance. Whatever {b} does next is pre-forgiven, up to a reasonable limit.', souls: 17, a: { food: 25 }, report: 'They ate it. You are forgiven in advance, up to a reasonable limit.' },
-        { tone: 'weird', stamp: 'LAYERED', text: 'Each layer apologises for something different and more specific. The bottom layer says “and the thing with the vicar”. {a} does not know about the vicar. It does now.', souls: 20, a: { food: 20 }, rebound: true, report: 'The cake confessed to the thing with the vicar.' }
+        { tone: 'weird', stamp: 'LAYERED', text: 'Each layer apologises for something different and more specific. The bottom layer says “and the thing with the priest”. {a} does not know about the priest. It does now.', souls: 20, a: { food: 20 }, rebound: true, report: 'The cake confessed to the thing with the priest.' }
       ] },
       { label: 'Keep it as evidence', how: 'by keeping it as evidence', outcomes: [
         { tone: 'good', stamp: 'EXHIBIT A', text: '{a} bags it and labels it. The case against {b} is now very strong and slightly sticky.', souls: 15, fits: OFFICIAL, report: 'The cake is Exhibit A. The case against {c} is strong and sticky.' },
@@ -308,7 +308,7 @@ export const HEX_DECK = [
     title: '{b} has left an ear on {a}’s wall, the listening sort. It has already heard something and is dying to tell someone.',
     choices: [
       { label: 'Whisper something false', how: 'by feeding it false rumours', outcomes: [
-        { tone: 'good', stamp: 'PLANTED', text: '{a} whispers that it is secretly royal. By teatime the whole street curtseys. {a} has always known how to accept a curtsey.', souls: 17, fits: NOSY, report: 'They fed it a rumour. The whole street now believes they are royal.' },
+        { tone: 'good', stamp: 'PLANTED', text: '{a} whispers that it is secretly royal. By dinner the whole street curtseys. {a} has always known how to accept a curtsey.', souls: 17, fits: NOSY, report: 'They fed it a rumour. The whole street now believes they are royal.' },
         { tone: 'weird', stamp: 'ECHO', text: 'The ear repeats it all back to {b}, word for word, in {a}’s voice. {b} now believes {b} owes {a} a pony.', souls: 19, rebound: true, report: '{c} now believes it owes {f}’s resident a pony.' }
       ] },
       { label: 'Put a hat on it', how: 'by putting a hat on the ear', outcomes: [
@@ -324,7 +324,7 @@ export const HEX_DECK = [
         { tone: 'weird', stamp: 'HELD', text: 'The hand will not let go. {a} spends the day doing everything one handed and holding hands with a stranger. It is weirdly nice.', souls: 18, rebound: true, report: 'The hand would not let go. They have been holding hands all day.' }
       ] },
       { label: 'Give it a job', how: 'by giving the hand a job', outcomes: [
-        { tone: 'good', stamp: 'EMPLOYED', text: 'It does the washing up, beautifully. {a} gives it Thursdays off. The hand has never been happier, and never been asked.', souls: 17, a: { clean: 20 }, report: 'They gave the hand a job. It does the washing up and has Thursdays off.' },
+        { tone: 'good', stamp: 'EMPLOYED', text: 'It does the dishes, beautifully. {a} gives it Thursdays off. The hand has never been happier, and never been asked.', souls: 17, a: { clean: 20 }, report: 'They gave the hand a job. It does the dishes and has Thursdays off.' },
         { tone: 'weird', stamp: 'UNIONISED', text: 'The hand organises the gloves. There is a strike. {a} has to negotiate with eleven gloves and the hand, who speaks for them all.', souls: 19, curio: true, fits: OFFICIAL, report: 'The hand unionised the gloves. Negotiations continue.' }
       ] }
     ] },
@@ -365,7 +365,7 @@ export const HEX_DECK = [
       ] }
     ] },
   { id: 'mouse-with-a-lease', name: 'A Mouse With a Lease', art: 'mouse', blurb: 'Ninety-nine years. Non-negotiable.',
-    title: '{b} has sold {a}’s skirting board to a mouse. The mouse has a ninety-nine year lease and has started knocking through.',
+    title: '{b} has sold {a}’s baseboard to a mouse. The mouse has a ninety-nine year lease and has started knocking through.',
     choices: [
       { label: 'Read the small print', how: 'by reading the small print', outcomes: [
         { tone: 'good', stamp: 'VOID', text: 'Clause eleven: the lease is void if the tenant is a mouse. The mouse is a mouse. It packs up without fuss and leaves a very small cheese as compensation.', souls: 16, fits: OFFICIAL, report: 'The lease was void. The mouse left a very small cheese.' },
@@ -373,7 +373,7 @@ export const HEX_DECK = [
       ] },
       { label: 'Welcome the neighbour', how: 'by welcoming the mouse', outcomes: [
         { tone: 'good', stamp: 'NEIGHBOURLY', text: '{a} brings round a crumb. The mouse brings round a smaller crumb. They exchange crumbs every evening now. It is the most civilised thing on the shelf.', souls: 17, a: { food: 20 }, report: 'They welcomed the mouse. There is a nightly exchange of crumbs.' },
-        { tone: 'weird', stamp: 'EXTENSION', text: 'The mouse puts in for planning permission. It is granted. There is now a conservatory in the skirting board, with better light than the shelf.', souls: 18, curio: true, report: 'The mouse built a conservatory. It has better light than the shelf.' }
+        { tone: 'weird', stamp: 'EXTENSION', text: 'The mouse applies for a building permit. It is granted. There is now a sunroom in the baseboard, with better light than the shelf.', souls: 18, curio: true, report: 'The mouse built a sunroom. It has better light than the shelf.' }
       ] }
     ] },
   { id: 'plant-that-glows', name: 'A Plant That Glows', art: 'glow', blurb: 'Low maintenance. High wattage.',
@@ -498,7 +498,7 @@ export const TRICK_DECK = [
       ] },
       { label: 'File a complaint', how: 'by complaining', outcomes: [
         { tone: 'good', stamp: 'UPHELD', text: 'The complaint is upheld by the manufacturer, who sends a full-size bar and an apology. {a} eats the apology first.', souls: 12, fits: OFFICIAL },
-        { tone: 'weird', stamp: 'ESCALATED', text: 'The complaint goes to the sweet shop, then the council, then the moon. The moon agrees: there is nothing fun about the size.', souls: 14 }
+        { tone: 'weird', stamp: 'ESCALATED', text: 'The complaint goes to the candy shop, then city hall, then the moon. The moon agrees: there is nothing fun about the size.', souls: 14 }
       ] }
     ] },
   { id: 'trick-doorbell', name: 'A Doorbell That Follows You', art: 'clock', blurb: 'Ding. Dong. Everywhere.',
@@ -517,7 +517,7 @@ export const TRICK_DECK = [
     title: '{b} has carved a pumpkin to look like {a}. It is not flattering. It is on the windowsill, glowing, holding a grudge.',
     choices: [
       { label: 'Carve one back', how: 'by carving one back', outcomes: [
-        { tone: 'good', stamp: 'LIKENESS', text: '{a}’s pumpkin of {b} is a masterpiece. People queue to see it. One woman cries. The pumpkin of {a} has gone very quiet.', souls: 13 },
+        { tone: 'good', stamp: 'LIKENESS', text: '{a}’s pumpkin of {b} is a masterpiece. People line up to see it. One woman cries. The pumpkin of {a} has gone very quiet.', souls: 13 },
         { tone: 'weird', stamp: 'STANDOFF', text: 'The two pumpkins face each other across the street all night. By morning they have made up and are sharing a candle.', souls: 12 }
       ] },
       { label: 'Admire it', how: 'by admiring it', outcomes: [
@@ -532,9 +532,9 @@ export const TRICK_DECK = [
         { tone: 'good', stamp: 'REVEALED', text: 'Under the sheet is a smaller sheet. Under that, a very embarrassed moth. It was trying something new. {a} says it looks great.', souls: 12 },
         { tone: 'weird', stamp: 'EMPTY', text: 'There is nothing under the sheet at all. The sheet seems relieved someone finally checked, and folds itself away for next year.', souls: 14 }
       ] },
-      { label: 'Give it sweets', how: 'by giving it sweets', outcomes: [
-        { tone: 'good', stamp: 'TREATED', text: 'The sheet takes a sweet and posts it through one eyehole. Something inside says thank you in a voice like a radiator.', souls: 12 },
-        { tone: 'weird', stamp: 'REGULAR', text: 'It comes back every night for a sweet. It is always very polite. {a} has started leaving the porch light on for it.', souls: 13 }
+      { label: 'Give it candy', how: 'by giving it candy', outcomes: [
+        { tone: 'good', stamp: 'TREATED', text: 'The sheet takes a piece of candy and posts it through one eyehole. Something inside says thank you in a voice like a radiator.', souls: 12 },
+        { tone: 'weird', stamp: 'REGULAR', text: 'It comes back every night for a piece of candy. It is always very polite. {a} has started leaving the porch light on for it.', souls: 13 }
       ] }
     ] },
   { id: 'trick-candy-corn', name: 'Candy Corn, Unrequested', art: 'tooth', blurb: 'Nobody has ever wanted this.',
@@ -549,8 +549,8 @@ export const TRICK_DECK = [
         { tone: 'weird', stamp: 'BOOMERANG', text: 'The bag comes back the next night with a different bow on it. It has been round the whole street. Nobody kept it.', souls: 12 }
       ] }
     ] },
-  { id: 'trick-heavy-bag', name: 'A Bag Heavier Than It Should Be', art: 'box', blurb: 'Sweets. Mostly.',
-    title: '{a}’s sweet bag is heavier after {b}’s door. Something in it has been added. It is moving.',
+  { id: 'trick-heavy-bag', name: 'A Bag Heavier Than It Should Be', art: 'box', blurb: 'Candy. Mostly.',
+    title: '{a}’s trick-or-treat bag is heavier after {b}’s door. Something in it has been added. It is moving.',
     choices: [
       { label: 'Look inside', how: 'by looking inside', outcomes: [
         { tone: 'good', stamp: 'GIFTED', text: 'It is a small pumpkin with legs, very shy. It was hoping to be taken somewhere nice. {a} gives it a corner of the shelf.', souls: 13, curio: true },
@@ -604,7 +604,7 @@ export const HAUNT_LINES = [
   'I have haunted better. I have also haunted a bus shelter, so.',
   'When I was alive I was very popular. When I was alive I was also a sock drawer.',
   '{f} says hello. {f} also says you look tired.',
-  'I’m not here to frighten anyone. I’m here to judge your skirting boards.',
+  'I’m not here to frighten anyone. I’m here to judge your baseboards.',
   'Do you get much post? I get none. I am dead. Still, it would be nice.',
   'I can go through walls, but I prefer to be asked in.',
   'Every time {r} turns round I move one inch. It is the most fun I have had in years.',
@@ -618,7 +618,7 @@ export const HAUNT_LINES = [
   'The light here is very flattering. To the living.',
   'I’d tell you a secret, but I’d have to haunt you. Oh.',
   'If you need me I’ll be hovering near the bread. Not for any reason.',
-  'It is very draughty in here, says the ghost, who is the draught.',
+  'It is very drafty in here, says the ghost, who is the draft.',
   'I don’t do chains any more. I do a scarf. It’s more me.',
   'I have been dead for a long time and I still think your curtains are a mistake.',
   'Nobody has screamed yet. I am trying not to take it personally.',
@@ -633,7 +633,7 @@ export const HAUNT_LINES = [
 export const SHOO_WIN_LINES = [
   '{g}’s ghost leaves through the wall it came in by, muttering about the welcome.',
   'Shooed. {g}’s ghost goes home to {f}’s shelf to tell everyone it was not frightened.',
-  '{g}’s ghost leaves in a huff and a small cold breeze. It takes the draught with it.',
+  '{g}’s ghost leaves in a huff and a small cold breeze. It takes the draft with it.',
   'Off it goes. {g}’s ghost says it was leaving anyway, and that it hated your lamp.',
   '{g}’s ghost is shooed, but leaves a single cold handprint on the window. A signature.',
   'Gone. The shelf is warmer by a full degree. {g}’s ghost will be telling {f} it won.',

@@ -110,7 +110,7 @@ export const SHELF_SCENES = [
       variant('pair:makeup-crumb', 'makeup', 'A crumb between parties', 'makeup', '{a} and {b} set aside their recent shelf dispute. Larger grievances kept their own files.',
         line(0, 'I may have overstated the matter of the inch.'), line(1, 'I may have occupied it rather loudly.'), line(0, 'We shall blame the crumb.')),
       variant('pair:makeup-weather', 'makeup', 'A smaller apology', 'makeup', '{a} offered {b} a small apology for their last exchange. It fitted in the gap between them.',
-        line(0, 'About what I said. The shelf was draughty.'), line(1, 'The shelf has no draught.'), line(0, 'Then this may actually be an apology.')),
+        line(0, 'About what I said. The shelf was drafty.'), line(1, 'The shelf has no draft.'), line(0, 'Then this may actually be an apology.')),
       Object.assign(variant('pair:comfort-toothy', 'comfort', 'Safe side', 'comfort', '{a} leant beside {b} and made a conspicuous effort to be soft about it.',
         line(0, 'You can lean on me.'), line(1, 'Which side is safe?'), line(0, 'For you? I am working on both.')), {traits:['feral','bitey','spiteful']}),
       Object.assign(variant('pair:comfort-clingy', 'comfort', 'A short forever', 'comfort', '{a} offered {b} company and immediately struggled with how little company a minute contains.',

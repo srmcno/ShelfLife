@@ -25,7 +25,7 @@ export const DAILY_MODS = {
     { id: 'holy-week', title: 'Holy week', line: 'Twice the holy water. Nobody asked the water.', bad: 2 },
     { id: 'slippery', title: 'Slippery floor', line: 'Someone has soaped the catcher’s feet.', speed: 0.7 },
     { id: 'gravity-sale', title: 'Gravity sale', line: 'Everything falls faster. Gravity has overbought.', fall: 1.35 },
-    { id: 'draughty', title: 'Draughty larder', line: 'A window is open and nobody will say which.', drift: 0.22 },
+    { id: 'draughty', title: 'Drafty pantry', line: 'A window is open and nobody will say which.', drift: 0.22 },
     { id: 'rationing', title: 'Rationing', line: 'Everything is worth double. There is much less of it.', scoreMult: 2, spawn: 1.45 },
     { id: 'dentist', title: 'Dentist’s day', line: 'Nearly all teeth. Nobody is asking where from.', weights: { tooth: 4, crumb: 0.4, raisin: 0.5 } },
     { id: 'funhouse', title: 'Funhouse floor', line: 'Left is right. The floor will not explain itself.', mirror: true },

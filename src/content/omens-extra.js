@@ -42,22 +42,22 @@ export const OMENS_EXTRA = [
   /* luck: rarer curios are more likely */
   { id: 'lost-property', name: 'The Lost Property Office', effect: 'luck', glyph: 'brooch',
     line: 'Rarer curios are more likely today. The night bus has handed in everything the dead left on it. Most of it is umbrellas. All of them are open.' },
-  { id: 'house-clearance', name: 'The House Clearance', effect: 'luck', glyph: 'ring',
-    line: 'Rarer curios are more likely today. There is a house clearance two streets over, and the deceased is running it. He hovers at every table and asks what you want it for.' },
+  { id: 'house-clearance', name: 'The Estate Sale', effect: 'luck', glyph: 'ring',
+    line: 'Rarer curios are more likely today. There is a estate sale two streets over, and the deceased is running it. He hovers at every table and asks what you want it for.' },
   { id: 'rabbits-foot', name: 'The Rabbit’s Foot', effect: 'luck', glyph: 'paw',
     line: 'Rarer curios are more likely today. The rabbit’s foot is working beautifully. Please do not ask the rabbit.' },
 
   /* extra: one more emergency can pile up */
   { id: 'tall-stranger', name: 'The Tall Stranger', effect: 'extra', glyph: 'ghost',
-    line: 'One more emergency can pile up today. A tall dark stranger will change everything. He has been in the airing cupboard since March and has so far changed the towels.' },
+    line: 'One more emergency can pile up today. A tall dark stranger will change everything. He has been in the linen closet since March and has so far changed the towels.' },
   { id: 'plus-one', name: 'The Plus One', effect: 'extra', glyph: 'cake',
     line: 'One more emergency can pile up today. The invitation said disasters could bring a plus one. Several have brought their mothers.' },
   { id: 'overdue-book', name: 'The Overdue Book', effect: 'extra', glyph: 'book',
     line: 'One more emergency can pile up today. A library book is overdue, and the library has sent someone to collect it. He was quite young when he set out. He is on the second landing.' },
 
   /* chores: daily chores pay double souls */
-  { id: 'pinned-rota', name: 'The Pinned Rota', effect: 'chores', glyph: 'nail',
-    line: 'Chores pay double souls today. A rota has been pinned up in the hall in a dead person’s handwriting. Your name is in every box.' },
+  { id: 'pinned-rota', name: 'The Pinned Chore Chart', effect: 'chores', glyph: 'nail',
+    line: 'Chores pay double souls today. A chore chart has been pinned up in the hall in a dead person’s handwriting. Your name is in every box.' },
   { id: 'idle-hands', name: 'The Idle Hands', effect: 'chores', glyph: 'shovel',
     line: 'Chores pay double souls today. Idle hands are the devil’s workshop. The devil has been round to say he is overstaffed and would be grateful if you kept yours busy.' },
   { id: 'small-print', name: 'The Small Print', effect: 'chores', glyph: 'ink',

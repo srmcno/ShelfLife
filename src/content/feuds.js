@@ -40,7 +40,7 @@ export const FEUDS = [
    a line that reads the same with the names swapped is a line with no joke in it. */
 export const FEUD_LINES = [
   '{a} practised a eulogy for {b}. {b} corrected the good parts.',
-  "{a} moved {b}'s belongings into a tiny chalk outline. {b} moved {a}'s into the bin.",
+  "{a} moved {b}'s belongings into a tiny chalk outline. {b} moved {a}'s into the trash.",
   '{a} calls {b} a waste of clay. {b} points out there was enough left over to make {a}.',
   '{a} has drawn a line down the shelf. {b} is licking it off from the far end.',
   '{a} keeps offering to catch {b} if it falls. Its mouth is open when it offers.',
@@ -49,7 +49,7 @@ export const FEUD_LINES = [
   '{a} offered {b} an olive branch. {b} asked where the rest of the coffin was.',
   '{b} slept badly. {a} stood over {b} all night making sure.',
   '{a} wished everyone on the shelf a long life. Looked straight at {b} and stopped.',
-  '{b} has begun sitting at an angle that leaves {a} in the draught and out of the will.',
+  '{b} has begun sitting at an angle that leaves {a} in the draft and out of the will.',
   '{a} laughed at an obituary. {b} is certain it was a rehearsal.',
   '{a} ate {b}’s crumb while holding eye contact. {b} counted every chew for the trial.',
   '{b} gave up the warm square rather than share an inch of varnish with {a}.',
@@ -101,5 +101,5 @@ export const TRUCE_LINES = [
   "{a} and {b} sat through the whole of a night without either of them counting anything.",
   "{a} gave {b} the warm side. {b} checked for a trap, then sat down close enough for both.",
   "{a} and {b} have stopped wanting each other dead. Being immortal made it an exhausting hobby.",
-  "{b} stood between {a} and a draught this morning. Neither of them has mentioned it, and neither will."
+  "{b} stood between {a} and a draft this morning. Neither of them has mentioned it, and neither will."
 ];

@@ -31,7 +31,7 @@ export const TRAITS = [
   { id:'haunted', name:'Haunted', blurb:'Came with a previous owner attached.',
     stats:{mystique:5,cute:-1}, care:{fuss:1.3},
     notes:['Someone else answered when you called its name.','Cold spot again. Right where it usually sits.','Says the previous owner "has notes" about your parenting.',"Coughed up a wedding ring. Refuses to say whether it came with the ghost."],
-    social:["Tried to introduce {n} to its ghost. The ghost pretended to be a draught.",'{n} felt watched. Correctly.','Introduced {n} to someone who is not there.'] },
+    social:["Tried to introduce {n} to its ghost. The ghost pretended to be a draft.",'{n} felt watched. Correctly.','Introduced {n} to someone who is not there.'] },
   { id:'theatrical', name:'Theatrical', blurb:'Cannot simply leave a room. There has to be a door, and a pause.',
     stats:{mystique:2,menace:1}, care:{fuss:1.4},
     notes:['Left the room. Came back. Left again, properly this time.','Held a pause so long that two of the others went to check on it.','Took the long way in for the third time today.',"Faked a death so convincing the others divided up its biscuits. Ruined the ending."],

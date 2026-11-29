@@ -14,7 +14,7 @@ export const AWAY_LADDER = {
     ['Tonight’s omen is face down', 'The candle is lit. {name} has been told not to touch the card, and has not touched the card. Much.']
   ],
   away3: [
-    ['Three days on the shelf', '{name} has started a rota for who gets to be the one who misses you. Nobody wants it, so everybody has applied.'],
+    ['Three days on the shelf', '{name} has started a chore chart for who gets to be the one who misses you. Nobody wants it, so everybody has applied.'],
     ['The drawer is breathing', 'Something small is practising your name in the dark. {name} is helping, badly.'],
     ['A small delegation', '{name} and some others have drawn up a petition. It asks only that you look in. It is mostly doodles.']
   ],
@@ -24,7 +24,7 @@ export const AWAY_LADDER = {
     ['The long lamp', 'The lamp is still lit. {name} has been feeding it. There is a small plaque with your name on it, in pencil.']
   ],
   away14: [
-    ['A fortnight', '{name} kept your place. It has been used as a table, but the intention was there.'],
+    ['Two weeks', '{name} kept your place. It has been used as a table, but the intention was there.'],
     ['A letter, unsigned', 'It is from {name}. It says “nothing to report” and runs to three pages.'],
     ['Old friends of the house', 'The residents are still here and still yours. {name} would like a word, and a snack, in that order.']
   ],

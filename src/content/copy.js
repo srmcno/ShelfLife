@@ -80,7 +80,7 @@ export const COMPLAINTS = {
       'Is chewing the shelf from underneath, where you cannot see it. You can hear it.',
       'Tried to look like it was wasting away. Its mould only allows the one shape.',
       'Has eaten the line between its slot and the next. There is no line now. It is starting on the next.',
-      'Bit the trolley. The trolley was your hand. It has not apologised to the hand.',
+      'Bit the care rounds. The rounds were your hand. It has not apologised to the hand.',
       'Went over the edge for a crumb it saw on the floor. Got up. Came back the long way with nothing.',
       'Has eaten the note about being hungry. Requests a thicker paper next time.',
       'Is chewing the plank at the bracket end. The plank has started to lean.',
@@ -479,7 +479,7 @@ export const EVENTS = [
   'Every resident woke up holding a single tooth. Nobody will say whose. Everyone is smiling with their mouth closed.',
   'A tooth was found on the floor. Nobody is missing one.',
   'They were all facing the same direction this morning. Nothing was moved.',
-  'A rota went up overnight. Monday to Sunday, and an eighth column headed AFTER.',
+  'A chore chart went up overnight. Monday to Sunday, and an eighth column headed AFTER.',
   'One square of the shelf has deeper dust than the rest. Nothing has ever sat there.',
   'Something has been buried in the houseplant. It is best left there.',
   'Something was on the top shelf this morning. Nothing here can climb.',
@@ -523,7 +523,7 @@ export const EVENTS = [
   'The dust has been swept into one corner and shaped. It is a small shelf.',
   'There is a fingerprint on the wood. It is far too small to be yours.',
   'The bulb flickered at 3am, once for each slot, and stopped.',
-  'A queue formed at the front edge before dawn. Nothing was at the front of it.',
+  'A line formed at the front edge before dawn. Nothing was at the front of it.',
   'A crumb was carried from one end of the shelf to the other overnight. It took all night.',
   'The shelf smells of a wet coat. There is no coat.',
   'The gap in the front dust has widened to five inches. Nothing here is five inches.',
@@ -545,7 +545,7 @@ export const EVENTS = [
   'The moon was in the mirror at two. Everything on the shelf was facing it.',
   'A crumb has been moved to the exact centre of one slot and left there, on purpose.',
   'Every nameplate on the shelf has been turned to face the door. Nobody was awake.',
-  'The rounds trolley has been drawn on the wall under the shelf, at four inches, with wheels.',
+  'The care hand has been drawn on the wall under the shelf, at four inches, with wheels.',
   'The plank has a new lean. It leans towards the door.',
   'There is a line of dust along the front of the shelf with one clean footprint in it, facing out.',
   'The light was switched on at three. Nothing here can reach the switch.',
@@ -581,8 +581,8 @@ export const LIST_NOTES = [
   'Heard through the wall between three and four:\nscratching\nsmall footsteps\nhumming\nyour name, correctly pronounced',
   'Things that have been given names this week:\nthe dust\nthe bracket\nthe crack in the bowl\nthe previous owner',
   'Moved one inch towards the moon overnight:\nthe bowl\nthe crumb\nthe dust\nthe mirror\nnot the shelf',
-  'On the rounds trolley, in order:\nthe cloth\nthe spoon\na crumb\nthe same cloth',
-  'Written on the underside of the plank, in one hand:\nslot one, draughty\nslot two, draughty\nslot three, fine\nslot four, taken',
+  'On the care rounds, in order:\nthe cloth\nthe spoon\na crumb\nthe same cloth',
+  'Written on the underside of the plank, in one hand:\nslot one, drafty\nslot two, drafty\nslot three, fine\nslot four, taken',
   'Left at the edge overnight, facing out:\na crumb\na coin\na tooth\nthe raisin, again',
   'Read from the corkboard in the night, aloud, slowly:\nthe note about the bowl\nthe note about the dust\nthe note about the moon\nthe note about the reading',
   'Found in the light square this morning:\nwarm wood\na crumb, warm\na coin, warm\nthe cold spot, moved',
@@ -604,7 +604,7 @@ export const SILENCE_NOTES = [
   'The humming stopped in the night. The wood has cooled where it was.',
   'No crumbs at the front edge this morning. There have been crumbs at the front edge since March.',
   'The bowl was not pushed off. It is where it was. It has been where it was all day.',
-  'The queue at the front edge did not form this morning. The edge is just an edge.',
+  'The line at the front edge did not form this morning. The edge is just an edge.',
   'The crumb at the front has not been moved today. It has been moved every day since it arrived.',
   'Nothing faced the moon last night. The moon came in anyway and left on its own.',
   'The rounds went past without a single note being filed about the rounds.',
@@ -880,14 +880,14 @@ export const MINUTES_DOCS = [
   'MINUTES OF THE SHELF: MEETING {mtg}\nItem 1. The bowl. Unresolved.\nItem 2. Slot {slot}. Deferred.\nItem 3. {a} says it said "after you." {b} says it heard "if you must."\nItem 4. You.\nCarried forward {carr} times.',
   'MINUTES: MEETING {mtg}\nItem 1. The dust. Noted.\nItem 2. The gap in the middle of the shelf. Left as is.\nItem 3. Whether anything here ends. Tabled again.\nItem 4. You.\nCarried forward {carr} times.',
   'MINUTES: MEETING {mtg}, HELD UNDER THE SHELF\nPresent: {a}, {b}.\nItem 1. The bowl.\nItem 2. Slot {slot}, and who is nearer the front of it.\nItem 3. The tooth.\nItem 4. You. Carried forward {carr} times.',
-  'MINUTES, MEETING {mtg}\nPresent: {a}, {b}, the dust.\nItem 1. The crack in the bowl. Widening.\nItem 2. Slot {slot}. {a} says it is draughty. {b} says {a} is draughty.\nItem 4. You.\nCarried forward {carr} times.',
+  'MINUTES, MEETING {mtg}\nPresent: {a}, {b}, the dust.\nItem 1. The crack in the bowl. Widening.\nItem 2. Slot {slot}. {a} says it is drafty. {b} says {a} is drafty.\nItem 4. You.\nCarried forward {carr} times.',
   'MINUTES OF THE SHELF, MEETING {mtg}\nItem 1. The raisin. {a} moved that it be eaten. {b} moved that it be kept. Kept.\nItem 2. Slot {slot}. Cold. Noted again.\nItem 3. The noise at 3am. {b} denies it.\nItem 4. You.\nCarried forward {carr} times.'
 ];
 
 export const SOLO_MINUTES_DOCS = [
   'MINUTES: MEETING {mtg}\nPresent: {p}.\nApologies: none received.\nItem 1. The bowl. Unresolved.\nItem 2. Slot {slot}. Unresolved.\nItem 3. You. Carried forward {carr} times.',
   'MINUTES: MEETING {mtg}\nHeld at 3am. Attendance one. Quorum reached.\nItem 1. The dust.\nItem 2. You.\nCarried forward {carr} times.',
-  'MINUTES, MEETING {mtg}\nPresent: {p}. Also the bowl.\nItem 1. The bowl. Empty. Present.\nItem 2. Slot {slot}. Draughty on the left.\nItem 3. You.\nCarried forward {carr} times.\nMeeting closed. Nobody left.',
+  'MINUTES, MEETING {mtg}\nPresent: {p}. Also the bowl.\nItem 1. The bowl. Empty. Present.\nItem 2. Slot {slot}. Drafty on the left.\nItem 3. You.\nCarried forward {carr} times.\nMeeting closed. Nobody left.',
   'MINUTES, MEETING {mtg}, HELD IN SLOT {slot}\nPresent: {p}.\nItem 1. The crumb. Eaten during the reading of Item 1.\nItem 2. You.\nCarried forward {carr} times. Seconded by the bowl.'
 ];
 
@@ -899,10 +899,10 @@ export const CARE_RECORD_DOCS = [
 ];
 
 export const ROTA_DOCS = [
-  'ROTA: WHILE YOU WERE OUT\nFeeding: covered.\nFussing: covered.\nCleaning: covered.\nHours worked: {h}. Complaints: none.\nThe rota is four inches long and your name is at the bottom.',
-  'ROTA: {h} HOURS\nMonday to Sunday, and an eighth column headed AFTER.\nEvery box ticked.\nThe ticks are all the same size.\nNobody has said what the eighth column is for.',
-  'ROTA, {h} HOURS, WHILE YOU WERE OUT\nDoor: watched.\nBowl: watched.\nDust: counted.\nYou: expected.\nEvery hour initialled in the same hand.\nThe last column is headed BACK. It is empty.',
-  'ROTA, COVERING {h} HOURS\nFront edge: manned.\nBack wall: leaned on.\nThe crumb: guarded.\nThe door: faced.\nSigned at four inches. Countersigned at four inches.'
+  'CHORE CHART: WHILE YOU WERE OUT\nFeeding: covered.\nFussing: covered.\nCleaning: covered.\nHours worked: {h}. Complaints: none.\nThe chore chart is four inches long and your name is at the bottom.',
+  'CHORE CHART: {h} HOURS\nMonday to Sunday, and an eighth column headed AFTER.\nEvery box ticked.\nThe ticks are all the same size.\nNobody has said what the eighth column is for.',
+  'CHORE CHART, {h} HOURS, WHILE YOU WERE OUT\nDoor: watched.\nBowl: watched.\nDust: counted.\nYou: expected.\nEvery hour initialled in the same hand.\nThe last column is headed BACK. It is empty.',
+  'CHORE CHART, COVERING {h} HOURS\nFront edge: manned.\nBack wall: leaned on.\nThe crumb: guarded.\nThe door: faced.\nSigned at four inches. Countersigned at four inches.'
 ];
 
 // 4a's payoff. Fires once per pet, at grudge stage 3, and then that pet goes quiet.
@@ -931,7 +931,7 @@ export const ROUNDS_NOTES = [
   "Everyone fed, fussed and wiped in one pass. Like a car wash. They have said car wash.",
   "The rounds were done left to right. The right side has views about that.",
   "You went down the line like a meter reader. Somebody has asked for the bill.",
-  "The rounds happened. A rota has been amended in a very small hand.",
+  "The rounds happened. A chore chart has been amended in a very small hand.",
   "Everyone was topped up. Nobody was asked how they were.",
   "You did the rounds. The dust was done too. The dust says thank you. Nobody else does.",
   "The rounds were brisk. Two of the residents have requested a slower option.",
@@ -946,7 +946,7 @@ export const ROUNDS_NOTES = [
   "You did the rounds. The crumbs have been moved to the front of each slot for the next ones.",
   "The rounds went the wrong way along the shelf. The far end has noted the change of direction.",
   "You did the rounds with the cloth from the kitchen. The kitchen has been discussed.",
-  "The rounds were done. The dust was not. The dust has drawn up a rota of its own."
+  "The rounds were done. The dust was not. The dust has drawn up a chore chart of its own."
 ];
 
 export const ROUNDS_NAMED = [
@@ -964,7 +964,7 @@ export const ROUNDS_TOASTS = [
   "Rounds done. Nobody feels special.",
   "Everyone fed. Everyone unimpressed.",
   "Efficient. They hated it.",
-  "Rounds done. A rota has been updated.",
+  "Rounds done. A chore chart has been updated.",
   "Everyone topped up. Nobody thanked.",
   "Done. They noticed the order.",
   "The rounds. Like a meter reader.",
@@ -1039,20 +1039,20 @@ export const FALLBACK_NAMES = [
   'The Landlord', 'Prudence', 'Gob', 'Winifred', 'Beverly', 'The Widow', 'Gravy',
   'Nubbins', 'Small Kevin', 'Aunt Vera', 'Chompy', 'Poultice', 'Dread Nancy', 'Bisque', 'Moth',
   'Gristle', 'Peaches', 'Uncle Bramble', 'Sister Margaret', 'The Auditor', 'Vellum',
-  'The Understudy', 'Cutlet', 'Miss Fortune', 'Gizzard', 'The Sublet', 'Old Nan',
+  'The Understudy', 'Cutlet', 'Miss Fortune', 'Gizzard', 'The Sublet', 'Old Nana',
   'Weevil', 'The Deposit', 'Corncob', 'Sourdough', 'The Notary', 'Bramwell', 'Mothball',
   'The Intern', 'Reverend Tuesday', 'The Estate', 'Buttercream', 'Doily',
   'The Codicil', 'Aunt Ruth', 'Great Aunt Something', 'The Second Mrs. Hobbs',
   'Nobody You Know', 'The Executor', 'Little Consequence', 'Mrs. Pilchard', 'The Deceased',
   'Prognosis', 'Nurse Fenwick', 'The Locum', 'Matron', 'Lozenge', 'Second Opinion', 'Tincture',
   'Ointment', 'The Verger', 'Councillor Pest', 'The Sexton', 'The Curate', 'Alderman Grubb',
-  'The Beadle', 'Parish Notice', 'Deacon Mottle', 'Drizzle', 'Condensation', 'Sleet',
+  'The Beadle', 'HOA Notice', 'Deacon Mottle', 'Drizzle', 'Condensation', 'Sleet',
   'Rising Damp', 'Overcast', 'Mizzle', 'Black Ice', 'The Under-Butler', 'Second Footman',
   'The Night Porter', 'The Governess', 'Scullery', 'The Boot Boy', 'The Housekeeper',
   'Bite Risk', 'Trip Hazard', 'Splinter', 'Nettle', 'Papercut', 'Small Print', 'Form 12B',
   'Exhibit A', 'Annex C', 'The Appendix', 'Clause 9', 'Pending', 'The Invoice',
   'Reference Number', 'The Buffet', 'Leftovers', 'Vol-au-Vent', 'Coleslaw', 'Aspic', 'Suet',
-  'Dripping', 'Cold Cuts', 'Dumpling', 'The Trifle', 'Little Sorrow', 'Poor Edwin', 'Tallow',
+  'Dripping', 'Cold Cuts', 'Dumpling', 'The Jell-O', 'Little Sorrow', 'Poor Edwin', 'Tallow',
   'Tuppence', 'Master Nobody', 'Young Regret', 'Little Wick', 'Small Grief', 'Moist',
   'Recently', 'Nearly', 'Adjacent', 'Formerly', 'Ajar', 'Tepid', 'Overdue', 'Clammy',
   'Meanwhile', 'Ongoing', 'Beige', 'The Bereaved', 'Probate', 'Wreath', 'The Plot',
@@ -1103,7 +1103,7 @@ export const ORIGINS = [
   'Posted second class in an envelope. Arrived slightly bent.',
   'Came out of the plughole on a Sunday and has been dry ever since.',
   'Was in the box of Christmas things. It is not a Christmas thing.',
-  'Bought from a man at a car boot sale who kept looking behind him.',
+  'Bought from a man at a flea market who kept looking behind him.',
   'Found at the bottom of a bag of compost. It had not been planted.',
   'Arrived in the post addressed to "the occupier". You are the occupier.',
   'Fell out of the loft hatch the first time the loft hatch was opened.',

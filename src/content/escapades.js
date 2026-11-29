@@ -9,7 +9,7 @@ export const ESCAPADES = [
     care: { need: 'food', label: 'Feed the astronomer', line: 'Give {name} a personal snack so the discovery can remain an astronomical object.' },
     approaches: [
       { id: 'orbit', activity: 'arcade:frenzy', label: 'Follow a crumb trail', line: 'Play a round of Feeding Frenzy. {name} is collecting observations, mostly by eating them.' },
-      { id: 'equipment', activity: 'arcade:stack', label: 'Build an observation tower', line: 'Play Coffin Stack. The tallest pile of coffins in the parish makes a respectable telescope mount.' }
+      { id: 'equipment', activity: 'arcade:stack', label: 'Build an observation tower', line: 'Play Coffin Stack. The tallest pile of coffins in the county makes a respectable telescope mount.' }
     ],
     endings: [
       { id: 'discovery', label: 'Name a new constellation', keepsake: 'crumb-telescope', title: 'The Biscuit-Scope',
@@ -52,7 +52,7 @@ export const ESCAPADES = [
         text: '{name} crowns the button with a bottle cap. The monarch demands a neck for the opening ceremony. The thread supplies one and pulls it tight. They prop the cap back up afterwards. The coronation portrait is taken from below.',
         callback: '{name} loosens the thread before addressing the crown.' },
       { id: 'passport', label: 'Make everyone a citizen', keepsake: 'button-passport', title: 'A Passport to One Button',
-        text: '{name} opens all four borders. The thread enters one hole and leaves through another, stitching the country to a cushion. The button keeps issuing passports. Nobody can leave. The queue has become upholstery.',
+        text: '{name} opens all four borders. The thread enters one hole and leaves through another, stitching the country to a cushion. The button keeps issuing passports. Nobody can leave. The line has become upholstery.',
         callback: '{name} carries scissors when visiting the button.' }
     ]
   },
@@ -66,7 +66,7 @@ export const ESCAPADES = [
       { id: 'tenancy', activity: 'court', label: 'Take a neighbour to court', line: 'Put {name} on Shelf Court. It wants to learn how eviction works on daytime television before trying it on weather.' }
     ],
     endings: [
-      { id: 'bottle', label: 'Rent it a little bottle', keepsake: 'rain-bottle', title: 'The Bottled Bedsit',
+      { id: 'bottle', label: 'Rent it a little bottle', keepsake: 'rain-bottle', title: 'The Bottled Studio',
         text: '{name} bottles the rain and corks it. Each morning the waterline is higher. The bottle is dry outside. They move it away from the beds and stop asking why everybody wakes up thirsty.',
         callback: '{name} counts the sleeping residents before checking the bottle.' },
       { id: 'boat', label: 'Build it a boat instead', keepsake: 'rain-boat', title: 'The Drizzle Packet',

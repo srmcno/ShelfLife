@@ -33,7 +33,7 @@ export const QUEUE_LINES = {
     'A single emergency has been kept warm for you. It is still warm. It is also still an emergency.'
   ],
   many: [
-    '{n} things went wrong while you were out. They have formed a queue, and the queue is being very polite about it.',
+    '{n} things went wrong while you were out. They have formed a line, and the line is being very polite about it.',
     '{n} emergencies are waiting. They have taken numbers. The numbers are not in order.'
   ]
 };
@@ -43,7 +43,7 @@ export const RESIDENT_LINES = [
   '{a} reorganised a small drawer and refuses to discuss the hierarchy.',
   '{a} has been taking minutes. The minutes are mostly times at which nothing happened.',
   '{a} sat in the exact middle of the shelf, to be easy to find. Nobody looked.',
-  '{a} wrote you a note, lost it, and has blamed the draught ever since.',
+  '{a} wrote you a note, lost it, and has blamed the draft ever since.',
   '{a} and {b} had a disagreement about whose turn it was to miss you.',
   '{a} kept your place on the shelf. It is not clear what the place is, or why it needed keeping.',
   '{a} counted the candles twice. The answer was the same. It was not comforted.',

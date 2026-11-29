@@ -18,7 +18,7 @@ export const WITNESS_LINES = [
   'I am only visiting. I saw nothing. I heard everything. I am saying nothing. Put that down as evidence.',
   '{d} looked at me “in a way” on Tuesday. I do not know what way. I would like it on the record anyway.',
   'I was promised a biscuit for this. I can see the biscuit. It is behind the judge. I am watching it, not you.',
-  'Where I live this would never have come to court. Where I live we have a rota, and a laminated copy of the rota.',
+  'Where I live this would never have come to court. Unlike this shelf, we keep a laminated chore chart and a witness protection program.',
   'I testify that {p} hums. Constantly. In a minor key. Nobody asked, which is why it matters.',
   'I am not from this shelf and I have never been so glad of anything in my life.',
   'I have no opinion on {p}. I have several on {d}. I have brought them in a folder.'

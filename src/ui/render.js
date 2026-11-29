@@ -87,7 +87,7 @@ export function moonPhase(now = Date.now()) {
   const lines = [
     'The dark ones are very pleased.', 'Something is being planned by lamplight.', 'Half the shelf is awake, and it is the wrong half.',
     'The howling is rehearsed, not felt.', 'Nobody has slept and nobody intends to.', 'The candle has been asked to try harder.',
-    'The nocturnal ones are checking the rota.', 'The bowl has been moved toward the dark.'
+    'The nocturnal ones are checking the chore chart.', 'The bowl has been moved toward the dark.'
   ];
   const i = Math.round(f * 8) % 8;
   // The disc is lit; css/style.css paints an inset shadow whose x-offset is the

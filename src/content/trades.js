@@ -49,7 +49,7 @@ export const FIRST_LINES = [
   '“Show me the bowl. No. The real bowl.”',
   '“I bring my name, my teeth and one small grudge, to be assigned later.”',
   '“I have already chosen my nemesis. Watch where I sit.”',
-  '“The last shelf had a draught. I intend to miss it out loud, every day.”',
+  '“The last shelf had a draft. I intend to miss it out loud, every day.”',
   '“I came in a box marked FRAGILE. I would like that painted on my slot.”',
   '“Hello. I have heard everything about you. The undertaker talks.”',
   '“Is this the shelf with the cult, or the other one? Either is fine. I brought a robe.”'
@@ -58,7 +58,7 @@ export const FIRST_LINES = [
 export const WELCOME_LINES = [
   '{name} has moved in by bill of sale. The others have formed a committee about it.',
   'A box arrived from {from}’s shelf. It held {name} and a note asking for the box back.',
-  '{name} is here. The shelf made room the way a queue makes room.',
+  '{name} is here. The shelf made room the way a line makes room.',
   'The undertaker delivered {name} personally and charged for the stairs. There are no stairs.',
   '{name} has been signed for. Nobody remembers signing.',
   '{name} arrived and asked who is in charge. Everybody said themselves.',

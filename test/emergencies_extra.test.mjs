@@ -125,7 +125,7 @@ test('the set varies: lone and pair cards, many glyphs, all three tones, callbac
   const callbacks = { 'geoffrey-planning': /Geoffrey/, 'raven-invoice': /raven/i, 'moth-charity': /moth/i, 'dentist-practice': /Victorian dentist/, 'snail-hearing': /snail/ };
   for (const [id, pattern] of Object.entries(callbacks)) assert.ok(pattern.test(textsOf(EMERGENCY_BY_ID[id]).join(' ')), id);
   const times = EXTRA_EMERGENCIES.map(e => textsOf(e).join(' ')).join(' ');
-  for (const when of [/4:40/, /midnight/, /thirteen/, /bin day/, /six/]) assert.ok(when.test(times), 'a time of day: ' + when);
+  for (const when of [/4:40/, /midnight/, /thirteen/, /trash day/, /six/]) assert.ok(when.test(times), 'a time of day: ' + when);
 });
 
 test('the new cards do not inflate the economy', () => {

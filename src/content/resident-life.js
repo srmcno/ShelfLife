@@ -22,7 +22,7 @@ export const RESIDENT_TENURE = [
       attached: 'A week. I can tell the hand from its shadow. I like them both. Do not tell the shadow.',
       toothy: 'A week. I know the edge will not kill me. That is between me and the edge.',
       dramatic: 'A week. The play has no exit. My death scene has been moved to the interval.',
-      watchful: 'A week. The house creaks in order. One noise keeps cutting the queue.',
+      watchful: 'A week. The house creaks in order. One noise keeps cutting the line.',
       old: 'A week. The house is young. It still explains itself when it creaks.',
       plain: 'A week. I know which square stays warm. It is not a personality.'
     }

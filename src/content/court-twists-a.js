@@ -102,7 +102,7 @@ export const TWISTS_A = {
         ['judge', 'You sent him a card at Christmas. It said “Happy Christmas, Keith. Rent is due.”']
       ], [
         ['judge', 'Judgment for {d}. Keith has paid his raisin every night for two years, and he is the only resident on this shelf who has never been late for anything.'],
-        ['judge', '{p} put a paying tenant out in the mint to lend his flat to a nap, then sued the neighbour who carried him home. {p} spends tonight in the mint, face down, with a suitcase.'],
+        ['judge', '{p} put a paying tenant out in the mint to lend his room to a nap, then sued the neighbour who carried him home. {p} spends tonight in the mint, face down, with a suitcase.'],
         ['p', 'I HAVE A BAD BACK.'],
         ['judge', 'Keith has no back left, {p}, and he did not make a fuss.']
       ]),
@@ -117,8 +117,8 @@ export const TWISTS_A = {
         ['audience', '(A ghost at the back stands up. “I HAD A LANDLORD LIKE THAT.” A second ghost: “EVERYONE DID.”)']
       ]),
       both: alt([
-        ['judge', 'You are both idiots. {p} lets a flat to a corpse and then lends it out from under him. {d} puts him back without asking the flat, the landlord or Keith.'],
-        ['judge', 'Keith keeps the coffin. {p} and {d} share the mint for a fortnight, in shifts.'],
+        ['judge', 'You are both idiots. {p} lets a room to a corpse and then lends it out from under him. {d} puts him back without asking the room, the landlord or Keith.'],
+        ['judge', 'Keith keeps the coffin. {p} and {d} share the mint for two weeks, in shifts.'],
         ['narrator', '(In the coffin, something that might be a satisfied sigh.)']
       ], [
         ['judge', 'Neither of you behaved. {p} treated a tenant like a parcel, and {d} treated him like a hobby.'],
@@ -171,16 +171,16 @@ export const TWISTS_A = {
         ])
       },
       1: {
-        clue: 'A microphone is hidden in the skirting board, wired to {d}’s slot. The wall snores for two souls a tape.',
+        clue: 'A microphone is hidden in the baseboard, wired to {d}’s slot. The wall snores for two souls a tape.',
         lines: alt([
-          ['narrator', '(The bailiff presses his ear to the wall. The wall snores. The bailiff finds a tiny microphone in the skirting board and holds it up, very proudly.)'],
+          ['narrator', '(The bailiff presses his ear to the wall. The wall snores. The bailiff finds a tiny microphone in the baseboard and holds it up, very proudly.)'],
           ['bailiff', 'Your Honour, the wall is wearing a wire.'],
           ['judge', 'Where does the wire go, Bailiff?'],
           ['bailiff', 'Into {d}’s slot, sir. I believe the wall has been turned.']
         ], [
           ['bailiff', '(ear to the wall) It is snoring, Your Honour. And ticking.'],
           ['judge', 'Ticking?'],
-          ['bailiff', 'A tape recorder, sir, in the skirting board. The label says “PEMBERTON, SLEEP SOUNDS, VOL. 3. TWO SOULS.”'],
+          ['bailiff', 'A tape recorder, sir, in the baseboard. The label says “PEMBERTON, SLEEP SOUNDS, VOL. 3. TWO SOULS.”'],
           ['judge', '{d}. Is this yours?'],
           ['d', 'It is a hobby. A very busy hobby.']
         ])
@@ -296,10 +296,10 @@ export const TWISTS_A = {
         ])
       },
       1: {
-        clue: 'Shelf records: {p} has held that slot nine years. {d} lives by the draught and has applied for the warm slot four times.',
+        clue: 'Shelf records: {p} has held that slot nine years. {d} lives by the draft and has applied for the warm slot four times.',
         lines: alt([
           ['p', 'Mine. Since the beginning of time.'],
-          ['bailiff', 'Shelf records, Your Honour. {p}: nine years in that slot. {d}: nine years in the slot by the draught.'],
+          ['bailiff', 'Shelf records, Your Honour. {p}: nine years in that slot. {d}: nine years in the slot by the draft.'],
           ['judge', 'Has {d} ever applied for a transfer?'],
           ['bailiff', 'Four times, sir. The reason given each time is “warm”.']
         ], [
@@ -327,7 +327,7 @@ export const TWISTS_A = {
     rulings: {
       plaintiff: alt([
         ['judge', 'Judgment for {p}. {d} left its own bucket outside {p}’s slot, wrote itself in as next of kin, announced a death and moved in before the death was dry.'],
-        ['judge', '“Which vultures?”, you were asked. “Me”, you said. The court admires a confession, even a proud one. The slot goes back, and {d} goes back to the draught.'],
+        ['judge', '“Which vultures?”, you were asked. “Me”, you said. The court admires a confession, even a proud one. The slot goes back, and {d} goes back to the draft.'],
         ['d', 'May I keep the bucket?'],
         ['judge', 'It is yours. It has a dent.']
       ], [
@@ -353,7 +353,7 @@ export const TWISTS_A = {
         ['bailiff', 'I will treasure it, Your Honour. I have always wanted a dent.']
       ], [
         ['judge', 'You are both small, and so is the slot. One of you was careless with a bucket and the other one was careful with a pen.'],
-        ['judge', 'Share the slot. Share the draught. Share the bucket, if you must. I will not hear a word about it.'],
+        ['judge', 'Share the slot. Share the draft. Share the bucket, if you must. I will not hear a word about it.'],
         ['audience', '(Somebody at the back shouts “THE BUCKET”. It is, once again, a chant.)']
       ])
     },
@@ -524,7 +524,7 @@ export const TWISTS_A = {
           ['judge', 'What story?'],
           ['d', 'A real page-turner. A resident who is always right about the raisins. I do the voices.'],
           ['p', 'THAT IS MY DIARY.'],
-          ['d', 'It was in the sock, Your Honour. A sock is a public place.']
+          ['d', 'It was in the sock, Your Honour. A sock is a dive barlic place.']
         ], [
           ['d', 'I wore it, I sang to it, and I read to it, Your Honour. It has no eyes, so somebody had to.'],
           ['judge', 'Read what?'],
@@ -891,7 +891,7 @@ export const TWISTS_A = {
           ['judge', 'Read one.'],
           ['bailiff', '“{p} was here again. Walked it back to bed. Crayon returned.” The last one just says “again”. It is underlined.']
         ], [
-          ['bailiff', 'Nothing, Your Honour. A blanket, a torch and a logbook. Every entry: “3 a.m. {p} at the door, asleep, holding a crayon. Walked it home.”'],
+          ['bailiff', 'Nothing, Your Honour. A blanket, a flashlight and a logbook. Every entry: “3 a.m. {p} at the door, asleep, holding a crayon. Walked it home.”'],
           ['judge', 'Eleven nights. Why not simply wake it, {d}?'],
           ['d', 'You are not supposed to. Also it was holding my hand.']
         ])
@@ -1421,7 +1421,7 @@ export const TWISTS_A = {
       p: [
         'She came back on Sunday and sat on my head. I did not say anything. I let her think it was her idea.',
         'I told her about the bulb. She said she knew. She said it did not make it any less romantic. I am hurt.',
-        'I am buying a very small torch. She will like it. Nobody else needs to know.'
+        'I am buying a very small flashlight. She will like it. Nobody else needs to know.'
       ],
       d: [
         'It was a loan. I was going to give it back. Eventually. I had grown fond of it.',

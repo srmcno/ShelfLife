@@ -38,7 +38,7 @@ export const STREAK_MILESTONES = {
   3: { title: 'Three nights running.', line: 'The candle has noticed. It will not mention it.' },
   5: { title: 'Five nights in a row.', line: 'The omen has started saving you a seat.' },
   7: { title: 'A full week of omens.', line: 'Something has been left on the step. It is not a threat. Probably.' },
-  14: { title: 'A fortnight, unbroken.', line: 'The neighbours have started to say your name in the wrong tone.' },
+  14: { title: 'Two weeks, unbroken.', line: 'The neighbours have started to say your name in the wrong tone.' },
   30: { title: 'Thirty nights.', line: 'At this point the omen is simply being polite.' }
 };
 export const SET_LINES = {

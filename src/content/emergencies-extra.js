@@ -48,7 +48,7 @@ export const EXTRA_EMERGENCIES = [
   { id: 'packed-ham', title: '{a} says the world ends at 4:40 this afternoon. It is 4:35. {a} is packed and standing at the door.', art: 'bone',
     choices: [
       { label: 'Wait at the door with {a}', outcomes: [
-        { tone: 'weird', stamp: 'POSTPONED', text: 'At 4:41 {a} unpacks a torch, a letter of apology to the world and a ham. “Postponed,” it says, and starts on the ham, a little offended on the world’s behalf.', souls: 19, a: { food: 25 }, fits: ['doom', 'paranoid', 'prophet', 'astrology'] },
+        { tone: 'weird', stamp: 'POSTPONED', text: 'At 4:41 {a} unpacks a flashlight, a letter of apology to the world and a ham. “Postponed,” it says, and starts on the ham, a little offended on the world’s behalf.', souls: 19, a: { food: 25 }, fits: ['doom', 'paranoid', 'prophet', 'astrology'] },
         { tone: 'good', stamp: 'DRILLED', text: 'You wait together. 4:40 comes and goes. {a} is so relieved it hugs the ham. You are both slightly disappointed, and slightly full of ham.', souls: 16, bond: 'a' }
       ] },
       { label: 'Tell it the world is fine', outcomes: [
@@ -56,13 +56,13 @@ export const EXTRA_EMERGENCIES = [
         { tone: 'weird', stamp: 'ON THE DOT', text: 'At 4:40 exactly the kettle clicks off, the lamp blinks and, a long way away, a door shuts. Nothing else. {a} ticks something off a list. “That will be the first,” it says.', souls: 20 }
       ] }
     ] },
-  { id: 'bin-day', title: 'It is bin day. {a} is in the bin, on purpose. It wants to know how being thrown away feels.', art: 'box',
+  { id: 'bin-day', title: 'It is trash day. {a} is in the trash can, on purpose. It wants to know how being thrown away feels.', art: 'box',
     choices: [
-      { label: 'Fish it out before the lorry', outcomes: [
-        { tone: 'good', stamp: 'FISHED OUT', text: 'You pull it out. {a} is damp, peeling and deeply moved. “I knew you would come,” it says. “I was not sure it would be before the lorry.”', souls: 16, bond: 'a', bondAt: 6, a: { fuss: 25 } },
+      { label: 'Fish it out before the garbage truck', outcomes: [
+        { tone: 'good', stamp: 'FISHED OUT', text: 'You pull it out. {a} is damp, peeling and deeply moved. “I knew you would come,” it says. “I was not sure it would be before the garbage truck.”', souls: 16, bond: 'a', bondAt: 6, a: { fuss: 25 } },
         { tone: 'bad', stamp: 'ATTACHED', text: 'It comes out with a teabag, a fishbone and a point of view. {a} wears the teabag for a week and will not be told about the smell.', souls: 13, a: { clean: -20 } }
       ] },
-      { label: 'Let the lorry take it', outcomes: [
+      { label: 'Let the garbage truck take it', outcomes: [
         { tone: 'weird', stamp: 'ON THE ROUND', text: 'The crew take to it. It is back by four in a hi-vis vest with a route of its own and strong views on people who do not flatten their boxes.', souls: 21, curio: true, fits: ['steward', 'loadbearing', 'management', 'lifecoach', 'napoleon'] },
         { tone: 'bad', stamp: 'LANDFILL', text: 'It is gone nine hours. It comes back and says only “so that is where everything goes”, and looks at your bin the way you would look at a relative’s grave.', souls: 14 }
       ] }
@@ -72,7 +72,7 @@ export const EXTRA_EMERGENCIES = [
       { label: 'Follow {a} in', outcomes: [
         { tone: 'weird', stamp: 'BROWN', text: 'Inside it is 1974. Everything is brown. {a} has a moustache, a flask and a strong view on decimalisation, and has been paying into a pension here for years.', souls: 20, fits: [...OLD, 'amnesiac', 'revisionist'] },
         { tone: 'good', stamp: 'COATS', text: 'You come out with a fur coat, a bus ticket for a route that no longer runs and the smell of a pub that is now a bank. {a} says you have a knack.', souls: 17, curio: true },
-        { tone: 'bad', stamp: 'STRANDED', text: 'You come out in 1983, beside a family at tea. They are very polite. You stay for the trifle. {a} has to fetch you, and is cold about it for a week.', souls: 13, grudge: 'a' }
+        { tone: 'bad', stamp: 'STRANDED', text: 'You come out in 1983, beside a family at tea. They are very polite. You stay for Jell-O salad. {a} has to fetch you, and is cold about it for a week.', souls: 13, grudge: 'a' }
       ] },
       { label: 'Lock the wardrobe', outcomes: [
         { tone: 'weird', stamp: 'KNOCKING', text: 'At midnight something inside knocks back, politely, in {a}’s voice but older. It says it has missed its stop by about thirty years.', souls: 19 },
@@ -112,14 +112,14 @@ export const EXTRA_EMERGENCIES = [
         { tone: 'good', stamp: 'SIGNED OFF', text: 'He ticks everything, then finds the nest {a} has made behind the cooker. It has a doily. He calls it the best appointed infestation he has seen and signs it off for the year.', souls: 17 }
       ] }
     ] },
-  { id: 'tidying', title: '{a} has been watching a programme about tidying. It thanks your shoes before it puts them in the bin.', art: 'hand',
+  { id: 'tidying', title: '{a} has been watching a show about tidying. It thanks your shoes before it puts them in the trash.', art: 'hand',
     choices: [
       { label: 'Defend the shoes', outcomes: [
         { tone: 'good', stamp: 'SPARED', text: '“These bring me joy,” you say, holding up the left. {a} considers it for a long minute and nods once. It puts the shoes back, and thanks them again, for staying.', souls: 16 },
         { tone: 'bad', stamp: 'PURGED', text: 'It hears your case with the sorrow of a surgeon. The shoes go anyway, thanked. It looks at your coat next. Then at you, for longer than is comfortable.', souls: 13, grudge: 'a', fits: TIDY }
       ] },
       { label: 'Hand it the stair cupboard', outcomes: [
-        { tone: 'weird', stamp: 'ELSEWHERE', text: 'In the cupboard under the stairs it thanks forty objects and bins thirty. At the back it thanks something that thanks it back. By evening the cupboard is a little deeper.', souls: 20, curio: true },
+        { tone: 'weird', stamp: 'ELSEWHERE', text: 'In the cupboard under the stairs it thanks forty objects and trashes thirty. At the back it thanks something that thanks it back. By evening the cupboard is a little deeper.', souls: 20, curio: true },
         { tone: 'good', stamp: 'DECLUTTERED', text: 'Under the stairs it finds a tin of buttons, a map, a second map and a bicycle nobody remembers. It thanks them all, bins none, and labels the tin JOY.', souls: 17, a: { fuss: 15 } }
       ] }
     ] },
@@ -141,7 +141,7 @@ export const EXTRA_EMERGENCIES = [
         { tone: 'bad', stamp: 'DEPOSIT', text: 'He wants his deposit back. And his hat. And the other thing. {a} says it remembers none of it, in a voice it last used on a ship.', souls: 14 }
       ] },
       { label: 'Say Madame Zelda has moved on', outcomes: [
-        { tone: 'good', stamp: 'CONDOLENCES', text: 'He is gutted, and sends flowers. They are lovely. {a} accepts them as the bereaved, with great dignity, and wears black until the petals drop.', souls: 17, a: { fuss: 20 }, fits: [...STAGEY, 'mourner'] },
+        { tone: 'good', stamp: 'CONDOLENCES', text: 'He is devastated, and sends flowers. They are lovely. {a} accepts them as the bereaved, with great dignity, and wears black until the petals drop.', souls: 17, a: { fuss: 20 }, fits: [...STAGEY, 'mourner'] },
         { tone: 'weird', stamp: 'WHITBY', text: 'He says “Tell her I know what she did at Whitby” and hangs up. {a} stays by the phone for an hour, then lays a place for three at dinner.', souls: 19 }
       ] }
     ] },
@@ -164,7 +164,7 @@ export const EXTRA_EMERGENCIES = [
       ] },
       { label: 'Let {a} get on with it', outcomes: [
         { tone: 'good', stamp: 'THRIVING', text: 'A week of rain does wonders. {a} has never looked so green. The fern has noticed, and has asked, in writing, for the name of its supplier.', souls: 17, a: { clean: 25 }, fits: ['fungal', 'mourner', 'porcelain', 'glitter'] },
-        { tone: 'weird', stamp: 'TIDAL', text: 'By teatime there is a puddle, by dusk a pond, by midnight a small estuary. {a} has built a pier out of pegs and is charging a ha’penny for the ferry.', souls: 20 }
+        { tone: 'weird', stamp: 'TIDAL', text: 'By dinner there is a puddle, by dusk a pond, by midnight a small estuary. {a} has built a pier out of pegs and is charging a ha’penny for the ferry.', souls: 20 }
       ] }
     ] },
   { id: 'dinner-for-nine', title: '{a} has laid the table for nine. There are five of you. {a} keeps glancing at the door.', art: 'spoon',
@@ -197,17 +197,17 @@ export const EXTRA_EMERGENCIES = [
       ] },
       { label: 'Dig the other end with it', outcomes: [
         { tone: 'weird', stamp: 'WARDEN', text: 'Halfway along you meet another tunnel, with a lantern and a sign: WARDEN’S OFFICE. A tiny man in stripes says “Thank goodness. Is it still Thursday?”', souls: 21, curio: true },
-        { tone: 'good', stamp: 'BROKEN OUT', text: 'You break out through the skirting board. {a} stands in the hall for three whole minutes, in the open air, and goes straight back in. “Overrated.” It will tell the story for years.', souls: 16, bond: 'a', fits: WANDERERS }
+        { tone: 'good', stamp: 'BROKEN OUT', text: 'You break out through the baseboard. {a} stands in the hall for three whole minutes, in the open air, and goes straight back in. “Overrated.” It will tell the story for years.', souls: 16, bond: 'a', fits: WANDERERS }
       ] }
     ] },
-  { id: 'hiccup-ghosts', title: '{a} has the hiccups. Each one lets out a small ghost. There is a queue by the skirting board.', art: 'ghost',
+  { id: 'hiccup-ghosts', title: '{a} has the hiccups. Each one lets out a small ghost. There is a line by the baseboard.', art: 'ghost',
     choices: [
       { label: 'Frighten {a}', outcomes: [
         { tone: 'good', stamp: 'CURED', text: 'You leap out from behind the kettle. {a} screams so politely that the hiccups stop. The ghosts file back in, rather offended, in alphabetical order.', souls: 16 },
         { tone: 'bad', stamp: 'WORSE', text: 'You leap out. {a} does not scream. It hiccups, and out comes a ghost the size of a wardrobe, who is very cross at the lack of warning and has come for you.', souls: 13, fits: ['bitey', 'feral', 'napoleon'] }
       ] },
       { label: 'Count them', outcomes: [
-        { tone: 'weird', stamp: 'INQUEST', text: 'By eleven there is a queue. By twelve, a committee. By thirteen it is an inquest, and the first twelve have named you as the cause.', souls: 21 },
+        { tone: 'weird', stamp: 'INQUEST', text: 'By eleven there is a line. By twelve, a committee. By thirteen it is an inquest, and the first twelve have named you as the cause.', souls: 21 },
         { tone: 'good', stamp: 'BLESS YOU', text: 'You put the kettle on. Each ghost says “bless you” on the way out, for no reason anyone can name, and for some reason it works.', souls: 17, bond: 'a', fits: ['haunted', 'mourner', 'undertaker', 'cult'] }
       ] }
     ] },
@@ -255,7 +255,7 @@ export const EXTRA_EMERGENCIES = [
         { tone: 'bad', stamp: 'LOST IN POST', text: 'The reply is mostly apology. It goes under the floorboard, and by midnight it has already been collected. The slip is in a handwriting neither of you knows.', souls: 13 }
       ] }
     ] },
-  { id: 'bread-bin-let', title: '{a} has listed the bread bin as a holiday let. The first guest is on the step with a suitcase.', art: 'coffin',
+  { id: 'bread-bin-let', title: '{a} has listed the breadbox as an Airbnb. The first guest is on the step with a suitcase.', art: 'coffin',
     choices: [
       { label: 'Host the guest', outcomes: [
         { tone: 'good', stamp: 'GOOD REVIEW', text: 'The guest is an elderly moth in a good coat. His review reads: “Cosy. Sleeps one, upright. Host unnervingly attentive.” {a} has it printed on a tea towel.', souls: 17, fits: [...GREEDY, 'influencer', 'socialite'] },
@@ -277,7 +277,7 @@ export const EXTRA_EMERGENCIES = [
         { tone: 'good', stamp: 'EXCUSED', text: 'Your note says {a} is indisposed. The class sends lilies and a card with thirty signatures. {a} reads each one, remembers none, and weeps into the lilies anyway.', souls: 16, fits: ['amnesiac', 'mourner', 'martyr'] }
       ] }
     ] },
-  { id: 'anonymous-note', title: 'An anonymous note on the biscuit tin reads I KNOW WHAT YOU DID. It is in {a}’s handwriting.', art: 'chalk',
+  { id: 'anonymous-note', title: 'An anonymous note on the cookie tin reads I KNOW WHAT YOU DID. It is in {a}’s handwriting.', art: 'chalk',
     choices: [
       { label: 'Ask {a} about it', outcomes: [
         { tone: 'weird', stamp: 'SELF ADDRESSED', text: 'It is for itself. {a} has been writing to itself for a month, as an anonymous friend, to keep itself honest. It would like to know who has been writing back.', souls: 20, fits: ['amnesiac', 'paranoid', 'revisionist', 'sleepwalker'] },
@@ -314,11 +314,11 @@ export const EXTRA_EMERGENCIES = [
     choices: [
       { label: 'Pay what you owe', outcomes: [
         { tone: 'good', stamp: 'TARIFF', text: 'The tariff is 3p for “the thing about the dishwasher”, 5p for “don’t mention the lamp” and 40p, specifically, for the face you make about Thursdays. {a} offers change.', souls: 16, fits: OFFICIAL },
-        { tone: 'weird', stamp: 'ACCRUED', text: 'You pay, and {a} invests the lot in a fund in your name. By teatime it has outperformed your pension. Nobody can find the fund manager, or the building.', souls: 19 }
+        { tone: 'weird', stamp: 'ACCRUED', text: 'You pay, and {a} invests the lot in a fund in your name. By dinner it has outperformed your pension. Nobody can find the fund manager, or the building.', souls: 19 }
       ] },
       { label: 'Dispute the thoughts', outcomes: [
         { tone: 'bad', stamp: 'DISALLOWED', text: 'You say you never thought it. {a} plays a recording. It is you, thinking. It is a surprise to both of you. The fine is doubled, and so is the volume.', souls: 14, grudge: 'a' },
-        { tone: 'weird', stamp: 'APPEAL', text: 'You demand an appeal. {a} opens a second jar, labelled APPEALS. It is full. There is a queue, and you are in it, and so is the jar.', souls: 19 }
+        { tone: 'weird', stamp: 'APPEAL', text: 'You demand an appeal. {a} opens a second jar, labelled APPEALS. It is full. There is a line, and you are in it, and so is the jar.', souls: 19 }
       ] }
     ] },
   { id: 'shelf-election', title: '{a} is standing for shelf representative. The only other candidate is the lamp. The lamp is ahead.', art: 'lamp',
@@ -354,7 +354,7 @@ export const EXTRA_EMERGENCIES = [
         { tone: 'good', stamp: 'CROSSWORD', text: 'You give it the crossword instead. It does it in pen. Every answer is someone it outlived. They all fit, which is more than anyone expected.', souls: 16, bond: 'a', bondAt: 10 }
       ] }
     ] },
-  { id: 'antiques', title: 'A man from the antiques programme is examining {a} through a loupe. His hands have begun to shake.', art: 'eye',
+  { id: 'antiques', title: 'A man from the antiques show is examining {a} through a loupe. His hands have begun to shake.', art: 'eye',
     choices: [
       { label: 'Ask for a valuation', outcomes: [
         { tone: 'weird', stamp: 'BETWEEN', text: '“I would put it,” he says, “somewhere between four pounds and a catastrophe.” He asks if he may sit down. {a} has never felt so valued, or so insured.', souls: 21, fits: OLD },
@@ -362,7 +362,7 @@ export const EXTRA_EMERGENCIES = [
       ] },
       { label: 'Say it is not for sale', outcomes: [
         { tone: 'good', stamp: 'NOT FOR SALE', text: 'He bows, leaves a card and a basket of fruit, and says he will call every year until he dies, which he notes will be sooner than {a}.', souls: 17, bond: 'a', a: { fuss: 20 } },
-        { tone: 'bad', stamp: 'CATALOGUED', text: 'He lists {a} anyway, lot 41, “with minor damp”. By teatime there are men in the hall in white gloves. You apologise at the door. {a} is rather flattered.', souls: 15 }
+        { tone: 'bad', stamp: 'CATALOGUED', text: 'He lists {a} anyway, lot 41, “with minor damp”. By dinner there are men in the hall in white gloves. You apologise at the door. {a} is rather flattered.', souls: 15 }
       ] }
     ] },
   { id: 'smoke-alarm', title: 'The smoke alarm has chirped every forty seconds since Tuesday. {a} has been chirping back.', art: 'flame',
@@ -380,7 +380,7 @@ export const EXTRA_EMERGENCIES = [
     choices: [
       { label: 'Take it off, gently', outcomes: [
         { tone: 'good', stamp: 'UNSOCKED', text: 'You peel it off. {a} climbs out of the heel, blinking, with a lot to say about the toe. There is a whole community in there, it says. They have views on your feet.', souls: 16, a: { fuss: 15 } },
-        { tone: 'bad', stamp: 'LINT', text: 'It emerges with a ball of fluff, a coin and somebody’s old plaster, and refuses to say where it has been. It sniffs your socks for weeks.', souls: 13, a: { clean: -20 } }
+        { tone: 'bad', stamp: 'LINT', text: 'It emerges with a ball of fluff, a coin and somebody’s old Band-Aid, and refuses to say where it has been. It sniffs your socks for weeks.', souls: 13, a: { clean: -20 } }
       ] },
       { label: 'Walk it through', outcomes: [
         { tone: 'weird', stamp: 'SEEN THE TOWN', text: 'You go about your day. At six there is a tap on your ankle. {a} has been to the shop, the post office and a funeral, and has opinions on all three.', souls: 20, curio: true },
@@ -416,11 +416,11 @@ export const EXTRA_EMERGENCIES = [
         { tone: 'good', stamp: 'WAIVED', text: 'The raven waives the fee in exchange for “a small favour, to be named”. You say yes. “You did not ask what,” says {a}. You did not ask what.', souls: 17 }
       ] },
       { label: 'Pay it in full', outcomes: [
-        { tone: 'good', stamp: 'STANDING ORDER', text: 'The raven is so thrilled to be paid that it becomes a regular. It comes at four every day to take messages to the dead. {a} sends the same one each time: “Not yet.”', souls: 17, bond: 'a' },
+        { tone: 'good', stamp: 'AUTOPAY', text: 'The raven is so thrilled to be paid that it becomes a regular. It comes at four every day to take messages to the dead. {a} sends the same one each time: “Not yet.”', souls: 17, bond: 'a' },
         { tone: 'weird', stamp: 'REFERENCE', text: 'The raven asks for a testimonial. {a} writes “Punctual, if grim.” By Friday there is a waiting list for the shelf, of the recently dead.', souls: 20, curio: true, fits: ['auditor', 'executor', 'mourner', 'undertaker'] }
       ] }
     ] },
-  { id: 'moth-charity', title: 'The moth’s rival cult has registered as a charity. It has sent {a} a form for Gift Aid.', art: 'moth',
+  { id: 'moth-charity', title: 'The moth’s rival cult has registered as a charity. It has sent {a} a tax-deductible pledge card.', art: 'moth',
     choices: [
       { label: 'Sign up as a supporter', outcomes: [
         { tone: 'good', stamp: 'TOTE BAG', text: 'You get a tote bag and a monthly newsletter, which is mostly a photograph of a lamp. {a} is made treasurer, because it can add. It cooks the books, but beautifully.', souls: 17, curio: true },
@@ -431,7 +431,7 @@ export const EXTRA_EMERGENCIES = [
         { tone: 'weird', stamp: 'DISSOLVED', text: 'The charity is dissolved. The moths are asked to return the lamp. They do, one by one, in a long line, each in tears, each carrying a very small piece.', souls: 19 }
       ] }
     ] },
-  { id: 'dentist-practice', title: 'The Victorian dentist from the drawer has opened a practice behind the skirting board. {a} is booked in.', art: 'tooth',
+  { id: 'dentist-practice', title: 'The Victorian dentist from the drawer has opened a practice behind the baseboard. {a} is booked in.', art: 'tooth',
     choices: [
       { label: 'Go with {a}', outcomes: [
         { tone: 'weird', stamp: 'EXAMINED', text: 'He checks {a}’s mouth with a hook and delight. “Excellent bones,” he says, “for a wet thing.” He fills something that is not a tooth. {a} sends him a card at Christmas.', souls: 20, curio: true },
@@ -471,33 +471,33 @@ export const EXTRA_EMERGENCIES = [
         { tone: 'bad', stamp: 'BIASED', text: 'You give the lamp to {a}. {b} stands at the border with such patient hatred that the lamp, nervously, switches itself off.', souls: 13, grudge: 'b', fits: ['napoleon', 'landlord', 'steward', 'spiteful'] }
       ] },
       { label: 'Cut the string', outcomes: [
-        { tone: 'weird', stamp: 'ANNEXED', text: 'The border goes. Within the hour a wall of biscuits stands where the string was, and customs has been set up at the bowl. They do not accept your passport. They do accept a custard cream.', souls: 20, fits: ['napoleon', 'landlord', 'steward'] },
-        { tone: 'good', stamp: 'UNIFIED', text: 'With no border they argue about whose fault the border was. It takes them to teatime and ends in a handshake. The string becomes a very small hammock.', souls: 17, bond: 'a', a: { fuss: 15 }, b: { fuss: 15 } }
+        { tone: 'weird', stamp: 'ANNEXED', text: 'The border goes. Within the hour a wall of crackers stands where the string was, and customs has been set up at the bowl. They do not accept your passport. They do accept a bribe.', souls: 20, fits: ['napoleon', 'landlord', 'steward'] },
+        { tone: 'good', stamp: 'UNIFIED', text: 'With no border they argue about whose fault the border was. It takes them until dinner and ends in a handshake. The string becomes a very small hammock.', souls: 17, bond: 'a', a: { fuss: 15 }, b: { fuss: 15 } }
       ] }
     ] },
-  { id: 'pantomime-horse', title: '{a} and {b} have been a pantomime horse since Monday. Neither will say who is allowed to be the front.', pair: true, art: 'head',
+  { id: 'pantomime-horse', title: '{a} and {b} have been stuck in a two-person horse costume since Monday. Neither will say who is in front.', pair: true, art: 'head',
     choices: [
       { label: 'Cut the costume off', outcomes: [
         { tone: 'good', stamp: 'RELEASED', text: 'It comes off with a sigh like a large dog settling. They emerge blinking, two separate animals who have seen each other from behind and agree never to bring it up.', souls: 16, a: { clean: 20 }, b: { clean: 20 } },
-        { tone: 'bad', stamp: 'HOOVES', text: 'You cut it open. The front half has been wearing the back half’s wellies. This is announced, publicly. {b} is quiet about the hooves, and bitter.', souls: 13, grudge: 'b' }
+        { tone: 'bad', stamp: 'HOOVES', text: 'You cut it open. The front half has been wearing the back half’s rain boots. This is announced, publicly. {b} is quiet about the hooves, and bitter.', souls: 13, grudge: 'b' }
       ] },
       { label: 'Make them take turns in front', outcomes: [
-        { tone: 'weird', stamp: 'ROSETTE', text: 'They take third prize at the village show, Best Animal. The vet is called. After an hour he admits he has never seen a more nervous pair of legs.', souls: 21, curio: true },
+        { tone: 'weird', stamp: 'RIBBON', text: 'They take third prize at the county fair, Best Animal. The vet is called. After an hour he admits he has never seen a more nervous pair of legs.', souls: 21, curio: true },
         { tone: 'good', stamp: 'SWAPPED', text: 'They swap at noon on the dot. The back, they discover, is the better half: nobody can see you and you see everything. {b} will not now hear of going to the front.', souls: 17, bond: 'a' }
       ] }
     ] },
-  { id: 'dream-washing-up', title: '{a} and {b} have had the same dream. In it, you are washing up wrong.', pair: true, art: 'eye',
+  { id: 'dream-washing-up', title: '{a} and {b} have had the same dream. In it, you are doing the dishes wrong.', pair: true, art: 'eye',
     choices: [
       { label: 'Ask for the details', outcomes: [
         { tone: 'bad', stamp: 'THE LIST', text: '{b} hands you a list. It has twelve points. The fourth is that you hold a cup like someone expecting to be forgiven. They have discussed it at length and are united.', souls: 14 },
-        { tone: 'weird', stamp: 'NOT YOUR HANDS', text: 'In the dream you have no hands, they say. Someone else is washing up with yours, and doing it much better. Neither of them was brave enough to look at the face.', souls: 20 }
+        { tone: 'weird', stamp: 'NOT YOUR HANDS', text: 'In the dream you have no hands, they say. Someone else is doing the dishes with yours, and doing it much better. Neither of them was brave enough to look at the face.', souls: 20 }
       ] },
-      { label: 'Wash up their way', outcomes: [
+      { label: 'Do the dishes their way', outcomes: [
         { tone: 'good', stamp: 'CORRECTED', text: 'Soak, scrub, rinse, never looking at the clock. That night they have the dream again, and this time you are good at it. They hold their breath at the end, then applaud.', souls: 17, bond: 'a' },
-        { tone: 'weird', stamp: 'REPEAT', text: 'You wash up perfectly. That night they have the dream again and you are doing it wrong. At breakfast they are almost sympathetic. You are doing it wrong in your sleep, they say.', souls: 19 }
+        { tone: 'weird', stamp: 'REPEAT', text: 'You do the dishes perfectly. That night they have the dream again and you are doing it wrong. At breakfast they are almost sympathetic. You are doing it wrong in your sleep, they say.', souls: 19 }
       ] }
     ] },
-  { id: 'diary-newsreader', title: '{a} has found {b}’s diary and is reading it aloud in the voice of a newsreader.', pair: true, art: 'book',
+  { id: 'diary-newsreader', title: '{a} has found {b}’s diary and is reading it aloud in the voice of a news anchor.', pair: true, art: 'book',
     choices: [
       { label: 'Let it read', outcomes: [
         { tone: 'weird', stamp: 'BREAKING', text: '“Tuesday,” {a} reads, gravely. “Ate a thing. It was good. Told no one.” It looks into the camera that is not there. “More on this story at ten.” {b} is furious and secretly thrilled at the coverage.', souls: 21 },
@@ -515,7 +515,7 @@ export const EXTRA_EMERGENCIES = [
         { tone: 'weird', stamp: 'WRONG HAT', text: '“Wrong hat,” says a tiny voice. Inside is a second show, an older one, with {b} as assistant to a man in a cape. They are halfway through a trick. They wave.', souls: 21, curio: true }
       ] },
       { label: 'Applaud and hope', outcomes: [
-        { tone: 'weird', stamp: 'ENCORE', text: '{b} returns after twenty minutes, from the biscuit tin, clapping. “Great show,” it says. “Where did we go?” {a} bows to the empty room, and to a hundred people clapping from far away.', souls: 19 },
+        { tone: 'weird', stamp: 'ENCORE', text: '{b} returns after twenty minutes, from the cookie tin, clapping. “Great show,” it says. “Where did we go?” {a} bows to the empty room, and to a hundred people clapping from far away.', souls: 19 },
         { tone: 'bad', stamp: 'VANISHED', text: 'You applaud for a full minute. Nothing comes back. {a} takes a last bow, to the room and to the hat, and quietly eats {b}’s biscuit.', souls: 14, grudge: 'b' }
       ] }
     ] },
@@ -548,7 +548,7 @@ export const EXTRA_EMERGENCIES = [
         { tone: 'bad', stamp: 'RULE ONE', text: 'Rule one reads: “The player who finds these rules loses.” That is you. You lose, with dignity, on a square that says GO TO BED. {b} says it is only fair.', souls: 13 }
       ] },
       { label: 'Invent new rules', outcomes: [
-        { tone: 'weird', stamp: 'HOUSE RULES', text: 'The new game has forty-one rules, three dice and a hat. By teatime the hat is the judge. It is very strict. {a} and {b} are united in terror of the hat.', souls: 21, curio: true },
+        { tone: 'weird', stamp: 'HOUSE RULES', text: 'The new game has forty-one rules, three dice and a hat. By dinner the hat is the judge. It is very strict. {a} and {b} are united in terror of the hat.', souls: 21, curio: true },
         { tone: 'good', stamp: 'DECLARED', text: 'You declare {a} the winner on a technicality so long that {b} concedes just to make it stop. {a} accepts a trophy made of a bottle top and a small, secretive smile.', souls: 17, a: { fuss: 20 }, grudge: 'b' }
       ] }
     ] }

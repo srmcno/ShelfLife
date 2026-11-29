@@ -37,7 +37,7 @@ export const BIRTH_FEATURES = ['eyes', 'chin', 'ears', 'posture', 'laugh', 'way 
 export const BIRTH_INHERITANCES = ['grievances', 'debts', 'alibi', 'list of enemies', 'unpaid fines', 'opinion of Tuesdays', 'suspicion of soup',
   'filing system', 'way of holding a grudge', 'fear of hats', 'legal team', 'temper', 'unfinished business', 'dramatic exits', 'taste in funerals',
   'outstanding warrants', 'way of looking at the door', 'criminal record', 'unshakeable confidence', 'theories about the moon', 'opinions about the lamp',
-  'tendency to bite', 'objection to everything', 'feud with the skirting board'];
+  'tendency to bite', 'objection to everything', 'feud with the baseboard'];
 
 // How two residents came to know each other, for the screens.
 export const HISTORY_LABELS = {
@@ -71,7 +71,7 @@ export const OPENINGS = [
   { mood: 'any', text: 'It is Tuesday here, or it is not. Nobody wears a watch on this shelf except the skull, and he will not say.' },
   { mood: 'any', text: 'I was going to write sooner, but I was in a mood, and the mood was in me.' },
   { mood: 'any', text: 'I have kept your letters in a drawer with my other evidence.' },
-  { mood: 'any', text: 'First, the weather: a draught from the left, and opinions from the right.' },
+  { mood: 'any', text: 'First, the weather: a draft from the left, and opinions from the right.' },
   { mood: 'any', text: 'I am told letter writing is good for the soul. I am checking whether I have one.' },
   { mood: 'any', text: 'Please excuse the smudge. It is jam, mostly.' },
   { mood: 'any', text: 'Your name came up today. I let it.' },
@@ -239,7 +239,7 @@ export const SIGNOFFS = [
   'Yours as ever, which is to say about the same,', 'With my best, which is not much this week,', 'Kindly, for now,',
   'Yours, in the dark, with a candle,', 'Ever yours, give or take a plank,', 'Cordially, through gritted teeth,',
   'Love from the shelf, and from me, separately,', 'Faithfully, mostly,', 'Yours, as long as the glue holds,',
-  'With warm regards and a cold draught,', 'Yours, still here,', 'In friendship and minor litigation,', 'Yours, in no particular order,',
+  'With warm regards and a cold draft,', 'Yours, still here,', 'In friendship and minor litigation,', 'Yours, in no particular order,',
   'Signed, sealed and slightly licked,', 'With fondness and an itemised list,', 'Yours, before anyone notices,', 'With great restraint,',
   'As ever, and against advice,', 'Yours, and nobody else’s, legally,'
 ];
@@ -290,7 +290,7 @@ export const TRAIT_PS = {
   cursed: 'If anything goes wrong after reading this, that is a coincidence. Probably.',
   socialite: 'I am hosting something on Thursday. You are not invited, but you are mentioned.',
   minimalist: 'This letter was too long. I have already thrown out half of it, the good half.',
-  timeshare: 'Have you considered a fortnight on our shelf each year, for life? Do not answer now.',
+  timeshare: 'Have you considered two weeks on our shelf each year, for life? Do not answer now.',
   nihilist: 'None of this matters. Write back anyway.',
   method: 'I am preparing for a role as a letter. This is research.',
   undertaker: 'I have taken your measurements from memory. Purely professional.',
@@ -346,7 +346,7 @@ export const REPLIES = {
     'Your news cheered me up, which I resent, but I am grateful.',
     'I miss you the way you miss a tooth: constantly, with your tongue.',
     'Thank you. I will be thinking of you, at a respectful distance.',
-    'I have pinned your letter up where the draught can read it too.',
+    'I have pinned your letter up where the draft can read it too.',
     'It is good to hear from you. It is good to hear anything that is not the wall.',
     'I have started looking forward to Mondays, because of you. Please stop. It is unnatural.',
     'Your letter made me feel something. I have put it in a jar.',
@@ -401,7 +401,7 @@ export const REPLIES = {
 };
 export const TRAIT_REPLIES = {
   spiteful: 'I have read your letter and put you back on the list, near the top, where you belong.',
-  litigious: 'My solicitor has advised me not to reply. I am replying to annoy my solicitor, who is also me.',
+  litigious: 'My lawyer has advised me not to reply. I am replying to annoy my lawyer, who is also me.',
   complaints: 'Your letter has been received and a complaint about it has been opened. Reference number to follow.',
   theatrical: 'I read your letter by candlelight, then blew the candle out, for effect. Nobody saw. It still counted.',
   terminal: 'Thank you for writing. I may not live to reply properly, but I will try to linger.',
@@ -422,7 +422,7 @@ export const TRAIT_REPLIES = {
   clingy: 'Write back. Write back. Write back. That is my reply. It is a strong reply.',
   amnesiac: 'Thank you for your letter. Who are you? I liked it either way.',
   prophet: 'I knew you would write. I wrote this reply last week.',
-  sugar: 'Your letter did not come with sweets. I have read it anyway, as a favour.',
+  sugar: 'Your letter did not come with candy. I have read it anyway, as a favour.',
   heirloom: 'Thank you for your letter. I have had it valued. Do not ask.',
   haunted: 'My ghost read your letter first. It liked it. I liked it less, but I am alive.',
   ancient: 'In my youth, we replied by carving it in stone. Here is a reply. It is lighter.'

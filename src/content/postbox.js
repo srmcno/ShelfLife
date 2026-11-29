@@ -16,7 +16,7 @@ export const TREATS = [
   { id: 'candle-end', name: 'The End of a Candle', glyph: 'clock', line: 'It lit somebody’s last evening. It would like to light yours.' },
   { id: 'damp-biscuit', name: 'One Damp Biscuit', glyph: 'button', line: 'Dunked by a ghost in 1911. Still drying.' },
   { id: 'sympathy-card', name: 'A Sympathy Card, Unsigned', glyph: 'paper', line: 'For whatever happens next.' },
-  { id: 'eyeball-humbugs', name: 'Eyeball Humbugs', glyph: 'pea', line: 'Mint. They follow you round the room anyway.' },
+  { id: 'eyeball-humbugs', name: 'Eyeball Peppermints', glyph: 'pea', line: 'Mint. They follow you round the room anyway.' },
   { id: 'lint-bouquet', name: 'A Bouquet of Lint', glyph: 'scarf', line: 'Gathered from under the good sofa. The good sofa does not know.' },
   { id: 'cursed-raisin', name: 'A Cursed Raisin', glyph: 'raisin', line: 'Small. Patient. Previously a grape with prospects.' }
 ];
@@ -36,7 +36,7 @@ export const GUESTBOOK_LINES = [
   'Wiped my feet. Your doormat whispered my name. Rude.',
   'Lovely to see everyone still technically alive.',
   'The quiet one in the corner did not blink once. Tell them well done.',
-  'I left a small curse by the skirting board. A housewarming thing.',
+  'I left a small curse by the baseboard. A housewarming thing.',
   'Visited. Was not offered a chair. I will remember this at your funeral.',
   'Everything is exactly where I would not have put it. Bold.',
   'Your residents are very loud for things with no lungs.',
@@ -44,10 +44,10 @@ export const GUESTBOOK_LINES = [
   'Popped by. Something popped back.',
   'I have seen worse shelves. Not many. But some.',
   'The damp one sneezed on my coat. I have kept the coat as evidence.',
-  'Charming. Slightly cursed. Like a christening.',
+  'Charming. Slightly cursed. Like a baptism.',
   'I would like my umbrella back. I did not bring an umbrella. I would still like it back.',
   'Delightful. I will be telling everyone a slightly worse version of this visit.',
-  'Your shelf has a draught. I think it is a ghost. I think it likes you.',
+  'Your shelf has a draft. I think it is a ghost. I think it likes you.',
   'No notes. Several grudges. See you next week.'
 ];
 
@@ -103,13 +103,13 @@ export const GUEST_REACTIONS = {
     '{pet} eats half and wraps the other half to take home. It is not going home yet.'
   ],
   fuss: [
-    '{pet} tolerates the fuss with the face of a cat at a christening.',
+    '{pet} tolerates the fuss with the face of a cat at a baptism.',
     '{pet} leans in. Then remembers it is a guest and leans out again.',
     '{pet} says its own household never does this. It says it loudly, for the record.'
   ],
   clean: [
     '{pet} is washed. {pet} says the water at home is wetter.',
-    '{pet} submits to the flannel with enormous dignity and one small scream.',
+    '{pet} submits to the washcloth with enormous dignity and one small scream.',
     '{pet} comes out cleaner and noticeably more suspicious.'
   ]
 };
@@ -163,7 +163,7 @@ export const GUEST_CARE_COMPANY = {
     '{pet} holds your finger. {resident} holds the other end, just in case.'
   ],
   clean: [
-    '{pet} emerges from the flannel. {resident} checks that all the bits came back.',
+    '{pet} emerges from the washcloth. {resident} checks that all the bits came back.',
     '{resident} offers {pet} a dry corner of the plank. They both fit, just.',
     '{pet} is clean. {resident} has put a towel down for the journey back.'
   ]
@@ -179,7 +179,7 @@ export const GUEST_CARE_REPEAT = {
   ],
   clean: [
     '{pet} has been washed {count}. It has learned where the towel lives.',
-    '{pet} has met the flannel {count}. They have reached an understanding.'
+    '{pet} has met the washcloth {count}. They have reached an understanding.'
   ]
 };
 // A trait can answer instead. `need` is food, fuss, clean or any.
@@ -209,7 +209,7 @@ export const POSTCARD_COMPLAINTS = {
     '{pet} says the water was wet in a way it did not care for.',
     '{pet} has kept the soap. As a hostage.',
     '{pet} came home folded neatly inside the towel. The towel came too.',
-    '{pet} says the flannel was firm but fair. It has asked for its name.'
+    '{pet} says the washcloth was firm but fair. It has asked for its name.'
   ],
   food: [
     '{pet} says the portions were generous and the plates were judgemental.',
@@ -315,7 +315,7 @@ export const POSTBOX_TEXT = {
   care_full: 'The guest has had all of that it can stand for one visit.',
   expired: 'Too late. That has gone off.',
   not_open: 'That has already been dealt with.',
-  too_many_open: 'They already have a queue of visitors at the door. Try again later.',
+  too_many_open: 'They already have a line of visitors at the door. Try again later.',
   rate_limited: 'That is a lot for one day. Try again tomorrow.',
   not_found: 'That is not there any more.',
   refused: 'That did not go through. Nothing was changed.'

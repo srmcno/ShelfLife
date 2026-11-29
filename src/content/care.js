@@ -38,7 +38,7 @@ export const TRAIT_CARE = {
     ],
     "clean": [
       "Bit the cloth. Let go when you asked.",
-      "Released the flannel when you called it a good pet. The flannel was not as forgiving."
+      "Released the washcloth when you called it a good pet. The washcloth was not as forgiving."
     ]
   },
   "glitter": {
@@ -109,7 +109,7 @@ export const TRAIT_CARE = {
       "Allowed you to pat the emperor. The emperor went floppy."
     ],
     "clean": [
-      "Lost the battle of the flannel. Smells lovely."
+      "Lost the battle of the washcloth. Smells lovely."
     ]
   },
   "heirloom": {
