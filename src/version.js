@@ -14,11 +14,22 @@
 //            is one short title and one or two sentences in the game's voice.
 // No DOM and no imports: safe to load anywhere, including Node.
 
-export const VERSION = '1.2.1';
-export const BUILD = '2026-11-11';
+export const VERSION = '1.2.2';
+export const BUILD = '2026-11-29';
 export const COMMIT = '';
 
 export const CHANGES = [
+  {
+    version: '1.2.2',
+    date: '2026-11-29',
+    items: [
+      { title: 'How they would get on', text: 'Open a friend’s household to pair one of your residents with one of theirs. See whether they are a natural feud or thick as thieves, and serve papers or send a visitor from the match.' },
+      { title: 'Visiting a friend’s shelf', text: 'A friend’s household and friendship level now sit at the top of their card. Wave or poke any resident for a live reaction, or tap them on the miniature shelf to jump to their card.' },
+      { title: 'A tidier postbox', text: 'Filter incoming post by unread, court, visits and gifts, or games and mischief, with colour tags for every kind of letter and parcel.' },
+      { title: 'The Gazette, Parlour and Directory', text: 'The Neighbourhood Gazette has a proper broadsheet masthead and folds long editions neatly. Parlour answers now note whether two households were of two minds or divided.' },
+      { title: 'Arcade medals in backups', text: 'Reloading a modern household backup keeps the exact arcade medals earned under the current rules rather than awarding old score thresholds.' }
+    ]
+  },
   {
     version: '1.2.1',
     date: '2026-11-11',

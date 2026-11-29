@@ -1,7 +1,29 @@
-.di-entry,.di-privacy{padding:14px;border:1px solid var(--hair-lit);border-radius:12px;background:var(--glass)}
-.di-entry h3,.di-privacy h3{margin:0 0 7px}.di-entry p,.di-privacy p{margin:0 0 10px}
-.di-directory{display:grid;gap:16px;min-width:0}.di-directory p{margin:0}.di-privacy small{display:block;margin-top:9px;color:var(--ink-2);line-height:1.4}
-.di-directory form{display:grid;gap:6px}.di-search{display:flex;gap:8px;min-width:0}.di-search input{min-width:0;flex:1}.di-search button{flex:none}
-.di-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}.di-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--hair-lit);border-radius:10px}.di-list span{overflow-wrap:anywhere;min-width:0}.di-pages{display:flex;gap:8px}.di-error{color:var(--blood)}
-@media(max-width:360px){.di-search{flex-direction:column}.di-search button{width:100%}}
-.di-modes{display:flex;flex-wrap:wrap;gap:8px}.di-list span small{display:block;color:var(--ink-2);margin-top:3px}.di-directory [aria-pressed="true"]{border-color:var(--accent, currentColor)}
+/* Player directory: opt-in discovery in the Friends sheet. */
+.di-entry,.di-privacy{padding:14px 16px;border:1px solid var(--hair-lit);border-radius:var(--r-lg);background:var(--glass)}
+.di-entry h3,.di-privacy h3{margin:0 0 6px;font:700 16px/1.3 var(--body)}
+.di-entry p,.di-privacy p{margin:0 0 12px;color:var(--ink-2);line-height:1.5}
+.di-entry .btn,.di-privacy .btn{min-height:44px}
+.di-directory{display:grid;gap:14px;min-width:0}
+.di-directory>p{margin:0;color:var(--ink-2);line-height:1.5}
+.di-privacy small{display:block;margin-top:9px;color:var(--ink-3);font-size:12.5px;line-height:1.45}
+.di-directory form{display:grid;gap:6px}
+.di-directory label{font-weight:700;font-size:14px}
+.di-search{display:flex;gap:8px;min-width:0}
+.di-search input{min-width:0;flex:1}
+.di-search button{flex:none;min-height:46px}
+.di-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.di-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--hair);border-radius:var(--r);background:var(--glass)}
+.di-list span{overflow-wrap:anywhere;min-width:0;font-weight:700}
+.di-list span small{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:var(--radius-pill);background:var(--glass-2);border:1px solid var(--hair);color:var(--ink-2);font-size:11.5px;font-weight:600;vertical-align:1px}
+.di-list .btn{flex:none;min-height:44px}
+.di-pages{display:flex;flex-wrap:wrap;gap:8px}
+.di-pages .btn{min-height:44px}
+.di-error{color:var(--danger)}
+.di-modes{display:flex;flex-wrap:wrap;gap:8px}
+.di-modes .btn{min-height:44px;border-radius:var(--radius-pill);padding-inline:14px}
+.di-directory [aria-pressed="true"]{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 12%,var(--glass));color:var(--ink)}
+@media (max-width:360px){
+  .di-search{flex-direction:column}
+  .di-search button{width:100%}
+  .di-list span small{display:block;margin:4px 0 0;width:fit-content}
+}

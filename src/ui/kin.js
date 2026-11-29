@@ -673,13 +673,13 @@ registerPostboxSource({
   render(item, ctx) {
     const b = item.basket;
     if (b.direction === 'in') {
-      return '<div class="kin-row" data-kin-basket="' + esc(b.id) + '"><span class="kin-row-art">' + portraitHTML(b.fromParent.art) + '</span><div class="kin-row-text"><b>' + esc(item.title) + '.</b><p>' +
+      return '<div class="kin-row" data-kin-basket="' + esc(b.id) + '"><span class="kin-row-art">' + portraitHTML(b.fromParent.art) + '</span><div class="kin-row-text"><p class="pb-title"><span class="pb-kind pb-kind-kin">Basket</span><b>' + esc(item.title) + '.</b></p><p>' +
         esc(b.fromParent.name + ', of ' + shelfLabel(ctx.friend?.(b.fromUser)?.name || b.fromName) + ', and your ' + b.toParentName + '. ' + timeLeft(b.expiresAt)) + '</p></div>' +
         '<div class="kin-row-actions">' + button('open', 'Look inside', { id: b.id, cls: 'btn-sm btn-primary' }) + button('decline', 'Leave it', { id: b.id, cls: 'btn-sm' }) +
         button('block', 'Block', { id: b.id, cls: 'btn-sm btn-ghost fr-warn' }) + button('report', 'Report', { id: b.id, cls: 'btn-sm btn-ghost fr-warn' }) + '</div></div>';
     }
     const waiting = b.status === 'offered';
-    return '<div class="kin-row kin-row-quiet" data-kin-basket="' + esc(b.id) + '"><div class="kin-row-text"><b>' + esc(waiting ? 'Your basket is on ' + shelfLabel(b.toName).replace(' shelf', ' step') + '.' : 'Your basket was brought back in.') + '</b><p>' +
+    return '<div class="kin-row kin-row-quiet" data-kin-basket="' + esc(b.id) + '"><div class="kin-row-text"><p class="pb-title"><span class="pb-kind pb-kind-kin">Basket</span><b>' + esc(waiting ? 'Your basket is on ' + shelfLabel(b.toName).replace(' shelf', ' step') + '.' : 'Your basket was brought back in.') + '</b></p><p>' +
       esc(waiting ? b.fromParent.name + ' and ' + b.toParentName + '. ' + timeLeft(b.expiresAt) : 'Nobody has said anything. Nobody ever does.') + '</p></div>' +
       (waiting ? '<div class="kin-row-actions">' + button('withdraw', 'Take it back', { id: b.id, cls: 'btn-sm' }) + '</div>' : '') + '</div>';
   },
@@ -725,12 +725,12 @@ registerPostboxSource({
     }
     if (item.step) {
       const room = hasRoom(ctx.state);
-      return '<div class="kin-row" data-kin-step="' + esc(item.id) + '"><span class="kin-row-art">' + portraitHTML(item.step.pet.art) + '</span><div class="kin-row-text"><b>' + esc(item.step.pet.name + ' is waiting on the step.') + '</b><p>' +
+      return '<div class="kin-row" data-kin-step="' + esc(item.id) + '"><span class="kin-row-art">' + portraitHTML(item.step.pet.art) + '</span><div class="kin-row-text"><p class="pb-title"><span class="pb-kind pb-kind-kin">Foundling</span><b>' + esc(item.step.pet.name + ' is waiting on the step.') + '</b></p><p>' +
         esc(room ? 'There is room on the shelf now.' : 'There is no room on the shelf. It will wait, wrapped in a tea towel, for as long as it takes.') + '</p></div>' +
         '<div class="kin-row-actions">' + button('take', 'Take it in', { id: item.id, cls: 'btn-sm btn-primary', disabled: !room }) + '</div></div>';
     }
     const pet = ctx.state.pets.find(p => p.id === item.notice.pet);
-    return '<div class="kin-row" data-kin-notice="' + esc(item.id) + '"><span class="kin-row-art">' + portraitHTML(pet?.art || null) + '</span><div class="kin-row-text"><b>' + esc((pet?.name || 'A foundling') + ' was found on the step.') + '</b><p>' +
+    return '<div class="kin-row" data-kin-notice="' + esc(item.id) + '"><span class="kin-row-art">' + portraitHTML(pet?.art || null) + '</span><div class="kin-row-text"><p class="pb-title"><span class="pb-kind pb-kind-kin">Foundling</span><b>' + esc((pet?.name || 'A foundling') + ' was found on the step.') + '</b></p><p>' +
       esc(item.line) + '</p></div><div class="kin-row-actions">' + (pet ? button('meet', 'Meet ' + esc(pet.name), { id: item.id, cls: 'btn-sm btn-primary' }) : '') + button('dismiss', 'Dismiss', { id: item.id, cls: 'btn-sm' }) + '</div></div>';
   },
   onClick(action, id, ctx) {
@@ -758,7 +758,7 @@ registerPostboxSource({
   render(item, ctx) {
     const l = item.letter, mine = ctx.state.pets.find(p => p.id === l.mine);
     return '<div class="kin-row kin-row-letter" data-kin-letter-row="' + esc(l.id) + '"><span class="kin-row-art kin-row-envelope">' + envelopeSVG({ seed: l.cards?.seed || 0, traits: l.cards?.writer.traits || [] }) + '</span>' +
-      '<div class="kin-row-text"><b>' + esc((l.kind === 'reply' ? 'A reply for ' : 'A letter for ') + (mine?.name || 'one of yours') + '.') + '</b><p>' + esc('From ' + l.theirs + ', of ' + shelfLabel(ctx.friend?.(l.friend)?.name || l.shelf) + '.') + '</p></div>' +
+      '<div class="kin-row-text"><p class="pb-title"><span class="pb-kind pb-kind-kin">Letter</span><b>' + esc((l.kind === 'reply' ? 'A reply for ' : 'A letter for ') + (mine?.name || 'one of yours') + '.') + '</b></p><p>' + esc('From ' + l.theirs + ', of ' + shelfLabel(ctx.friend?.(l.friend)?.name || l.shelf) + '.') + '</p></div>' +
       '<div class="kin-row-actions">' + button('open', 'Open', { id: l.id, cls: 'btn-sm btn-primary' }) + '</div></div>';
   },
   onClick(action, id, ctx) { if (action === 'open') openLetter(id, ctx); }

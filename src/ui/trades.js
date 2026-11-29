@@ -574,14 +574,14 @@ registerPostboxSource({
   render(item) {
     const cls = 'tr-mail tr-mail-' + item.kind;
     if (item.kind === 'notice') {
-      return '<div class="' + cls + '"><p><b>' + esc(item.title) + '</b> ' + esc(item.line) + '</p>' + (item.notice.last ? '<p class="tr-mail-quote">' + esc(item.notice.last) + '</p>' : '') +
+      return '<div class="' + cls + '"><p class="pb-title"><span class="pb-kind pb-kind-trade">Trade</span><b>' + esc(item.title) + '</b></p><p>' + esc(item.line) + '</p>' + (item.notice.last ? '<p class="tr-mail-quote">' + esc(item.notice.last) + '</p>' : '') +
         (item.notice.first ? '<p class="tr-mail-quote">' + esc(item.notice.first) + '</p>' : '') +
         '<div class="tr-actions">' + (item.notice.kind === 'sealed' ? '<button class="btn btn-sm" type="button" data-sx="tr-read-sealed" data-sx-id="' + esc(item.notice.id) + '">Read the bill</button>' : '') +
         (item.notice.kind === 'arrived-waiting' && tradesState(state()).waiting.some(w => w.trade === item.notice.id) ? '<button class="btn btn-sm btn-primary" type="button" data-sx="tr-let-in" data-sx-id="' + esc(item.notice.id) + '"' +
           (freeSlot(state()) >= 0 ? '' : ' disabled title="The shelf is full"') + '>Let them in</button>' : '') +
         '<button class="btn btn-sm btn-ghost" type="button" data-sx="tr-dismiss" data-sx-id="' + esc(item.notice.id) + '">Noted</button></div></div>';
     }
-    return '<div class="' + cls + '"><p><b>' + esc(item.title) + '</b> ' + esc(item.line) + '</p><div class="tr-actions">' +
+    return '<div class="' + cls + '"><p class="pb-title"><span class="pb-kind pb-kind-trade">Trade</span><b>' + esc(item.title) + '</b></p><p>' + esc(item.line) + '</p><div class="tr-actions">' +
       '<button class="btn btn-sm' + (item.kind === 'incoming' ? ' btn-primary' : '') + '" type="button" data-sx="tr-open" data-sx-id="' + esc(item.id) + '">Read the bill of sale</button>' +
       (item.kind === 'outgoing' ? '<button class="btn btn-sm btn-ghost" type="button" data-sx="tr-withdraw" data-sx-id="' + esc(item.id) + '">Withdraw</button>' : '') + '</div></div>';
   },

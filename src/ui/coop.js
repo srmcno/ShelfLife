@@ -484,7 +484,7 @@ registerPostboxSource({
         '<button class="btn btn-sm btn-ghost" type="button" data-sx="open" data-sx-id="' + id + '">Details</button>'
       : item.turn === 'claim' ? '<button class="btn btn-sm btn-primary" type="button" data-sx="claim" data-sx-id="' + id + '">' + (item.payout ? 'Collect ' + item.payout + ' souls' : 'Dismiss') + '</button>'
       : '<button class="btn btn-sm btn-primary" type="button" data-sx="open" data-sx-id="' + id + '">See the result</button>';
-    return '<div class="co-mail" data-co-mail="' + esc(item.id) + '"><b>' + esc(item.title) + '</b><p>' + esc(item.line) + '</p><div class="fr-actions">' + buttons + '</div>' +
+    return '<div class="co-mail" data-co-mail="' + esc(item.id) + '"><p class="pb-title"><span class="pb-kind pb-kind-coop">Duel</span><b>' + esc(item.title) + '</b></p><p>' + esc(item.line) + '</p><div class="fr-actions">' + buttons + '</div>' +
       moreBox(whoFor('duel:' + item.duelId)?.userId, item.other, 'duel:' + item.duelId) + '</div>';
   },
   onClick: (action, itemId, ctx) => duelAction(action, String(itemId), ctx)
@@ -499,7 +499,7 @@ registerPostboxSource({
       line: fieldReport(r).split('. ')[0] + '.', hireId: r.id, wages: r.wages }));
   },
   render(item) {
-    return '<div class="co-mail" data-co-mail="' + esc(item.id) + '"><b>' + esc(item.title) + '</b><p>' + esc(item.line) + '</p><div class="fr-actions">' +
+    return '<div class="co-mail" data-co-mail="' + esc(item.id) + '"><p class="pb-title"><span class="pb-kind pb-kind-coop">Field report</span><b>' + esc(item.title) + '</b></p><p>' + esc(item.line) + '</p><div class="fr-actions">' +
       '<button class="btn btn-sm btn-primary" type="button" data-sx="read" data-sx-id="' + esc(item.hireId) + '">' + (item.wages ? 'Read it · collect ' + item.wages + ' souls' : 'Read the report') + '</button></div>' +
       moreBox(whoFor('hire:' + item.hireId)?.userId, whoFor('hire:' + item.hireId)?.name, 'hire:' + item.hireId) + '</div>';
   },

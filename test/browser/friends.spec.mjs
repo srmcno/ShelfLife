@@ -181,6 +181,11 @@ test('add a friend by code, accept one, visit a shelf and serve papers', async (
   const beaRow = page.locator('#friendsSheet .fr-friend').filter({ hasText: 'Bea' });
   await beaRow.locator('[data-fr="profile"]').click();
   await expect(page.locator('#friendsSheet .fr-portrait')).toHaveCount(2);
+  await expect(page.locator('#friendsSheet [data-fr-match] .sprite')).toHaveCount(2);
+  const firstMatch = await page.locator('#friendsSheet .fr-match-line').textContent();
+  await page.locator('#friendsSheet [data-fr="match-next"]').click();
+  await expect(page.locator('#friendsSheet .fr-match-line')).not.toHaveText(firstMatch);
+  await fits(page);
   await page.locator('#friendsSheet [data-fr-action="visit-shelf"]').click();
   await expect(page.locator('#friendsVeil h2')).toHaveText('Bea’s shelf');
   await expect(page.locator('#friendsSheet .fr-res h4')).toHaveText(['Gladys', 'Snag']);

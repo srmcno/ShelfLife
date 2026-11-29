@@ -48,8 +48,11 @@ function buttons(n, selected, action) {
   return '<div class="pr-options">' + card(n).choices.map((text, i) => '<button type="button" class="btn" data-sx="' + action + '" data-choice="' + i + '" aria-pressed="' + (selected === i) + '">' + esc(text) + '</button>').join('') + '</div>';
 }
 function resultHTML(n, first, second, firstName, secondName) {
-  const c = card(n);
-  return '<div class="pr-game"><h3>' + esc(c.question) + '</h3><div class="pr-result"><p><b>' + esc(firstName) + ':</b> ' + esc(c.choices[first]) + '</p><p><b>' + esc(secondName) + ':</b> ' + esc(c.choices[second]) + '</p><p>' + esc(first === second ? c.same : c.different) + '</p></div></div>';
+  const c = card(n), matched = first === second;
+  return '<div class="pr-game"><h3>' + esc(c.question) + '</h3>' +
+    '<p class="pr-verdict ' + (matched ? 'is-match' : 'is-split') + '">' + (matched ? 'Two minds' : 'Divided') + '</p>' +
+    '<div class="pr-result"><div class="pr-answers"><p><b>' + esc(firstName) + ':</b> ' + esc(c.choices[first]) + '</p><p><b>' + esc(secondName) + ':</b> ' + esc(c.choices[second]) + '</p></div>' +
+    '<p class="pr-outcome">' + esc(matched ? c.same : c.different) + '</p></div></div>';
 }
 function sendView(ctx, friend, data) {
   const c = card(data.prompt);
@@ -133,7 +136,7 @@ registerPostboxSource({
   render(item) {
     const body=item.incoming ? '<p>' + esc(item.line) + '</p><div class="fr-actions"><button class="btn btn-sm btn-primary" type="button" data-sx="parlour-answer" data-sx-id="' + esc(item.id) + '">Choose your answer</button><button class="btn btn-sm" type="button" data-sx="parlour-decline" data-sx-id="' + esc(item.id) + '">Decline</button></div>' :
       (item.declined ? '<p>' + esc((item.name || 'Your friend') + ' declined this question.') + '</p>' : resultHTML(item.prompt,item.first,item.second,item.sender?'You':item.name || 'Your friend',item.sender?item.name || 'Your friend':'You')) + '<button class="btn btn-sm" type="button" data-sx="parlour-seen" data-sx-id="' + esc(item.id) + '">Done</button>';
-    return '<p class="pb-title"><span class="pb-kind">Parlour</span><b>' + esc(item.title) + '</b></p>' + body;
+    return '<p class="pb-title"><span class="pb-kind pb-kind-parlour">Parlour</span><b>' + esc(item.title) + '</b></p>' + body;
   },
   async onClick(action,id,ctx) {
     const item=lookup(ctx,id); if (!item) return;

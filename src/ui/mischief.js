@@ -132,7 +132,8 @@ export function rowHTML(item) {
   }[item.kind] || [];
   // The Postbox owns the surrounding list item. A nested <li> would make the
   // browser move our buttons outside that item and lose the delegated route.
-  return '<div class="mx-row mx-row-' + esc(item.kind) + '" data-mx-item="' + id + '"><p><b>' + esc(item.title) + '</b> ' + esc(item.line) + '</p>' +
+  const kindLabel = { hex: 'Hex', haunt: 'Haunting', result: 'Hex news', rebound: 'Rebound', help: 'Neighbour', knock: 'Doorstep' }[item.kind] || 'Mischief';
+  return '<div class="mx-row mx-row-' + esc(item.kind) + '" data-mx-item="' + id + '"><p class="pb-title"><span class="pb-kind pb-kind-mischief">' + kindLabel + '</span><b>' + esc(item.title) + '</b></p><p class="pb-line">' + esc(item.line) + '</p>' +
     (buttons.length ? '<div class="fr-menu">' + buttons.join('') + '</div>' : '') + '</div>';
 }
 

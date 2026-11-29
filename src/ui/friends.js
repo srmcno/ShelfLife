@@ -20,6 +20,7 @@ import { emptyState, loadingState } from './fx.js';
 import { PLAY_URL } from '../backup.js';
 import { isNative, shareText } from '../native.js';
 import { TRAIT_BY_ID } from '../content/traits.js';
+import { FEUDS, FEUD_LINES, TRUCE_LINES } from '../content/feuds.js';
 import { RANKS } from '../content/mayhem.js';
 import { COURT_CASES } from '../content/court.js';
 import { COURT_BY_ID, docketToday, summonsReward } from '../engine/court.js';
@@ -62,6 +63,64 @@ function actionIcon(action) {
   const name = Object.hasOwn(ACTION_ICONS, action.icon) ? action.icon : ACTION_ICON_BY_ID[action.id];
   const icon = Object.hasOwn(ACTION_ICONS, name) ? ACTION_ICONS[name] : '';
   return icon ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg>' : '';
+}
+const ACTION_GROUPS = [
+  { id: 'visit', label: 'Visit & play', ids: ['visit-shelf', 'coop-duel', 'parlour'] },
+  { id: 'court', label: 'Shelf Court', ids: ['serve-sealed', 'hear-together', 'serve'] },
+  { id: 'gifts', label: 'Visits, gifts & trades', ids: ['treat', 'invite', 'trade', 'sign', 'mischief-help', 'kin-basket'] },
+  { id: 'mischief', label: 'Mischief & coven', ids: ['mischief-hex', 'mischief-knock', 'coven-invite'] }
+];
+const MAIL_FILTERS = [
+  { id: 'all', label: 'All', match: () => true },
+  { id: 'unread', label: 'Unread', match: x => !!x.item.unread },
+  { id: 'court', label: 'Court', match: x => ['summons', 'verdicts', 'joint-bench'].includes(x.source.id) },
+  { id: 'gifts', label: 'Visits & gifts', match: x => ['visits', 'gifts', 'signatures', 'waves', 'trades'].includes(x.source.id) || x.source.id.startsWith('kin') },
+  { id: 'play', label: 'Games & mischief', match: x => x.source.id === 'parlour' || x.source.id.startsWith('coop') || x.source.id.startsWith('mischief') || x.source.id.startsWith('coven') }
+];
+const WATCH_LINES = [
+  '{a} and {b} would sit on opposite ends of the plank and pretend the middle was lava.',
+  '{a} has already drafted a polite note about {b}’s posture. {b} would frame it.',
+  '{a} would offer {b} half a biscuit, then measure both halves with a ruler.',
+  '{b} would watch {a} from behind the lamp until somebody blinked first.',
+  '{a} and {b} would form a committee of two and immediately deadlock.'
+];
+const curly = s => String(s ?? '').replace(/'/g, '’').replace(/"([^"]*)"/g, '“$1”');
+const hashSeed = s => [...String(s)].reduce((h, c) => ((h << 5) - h + c.charCodeAt(0)) | 0, 0);
+export function pairChemistry(mine, theirs) {
+  const myTraits = mine?.traits || [], theirTraits = theirs?.traits || [];
+  const seed = Math.abs(hashSeed((mine?.id || mine?.name || 'a') + ':' + (theirs?.id || theirs?.name || 'b')));
+  const fillPair = line => curly(line).replaceAll('{a}', mine?.name || 'Yours').replaceAll('{b}', theirs?.name || 'Theirs');
+  for (const t1 of myTraits) for (const t2 of theirTraits) {
+    if (FEUDS.some(([x, y]) => (x === t1 && y === t2) || (x === t2 && y === t1))) {
+      const n1 = TRAIT_BY_ID[t1]?.name || t1, n2 = TRAIT_BY_ID[t2]?.name || t2;
+      return { kind: 'feud', rank: 0, badge: 'Natural feud', detail: n1 + ' vs ' + n2, line: fillPair(FEUD_LINES[seed % FEUD_LINES.length]) };
+    }
+  }
+  const shared = myTraits.find(t => theirTraits.includes(t));
+  if (shared) {
+    return { kind: 'kin', rank: 1, badge: 'Thick as thieves', detail: 'Both ' + (TRAIT_BY_ID[shared]?.name || shared), line: fillPair(TRUCE_LINES[seed % TRUCE_LINES.length]) };
+  }
+  const detail = [TRAIT_BY_ID[myTraits[0]]?.name, TRAIT_BY_ID[theirTraits[0]]?.name].filter(Boolean).join(' meets ') || 'Quietly sizing each other up';
+  return { kind: 'watch', rank: 2, badge: 'Watching each other', detail, line: fillPair(WATCH_LINES[seed % WATCH_LINES.length]) };
+}
+const WAVE_REACTIONS = {
+  wave: {
+    content: ['Blinked once. That counts as warmth.', 'Offered a small, dignified nod.', 'Pretended not to notice, then waved back.'],
+    fine: ['Acknowledged you from the plank.', 'Tilted its head and took notes.', 'Gave a polite, suspicious wave.'],
+    annoyed: ['Narrowed its eyes and stayed put.', 'Waved back with visible reluctance.', 'Filed your greeting under “unsolicited”.'],
+    furious: ['Hissed softly at the ceiling.', 'Refused to look, which took effort.', 'Noted your name on a small list.']
+  },
+  poke: {
+    content: ['Jumped slightly, then acted like it meant to.', 'Wobbled, then straightened its posture.', 'Gave an indignant little squeak.'],
+    fine: ['Shifted half an inch away.', 'Stared at the poking finger in silence.', 'Muttered something about boundaries.'],
+    annoyed: ['Bristled and turned sideways.', 'Looked ready to call the bailiff.', 'Took that personally.'],
+    furious: ['Rattled the plank in protest.', 'Swore a tiny, unprintable oath.', 'Will remember this in Shelf Court.']
+  }
+};
+function reactionFor(resident, kind) {
+  const bank = WAVE_REACTIONS[kind] || WAVE_REACTIONS.wave;
+  const lines = bank[resident?.mood] || bank.fine;
+  return lines[Math.floor(Math.random() * lines.length)];
 }
 const MISSING_ART = '<svg class="fr-missing" viewBox="0 0 60 60" aria-hidden="true"><path d="M14 52V27a16 16 0 0 1 32 0v25l-5-4-5 4-5-4-5 4-5-4z" fill="currentColor" opacity=".3"/><circle cx="24" cy="27" r="3" fill="currentColor" opacity=".7"/><circle cx="36" cy="27" r="3" fill="currentColor" opacity=".7"/></svg>';
 export const HOME_FRIENDS = 12, MAIL_PAGE = 20;
@@ -107,9 +166,10 @@ export function friendRow(f, { confirm = '', level = null, count = 0, mail = fal
   const who = esc(friendName(f)), id = esc(f.userId);
   const when = f.shelfAt ? 'Shelf updated ' + timeAgo(f.shelfAt) : 'No shelf on show yet';
   const sub = [level?.name, count ? count + (count === 1 ? ' resident' : ' residents') : '', when].filter(Boolean).join(' · ');
-  return '<li class="fr-friend" data-user="' + id + '"><button class="fr-row-open" type="button" data-fr="profile" data-user="' + id + '">' +
+  return '<li class="fr-friend' + (mail ? ' fr-friend-mail' : '') + '" data-user="' + id + '"><button class="fr-row-open" type="button" data-fr="profile" data-user="' + id + '">' +
     '<span class="fr-who"><b>' + who + (mail ? '<i class="fr-dot" title="Mail from ' + who + '"></i>' : '') + '</b>' + (mail ? '<span class="sr-only">Has sent you something.</span>' : '') +
-    '<small>' + esc(sub) + '</small></span><span class="fr-strip" data-fr-strip="' + id + '" aria-hidden="true">' + strip + '</span></button>' +
+    '<small>' + esc(sub) + '</small></span><span class="fr-strip" data-fr-strip="' + id + '" aria-hidden="true">' + strip + '</span>' +
+    '<span class="fr-chevron" aria-hidden="true">›</span></button>' +
     (confirm ? confirmBox(confirm, f) : '') + '</li>';
 }
 export function requestRow(f, { confirm = '' } = {}) {
@@ -133,10 +193,14 @@ export function confirmBox(kind, f) {
     '<label class="fr-label" for="frReportMore">Anything to add (optional)</label><input class="fr-input" id="frReportMore" maxlength="150" autocomplete="off">' + yes('report-yes', 'Send report') + '</div>';
 }
 // A resident on a friend's shelf you are visiting: wave, poke or serve papers.
-export function residentCard(r, { waves = true } = {}) {
-  const name = esc(r.name);
-  return '<article class="fr-res" data-res="' + esc(r.id) + '"><span class="fr-res-art" data-res-art="' + esc(r.id) + '"></span><h4>' + name + '</h4>' +
-    '<p class="fr-mood">' + esc(MOOD_LINES[r.mood] || MOOD_LINES.fine) + '</p>' + (r.traits.length ? '<p class="fr-traits">' + esc(traitNames(r.traits)) + '</p>' : '') +
+export function residentCard(r, { waves = true, reaction = null } = {}) {
+  const name = esc(r.name), mood = MOOD_LINES[r.mood] ? r.mood : 'fine';
+  const reacting = reaction && reaction.resId === r.id;
+  return '<article class="fr-res' + (reacting ? ' is-reacting' : '') + '" data-res="' + esc(r.id) + '">' +
+    '<span class="fr-res-art' + (reacting ? ' fr-react-pop' : '') + '" data-res-art="' + esc(r.id) + '"></span><h4>' + name + '</h4>' +
+    '<p class="fr-mood"><i class="fr-mood-dot" data-mood="' + esc(mood) + '" aria-hidden="true"></i>' + esc(MOOD_LINES[mood]) + '</p>' +
+    (r.traits.length ? '<p class="fr-traits">' + esc(traitNames(r.traits)) + '</p>' : '') +
+    (reacting ? '<p class="fr-reaction" role="status">' + esc(reaction.line) + '</p>' : '') +
     (waves ? '<div class="fr-res-acts"><button class="btn btn-sm" type="button" data-fr="wave" data-res="' + esc(r.id) + '">Wave<span class="sr-only"> at ' + name + '</span></button>' +
       '<button class="btn btn-sm" type="button" data-fr="poke" data-res="' + esc(r.id) + '">Poke<span class="sr-only"> ' + name + '</span></button></div>' : '') +
     '<button class="btn btn-sm" type="button" data-fr="papers" data-res="' + esc(r.id) + '">Serve papers<span class="sr-only"> on ' + name + '</span></button></article>';
@@ -178,9 +242,10 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   }
 
   let view = 'main', message = '', busy = false, confirm = null, gazetteUnread = 0;
-  let me = { code: '', name: '' }, friends = [], loaded = false, showAll = false;
+  let me = { code: '', name: '' }, friends = [], loaded = false, showAll = false, friendFilter = '';
   let visiting = null, serving = null, profile = null, custom = null, title = ['Friends', ''], drafts = {};
-  let mail = new Map(), mailLoading = false, mailLoaded = false, mailShown = MAIL_PAGE, mailSafety = '', strips = new Map(), shelves = new Map();
+  let mail = new Map(), mailLoading = false, mailLoaded = false, mailShown = MAIL_PAGE, mailSafety = '', mailFilter = 'all', strips = new Map(), shelves = new Map();
+  let lastReaction = null;
   let sent = [], sentNext = null, sentLoaded = false, sentLoading = false, sentError = '', sentRetryOlder = false, sentUser = cloud.userId(), sentToken = 0, accountEpoch = 0, justServed = false;
   const sprites = new Map(), buttonStates = new WeakMap();
   let renderedCustom = null, customFocus = null;
@@ -316,7 +381,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     sentUser = user; sentToken++; sent = []; sentNext = null; sentLoaded = sentLoading = false; sentError = ''; justServed = false;
     accountEpoch++; busy = false;
     ctx = epochCtx(); setSocialContext(ctx);
-    friends = []; loaded = false; me = { code: '', name: '' }; drafts = {}; message = '';
+    friends = []; loaded = false; me = { code: '', name: '' }; drafts = {}; message = ''; friendFilter = ''; mailFilter = 'all'; lastReaction = null;
     mail = new Map(); mailLoaded = false; mailLoading = false; strips = new Map(); shelves = new Map(); sprites.clear(); profile = custom = null; mailErrors = new Map();
     return true;
   }
@@ -362,13 +427,27 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   function actionsMarkup(friend) {
     const list = friendActions(friend, ctx);
     if (!list.length) return '';
-    return '<div class="fr-big-actions" role="group" aria-label="Things to do with ' + esc(friendName(friend)) + '">' + list.map(a => {
+    const renderAction = a => {
       const why = !online() ? 'Go online to use this Friends action.' : typeof a.state === 'string' ? a.state : '';
       const reason = why ? ' aria-describedby="frWhy-' + esc(a.id) + '"' : '';
-      return '<div class="fr-big"><button class="btn' + (a.primary ? ' btn-primary' : '') + '" type="button" data-fr-action="' + esc(a.id) + '" data-user="' + esc(friend.userId) + '"' + (why ? ' disabled' : '') + reason + '>' +
+      const cls = a.id === 'visit-shelf' ? ' btn-primary' : a.id === 'serve-sealed' ? ' fr-btn-court' : a.primary ? ' btn-primary' : '';
+      return '<div class="fr-big' + (why ? ' fr-big-muted' : '') + '"><button class="btn' + cls + '" type="button" data-fr-action="' + esc(a.id) + '" data-user="' + esc(friend.userId) + '"' + (why ? ' disabled' : '') + reason + '>' +
         (actionIcon(a) ? '<span class="fr-big-icon" aria-hidden="true">' + actionIcon(a) + '</span>' : '') + '<span>' + esc(a.label) + '</span></button>' +
         (why ? '<small id="frWhy-' + esc(a.id) + '">' + esc(why) + '</small>' : '') + '</div>';
-    }).join('') + '</div>';
+    };
+    const placed = new Set();
+    const groups = ACTION_GROUPS.map(g => {
+      const items = g.ids.map(id => list.find(a => a.id === id)).filter(Boolean);
+      items.forEach(a => placed.add(a.id));
+      return { id: g.id, label: g.label, items };
+    }).filter(g => g.items.length);
+    const extras = list.filter(a => !placed.has(a.id));
+    if (extras.length) groups.push({ id: 'other', label: groups.length ? 'More' : '', items: extras });
+    const useHeaders = groups.length > 1;
+    return '<div class="fr-big-actions" role="group" aria-label="Things to do with ' + esc(friendName(friend)) + '">' +
+      groups.map(g => '<div class="fr-action-group" data-fr-group="' + esc(g.id) + '">' +
+        (useHeaders && g.label ? '<p class="fr-group-label">' + esc(g.label) + '</p>' : '') +
+        '<div class="fr-group-grid">' + g.items.map(renderAction).join('') + '</div></div>').join('') + '</div>';
   }
 
   /* ---- home ---- */
@@ -387,25 +466,39 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     const list = accepted();
     const share = isNative() || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
     const count = postboxCount(ctx), dots = mailFrom(), dnd = !!postbox?.state().dnd;
-    const shown = showAll ? list : list.slice(0, HOME_FRIENDS);
+    const query = friendFilter.trim().toLowerCase();
+    const filtered = query ? list.filter(f => friendName(f).toLowerCase().includes(query)) : list;
+    const shown = query || showAll ? filtered : filtered.slice(0, HOME_FRIENDS);
     title = ['Friends', 'Your shelf is for friends.'];
     const arrival = cloud.meta().inviteArrival;
     const invite = arrival?.needsConsent && arrival.owner === cloud.userId() ?
       '<section class="fr-confirm" aria-labelledby="frInviteTitle"><h3 id="frInviteTitle">A friend invited you</h3><p>Code ' + esc(formatCode(arrival.code)) + '. Accepting sends a friend request, or accepts their existing request.</p><div class="fr-actions"><button class="btn btn-primary" type="button" data-fr="invite-accept">Accept invitation</button><button class="btn" type="button" data-fr="invite-dismiss">Decline</button></div></section>' : '';
-    return invite + '<button class="fr-postbox-entry" type="button" data-fr="postbox"><span class="fr-pb-icon" aria-hidden="true">' + POSTBOX_ICON + '</span>' +
+    const jumpTargets = list.length ? [
+      ['#frListTitle', 'Friends'],
+      ['[data-fr-section="coven"]', 'Coven'],
+      ['[data-fr-section="gazette"]', 'Gazette'],
+      ['[data-fr-section="trade-mine"], [data-fr-section="coop-hire"]', 'Trade & co-op'],
+      ['#frCodeTitle', 'Your code']
+    ] : [];
+    const jumpBar = jumpTargets.length ? '<nav class="fr-jump" aria-label="Jump to section">' +
+      jumpTargets.map(([sel, label]) => '<button class="fr-jump-pill" type="button" data-fr="jump" data-jump="' + esc(sel) + '">' + esc(label) + '</button>').join('') + '</nav>' : '';
+    return invite + '<button class="fr-postbox-entry' + (count ? ' has-mail' : '') + '" type="button" data-fr="postbox"><span class="fr-pb-icon" aria-hidden="true">' + POSTBOX_ICON + '</span>' +
       '<span class="fr-pb-text"><b>Postbox</b><small>' + (count ? count + ' waiting for you' : 'Nothing waiting. Suspicious.') + '</small></span>' +
-      (count ? '<i class="fr-badge" aria-hidden="true">' + (count > 99 ? '99+' : count) + '</i>' : '') + '</button>' +
+      (count ? '<i class="fr-badge" aria-hidden="true">' + (count > 99 ? '99+' : count) + '</i>' : '<span class="fr-chevron" aria-hidden="true">›</span>') + '</button>' +
+      jumpBar +
       (incoming.length ? '<section aria-labelledby="frRequestsTitle"><h3 id="frRequestsTitle">Requests</h3><ul class="fr-list">' + incoming.map(f => requestRow(f, { confirm: confirm?.userId === f.userId ? confirm.kind : '' })).join('') + '</ul></section>' : '') +
       '<section aria-labelledby="frListTitle"><h3 id="frListTitle">Friends' + (list.length ? ' <small>' + list.length + '</small>' : '') + '</h3>' +
-      (list.length ? '<ul class="fr-list">' + shown.map(f => friendRow(f, { confirm: confirm?.userId === f.userId ? confirm.kind : '', level: levelOf(f.userId),
+      (list.length > 5 ? '<div class="fr-filter-wrap"><label class="sr-only" for="frFilter">Filter friends by name</label><input class="fr-input fr-filter-input" id="frFilter" type="search" maxlength="24" autocomplete="off" placeholder="Filter friends by name" value="' + esc(friendFilter) + '"></div>' : '') +
+      (list.length ? (shown.length ? '<ul class="fr-list">' + shown.map(f => friendRow(f, { confirm: confirm?.userId === f.userId ? confirm.kind : '', level: levelOf(f.userId),
           count: strips.get(f.userId)?.count || 0, mail: dots.has(f.userId), strip: stripMarkup(f.userId) })).join('') + '</ul>' +
-          (list.length > shown.length ? '<div class="fr-actions"><button class="btn" type="button" data-fr="show-all">Show all ' + list.length + ' friends</button></div>' : '')
+          (!query && list.length > shown.length ? '<div class="fr-actions"><button class="btn" type="button" data-fr="show-all">Show all ' + list.length + ' friends</button></div>' : '')
+        : '<p class="fr-empty">No friends match “' + esc(friendFilter.trim()) + '”.</p>')
         : loaded ? emptyState({ kind: 'friends', compact: true, line: 'Nobody yet. Swap codes with someone you know.', lineClass: 'fr-empty' }) : loadingState('Knocking on doors.')) + '</section>' +
       '<section class="fr-me" aria-labelledby="frCodeTitle"><h3 id="frCodeTitle">Your friend code</h3>' +
-      '<p class="fr-code" data-fr-code>' + (me.code ? esc(formatCode(me.code)) : '<span class="fr-wait">Fetching</span>') + '</p>' +
+      '<p class="fr-code" data-fr-code' + (me.code ? ' title="Tap to copy your friend code"' : '') + '>' + (me.code ? esc(formatCode(me.code)) : '<span class="fr-wait">Fetching</span>') + '</p>' +
       '<div class="fr-actions"><button class="btn" type="button" data-fr="invite-friend"' + (me.code ? '' : ' disabled') + '>Invite a friend</button><button class="btn" type="button" data-fr="copy"' + (me.code ? '' : ' disabled') + '>Copy code</button>' +
       (share ? '<button class="btn" type="button" data-fr="share"' + (me.code ? '' : ' disabled') + '>Share</button>' : '') + '</div>' +
-      '<form class="fr-form fr-add" data-fr-form="add"><label class="fr-label" for="frAdd">Add a friend by code</label><div class="fr-row"><input class="fr-input fr-code-input" id="frAdd" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH" value="' + esc(drafts.frAdd || '') + '"><button class="btn btn-primary" type="submit">Add</button></div></form>' +
+      '<form class="fr-form fr-add" data-fr-form="add"><label class="fr-label" for="frAdd">Add a friend by code</label><div class="fr-row"><input class="fr-input fr-code-input" id="frAdd" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH" value="' + esc(drafts.frAdd || '') + '"><button class="btn' + ((drafts.frAdd || '').trim() ? ' btn-primary' : ' fr-btn-add') + '" type="submit">Add</button></div></form>' +
       '<form class="fr-form" data-fr-form="name"><label class="fr-label" for="frName">Your name, as friends see it</label><div class="fr-row"><input class="fr-input" id="frName" maxlength="24" autocomplete="nickname" value="' + esc(drafts.frName ?? me.name) + '" placeholder="Leave blank to go by your code"><button class="btn" type="submit">Save name</button></div></form></section>' +
       sectionsMarkup('home') +
       sentMarkup() +
@@ -415,6 +508,30 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   }
 
   /* ---- a friend's profile ---- */
+  function matchupMarkup(friend, shelf) {
+    if (!state.pets.length || !shelf?.residents?.length) { if (profile) profile.match = null; return ''; }
+    const pairs = [];
+    for (const mine of state.pets) for (const theirs of shelf.residents) {
+      pairs.push({ mine, theirs, chem: pairChemistry(mine, theirs) });
+    }
+    pairs.sort((a, b) => a.chem.rank - b.chem.rank);
+    const idx = ((profile.pairIndex || 0) % pairs.length + pairs.length) % pairs.length;
+    const pick = pairs[idx];
+    profile.match = pick;
+    const inviteAct = friendActions(friend, ctx).find(a => a.id === 'invite');
+    const canVisit = online() && inviteAct?.state === true && !(postbox?.state().away || []).some(a => a.residentId === pick.mine.id);
+    return '<section class="fr-match fr-match-' + esc(pick.chem.kind) + '" data-fr-match aria-labelledby="frMatchTitle">' +
+      '<div class="fr-match-head"><div><span class="eyebrow">Across the shelves</span><h3 id="frMatchTitle">How they would get on</h3></div>' +
+      (pairs.length > 1 ? '<button class="btn btn-ghost btn-sm" type="button" data-fr="match-next">Another pair</button>' : '') + '</div>' +
+      '<div class="fr-match-stage"><div class="fr-match-side"><span class="fr-match-art" data-match-mine></span><b>' + esc(pick.mine.name) + '</b><small>Yours</small></div>' +
+      '<div class="fr-match-vs"><span class="fr-match-badge">' + esc(pick.chem.badge) + '</span><small>' + esc(pick.chem.detail) + '</small></div>' +
+      '<div class="fr-match-side is-theirs"><span class="fr-match-art" data-match-theirs></span><b>' + esc(pick.theirs.name) + '</b><small>' + esc(friendName(friend)) + '’s</small></div></div>' +
+      '<p class="fr-match-line">' + esc(pick.chem.line) + '</p>' +
+      (online() ? '<div class="fr-match-acts">' +
+        '<button class="btn btn-sm" type="button" data-fr="match-papers">' + (pick.chem.kind === 'feud' ? 'Settle it in Court' : 'Take them to Court') + '</button>' +
+        (canVisit ? '<button class="btn btn-sm" type="button" data-fr="match-visit">Send ' + esc(pick.mine.name) + ' to stay</button>' : '') +
+      '</div>' : '') + '</section>';
+  }
   function profileMarkup() {
     const f = profile.friend, s = profile.shelf, who = friendName(f);
     title = [who, profile.loading ? 'Knocking' : 'A friend'];
@@ -422,20 +539,30 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     const facts = s ? [RANKS[s.rank]?.title, s.title ? 'wears “' + s.title + '”' : '', s.curios + (s.curios === 1 ? ' curio' : ' curios'),
       f.shelfAt ? 'updated ' + timeAgo(f.shelfAt) : ''].filter(Boolean).join(' · ') : '';
     const selected = s?.residents.find(r => r.id === profile.resident) || null;
+    const historyChips = HISTORY_KINDS.filter(k => kinds[k.id] > 0).map(k => '<li class="fr-stat-chip"><b>' + kinds[k.id] + '</b><span>' + esc(kinds[k.id] === 1 ? k.one : k.many) + '</span></li>').join('');
     return '<div class="fr-actions fr-back"><button class="btn btn-ghost" type="button" data-fr="back">Back to friends</button></div>' +
       (facts ? '<p class="fr-facts">' + esc(facts) + '</p>' : '') +
       levelMarkup(level) +
-      actionsMarkup(f) +
       '<section aria-labelledby="frRosterTitle"><h3 id="frRosterTitle">Their household' + (s ? ' <small>' + s.residents.length + '</small>' : '') + '</h3>' +
       (profile.loading ? loadingState('Counting heads.') : !s || !s.residents.length ? '<p class="fr-empty">Nothing on show yet. Their shelf appears once they open Friends.</p>'
         : '<div class="fr-roster">' + s.residents.map(r => '<button class="fr-portrait" type="button" data-fr="resident" data-res="' + esc(r.id) + '" aria-pressed="' + (r.id === profile.resident) + '">' +
             '<span class="fr-portrait-art" data-res-art="' + esc(r.id) + '"></span><span>' + esc(r.name) + '</span></button>').join('') + '</div>' +
           (selected ? '<article class="fr-res-card" data-fr-res-card="' + esc(selected.id) + '" tabindex="-1"><h4>' + esc(selected.name) + '</h4>' +
-            '<p class="fr-mood">' + esc(MOOD_LINES[selected.mood] || MOOD_LINES.fine) + '</p>' + (selected.traits.length ? '<p class="fr-traits">' + esc(traitNames(selected.traits)) + '</p>' : '') +
-            '<p class="fr-res-line">' + esc(residentLine(selected)) + '</p></article>' : '')) + '</section>' +
+            '<p class="fr-mood"><i class="fr-mood-dot" data-mood="' + esc(MOOD_LINES[selected.mood] ? selected.mood : 'fine') + '" aria-hidden="true"></i>' + esc(MOOD_LINES[selected.mood] || MOOD_LINES.fine) + '</p>' + (selected.traits.length ? '<p class="fr-traits">' + esc(traitNames(selected.traits)) + '</p>' : '') +
+            '<p class="fr-res-line">' + esc(residentLine(selected)) + '</p>' +
+            (lastReaction && lastReaction.resId === selected.id ? '<p class="fr-reaction" role="status">' + esc(lastReaction.line) + '</p>' : '') +
+            (online() ? '<div class="fr-res-card-acts">' +
+              (postbox ? '<button class="btn btn-sm" type="button" data-fr="profile-wave" data-res="' + esc(selected.id) + '">Wave<span class="sr-only"> at ' + esc(selected.name) + '</span></button>' +
+                '<button class="btn btn-sm" type="button" data-fr="profile-poke" data-res="' + esc(selected.id) + '">Poke<span class="sr-only"> ' + esc(selected.name) + '</span></button>' : '') +
+              (state.pets.length ? '<button class="btn btn-sm" type="button" data-fr="profile-papers" data-res="' + esc(selected.id) + '">Serve papers<span class="sr-only"> on ' + esc(selected.name) + '</span></button>' : '') + '</div>' : '') +
+            '</article>' : '')) + '</section>' +
+      matchupMarkup(f, s) +
+      actionsMarkup(f) +
       (s?.highlights?.length ? '<section aria-labelledby="frCabTitle"><h3 id="frCabTitle">From their cabinet</h3><ul class="fr-cabinet">' + s.highlights.map(id =>
         '<li><span class="fr-curio">' + curioSVG(CURIO_BY_ID[id]?.glyph || id) + '</span><span>' + esc(CURIO_BY_ID[id]?.name || '') + '</span></li>').join('') + '</ul></section>' : '') +
-      '<section aria-labelledby="frHistoryTitle"><h3 id="frHistoryTitle">Your history together</h3><p class="fr-history">' + esc(historyLine(kinds)) + '</p></section>' +
+      '<section class="fr-history-card" aria-labelledby="frHistoryTitle"><h3 id="frHistoryTitle">Your history together</h3>' +
+      (historyChips ? '<ul class="fr-stat-chips">' + historyChips + '</ul>' : '') +
+      '<p class="fr-history">' + esc(historyLine(kinds)) + '</p></section>' +
       sectionsMarkup('friend', f) +
       '<section class="fr-options" aria-labelledby="frOptionsTitle"><h3 id="frOptionsTitle">If it has come to this</h3><div class="fr-menu">' +
       [['remove', 'Remove'], ['block', 'Block'], ['report', 'Report']].map(([act, label]) => '<button class="btn btn-sm' + (act === 'remove' ? '' : ' fr-warn') + '" type="button" data-fr="' + act + '" data-user="' + esc(f.userId) + '">' + label + '</button>').join('') +
@@ -474,13 +601,14 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       (v.loading ? loadingState('Wiping their doormat.')
         : !s || !s.residents.length ? emptyState({ kind: 'friends', compact: true, line: 'Nothing on show yet. Their shelf appears here once they open Friends.', lineClass: 'fr-empty' })
         : '<p class="fr-facts">' + esc(facts) + '</p>' + sceneMarkup(s) + '<p class="hint fr-small">Wave or poke and they hear about it in their postbox. Three a day each, so make them count.</p>' +
-          '<div class="fr-shelf">' + s.residents.map(r => residentCard(r, { waves: !!postbox })).join('') + '</div>');
+          '<div class="fr-shelf">' + s.residents.map(r => residentCard(r, { waves: !!postbox, reaction: lastReaction })).join('') + '</div>');
   }
   function serveMarkup() {
     const v = serving, docket = docketToday(state);
     const caseId = COURT_BY_ID[v.caseId] ? v.caseId : docket.caseId;
     title = ['Serve papers', 'Shelf Court'];
-    return '<div class="fr-actions fr-back"><button class="btn btn-ghost" type="button" data-fr="back-shelf">Back to ' + esc(friendName(v.friend)) + '’s shelf</button></div>' +
+    const backText = v.from === 'profile' ? 'Back to ' + friendName(v.friend) : 'Back to ' + friendName(v.friend) + '’s shelf';
+    return '<div class="fr-actions fr-back"><button class="btn btn-ghost" type="button" data-fr="back-shelf">' + esc(backText) + '</button></div>' +
       '<div class="fr-serve"><span class="fr-res-art" data-serve-art></span><p>On <b>' + esc(v.resident.name) + '</b>, of ' + esc(friendName(v.friend)) + '’s shelf. They hear it in Shelf Court, and you hear the verdict.</p></div>' +
       '<form class="fr-form" data-fr-form="serve"><label class="fr-label" for="frCase">The case</label><select class="fr-input" id="frCase">' +
       COURT_CASES.map(k => '<option value="' + k.id + '"' + (k.id === caseId ? ' selected' : '') + '>' + esc(k.title) + (k.id === docket.caseId ? ' (today’s docket)' : '') + '</option>').join('') + '</select>' +
@@ -498,7 +626,13 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     return out.sort((a, b) => (b.item.at || 0) - (a.item.at || 0));
   }
   function mailMarkup() {
-    const items = allMail(), shown = items.slice(0, mailShown), read = items.filter(x => x.item.read).length;
+    const items = allMail(), read = items.filter(x => x.item.read).length;
+    const availableFilters = MAIL_FILTERS.map(f => ({ ...f, count: items.filter(f.match).length }))
+      .filter(f => f.id === 'all' || (f.count > 0 && f.count < items.length));
+    if (!availableFilters.some(f => f.id === mailFilter)) mailFilter = 'all';
+    const activeFilter = availableFilters.find(f => f.id === mailFilter) || MAIL_FILTERS[0];
+    const filtered = items.filter(activeFilter.match);
+    const shown = filtered.slice(0, mailShown);
     title = ['Postbox', 'Everything friends sent'];
     const rows = shown.map(({ source, item }) => {
       const key = source.id + ':' + item.id, from = item.from ? byId(item.from) : null;
@@ -511,14 +645,17 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
         (safety ? '<div class="fr-menu"><button class="btn btn-sm fr-warn" type="button" data-fr="block" data-user="' + esc(from.userId) + '">Block ' + esc(friendName(from)) + '</button><button class="btn btn-sm fr-warn" type="button" data-fr="report" data-user="' + esc(from.userId) + '">Report</button></div>' +
           (confirm?.userId === from.userId ? confirmBox(confirm.kind, from) : '') : '') + '</li>';
     }).join('');
+    const filterBar = availableFilters.length > 1 ? '<div class="pb-filters" role="group" aria-label="Filter postbox">' +
+      availableFilters.map(f => '<button class="pb-filter" type="button" data-fr="mail-filter" data-filter="' + esc(f.id) + '" aria-pressed="' + (f.id === mailFilter) + '">' + esc(f.label) + ' <span>' + f.count + '</span></button>').join('') + '</div>' : '';
     return '<div class="fr-actions fr-back"><button class="btn btn-ghost" type="button" data-fr="back">Back to friends</button>' +
       '<button class="btn" type="button" data-fr="postbox-refresh">Refresh</button>' +
       '<button class="btn" type="button" data-fr="clear-read"' + (read ? '' : ' disabled') + '>Clear read' + (read ? ' (' + read + ')' : '') + '</button></div>' +
+      filterBar +
       [...mailErrors].map(([id, line]) => '<p class="hint" role="status">Could not load ' + esc(postboxSources().find(s => s.id === id)?.label || id) + '. ' + esc(line) + '</p>').join('') +
       (mailLoading && !items.length ? loadingState('Shaking the postbox.') : !items.length
         ? emptyState({ kind: 'friends', compact: true, line: 'Empty. Not even a bill. Friends’ visitors, treats, waves and papers land here.', lineClass: 'fr-empty' })
         : '<ul class="pb-list" aria-label="Postbox, newest first">' + rows + '</ul>' +
-          (items.length > shown.length ? '<div class="fr-actions"><button class="btn" type="button" data-fr="mail-more">Show ' + Math.min(MAIL_PAGE, items.length - shown.length) + ' older</button></div>' : '')) +
+          (filtered.length > shown.length ? '<div class="fr-actions"><button class="btn" type="button" data-fr="mail-more">Show ' + Math.min(MAIL_PAGE, filtered.length - shown.length) + ' older</button></div>' : '')) +
       (mailLoading && items.length ? '<p class="hint" role="status">Checking for more.</p>' : '');
   }
   function customMarkup() {
@@ -573,8 +710,16 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       body.querySelector('[data-res-art="' + CSS.escape(r.id) + '"]')?.appendChild(sprite('card:' + k, r));
       body.querySelector('[data-scene-art="' + CSS.escape(r.id) + '"]')?.appendChild(sprite('scene:' + k, r));
     }
-    if (view === 'friend' && profile?.shelf) for (const r of profile.shelf.residents) {
-      body.querySelector('[data-res-art="' + CSS.escape(r.id) + '"]')?.appendChild(sprite('portrait:' + profile.friend.userId + '/' + r.id, r));
+    if (view === 'friend' && profile?.shelf) {
+      for (const r of profile.shelf.residents) {
+        body.querySelector('[data-res-art="' + CSS.escape(r.id) + '"]')?.appendChild(sprite('portrait:' + profile.friend.userId + '/' + r.id, r));
+      }
+      if (profile.match) {
+        const mineEl = document.createElement('span');
+        try { mineEl.appendChild(renderPetSprite({ ...profile.match.mine, id: 'fr-match-' + profile.match.mine.id })); } catch { mineEl.innerHTML = MISSING_ART; }
+        body.querySelector('[data-match-mine]')?.appendChild(mineEl);
+        body.querySelector('[data-match-theirs]')?.appendChild(guestSprite(profile.match.theirs));
+      }
     }
     if (view === 'serve') body.querySelector('[data-serve-art]')?.appendChild(guestSprite(serving.resident));
     if (view === 'main') for (const slot of body.querySelectorAll('[data-mini]')) {
@@ -590,7 +735,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     if (el.id) return '#' + CSS.escape(el.id);
     if (el.dataset.frAction) return '[data-fr-action="' + CSS.escape(el.dataset.frAction) + '"]';
     if (el.dataset.sx) return '[data-sx="' + CSS.escape(el.dataset.sx) + '"]' + (el.dataset.sxId ? '[data-sx-id="' + CSS.escape(el.dataset.sxId) + '"]' : '');
-    if (el.dataset.fr) return '[data-fr="' + el.dataset.fr + '"]' + (el.dataset.user ? '[data-user="' + CSS.escape(el.dataset.user) + '"]' : '') + (el.dataset.res ? '[data-res="' + CSS.escape(el.dataset.res) + '"]' : '') + (el.dataset.key ? '[data-key="' + CSS.escape(el.dataset.key) + '"]' : '');
+    if (el.dataset.fr) return '[data-fr="' + el.dataset.fr + '"]' + (el.dataset.user ? '[data-user="' + CSS.escape(el.dataset.user) + '"]' : '') + (el.dataset.res ? '[data-res="' + CSS.escape(el.dataset.res) + '"]' : '') + (el.dataset.key ? '[data-key="' + CSS.escape(el.dataset.key) + '"]' : '') + (el.dataset.filter ? '[data-filter="' + CSS.escape(el.dataset.filter) + '"]' : '') + (el.dataset.jump ? '[data-jump="' + CSS.escape(el.dataset.jump) + '"]' : '');
     return null;
   }
 
@@ -717,7 +862,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       }
     }
   }
-  function close() { veil.classList.remove('open'); view = 'main'; visiting = serving = profile = custom = null; confirm = null; drafts = {}; mailSafety = ''; syncTray(); }
+  function close() { veil.classList.remove('open'); view = 'main'; visiting = serving = profile = custom = null; confirm = null; drafts = {}; friendFilter = ''; mailSafety = ''; mailFilter = 'all'; lastReaction = null; syncTray(); }
 
   let wantPostbox = false;
   async function openPostbox() {
@@ -725,7 +870,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     if (!social.signedIn()) { cloud.setMeta({ openPostbox: undefined }); wantPostbox = true; await open(); return; }
     cloud.setMeta({ openPostbox: undefined }); wantPostbox = false;
     if (!isOpen()) { await open(); if (!isOpen()) return; }
-    view = 'postbox'; custom = null; confirm = null; mailSafety = ''; mailShown = MAIL_PAGE; message = '';
+    view = 'postbox'; custom = null; confirm = null; mailSafety = ''; mailFilter = 'all'; mailShown = MAIL_PAGE; message = ''; lastReaction = null;
     render('[data-fr="back"]');
     const local = epochCtx();
     await loadMail();
@@ -733,7 +878,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     for (const source of postboxSources()) if (source.seen) Promise.resolve().then(() => { if (local.current()) return source.seen(local); }).then(() => { if (local.current()) syncTray(); }, () => {});
   }
   async function openProfile(friend, { reload: fetch = true } = {}) {
-    view = 'friend'; custom = null; confirm = null; message = '';
+    view = 'friend'; custom = null; confirm = null; message = ''; lastReaction = null;
     profile = { friend, shelf: shelves.get(friend.userId)?.shelf || null, loading: !shelves.has(friend.userId), resident: profile?.friend.userId === friend.userId ? profile.resident : '' };
     render('[data-fr="back"]');
     if (!fetch && shelves.has(friend.userId)) return;
@@ -751,7 +896,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   async function visit(friend, { serve = false } = {}) {
     const from = view === 'friend' ? 'profile' : 'main';
     const cached = shelves.get(friend.userId);
-    view = 'shelf'; visiting = { friend, shelf: cached?.shelf || null, loading: !cached, updatedAt: cached?.updatedAt || 0, from }; confirm = null; message = '';
+    view = 'shelf'; visiting = { friend, shelf: cached?.shelf || null, loading: !cached, updatedAt: cached?.updatedAt || 0, from }; confirm = null; message = ''; lastReaction = null;
     render('[data-fr="back"]');
     await act(async current => {
       try {
@@ -763,24 +908,35 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       } catch (error) { if (current() && visiting) visiting.loading = false; throw error; }
     }, serve ? '[data-fr="papers"]' : '[data-fr="back"]');
   }
-  function papers(resident) {
+  function papers(resident, { from = 'shelf', plaintiffId = '' } = {}) {
+    const friend = from === 'profile' ? profile?.friend : visiting?.friend;
+    if (!friend) return;
     view = 'serve';
-    serving = { friend: visiting.friend, resident, caseId: '', plaintiffId: serving?.plaintiffId || state.pets[0]?.id || '', side: serving?.side || 'p' };
+    serving = { friend, resident, from, caseId: '', plaintiffId: plaintiffId || serving?.plaintiffId || state.pets[0]?.id || '', side: serving?.side || 'p' };
     message = '';
     render('#frCase');
   }
-  function wave(resident, kind) {
-    const friend = visiting?.friend;
+  function wave(resident, kind, { from = 'shelf' } = {}) {
+    const friend = from === 'profile' ? profile?.friend : visiting?.friend;
     if (!friend || !postbox) return;
     const lines = kind === 'poke' ? POKE_LINES : WAVE_LINES;
     const line = Math.floor(Math.random() * lines.length) + (kind === 'poke' ? 8 : 0);
+    const focusSel = from === 'profile'
+      ? '[data-fr="profile-' + kind + '"][data-res="' + CSS.escape(resident.id) + '"]'
+      : '[data-fr="' + kind + '"][data-res="' + CSS.escape(resident.id) + '"]';
     act(async current => {
       await postbox.wave({ to: friend.userId, residentId: resident.id, kind, line: line % 16 });
-      if (current()) message = WAVE_SENT[kind].replaceAll('{pet}', resident.name);
-    }, '[data-fr="' + kind + '"][data-res="' + CSS.escape(resident.id) + '"]');
+      if (current()) {
+        lastReaction = { resId: resident.id, kind, line: reactionFor(resident, kind) };
+        message = WAVE_SENT[kind].replaceAll('{pet}', resident.name);
+      }
+    }, focusSel);
   }
 
-  sheet.addEventListener('input', e => { if (['frAdd', 'frName'].includes(e.target.id)) drafts[e.target.id] = e.target.value; });
+  sheet.addEventListener('input', e => {
+    if (['frAdd', 'frName'].includes(e.target.id)) drafts[e.target.id] = e.target.value;
+    else if (e.target.id === 'frFilter') { friendFilter = e.target.value; render('#frFilter'); }
+  });
   button.addEventListener('click', open);
   veil.addEventListener('click', e => { if (e.target === veil) close(); });
   window.addEventListener('shelflife:postbox', () => openPostbox());
@@ -816,7 +972,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
         await social.serve({ to: serving.friend.userId, caseId, plaintiff, defendant: serving.resident, side });
         if (!current()) return;
         const who = friendName(serving.friend);
-        view = 'shelf';
+        view = serving.from === 'profile' ? 'friend' : 'shelf';
         message = 'Papers served. ' + who + ' will find them in Shelf Court.';
         justServed = true;
         // A request started before the papers were served cannot contain them.
@@ -826,6 +982,8 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     }
   });
   sheet.addEventListener('click', e => {
+    const codeEl = e.target.closest('[data-fr-code]');
+    if (codeEl && me.code && !busy) { copy(); return; }
     const sx = e.target.closest('[data-sx]');
     if (sx && !sx.disabled && body.contains(sx)) { routeSx(sx); return; }
     const action = e.target.closest('[data-fr-action]');
@@ -872,11 +1030,42 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       case 'back':
         if (view === 'shelf' && visiting?.from === 'profile' && byId(visiting.friend.userId)) { const f = visiting.friend; visiting = null; openProfile(f, { reload: false }); break; }
         view = 'main'; visiting = null; profile = null; message = ''; render('#frAdd'); break;
-      case 'back-shelf': view = 'shelf'; message = ''; render('[data-fr="back"]'); break;
+      case 'back-shelf':
+        if (serving?.from === 'profile' && byId(serving.friend.userId)) { openProfile(serving.friend, { reload: false }); break; }
+        view = 'shelf'; message = ''; render('[data-fr="back"]'); break;
       case 'custom-back': goBack(custom?.back || 'main'); break;
-      case 'papers': { const r = visiting?.shelf?.residents.find(x => x.id === b.dataset.res); if (r) papers(r); break; }
-      case 'scene-pet': body.querySelector('.fr-res[data-res="' + CSS.escape(b.dataset.res) + '"] [data-fr="wave"], .fr-res[data-res="' + CSS.escape(b.dataset.res) + '"] [data-fr="papers"]')?.focus(); break;
-      case 'wave': case 'poke': { const r = visiting?.shelf?.residents.find(x => x.id === b.dataset.res); if (r) wave(r, act_); break; }
+      case 'papers': { const r = visiting?.shelf?.residents.find(x => x.id === b.dataset.res); if (r) papers(r, { from: 'shelf' }); break; }
+      case 'profile-papers': { const r = profile?.shelf?.residents.find(x => x.id === b.dataset.res); if (r) papers(r, { from: 'profile' }); break; }
+      case 'profile-wave': case 'profile-poke': { const r = profile?.shelf?.residents.find(x => x.id === b.dataset.res); if (r) wave(r, act_ === 'profile-poke' ? 'poke' : 'wave', { from: 'profile' }); break; }
+      case 'match-next': if (profile) { profile.pairIndex = (profile.pairIndex || 0) + 1; render('[data-fr="match-next"]'); } break;
+      case 'match-papers': if (profile?.match) papers(profile.match.theirs, { from: 'profile', plaintiffId: profile.match.mine.id }); break;
+      case 'match-visit': if (profile?.match) {
+        const a = friendActions(profile.friend, ctx).find(x => x.id === 'invite');
+        if (a && a.state === true) runExtension(local => a.run(profile.friend, local, { pet: profile.match.mine.id }));
+      } break;
+      case 'jump': {
+        const target = b.dataset.jump && body.querySelector(b.dataset.jump);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        break;
+      }
+      case 'scene-pet': {
+        const card = body.querySelector('.fr-res[data-res="' + CSS.escape(b.dataset.res) + '"]');
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          card.classList.remove('fr-res-ping');
+          void card.offsetWidth;
+          card.classList.add('fr-res-ping');
+          card.querySelector('[data-fr="wave"], [data-fr="papers"]')?.focus({ preventScroll: true });
+        }
+        break;
+      }
+      case 'wave': case 'poke': { const r = visiting?.shelf?.residents.find(x => x.id === b.dataset.res); if (r) wave(r, act_, { from: 'shelf' }); break; }
+      case 'mail-filter': {
+        mailFilter = b.dataset.filter || 'all';
+        mailShown = MAIL_PAGE;
+        render('[data-fr="mail-filter"][data-filter="' + CSS.escape(mailFilter) + '"]');
+        break;
+      }
       case 'mail-safety': mailSafety = mailSafety === b.dataset.key ? '' : b.dataset.key; confirm = null; render('[data-fr="mail-safety"][data-key="' + CSS.escape(b.dataset.key) + '"]'); break;
       case 'mail-more': mailShown += MAIL_PAGE; render('[data-fr="mail-more"]'); break;
       case 'clear-read': act(async current => {

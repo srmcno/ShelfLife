@@ -11,6 +11,7 @@ const ACCOUNTS = read('0001_accounts_and_saves.sql'), SOCIAL = read('0002_social
 const README = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const [A, B, C] = ['a', 'b', 'c'].map(x => '00000000-0000-4000-8000-00000000000' + x);
 const BOOTSTRAP = `
+  set timezone = 'UTC';
   create role anon nologin;
   create role authenticated nologin;
   create role service_role nologin bypassrls;

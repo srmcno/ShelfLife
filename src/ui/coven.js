@@ -730,7 +730,7 @@ async function shareInvite(ctx) {
 
 /* ---------- registering with the Friends sheet ---------- */
 registerFriendsSection({
-  id: 'coven', order: 30, where: 'home',
+  id: 'coven', order: 15, where: 'home',
   render(ctx) { lastCtx = ctx; return homeHTML(); },
   onClick(action, el, ctx) { return handle(action, el, ctx); }
 });
@@ -774,7 +774,7 @@ registerPostboxSource({
   async load() { const s = await refreshStatus(); return chestsReady(s).map(c => ({ id: c.week + ':' + c.tier, at: Date.now(), title: CHEST_TIERS[c.tier - 1].name + ' is ready', line: lineOf(COVEN_LINES.chestReady, c.tier).replace('{chest}', CHEST_TIERS[c.tier - 1].name) })); },
   render(item) {
     const [week, tier] = item.id.split(':').map(Number), c = CHEST_TIERS[tier - 1];
-    return '<div class="cv-mail"><p><b>' + esc(c.name) + '</b> ' + esc(lineOf(COVEN_LINES.chestReady, tier).replace('{chest}', c.name)) + '</p><div class="fr-actions"><button class="btn btn-sm btn-primary" type="button" data-sx="claim" data-sx-id="' + esc(item.id) + '" data-week="' + week + '" data-tier="' + tier + '">Open it</button></div></div>';
+    return '<div class="cv-mail"><p class="pb-title"><span class="pb-kind pb-kind-coven">Coven</span><b>' + esc(c.name) + '</b></p><p>' + esc(lineOf(COVEN_LINES.chestReady, tier).replace('{chest}', c.name)) + '</p><div class="fr-actions"><button class="btn btn-sm btn-primary" type="button" data-sx="claim" data-sx-id="' + esc(item.id) + '" data-week="' + week + '" data-tier="' + tier + '">Open it</button></div></div>';
   },
   onClick(action, itemId, ctx) { const [week, tier] = String(itemId).split(':').map(Number); return action === 'claim' ? claimChest(ctx, week, tier) : null; }
 });
@@ -782,21 +782,21 @@ registerPostboxSource({
   id: 'coven-awards', order: 42, label: 'The Shelfies',
   count() { return awardsWaiting(current()) ? 1 : 0; },
   async load() { const s = await refreshStatus(); return awardsWaiting(s) ? [{ id: 'shelfies-' + s.last.no, at: Date.now(), title: 'The Shelfies are on', line: lineOf(COVEN_LINES.awardsReady, s.last.no) }] : []; },
-  render(item) { return '<div class="cv-mail"><p><b>The Shelfies are on.</b> ' + esc(item.line) + '</p><div class="fr-actions"><button class="btn btn-sm btn-primary" type="button" data-sx="ceremony" data-sx-id="' + esc(item.id) + '">Watch</button></div></div>'; },
+  render(item) { return '<div class="cv-mail"><p class="pb-title"><span class="pb-kind pb-kind-coven">Shelfies</span><b>The Shelfies are on.</b></p><p>' + esc(item.line) + '</p><div class="fr-actions"><button class="btn btn-sm btn-primary" type="button" data-sx="ceremony" data-sx-id="' + esc(item.id) + '">Watch</button></div></div>'; },
   onClick(action, itemId, ctx) { return handle('ceremony', null, ctx); }
 });
 registerPostboxSource({
   id: 'coven-notes', order: 43, label: 'The notice board',
   count() { const s = current(); return s?.coven && s.board.latest > covenState(S()).seenNote ? 1 : 0; },
   async load() { const s = await refreshStatus(); return s?.coven && s.board.latest > covenState(S()).seenNote ? [{ id: 'notes-' + s.board.latest, at: Date.now(), title: 'New notes on the board', line: lineOf(COVEN_LINES.newNotes, s.board.latest) }] : []; },
-  render(item) { return '<div class="cv-mail"><p><b>' + esc(item.title) + '.</b> ' + esc(item.line) + '</p><div class="fr-actions"><button class="btn btn-sm btn-primary" type="button" data-sx="board" data-sx-id="' + esc(item.id) + '">Read the board</button></div></div>'; },
+  render(item) { return '<div class="cv-mail"><p class="pb-title"><span class="pb-kind pb-kind-coven">Coven</span><b>' + esc(item.title) + '.</b></p><p>' + esc(item.line) + '</p><div class="fr-actions"><button class="btn btn-sm btn-primary" type="button" data-sx="board" data-sx-id="' + esc(item.id) + '">Read the board</button></div></div>'; },
   onClick(action, itemId, ctx) { return handle('board', null, ctx); }
 });
 registerPostboxSource({
   id: 'coven-rewards', order: 44, label: 'Invite rewards',
   count() { return readyRewards().length; },
   async load(ctx) { referrals = await owned(ctx, coven.referrals()); return readyRewards().map(x => ({ id: x.userId, at: Date.now(), title: 'Invite reward ready', line: (x.name || 'Your recruit') + ' has played three days.' })); },
-  render(item) { return '<div class="cv-mail"><p><b>Invite reward ready.</b> ' + esc(item.line) + '</p><div class="fr-actions"><button class="btn btn-sm btn-primary" type="button" data-sx="recruit-claim" data-sx-id="' + esc(item.id) + '" data-user="' + esc(item.id) + '">Collect</button></div></div>'; },
+  render(item) { return '<div class="cv-mail"><p class="pb-title"><span class="pb-kind pb-kind-coven">Coven</span><b>Invite reward ready.</b></p><p>' + esc(item.line) + '</p><div class="fr-actions"><button class="btn btn-sm btn-primary" type="button" data-sx="recruit-claim" data-sx-id="' + esc(item.id) + '" data-user="' + esc(item.id) + '">Collect</button></div></div>'; },
   onClick(action, itemId, ctx) { return handle('recruit-claim', { dataset: { user: itemId } }, ctx); }
 });
 function readyRewards() {

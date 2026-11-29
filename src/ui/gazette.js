@@ -17,7 +17,7 @@ const STICKERS = [['candle','Candle'],['skull','Skull'],['lily','Sympathy lily']
 const HEADLINES = GAZETTE_HEADLINES;
 if (typeof window !== 'undefined') window.addEventListener('shelflife:weekly', () => repaint());
 const journal = typeof window !== 'undefined' ? createGazetteJournal({ cloud, getState: () => state }) : null;
-let owner = null, epoch = 0, events = null, sharing = true, loading = false, problem = '', lastCtx = null, unread = 0, hasMore = false;
+let owner = null, epoch = 0, events = null, sharing = true, loading = false, problem = '', lastCtx = null, unread = 0, hasMore = false, expanded = false;
 let refreshRequested = false, stale = false;
 let portraitCache = new Map();
 export const gazetteUnread = () => social.active() ? unread : 0;
@@ -29,7 +29,7 @@ function setUnread(n) {
 }
 function reset() {
   if (owner === cloud.userId()) return;
-  owner = cloud.userId(); epoch++; events = null; sharing = true; loading = false; refreshRequested = false; stale = false; problem = ''; portraitCache = new Map(); lastCtx = null; hasMore = false;
+  owner = cloud.userId(); epoch++; events = null; sharing = true; loading = false; refreshRequested = false; stale = false; problem = ''; portraitCache = new Map(); lastCtx = null; hasMore = false; expanded = false;
   setUnread(0); journal?.reset();
 }
 const alive = (id, generation) => id && cloud.userId() === id && epoch === generation && social.active();
@@ -67,12 +67,15 @@ function home(ctx) {
   lastCtx = ctx;
   if (!social.active()) return '';
   if ((events === null || stale) && !loading && !problem && !document.hidden && document.querySelector('#friendsVeil.open')) void load(ctx);
+  const shown = events && !expanded ? events.slice(0, 4) : events;
+  const hiddenCount = events && !expanded && events.length > 4 ? events.length - 4 : 0;
   return '<div class="gz-paper"><p class="gz-kicker">The neighbourhood</p><h3>The Gazette</h3><p class="gz-subtitle">All the news that fits.</p>' +
     '<div class="gz-setting"><span>Print my news</span><button class="fr-switch" type="button" role="switch" data-sx="gazette-sharing" aria-label="Print my news" aria-checked="' + sharing + '"><i></i></button></div>' +
     weeklyGazetteMarkup() +
     (problem ? '<p role="status">The paper could not be delivered. <button type="button" class="btn btn-sm" data-sx="gazette-retry">Try again</button></p>' : '') +
-    (loading && !events ? '<p>Checking the presses.</p>' : events?.length ? events.map(article).join('') : '<p class="gz-empty">No news. The neighbours insist this is normal.</p>') +
-    (hasMore ? '<button class="btn btn-sm" type="button" data-sx="gazette-older">Older news</button>' : '') + '</div>';
+    (loading && !events ? '<p>Checking the presses.</p>' : shown?.length ? shown.map(article).join('') : '<p class="gz-empty">No news. The neighbours insist this is normal.</p>') +
+    (hiddenCount ? '<div class="gz-more"><button class="btn btn-sm" type="button" data-sx="gazette-expand">Read ' + hiddenCount + ' more ' + (hiddenCount === 1 ? 'story' : 'stories') + '</button></div>' : '') +
+    ((expanded || !hiddenCount) && hasMore ? '<div class="gz-more"><button class="btn btn-sm" type="button" data-sx="gazette-older">Older news</button></div>' : '') + '</div>';
 }
 function friendSection(ctx, friend) {
   if (!social.active() || !friend || !events) return '';
@@ -111,8 +114,9 @@ async function load(ctx, older = false) {
 }
 async function handle(action, el, ctx) {
   const id = cloud.userId(), generation = epoch;
+  if (action === 'gazette-expand') { expanded = true; repaint(); return; }
   if (action === 'gazette-retry') { events = null; problem = ''; await load(ctx); return; }
-  if (action === 'gazette-older') { await load(ctx, true); return; }
+  if (action === 'gazette-older') { expanded = true; await load(ctx, true); return; }
   try {
     if (action === 'gazette-sharing') {
       const result = await cloud.rpc('gazette_set_sharing', { p_on: !sharing });
@@ -128,7 +132,7 @@ async function handle(action, el, ctx) {
   } catch { if (alive(id,generation)) ctx.say('The Gazette could not save that. Try again.'); }
   if (alive(id,generation)) repaint();
 }
-registerFriendsSection({ id: 'gazette', order: 20, where: 'home', render: home, onClick: handle });
+registerFriendsSection({ id: 'gazette', order: 22, where: 'home', render: home, onClick: handle });
 registerFriendsSection({ id: 'gazette-profile', order: 20, where: 'friend', render: friendSection, onClick: handle });
 
 if (typeof window !== 'undefined') {

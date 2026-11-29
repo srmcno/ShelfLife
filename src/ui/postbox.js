@@ -238,7 +238,7 @@ registerFriendAction({
     if (there) return there.status === 'pending' ? there.residentName + ' is already waiting at their door.' : there.residentName + ' is staying with them for another ' + leftWords(there.leaves - Date.now()) + '.';
     return true;
   },
-  run(friend, ctx) { showInvite(friend, ctx); }
+  run(friend, ctx, chosen) { showInvite(friend, ctx, chosen); }
 });
 registerFriendAction({
   id: 'treat', label: 'Send a treat', order: 40,
@@ -349,7 +349,7 @@ registerSocialView('pb-sign', {
 
 // Who is staying here, and who of ours is away.
 registerFriendsSection({
-  id: 'pb-stays', where: 'home', order: 20,
+  id: 'pb-stays', where: 'home', order: 10,
   render(ctx) {
     const box = ctx.postbox?.state();
     if (!box || (!box.guests.length && !box.away.length)) return '';
@@ -418,7 +418,7 @@ registerSocialView('pb-book', {
 
 // Souvenirs and postcards brought home.
 registerFriendsSection({
-  id: 'pb-keepsakes', where: 'home', order: 40,
+  id: 'pb-keepsakes', where: 'home', order: 35,
   render(ctx) {
     const v = ctx.state.friendVisits;
     if (!v?.souvenirs.length && !v?.postcards.length) return '';

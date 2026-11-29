@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { friendRow, requestRow, residentCard, friendName, traitNames, collectVerdicts, MOOD_LINES, REPORT_REASONS } from '../src/ui/friends.js';
+import { friendRow, requestRow, residentCard, friendName, traitNames, collectVerdicts, pairChemistry, MOOD_LINES, REPORT_REASONS } from '../src/ui/friends.js';
 import { blankState, normalizeState, localDayKey } from '../src/state.js';
 import { SUMMONS_DAILY_CAP } from '../src/engine/court.js';
 import { readResident, readFriends } from '../src/cloud/social.js';
@@ -36,6 +36,48 @@ test('the copy is short and free of em dashes', () => {
     assert.ok(line.length <= 40, line);
     assert.ok(!dashes(line), line);
   }
+});
+
+test('friend rows show mail state and chevron, and resident cards show mood dots and live reactions', () => {
+  const [friend] = readFriends([{ user_id: ID, display_name: 'Bea', friend_code: 'ABCDEFGH', status: 'accepted', direction: 'incoming' }]);
+  const row = friendRow(friend, { level: { name: 'Confidants' }, count: 2, mail: true });
+  assert.match(row, /Confidants · 2 residents/);
+  assert.match(row, /fr-friend-mail/);
+  assert.match(row, /fr-chevron/);
+  assert.ok(!dashes(row));
+
+  const resident = readResident({ id: 'r1', name: 'Gladys', traits: ['damp'], mood: 'furious' });
+  const card = residentCard(resident, { reaction: { resId: 'r1', kind: 'poke', line: 'Rattled the plank in protest.' } });
+  assert.match(card, /data-mood="furious"/);
+  assert.match(card, /fr-react-pop/);
+  assert.match(card, /Rattled the plank in protest\./);
+  assert.ok(!dashes(card));
+});
+
+test('pairChemistry spots natural feuds, shared traits and uneasy watchfulness without straight quotes or dashes', () => {
+  const damp = { id: 'a1', name: 'Agnes', traits: ['damp'] };
+  const clean = { id: 'b1', name: 'Gladys', traits: ['clean'] };
+  const alsoDamp = { id: 'b2', name: 'Snag', traits: ['damp', 'nocturnal'] };
+  const other = { id: 'b3', name: 'Barnaby', traits: ['ancient'] };
+
+  const feud = pairChemistry(damp, clean);
+  assert.equal(feud.kind, 'feud');
+  assert.equal(feud.badge, 'Natural feud');
+  assert.ok(feud.line.includes('Agnes') && feud.line.includes('Gladys'));
+  assert.ok(!feud.line.includes("'"));
+  assert.ok(!dashes(feud.line));
+
+  const kin = pairChemistry(damp, alsoDamp);
+  assert.equal(kin.kind, 'kin');
+  assert.equal(kin.badge, 'Thick as thieves');
+  assert.ok(!kin.line.includes("'"));
+  assert.ok(!dashes(kin.line));
+
+  const watch = pairChemistry(damp, other);
+  assert.equal(watch.kind, 'watch');
+  assert.equal(watch.badge, 'Watching each other');
+  assert.ok(!watch.line.includes("'"));
+  assert.ok(!dashes(watch.line));
 });
 
 test('verdicts over the daily cap are saved as owed before the server is told they were seen', async () => {

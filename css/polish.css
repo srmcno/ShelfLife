@@ -54,11 +54,11 @@ p,li,dd,.hint,.card-meta,small,.note-text{text-wrap:pretty}
 /* ---- 3. touch -------------------------------------------------------------- */
 /* Every control a finger can press gives under it. fx.css covers the shared
    pieces; these are the ones it did not know about. */
-:is(.need-chip,.folder-locked,.help-tab,.studio-step,.shelf-teaser,.prop-card:not(.locked),.ar-menu-card,.mh-today-row,.escapade-choice,.escapade-album-item,.sc-ep,.sc-q,.sc-obj-opt,.scheme-choice,.door,.alm-tile,.ns-go):not(:disabled){
+:is(.need-chip,.folder-locked,.help-tab,.studio-step,.shelf-teaser,.prop-card:not(.locked),.ar-menu-card,.mh-today-row,.escapade-choice,.escapade-album-item,.sc-ep,.sc-q,.sc-obj-opt,.scheme-choice,.door,.alm-tile,.ns-go,.fr-postbox-entry,.fr-row-open,.fr-portrait,.pb-filter,.fr-jump-pill,.gz-stickers button,.pr-options .btn):not(:disabled){
   transition-property:scale,background-color,border-color,color,box-shadow,opacity;
   transition-duration:var(--dur-spring),var(--dur-quick),var(--dur-quick),var(--dur-quick),var(--dur-quick),var(--dur-quick);
   transition-timing-function:var(--fx-spring),ease,ease,ease,ease,ease}
-:is(.need-chip,.folder-locked,.help-tab,.studio-step,.shelf-teaser,.prop-card:not(.locked),.ar-menu-card,.mh-today-row,.escapade-choice,.escapade-album-item,.sc-ep,.sc-q,.sc-obj-opt,.scheme-choice,.door,.alm-tile,.ns-go):not(:disabled):active{
+:is(.need-chip,.folder-locked,.help-tab,.studio-step,.shelf-teaser,.prop-card:not(.locked),.ar-menu-card,.mh-today-row,.escapade-choice,.escapade-album-item,.sc-ep,.sc-q,.sc-obj-opt,.scheme-choice,.door,.alm-tile,.ns-go,.fr-postbox-entry,.fr-row-open,.fr-portrait,.pb-filter,.fr-jump-pill,.gz-stickers button,.pr-options .btn):not(:disabled):active{
   scale:.97;transition-duration:var(--dur-press)}
 /* Hover lifts and tints stay on a touch screen after the finger has gone, so a
    tile you just tapped looked raised until you tapped something else. On a
@@ -76,7 +76,11 @@ p,li,dd,.hint,.card-meta,small,.note-text{text-wrap:pretty}
   .filter-chip:not([aria-pressed="true"]):hover{background:var(--glass);color:var(--ink-2)}
   button.mh-tile:hover,.mh-choice:hover,button.mh-shelf-item:hover,.ar-menu-card:hover,.prop-card:hover,#lifeVeil .expedition-option.btn:not(:disabled):hover{transform:none}
   .activity-card:hover:not(:disabled){translate:none}
-  .door:hover,.needs-you .need-chip:hover,.studio-tab:hover,.help-tab:hover,.story-folder>summary:hover{background:transparent}
+  .door:hover,.needs-you .need-chip:hover,.studio-tab:hover,.help-tab:hover,.story-folder>summary:hover,.fr-row-open:hover{background:transparent}
+  .fr-postbox-entry:hover{border-color:var(--hair-lit)}
+  .fr-postbox-entry.has-mail:hover{border-color:color-mix(in srgb,var(--amber) 55%,transparent)}
+  .pb-filter:not([aria-pressed="true"]):hover,.fr-jump-pill:hover{color:var(--ink-2);border-color:var(--hair);background:var(--glass)}
+  .gz-stickers button:not([aria-pressed="true"]):hover{background:#f7efe0;border-color:#a89882}
 }
 /* The filter chips on the note board were 40px tall; the arcade pause button 36px. */
 .note-filters .filter-chip,.ar-hud .ar-pause{min-height:44px}
@@ -148,10 +152,13 @@ p,li,dd,.hint,.card-meta,small,.note-text{text-wrap:pretty}
 .expedition-view.phase-planning .expedition-reading-pane>*{order:1;flex:none}
 .expedition-view.phase-planning .expedition-reading-pane>p{order:2;font-size:12.5px;line-height:1.55;color:var(--exp-muted,var(--ink-2));margin:var(--space-2) 0 0}
 .expedition-view.phase-planning .expedition-reading-pane>p:first-of-type{margin-top:var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--hair)}
-/* The resident card has three kinds of fold-out; they now look like one kind. */
-#cardSheet :is(.resident-personality,.care-record,.resident-memories,.resident-habits)>summary{
-  display:list-item;min-height:44px;padding:11px 0;font:500 var(--text-md)/22px var(--body);color:var(--mint);cursor:pointer}
-#cardSheet .resident-habits>summary{padding-inline:2px}
+/* The resident card has one kind of fold-out across care, habits, memories and kin. */
+#cardSheet :is(.resident-personality,.care-record,.resident-memories,.resident-habits,.kin-card-tree,.kin-card-letters){
+  margin:10px 0 0;padding:0 12px;border:1px solid var(--hair);border-radius:var(--r);background:var(--glass)}
+#cardSheet :is(.resident-personality,.care-record,.resident-memories,.resident-habits,.kin-card-tree,.kin-card-letters)[open]{padding-bottom:12px}
+#cardSheet :is(.resident-personality,.care-record,.resident-memories,.resident-habits,.kin-card-tree,.kin-card-letters)>summary{
+  display:list-item;min-height:44px;padding:11px 2px;font:500 var(--text-md)/22px var(--body);color:var(--mint);cursor:pointer}
+#cardSheet .resident-intention{border-radius:0 var(--r) var(--r) 0}
 /* A phone on its side: plain sheets fill the height, so they start below the
    status bar the Android app draws over (the game shells already do this). */
 @media (orientation:landscape) and (max-height:520px){

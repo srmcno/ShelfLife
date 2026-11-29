@@ -63,7 +63,7 @@ function open(ctx) {
   return load(ctx, { settings: true });
 }
 registerFriendsSection({
-  id: 'discovery', where: 'home', order: 5,
+  id: 'discovery', where: 'home', order: 70,
   render: () => '<div class="di-entry"><h3>Find players</h3><p>Meet people who chose to be listed.</p><button type="button" class="btn" data-sx="discovery-open">Open player directory</button></div>',
   onClick(action, el, ctx) { if (action === 'discovery-open') return open(ctx); }
 });
