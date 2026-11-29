@@ -118,37 +118,37 @@ export const GUEST_REACTIONS = {
 // device only and use the guest, a real resident here, and recorded care counts.
 export const GUEST_HELLOS = {
   first: [
-    '{pet} has inspected the spare plank and found a place for its bag.',
-    '{pet} has put its shoes by the edge. They are very small shoes.',
-    '{pet} is a guest. It has brought one button and several instructions.'
+    '{pet} has inspected the spare plank, checked the exits, and hidden a spare tooth under it.',
+    '{pet} has lined its tiny shoes up by the edge like a warning to the dust.',
+    '{pet} is a guest. It has brought one loose button, a tiny shroud, and several demands.'
   ],
   returning: [
-    '{pet} recognises you now. It has moved its bag closer.',
-    '{pet} has settled in. The spare plank is no longer called spare.',
-    '{pet} has kept a place for you beside the button.'
+    '{pet} recognises you now and has moved its luggage closer to your good crumbs.',
+    '{pet} has settled in. The spare plank is now legally a sublet.',
+    '{pet} has saved you a spot beside its button and is judging how long you took.'
   ],
   company: [
-    '{pet}: Is this seat taken? {resident}: It is a plank. {pet} sits down.',
-    '{resident} has given {pet} the tour. It took six steps and a short break.',
-    '{pet} and {resident} have agreed to share the view. Neither will move.'
+    '{pet}: Is this seat taken? {resident}: Only by the previous tenant’s ghost. {pet} sits down anyway.',
+    '{resident} gave {pet} the full house tour. It took six steps and two warnings about the fern.',
+    '{pet} and {resident} have agreed to share the view and compare notes on your housekeeping.'
   ],
   leaving: [
-    '{pet} has packed its bag. One corner of the shelf is packed inside it.',
-    '{pet} is nearly due home. It is checking the plank for anything it can return.',
-    '{pet} is getting ready to leave. The button has been counted twice.'
+    '{pet} has packed its bag. One corner of your shelf and a suspicious raisin are packed inside it.',
+    '{pet} is nearly due home. It is checking the plank for anything small enough to steal politely.',
+    '{pet} is getting ready to leave. It has counted its buttons twice and your spoons once.'
   ],
   traits: {
-    critic: '{pet} is reviewing the accommodation. The plank has been told.',
-    damp: '{pet} has made a small ring on the spare plank. It calls this unpacking.',
-    etiquette: '{pet} has written a thank-you card before sitting down.',
-    feral: '{pet} has inspected the room with its teeth. The room passed.',
-    gossip: '{pet} has asked who lives here. It has a pencil ready.',
-    landlord: '{pet} has measured the spare plank and asked about rent.'
+    critic: '{pet} is reviewing the accommodation out loud. The plank is taking it poorly.',
+    damp: '{pet} has left a small tide mark on the spare plank. It calls this unpacking.',
+    etiquette: '{pet} wrote a passive-aggressive thank-you card before sitting down.',
+    feral: '{pet} inspected the room with its teeth. The room passed, barely.',
+    gossip: '{pet} has asked who lives here, who vanished, and whether anybody has a pencil.',
+    landlord: '{pet} has measured the spare plank and drafted a twelve-month lease.'
   },
   moods: {
-    content: '{pet} is comfortable enough to have taken one shoe off.',
-    annoyed: '{pet} has put its bag down with an audible opinion.',
-    furious: '{pet} has asked for a moment alone. It is taking it on the plank.'
+    content: '{pet} is comfortable enough to have taken one shoe off and put the teeth away.',
+    annoyed: '{pet} has put its bag down with an audible sigh and a tiny complaint form.',
+    furious: '{pet} has asked for a moment alone. It is taking it on the plank, visibly plotting.'
   }
 };
 export const GUEST_CARE_COMPANY = {

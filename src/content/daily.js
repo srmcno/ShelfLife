@@ -35,11 +35,11 @@ export const DAILY_MODS = {
     { id: 'hot-streak', title: 'Hot streak', line: 'Combos climb twice as fast. So does everything else.', comboStep: 3, bad: 1.25 }
   ],
   stack: [
-    { id: 'slim', title: 'Slim coffins', line: 'Budget coffins. Nobody is comfortable.', width: 0.72 },
-    { id: 'rush', title: 'Rush order', line: 'The undertaker is behind schedule and shouting.', speed: 1.3 },
-    { id: 'wobble', title: 'Loose planks', line: 'Everything moves a little quicker and a little narrower.', speed: 1.15, width: 0.85 },
-    { id: 'pendulum', title: 'Pendulum', line: 'It dawdles at the walls and bolts through the middle.', ease: true },
-    { id: 'impatient', title: 'Impatient undertaker', line: 'He drops it for you after two and a half seconds.', fuse: 2.5 },
+    { id: 'slim', title: 'Slim coffins', line: 'Budget coffins. Nobody inside can cross their arms.', width: 0.72 },
+    { id: 'rush', title: 'Rush order', line: 'The undertaker is behind schedule and shouting at the deceased.', speed: 1.3 },
+    { id: 'wobble', title: 'Loose planks', line: 'Quicker, narrower, and built by the lowest bidder.', speed: 1.15, width: 0.85 },
+    { id: 'pendulum', title: 'Pendulum', line: 'Dawdles at the walls, then lunges through the middle like a bad uncle.', ease: true },
+    { id: 'impatient', title: 'Impatient undertaker', line: 'Wait two and a half seconds and he drops the casket for you.', fuse: 2.5 },
     { id: 'greedy', title: 'Greedy undertaker', line: 'Perfect drops pay double. Nothing grows back. He keeps the difference.', perfectPay: 2, regrow: 0 },
     { id: 'family-plot', title: 'Family plot', line: 'Big coffins, quick hands. Several relatives per box.', width: 1.3, speed: 1.35 },
     { id: 'needles-eye', title: 'Needle’s eye', line: 'Perfect drops are twice as hard and pay triple.', perfect: 0.5, perfectPay: 3 },
@@ -49,22 +49,22 @@ export const DAILY_MODS = {
     { id: 'strict', title: 'Strict inspector', line: 'Any overhang costs you the point. He has a clipboard.', cutCost: 1 }
   ],
   seance: [
-    { id: 'chatty', title: 'A chatty spirit', line: 'It opens with five candles. It has a lot to say.', start: 5 },
-    { id: 'short-wicks', title: 'Short wicks', line: 'The candles burn out quickly. The dead are impatient.', beat: 0.75 },
-    { id: 'backwards', title: 'Backwards séance', line: 'The dead speak in reverse. Repeat it from the end.', reverse: true },
+    { id: 'chatty', title: 'A chatty spirit', line: 'Opens with five candles. Has been waiting since 1874 to vent.', start: 5 },
+    { id: 'short-wicks', title: 'Short wicks', line: 'Fast candles. The dead have somewhere better to haunt.', beat: 0.75 },
+    { id: 'backwards', title: 'Backwards séance', line: 'The dead speak in reverse. Repeat it from the end, before they hang up.', reverse: true },
     { id: 'bad-mood', title: 'A bad mood', line: 'No forgiveness tonight. Something upstairs is sulking.', lives: 1 },
-    { id: 'generous', title: 'Generous medium', line: 'Three mistakes forgiven, but the candles are quick.', lives: 3, beat: 0.8 },
+    { id: 'generous', title: 'Generous medium', line: 'Three mistakes forgiven, fast candles, zero patience.', lives: 3, beat: 0.8 },
     { id: 'long-sentences', title: 'Long sentences', line: 'Two new candles each round. The spirits do not edit.', grow: 2 },
     { id: 'breathless', title: 'Breathless', line: 'No pauses at all. Nobody told them to breathe.', breath: 0, beat: 0.7 },
     { id: 'syncopated', title: 'Syncopated spirit', line: 'It pauses for effect. Keep the rhythm for double bonus.', breath: 0.6, rhythmPay: 2 },
-    { id: 'long-memory', title: 'Long memory', line: 'Six candles to open, said slowly. It has been saving this up.', start: 6, beat: 1.15 },
-    { id: 'slow-dance', title: 'Slow dance', line: 'Slow, with plenty of pauses. Everyone present is in no hurry.', beat: 1.3, breath: 0.5 },
+    { id: 'long-memory', title: 'Long memory', line: 'Six candles to open, said slowly. It has been saving this grudge up.', start: 6, beat: 1.15 },
+    { id: 'slow-dance', title: 'Slow dance', line: 'Slow, with eerie pauses. Eternity has nowhere to be.', beat: 1.3, breath: 0.5 },
     { id: 'all-or-nothing', title: 'All or nothing', line: 'One life, double score, and the candles know it.', lives: 1, scoreMult: 2 },
     { id: 'double-vision', title: 'Double vision', line: 'Every candle is said twice. The spirits are not sure they were heard.', dup: true }
   ],
   whack: [
     { id: 'funeral', title: 'Funeral crowd', line: 'The mourners have arrived in force. Do not tap the widow.', mourner: 2 },
-    { id: 'restless', title: 'Restless dead', line: 'They climb out faster and give up sooner.', life: 0.75 },
+    { id: 'restless', title: 'Restless dead', line: 'They climb out faster and duck back down before you can swing.', life: 0.75 },
     { id: 'gold-fever', title: 'Gold fever', line: 'The gold-toothed dead are out in numbers. They know their worth.', gold: 6 },
     { id: 'glove-day', title: 'Glove day', line: 'Much of what comes up is a stuffed glove. It is almost convincing.', glove: 5 },
     { id: 'overcrowding', title: 'Overcrowding', line: 'Two at a time. The cemetery is not designed for this.', burst: 2 },
@@ -73,8 +73,8 @@ export const DAILY_MODS = {
     { id: 'flooded', title: 'Flooded corners', line: 'The corner plots are underwater. The dead are using the middle.', blocked: [0, 2, 6, 8] },
     { id: 'hot-streak', title: 'Hot streak', line: 'Combos climb twice as fast, until you tap an empty grave.', comboStep: 4 },
     { id: 'shifty', title: 'Shifty dead', line: 'Be slow and they move to another grave. They have done this before.', hop: true },
-    { id: 'lazy-dead', title: 'Lazy dead', line: 'They stay up longer, but there are more of them.', life: 1.6, spawn: 0.7 },
-    { id: 'masquerade', title: 'Masquerade', line: 'Everyone is wearing a veil or a glove. Tap with care.', glove: 3, mourner: 1.5 }
+    { id: 'lazy-dead', title: 'Lazy dead', line: 'They linger longer, and they brought the whole family plot.', life: 1.6, spawn: 0.7 },
+    { id: 'masquerade', title: 'Masquerade', line: 'Veils and stuffed gloves everywhere. Swing with manners.', glove: 3, mourner: 1.5 }
   ]
 };
 

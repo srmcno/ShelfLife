@@ -2533,7 +2533,11 @@ export const OPENERS = [
   'Live, allegedly, from the shelf. This is SHELF COURT.',
   'One judge. Six jurors. No exits. This is SHELF COURT.',
   'Previously on Shelf Court: nobody learned anything. Tonight: the same, but louder. This is SHELF COURT.',
-  'Sponsored by Dust. It is always sponsored by Dust. This is SHELF COURT.'
+  'Sponsored by Dust. It is always sponsored by Dust. This is SHELF COURT.',
+  'No bail. No parole. No vital signs. This is SHELF COURT.',
+  'Two immortal roommates. One shared plank. Zero chance of moving out. This is SHELF COURT.',
+  'Someone has crossed a line on the wood, and the coroner is already taking bets. This is SHELF COURT.',
+  'Daytime justice for creatures who have outlived the building code. This is SHELF COURT.'
 ];
 export const ALL_RISE = [
   'All rise for the Honourable Judge Mortis. The dead may remain seated. The dead always remain seated.',
@@ -2545,7 +2549,11 @@ export const ALL_RISE = [
   'All rise for Judge Mortis, who would like it known that he did not want to come in today either.',
   'All rise. No photography. No flash. No eating of the evidence by anyone other than the bailiff.',
   'All rise for the Honourable Judge Mortis. He can hear you. He has no ears. Nobody knows how.',
-  'All rise. Hats off. Heads on. Uncle, head ON.'
+  'All rise. Hats off. Heads on. Uncle, head ON.',
+  'All rise. Please keep your arms, legs, and loose teeth inside the gallery until the verdict comes to a complete stop.',
+  'All rise for Judge Mortis. If you are haunting somebody in row four, please wait for the commercial break.',
+  'All rise. Anyone found tampering with the jury will be seated next to Uncle for the rest of eternity.',
+  'All rise for the Honourable Judge Mortis, who is here against medical advice and several church bylaws.'
 ];
 export const JUDGE_ENTRANCES = [
   'Sit down. I have been dead since 1702 and I still have better places to be. Specifically, a hole.',
@@ -2563,7 +2571,11 @@ export const JUDGE_ENTRANCES = [
   'I was buried with my gavel. They had to dig me up for this. Make it worth it.',
   'I have one rule: do not lie to me. I have one other rule: do not bore me. You will break at least one.',
   'Good. You are both here. You are both small. You are both, I can already tell, wrong about something.',
-  'Quiet. I said quiet. I can wait. I have been waiting since 1702. I am extremely good at it.'
+  'Quiet. I said quiet. I can wait. I have been waiting since 1702. I am extremely good at it.',
+  'Sit down. I have just come from a lovely quiet grave and you have already ruined my mood.',
+  'Before we start, if either of you mentions “my truth”, I am holding both of you in contempt until the next century.',
+  'I have no heart left, which makes me uniquely qualified for daytime television. Proceed.',
+  'Look at the pair of you. Three hundred years of jurisprudence, and it comes down to this.'
 ];
 export const PLAINTIFF_CUE = [
   '{p}. You are suing {d}. Talk. Short sentences. I am decomposing.',
@@ -2614,7 +2626,13 @@ export const ADS = [
   { brand: 'UNCLE’S EVENING CLASSES', lines: ['Whittling. Knitting. Sitting Very Still.', 'Two of the three are taught by Uncle. He will not say which.'] },
   { brand: 'THE WOODLOUSE REMOVAL COMPANY', lines: ['Do you have woodlice?', 'You will always have woodlice. We are the woodlice. This is a hostage message.'] },
   { brand: 'FLAT-PACK COFFINS', lines: ['Ninety-seven pieces and one little key.', 'You will have three pieces left over. So, eventually, will we all.'] },
-  { brand: 'THE RAVEN’S BOOK CLUB', lines: ['This month we are reading one poem.', 'Next month, the same poem. Meetings every Tuesday, forever.'] }
+  { brand: 'THE RAVEN’S BOOK CLUB', lines: ['This month we are reading one poem.', 'Next month, the same poem. Meetings every Tuesday, forever.'] },
+  { brand: 'MORTIS & SONS INJURY LAW', lines: ['Have you been pushed off a shelf, blamed for a snore, or buried while still complaining?', 'You may be entitled to forty souls and a very smug look. Call now.'] },
+  { brand: 'SECONDHAND SHROUDS', lines: ['Gently worn. Previous owners no longer require pockets.', 'Ask about our matching two-pack for feuding neighbours.'] },
+  { brand: 'ALIBI EXPRESS', lines: ['Need to have been somewhere else on Tuesday? For twelve souls, you were at a funeral.', 'Whose funeral? Do not ask. They were very popular.'] },
+  { brand: 'THE EXHUMATION CHANNEL', lines: ['All the dirt. None of the respect.', 'Tonight at nine: Was Uncle Really Resting, Or Just Listening?'] },
+  { brand: 'PETTY WILLS DIRECT', lines: ['Leave everything to the lamp. Leave the damp corner to your rival.', 'Because nothing says rest in peace like starting a brawl from the grave.'] },
+  { brand: 'DR UNDERTOW’S TONIC', lines: ['Cures nothing. Prolongs everything. Tastes like a damp cellar key.', 'Side effects include outliving everyone who annoyed you.'] }
 ];
 export const BREAK_IN = [
   'We’ll be right back after these messages from people who are also dead.',
@@ -2624,7 +2642,9 @@ export const BREAK_IN = [
   'We are going to a short break while the judge’s jaw is reattached.',
   'Coming up: justice. Before that: things you can buy.',
   'Don’t touch that dial. Nobody here can reach it anyway.',
-  'Shelf Court will return after these words from our sponsors, who are mostly Dust.'
+  'Shelf Court will return after these words from our sponsors, who are mostly Dust.',
+  'We will be right back after a word from our funeral directors, who are watching the plaintiff closely.',
+  'Don’t move. Actually, do move. The coroner needs to know who is still twitching.'
 ];
 export const BREAK_OUT = [
   'And we’re back. The judge has not moved. We are checking.',
@@ -2634,7 +2654,9 @@ export const BREAK_OUT = [
   'And we’re back, live, in a manner of speaking.',
   'Welcome back to Shelf Court, where the tension is real and the jury is mostly asleep.',
   'We’re back. The judge would like us to say he never left. He left. He went to lie down in a box.',
-  'Welcome back. Somebody in the audience has started knitting. It is a small coffin. It is coming along nicely.'
+  'Welcome back. Somebody in the audience has started knitting. It is a small coffin. It is coming along nicely.',
+  'We’re back. During the break, both parties tried to bribe the bailiff with the same raisin.',
+  'Welcome back to Shelf Court. One juror has quietly decomposed and been replaced by a very opinionated biscuit.'
 ];
 
 export const JURY_AGREE = [
@@ -2730,4 +2752,17 @@ export const HALLWAY_IN = [
   'Moments after the verdict, by the bench nobody sits on…'
 ];
 // The hall cam reporter's question before each loser answers.
-export const HALLWAY_ASKS = ['Any regrets?', 'How are you feeling?', 'A word for the viewers at home?', 'Will you appeal?', 'Do you still believe in justice?', 'Was it worth it?', 'Is this a bad time?', 'Did you see that coming?', 'The court has spoken. Would you like to?', 'What happens now?', 'How will you tell the family?', 'One word for the judge?'];
+export const HALLWAY_ASKS = [
+  'Any regrets, or saving those for the inquest?',
+  'Do you still believe in justice, or only revenge?',
+  'A word for viewers before the bailiff locks up?',
+  'Will you appeal, or just move their things left?',
+  'Was it worth it, legally or spiritually?',
+  'Is this a bad time, or are you always like this?',
+  'Did you see that coming, or only the gavel?',
+  'The court has spoken. Care to make it worse?',
+  'How will you explain this to the plank?',
+  'One word for Judge Mortis, fit for broadcast?',
+  'Paying the souls, or faking your death again?',
+  'Any message for the jury still pointing at you?'
+];

@@ -32,29 +32,6 @@ export const BONUS_QUESTIONS = [
     ['judge', 'That is not a note, Bailiff. That is a worldview.'],
     ['bailiff', 'It has served me well, Your Honour. I am still employed.']
   ]) },
-  { id: 'recess', ask: 'Call a five minute recess.', lines: alt([
-    ['judge', 'The court will rise for a five minute recess.'],
-    ['narrator', '(The court rises. Nobody leaves. Everybody stands there, in front of each other, for five minutes.)'],
-    ['audience', '(A ghost in row three asks if this is the recess. It is told yes. “It is a lot like the court,” it says.)'],
-    ['judge', 'The court will sit.']
-  ], [
-    ['judge', 'Five minutes. Nobody leave.'],
-    ['narrator', '(Everybody leaves. The jury is back in four. {p} and {d} are back in nine, each holding the other’s tea. Nobody discusses it.)'],
-    ['judge', 'Is there anything either of you would like to say?'],
-    ['d', 'No.'],
-    ['p', 'Same.']
-  ]) },
-  { id: 'handshake', ask: 'Ask {p} and {d} to shake hands.', lines: alt([
-    ['judge', 'Shake hands. For the cameras.'],
-    ['p', 'I would rather not.'],
-    ['d', 'Neither would I.'],
-    ['narrator', '(They shake. It goes on for a long time. Something is communicated that nobody present will ever be able to prove.)']
-  ], [
-    ['judge', 'Shake hands, the pair of you. The audience likes closure.'],
-    ['narrator', '({p} offers a hand. {d} looks at it, and then at the camera, and then at the hand. {d} shakes it with two fingers, like a man collecting a very small bill.)'],
-    ['p', 'That was a handshake.'],
-    ['d', 'That was an invoice.']
-  ]) },
   { id: 'three-words', ask: 'Ask {d} to describe {p} in three words.', lines: alt([
     ['d', 'Not. My. Fault.'],
     ['judge', 'That is a description of you, {d}.'],
@@ -65,17 +42,6 @@ export const BONUS_QUESTIONS = [
     ['p', 'That is three words.'],
     ['d', 'I had a fourth. It is not for television.'],
     ['judge', 'Keep the fourth. We will want it for the hallway.']
-  ]) },
-  { id: 'read-back', ask: 'Ask for the last answer to be read back.', lines: alt([
-    ['judge', 'Bailiff, read that back to the court.'],
-    ['bailiff', 'Which part, Your Honour?'],
-    ['judge', 'The part where somebody said something true.'],
-    ['bailiff', 'I only have the part where {j} sneezed, Your Honour. It was a good sneeze.']
-  ], [
-    ['judge', 'Read it back, Bailiff.'],
-    ['bailiff', '“Mm.” Then “Ah.” Then there is a gap, and then I have written “oh no”.'],
-    ['judge', 'Who said “oh no”?'],
-    ['bailiff', 'I did, Your Honour. I would like that struck.']
   ]) },
   { id: 'swear', ask: 'Ask the parties to swear on something.', lines: alt([
     ['p', 'I swear on my mother.'],
@@ -114,6 +80,39 @@ export const BONUS_QUESTIONS = [
     ['bailiff', 'Exhibit B is safe, Your Honour. It is in a safe place.'],
     ['judge', 'Where is the safe place?'],
     ['bailiff', 'I would rather not say, Your Honour, while it is still warm.']
+  ]) },
+  { id: 'buried-witness', ask: 'Ask if either party has ever buried a witness in the fern.', lines: alt([
+    ['p', 'Define “buried”, Your Honour.'],
+    ['d', 'Define “witness”.'],
+    ['judge', 'Bailiff, write down “yes” for both and fetch a trowel.'],
+    ['narrator', '(In the gallery, the fern shifts slightly to the left.)']
+  ], [
+    ['d', 'Only once, Your Honour, and it was a moth who knew too much about the biscuit tin.'],
+    ['p', 'That moth owed me rent!'],
+    ['judge', 'I am not surprised. I am merely disappointed in the potting soil.']
+  ]) },
+  { id: 'good-coffin', ask: 'Ask who gets the good coffin if one of them finally decomposes.', sass: true, lines: alt([
+    ['p', 'I do, obviously. {d} would only ruin the upholstery.'],
+    ['d', 'I have already had my initials scratched inside the lid, Your Honour.'],
+    ['judge', 'Neither of you can decompose. You are arguing over a box neither of you can earn.'],
+    ['p', 'It is the principle of the box, Your Honour.']
+  ], [
+    ['judge', 'If by some miracle one of you rots before Friday, who gets the velvet coffin?'],
+    ['d', 'I will happily share it with {p}, provided {p} goes in first and stops talking.'],
+    ['p', 'See? That is the exact attitude I am suing over.'],
+    ['audience', '(A ghost in row two shouts “I CALLED DIBS IN 1891”.)']
+  ]) },
+  { id: 'pockets', ask: 'Have the bailiff empty both parties’ pockets.', lines: alt([
+    ['narrator', '(The bailiff checks {p} and {d}. He places three crumbs, a brass button, and one unmarked tooth on the bench.)'],
+    ['judge', 'Whose tooth is that?'],
+    ['p', 'Mine.'],
+    ['d', 'Mine.'],
+    ['bailiff', 'Actually, Your Honour, I think it is Uncle’s. It just winked at me.']
+  ], [
+    ['p', 'I do not have pockets, Your Honour.'],
+    ['narrator', '(The bailiff still pulls out two raisins, a tiny shovel, and a folded apology dated next Thursday.)'],
+    ['judge', 'Where were you keeping those?'],
+    ['p', 'Out of spite, Your Honour.']
   ]) }
 ];
 
