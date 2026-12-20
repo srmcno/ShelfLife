@@ -152,6 +152,12 @@ export function normalizeExchange(raw, pets = [], lifetime = 0) {
   out.portraits = unique((Array.isArray(raw.portraits) ? raw.portraits : []).filter(id => PORTRAIT_IDS.has(id) && id !== 'plain'));
   const petIds = new Set((Array.isArray(pets) ? pets : []).map(p => p && p.id).filter(safeId));
   if (object(raw.portrait)) for (const [pet, id] of Object.entries(raw.portrait)) if (petIds.has(pet) && out.portraits.includes(id)) out.portrait[pet] = id;
+  // Preferences alone confer no access. Validate independently of earned inventory.
+  if (FRAME_IDS.has(raw.styleFrame)) out.styleFrame = raw.styleFrame;
+  if (TITLES.has(raw.testerTitle)) out.testerTitle = raw.testerTitle;
+  if (object(raw.stylePortrait)) for (const [pet, id] of Object.entries(raw.stylePortrait)) {
+    if (petIds.has(pet) && PORTRAIT_IDS.has(id)) (out.stylePortrait ||= {})[pet] = id;
+  }
   out.commissions = unique((Array.isArray(raw.commissions) ? raw.commissions : []).filter(id => Object.hasOwn(COMMISSION_BY_ID, id)));
   out.titles = unique((Array.isArray(raw.titles) ? raw.titles : []).filter(id => TITLES.has(id)));
   // Legacy titles are not stored: they are earned from lifetime souls, so they count as owned too.

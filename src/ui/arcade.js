@@ -1,3 +1,4 @@
+import { hasStyles } from '../access.js';
 import { ARCADE_GAMES, ARCADE_BY_ID, ARCADE_THEMES, THEME_BY_ID, COUNTDOWN_WORDS, SKULL_LINES } from '../content/arcade.js';
 import {
   startGame, finishRun, frenzyDirection, challengeToday, ladder, runStats, runTip, dailyHistory, FRENZY, seededRandom
@@ -45,7 +46,7 @@ function pet() { return S.pets.find(p => p.id === petId) || S.pets[0] || null; }
 function skulls(n, max) { return Array.from({ length: max }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '">' + arcadeGlyph('skull') + '</i>').join(''); }
 function purseLeft() { const m = mayhemState(S); return m.gameDay === localDayKey() ? Math.max(0, GAME_SOULS_PER_DAY - m.gameSouls) : GAME_SOULS_PER_DAY; }
 const hapticsOn = () => S?.settings?.haptics !== false;
-function theme() { const a = arcadeState(S), t = THEME_BY_ID[a.theme]; return t && themeUnlocked(a, t) ? t : ARCADE_THEMES[0]; }
+function theme() { const a = arcadeState(S), t = THEME_BY_ID[hasStyles(S) && a.styleTheme || a.theme]; return t && (hasStyles(S) || themeUnlocked(a, t)) ? t : ARCADE_THEMES[0]; }
 function themeVars(t) { return '--ar-sky-a:' + t.sky[0] + ';--ar-sky-b:' + t.sky[1] + ';--ar-ground:' + t.ground + ';--ar-glow:' + t.glow + ';--ar-fog:' + t.fog + ';--ar-star:' + t.star; }
 function medals(id, n = (arcadeState(S).medals[id] || 0)) {
   return '<span class="ar-medals" role="img" aria-label="Best medal: ' + n + ' of 3 skulls">' + skulls(n, 3) + '</span>';
@@ -167,9 +168,9 @@ function fortnight() {
   return '<section class="ar-fortnight" aria-label="The last fourteen challenge days"><div class="ar-fortnight-head"><span class="ar-daily-kicker">Last 14 days</span><small>' + played + ' of 14 played</small></div><ol>' + cells + '</ol></section>';
 }
 function arenaPicker() {
-  const a = arcadeState(S), t = theme(), next = nextUnlock(a);
+  const a = arcadeState(S), t = theme(), next = hasStyles(S) ? null : nextUnlock(a);
   const chips = ARCADE_THEMES.map(th => {
-    const open = themeUnlocked(a, th);
+    const open = hasStyles(S) || themeUnlocked(a, th);
     return '<button class="ar-chip' + (th.id === t.id ? ' is-on' : '') + (open ? '' : ' is-locked') + '" type="button" data-ar-theme="' + th.id + '"' + (open ? '' : ' disabled') + ' aria-pressed="' + (th.id === t.id) + '" style="--sw-a:' + th.sky[0] + ';--sw-b:' + th.glow + '"><i></i><span>' + esc(th.title) + '</span>' +
       (open ? '' : '<small>' + (th.need.runs ? th.need.runs + ' runs' : th.need.medals + ' skulls') + '</small>') + '</button>';
   }).join('');
@@ -551,7 +552,10 @@ export function initArcade(state, onRefresh, { social } = {}) {
     const chip = e.target.closest('[data-ar-theme]');
     if (chip) {
       const a = arcadeState(S), t = THEME_BY_ID[chip.dataset.arTheme];
-      if (t && themeUnlocked(a, t)) { a.theme = t.id; save(); sheet.style.cssText = themeVars(t); showMenu(); sheet.querySelector('[data-ar-theme="' + t.id + '"]')?.focus({ preventScroll: true }); }
+      if (t && (hasStyles(S) || themeUnlocked(a, t))) {
+        if (!themeUnlocked(a,t)) a.styleTheme = t.id;
+        else { delete a.styleTheme; a.theme = t.id; }
+        save(); sheet.style.cssText = themeVars(t); showMenu(); sheet.querySelector('[data-ar-theme="' + t.id + '"]')?.focus({ preventScroll: true }); }
       return;
     }
     const pad = e.target.closest('[data-pad]');

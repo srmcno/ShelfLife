@@ -241,6 +241,12 @@ sign-in. Paste the newest code from your inbox. Google and Apple appear when ena
   deletion without the app and, when cloud save is set up, signs in with a code and deletes the account itself.
   Both are published with the site and linked from More.
 
+### Browser items
+
+**More → My items** checks unlocks for the current account. See [browser checkout](docs/browser-store.md)
+for the Stripe account, server configuration, restore flow and sign-in setup. Testers have access
+without paying. New players can continue earning items in play.
+
 ### Friends (optional, needs cloud save)
 
 Open **Friends** and sign in if needed. Under **Play together**, pick a friend for predictions,

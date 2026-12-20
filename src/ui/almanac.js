@@ -11,6 +11,7 @@ import { FREEZE_MAX } from '../almanac-state.js';
 import { titleText } from '../content/collections.js';
 import { almanacCurioSVG, badgeSVG, chapterBannerSVG } from '../art/almanac-art.js';
 import { glyph } from '../art/mayhem-glyphs.js';
+import { isTester } from '../access.js';
 import { mayhemState } from '../mayhem-state.js';
 import { save } from '../state.js';
 import { esc, plural, byId, num, say, celebrate, chime, openSheet, closeSheet } from './retention-kit.js';
@@ -123,7 +124,7 @@ function trackHTML(view, chapter) {
 }
 
 function cuiosHTML(view, state) {
-  const c = view.chapter, owned = id => (mayhemState(state).curios[id] || 0) > 0;
+  const c = view.chapter, owned = id => isTester(state) || (mayhemState(state).curios[id] || 0) > 0;
   const items = c.curios.map(k => '<li class="' + (owned(k.id) ? 'got' : 'missing') + '"><span class="alm-curio-frame">' + almanacCurioSVG(k, c, { locked: !owned(k.id) }) + '</span><b>' + (owned(k.id) ? esc(k.name) : '???') + '</b><small>' + (owned(k.id) ? 'In the cabinet' : 'Tier ' + view.rewards.find(r => r.curio && r.curio.id === k.id).tier) + '</small></li>').join('');
   return '<section class="alm-section"><h3>Limited curios <small>' + c.curios.filter(k => owned(k.id)).length + '/4</small></h3><ul class="alm-curios">' + items + '</ul>' +
     '<p class="hint">Only handed out while the chapter runs. Miss one and it comes back in Back Issues, for more souls than it was worth.</p></section>';

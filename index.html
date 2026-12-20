@@ -265,6 +265,7 @@
     <button class="btn tray-item" id="helpBtn"><span>How to play</span><small>A short field guide</small></button>
     <button class="btn tray-item" id="almanacBtn"><span>Almanac</span><small>This month’s chapter and its prizes</small></button>
     <button class="btn tray-item" id="collectionsBtn"><span>Collections</span><small>Sets, frames and titles</small></button>
+    <button class="btn tray-item" id="storeBtn" data-search="shop purchases stripe premium cosmetics unlock" aria-haspopup="dialog" hidden><span>My items</span><small id="storeSummary">Check account access</small></button>
     <button class="btn tray-item" id="exchangeBtn"><span>Collector’s Exchange</span><small>What souls buy once the cabinet is full</small></button>
     <button class="btn tray-item" id="decorBtn"><span>Decorate</span><small>Room, shelf, furniture</small></button>
     <button class="btn tray-item" id="incidentsBtn"><span>Incidents</span><small>What has happened so far</small></button>
@@ -512,9 +513,20 @@
   <div class="studio-actions"><button class="btn btn-ghost" id="restoreCancel">Cancel</button><button class="btn" id="restoreBackup">Back up current shelf</button><button class="btn btn-primary" id="restoreConfirm">Replace shelf</button></div>
 </div></div>
 <!-- Only reachable when src/cloud/config.js is filled in. ui/cloud.js shows one part at a time. -->
+<div class="veil" id="storeVeil"><div class="sheet sheet-store">
+  <div class="sheet-head"><div><span class="eyebrow">My items</span><h2 id="storeTitle">Style collection</h2></div><button type="button" class="btn btn-ghost btn-sm" id="storeClose">Close</button></div>
+  <div class="store-samples" aria-hidden="true"></div>
+  <p id="storeDetails"></p>
+  <p id="storeStatus" role="status" aria-live="polite"></p>
+  <button type="button" class="btn btn-primary" id="storeBuy" hidden></button>
+  <p id="storeTerms" class="hint" hidden>One payment through Stripe for this account. No subscription. You can still earn styles by playing. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+  <div id="storeUse" hidden><button type="button" class="btn" data-proxy="decorBtn">Decorate</button><button type="button" class="btn" id="storeFrames">Choose frames</button></div>
+  <button type="button" class="btn btn-ghost" id="storeRefresh">Restore purchases</button>
+</div></div>
 <div class="veil" id="cloudVeil"><div class="sheet sheet-cloud">
   <div class="sheet-head"><div><span class="eyebrow">Cloud save</span><h2 id="accountTitle">Sign in or create an account</h2></div><button class="btn btn-ghost btn-sm" id="cloudClose">Close</button></div>
   <p class="hint" id="accountIntro">The game saves automatically in this browser. Sign in for cloud saves and Friends, or keep playing without an account.</p>
+  <button type="button" class="btn btn-ghost" hidden id="storeLink">My items</button>
   <p id="accountSaveState" role="status" hidden></p>
   <p class="cloud-status" id="cloudStatus" role="status" aria-live="polite"></p>
   <div class="cloud-part" id="cloudSignin"></div>

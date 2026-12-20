@@ -3,6 +3,7 @@ import {
   omenPending, todaysOmen, ensureChores, choreInfo, rankInfo, curioCount, onMayhem, CURIO_BY_ID, RARITY_BY_ID,
   queueCap, pokeDrawer, POKE_COST, commissionCost, commissionCurio, pityActive
 } from '../engine/mayhem.js';
+import { isTester } from '../access.js';
 import { mayhemState } from '../mayhem-state.js';
 import { CURIOS, RARITIES, RANKS, QUIET_LINES, OMENS } from '../content/mayhem.js';
 import { SEASONS } from '../content/seasons.js';
@@ -103,7 +104,7 @@ function renderDesk(state, now = Date.now()) {
   const omen = todaysOmen(state, now);
   const chores = ensureChores(state, now);
   const cost = coffinCost(state, now);
-  const owned = curioCount(state);
+  const owned = isTester(state) ? CURIOS.length : curioCount(state);
   const done = chores.list.filter(c => c.done).length;
   const omenTile = omen
     ? '<button class="mh-tile mh-omen-tile" type="button" data-mh="omen-view"><span class="mh-tile-kicker">Tonight’s omen · night ' + m.omen.streak + '</span><b>' + esc(omen.name) + '</b><small>' + esc(omen.line.split('.')[0]) + '.</small></button>'
@@ -331,24 +332,26 @@ function flip(state) {
 function showCabinet(state) {
   view = { mode: 'cabinet' };
   const m = mayhemState(state), info = rankInfo(state);
+  // Display copies never become currency, rewards or trade stock.
+  const itemsOwned = isTester(state) ? Object.fromEntries([...CURIOS,...SEASONS.flatMap(s => s.curios)].map(c => [c.id,m.curios[c.id] || 1])) : m.curios;
   sheet.className = 'sheet mh-sheet mh-cabinet ' + cabinetFrameClass(state);
   const ladder = RANKS.slice(0, Math.max(12, info.index + 2)).map((rank, i) => '<li class="' + (i < info.index ? 'past' : i === info.index ? 'now' : 'future') + '"><b>' + (i <= info.index + 1 ? esc(rank.title) : '???') + '</b><small>' + rank.at + '</small></li>').join('');
   const groups = RARITIES.map(r => {
     const items = CURIOS.filter(c => c.rarity === r.id).map(c => {
-      const n = m.curios[c.id] || 0;
+      const n = itemsOwned[c.id] || 0;
       return n
         ? '<button class="mh-shelf-item rarity-' + r.id + '" type="button" data-curio="' + c.id + '"><span class="mh-curio-art">' + glyph(c.glyph) + '</span><b>' + esc(c.name) + '</b>' + (n > 1 ? '<em>×' + n + '</em>' : '') + '</button>'
         : '<button class="mh-shelf-item missing rarity-' + r.id + '" type="button" data-order="' + c.id + '" aria-label="A missing ' + esc(r.label.toLowerCase()) + ' curio. Special order for ' + commissionCost(c.id) + ' souls."><span class="mh-curio-art">' + glyph(c.glyph) + '</span><b>???</b></button>';
     }).join('');
-    const have = CURIOS.filter(c => c.rarity === r.id && m.curios[c.id]).length, total = CURIOS.filter(c => c.rarity === r.id).length;
+    const have = CURIOS.filter(c => c.rarity === r.id && itemsOwned[c.id]).length, total = CURIOS.filter(c => c.rarity === r.id).length;
     return '<section class="mh-shelf-group"><h3 class="rarity-' + r.id + '">' + esc(r.label) + ' <small>' + have + '/' + total + '</small></h3><div class="mh-shelf-grid">' + items + '</div></section>';
   }).join('');
   const nowSeason = activeSeason();
   const seasonGroups = SEASONS.map(season => {
-    const live = nowSeason === season, p = seasonProgress(m, season);
+    const live = nowSeason === season, p = seasonProgress({curios:itemsOwned}, season);
     if (!live && !p.owned) return '';
-    const items = season.curios.map(c => m.curios[c.id]
-      ? '<button class="mh-shelf-item rarity-season" type="button" data-curio="' + c.id + '"><span class="mh-curio-art">' + glyph(c.glyph) + '</span><b>' + esc(c.name) + '</b>' + (m.curios[c.id] > 1 ? '<em>×' + m.curios[c.id] + '</em>' : '') + '</button>'
+    const items = season.curios.map(c => itemsOwned[c.id]
+      ? '<button class="mh-shelf-item rarity-season" type="button" data-curio="' + c.id + '"><span class="mh-curio-art">' + glyph(c.glyph) + '</span><b>' + esc(c.name) + '</b>' + (itemsOwned[c.id] > 1 ? '<em>×' + itemsOwned[c.id] + '</em>' : '') + '</button>'
       : '<span class="mh-shelf-item missing rarity-season"><span class="mh-curio-art">' + glyph(c.glyph) + '</span><b>???</b></span>').join('');
     return '<section class="mh-shelf-group"><h3 class="rarity-season">' + esc(season.name) + ' <small>' + p.owned + '/' + p.total + '</small></h3>' +
       '<p class="mh-season-note">' + (live ? 'In season now. Some coffins hold these.' : 'Out of season. They return every year.') + '</p><div class="mh-shelf-grid">' + items + '</div></section>';
@@ -364,7 +367,7 @@ function showCabinet(state) {
     '<button class="mh-gloss-link" type="button" data-gloss="souls">What are souls?</button></section>' +
     '<div class="mh-cabinet-actions"><button class="btn btn-primary" type="button" data-mh="coffin">Open a coffin · ' + coffinCost(state) + '</button>' + (m.queue.length ? '<button class="btn" type="button" data-mh="emergency">' + plural(m.queue.length, 'emergency', 'emergencies') + ' waiting</button>' : '') + '</div>' +
     '<div class="mh-curio-detail" id="mhCurioDetail" hidden></div>' +
-    (Object.values(m.curios).some(count => count > 0) ? '' : emptyState({ kind: 'cabinet', compact: true, title: 'Not one curio.', line: 'Every coffin holds something. The undertaker calls this a feature.' })) +
+    (Object.values(itemsOwned).some(count => count > 0) ? '' : emptyState({ kind: 'cabinet', compact: true, title: 'Not one curio.', line: 'Every coffin holds something. The undertaker calls this a feature.' })) +
     groups + seasonGroups + cabinetExtrasHTML(state) +
     (log ? '<section class="mh-log"><h3>The incident reports</h3><ul>' + log + '</ul></section>' : '');
   open();
@@ -392,7 +395,7 @@ function buyOrder(state, id) {
 function showCurio(id) {
   const curio = CURIO_BY_ID[id], box = byId('mhCurioDetail');
   if (!curio || !box || !S) return;
-  const n = mayhemState(S).curios[id] || 0;
+  const n = mayhemState(S).curios[id] || (isTester(S) ? 1 : 0);
   box.hidden = false;
   box.innerHTML = curioCard({ curio, rarity: RARITY_BY_ID[curio.rarity], duplicate: false, refund: 0 }).replace('New curio', n > 1 ? 'Owned ×' + n : 'Owned');
   box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

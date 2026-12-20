@@ -21,6 +21,7 @@ import {
   SLOTS, SLOT_KEYS, PALETTES, PALETTE_IDS, BODY_IDS, BODIES
 } from './creatures.js';
 import { renderPetSprite } from './sprite.js';
+import { isTester } from '../access.js';
 import { state, save } from '../state.js';
 import { drawingBounds, measureStampInk } from './drawing.js';
 import { reactTo } from './animator.js';
@@ -44,7 +45,7 @@ export const UNLOCK_COLORS = [
 // module is a parallel, not-yet-built task, and this is one line of harmless duplicated
 // arithmetic rather than a backwards/circular dependency.
 export function unlockedColors(state) {
-  const bond = state.pets.reduce((n, p) => n + p.bond, 0);
+  const bond = isTester(state) ? Infinity : state.pets.reduce((n, p) => n + p.bond, 0);
   let out = BASE_COLORS.slice();
   UNLOCK_COLORS.forEach(u => { if (bond >= u.at) out = out.concat(u.colors); });
   return out;
@@ -54,7 +55,7 @@ export function unlockedColors(state) {
 // contract (only art/studio.js itself needs it to build the stamp picker), so it stays
 // local rather than exported.
 function unlockedStampKinds() {
-  const bond = state.pets.reduce((n, p) => n + p.bond, 0);
+  const bond = isTester(state) ? Infinity : state.pets.reduce((n, p) => n + p.bond, 0);
   let out = BASE_STAMPS.slice();
   UNLOCK_STAMPS.forEach(u => { if (bond >= u.at) out = out.concat(u.stamps); });
   return out;
@@ -597,7 +598,7 @@ export function initStudio({ onSave }) {
   // here, rebuilding straight from `state` is always correct and avoids a second,
   // possibly-stale source of truth. See report for this judgment call.
   // What is still locked is shown, greyed and marked, with what opens it. A tap says so.
-  const bondNow = () => state.pets.reduce((n, p) => n + p.bond, 0);
+  const bondNow = () => isTester(state) ? Infinity : state.pets.reduce((n, p) => n + p.bond, 0);
   const unlockLine = u => 'Opens at household trust ' + u.at + ': ' + u.label + '. You have ' + bondNow() + '.';
   const sayUnlock = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
   const nextLine = list => { const next = list.find(u => bondNow() < u.at); return next ? 'Next: ' + next.label + ' at household trust ' + next.at + '. You have ' + bondNow() + '. Care for residents to raise it.' : ''; };

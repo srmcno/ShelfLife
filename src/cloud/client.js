@@ -365,6 +365,10 @@ export function createCloud({ config = cloudConfig(), fetch = (...args) => globa
     const q = String(query || '').replace(/^\?/, '');
     return authed('/rest/v1/' + table + (q ? '?' + q : ''));
   }
+  function store(quote) {
+    return authed('/functions/v1/shelf-store/' + (quote ? 'checkout' : 'quote'),
+      { method:'POST', body:quote ? { price:quote.price, cents:quote.cents } : {} });
+  }
   async function deleteAccount() {
     await rpc('delete_my_account');
     forget();
@@ -373,7 +377,7 @@ export function createCloud({ config = cloudConfig(), fetch = (...args) => globa
   return {
     configured, session, signedIn, isAnonymous, email, userId,
     signInAnonymously, authSettings, signInWithProvider, completeProviderSignIn, requestEmailCode, verifyEmailCode, pendingEmail: () => meta().pending || null,
-    signOut, rpc, select, deleteAccount, refresh, meta, setMeta,
+    signOut, rpc, select, store, deleteAccount, refresh, meta, setMeta,
     setBeforeAccountSwitch(fn) { beforeAccountSwitch = typeof fn === 'function' ? fn : null; },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     subscribeRpc(fn) { rpcListeners.add(fn); return () => rpcListeners.delete(fn); }

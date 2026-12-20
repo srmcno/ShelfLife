@@ -33,7 +33,7 @@ const CORS = {
   'access-control-allow-headers': 'apikey, authorization, content-type, accept, x-client-info, prefer'
 };
 
-export function createFakeSupabase({ url = FAKE_URL, anonKey = FAKE_KEY, code = FAKE_CODE, now = () => Date.now(), tokenLifetime = 3600, anonymousSignIns = true, emailAutoconfirm = false, googleEnabled = false, appleEnabled = false } = {}) {
+export function createFakeSupabase({ url = FAKE_URL, anonKey = FAKE_KEY, code = FAKE_CODE, now = () => Date.now(), tokenLifetime = 3600, anonymousSignIns = true, emailAutoconfirm = false, googleEnabled = false, appleEnabled = false, access: storeAccess = 'free' } = {}) {
   const users = new Map(), saves = new Map(), profiles = new Map();
   const access = new Map(), refresh = new Map(), codes = new Map(), pkceCodes = new Map();
   const requests = [], sent = [], failures = [];
@@ -78,6 +78,7 @@ export function createFakeSupabase({ url = FAKE_URL, anonKey = FAKE_KEY, code = 
 
   // The rpc functions, with the same semantics as the SQL.
   const RPC = {
+    shelf_access() { return json(200, storeAccess); },
     push_save(user, { p_base_rev = 0, p_data, p_device = '' }) {
       if (!p_data || typeof p_data !== 'object' || Array.isArray(p_data)) return rest(400, '22023', 'save must be a json object');
       if (JSON.stringify(p_data).length >= 6000000) return rest(400, '23514', 'new row for relation "saves" violates check constraint "saves_data_size"');

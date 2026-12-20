@@ -105,6 +105,7 @@ export function normalizeArcade(raw, residents = []) {
     out.history = [...seen.values()].sort((x, y) => dayOrder(x.day) - dayOrder(y.day)).slice(-HISTORY_DAYS);
   }
   const theme = THEME_BY_ID[raw.theme];
+  if (typeof raw.styleTheme === 'string' && Object.hasOwn(THEME_BY_ID,raw.styleTheme)) out.styleTheme = raw.styleTheme;
   out.theme = theme && themeUnlocked(out, theme) ? theme.id : DEFAULT_THEME;
   return out;
 }

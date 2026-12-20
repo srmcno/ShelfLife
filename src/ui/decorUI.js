@@ -1,6 +1,7 @@
 // Decor veil: room/wall/wood/accent pickers plus the prop tray. Owns its own
 // veil open/close lifecycle (mirrors art/studio.js's self-contained-widget
 // pattern) rather than leaving that wiring to main.js.
+import { isTester } from '../access.js';
 import { ROOMS, WALLS, WOODS, ACCENTS } from '../content/decor.js';
 import { PROPS, PROP_ART } from '../content/props.js';
 import { totalBond } from '../engine/unlocks.js';
@@ -23,8 +24,13 @@ function optButton(label, pressed, swatchColor, onClick, disabled) {
   return b;
 }
 
+function effectiveDecor(state) {
+  const d = state.decor || defaultDecor(), fallback = defaultDecor();
+  return Object.fromEntries(['room','wood','wall','accent'].map(k =>
+    [k, decorOwned(state, k + ':' + d[k]) ? d[k] : fallback[k]]));
+}
 export function applyDecor(state) {
-  const d = state.decor || defaultDecor();
+  const d = effectiveDecor(state);
   const root = document.documentElement.style;
   const room = ROOMS[d.room] || ROOMS.aubergine;
   for (const k in room.vars) root.setProperty(k, room.vars[k]);
@@ -41,7 +47,7 @@ export function applyDecor(state) {
 
 // Shared by the furniture tray and repertoire quick placement.
 export function placeProp(state, kind, { nearResident = false } = {}) {
-  if (!Object.hasOwn(PROPS, kind) || totalBond(state) < PROPS[kind].at) return null;
+  if (!Object.hasOwn(PROPS, kind) || (!isTester(state) && totalBond(state) < PROPS[kind].at)) return null;
   let slot = state.slots.indexOf(null);
   if (slot === -1) { toast('No room on the shelf. Put some furniture away to make a space.'); return; }
   if (nearResident) {
@@ -61,7 +67,7 @@ export function placeProp(state, kind, { nearResident = false } = {}) {
 }
 
 export function buildDecor(state) {
-  const d = state.decor;
+  const d = effectiveDecor(state);
 
   const preview = document.getElementById('decorPreview');
   const describe = () => preview.setAttribute('aria-label', [ROOMS[d.room]?.name, WALLS[d.wall] + ' walls', WOODS[d.wood]?.name + ' shelves', ACCENTS[d.accent]?.name + ' accents'].join(', '));
@@ -87,7 +93,7 @@ export function buildDecor(state) {
       // Everything the game ever gave away is still here. New rooms, woods and walls show once earned or bought.
       if (!decorOwned(state, field + ':' + key)) continue;
       const button = optButton(label(value), d[field] === key, swatch(value), () => {
-        d[field] = key; applyDecor(state);
+        state.decor[field] = d[field] = key; applyDecor(state);
         const saved = save();
         for (const option of group.children) option.setAttribute('aria-pressed', String(option.dataset.decorValue === key));
         describe();
@@ -103,7 +109,7 @@ export function buildDecor(state) {
 
   const tray = document.getElementById('propTray');
   tray.innerHTML = '';
-  const bond = totalBond(state);
+  const bond = isTester(state) ? Infinity : totalBond(state);
   Object.keys(PROPS).sort((a,b)=>Number(bond<PROPS[a].at)-Number(bond<PROPS[b].at)||PROPS[a].at-PROPS[b].at).forEach(kind => {
     const def = PROPS[kind];
     const locked = bond < def.at;

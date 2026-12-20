@@ -1,7 +1,8 @@
 import {
   SETS, SET_BY_ID, CABINET_FRAMES, FRAME_BY_ID, PORTRAIT_FRAMES, PORTRAIT_BY_ID, COMMISSIONS, COMMISSION_BY_ID,
-  EXCHANGE_DECOR, titleText, CURIO_NAMES
+  EXCHANGE_DECOR, titleText, CURIO_NAMES, TITLE_IDS
 } from '../content/collections.js';
+import { hasStyles, isTester } from '../access.js';
 import { RELICS } from '../content/life.js';
 import { VISITORS } from '../content/stories.js';
 import { NEW_DECOR } from '../content/decor.js';
@@ -46,15 +47,18 @@ export const completedSetCount = state => allSets(state).filter(p => p.complete)
 export const claimableSets = state => allSets(state).filter(p => p.claimable);
 
 export function titlesOwned(state) {
+  if (isTester(state)) return [...TITLE_IDS];
   return [...new Set([...exchangeState(state).titles, ...legacyTitleIds(state)])];
 }
 export function activeTitle(state) {
   const ex = exchangeState(state);
+  if (isTester(state) && TITLE_IDS.includes(ex.testerTitle)) return ex.testerTitle;
   return ex.title && titlesOwned(state).includes(ex.title) ? ex.title : '';
 }
 export function equipTitle(state, id) {
   const ex = exchangeState(state);
   if (id && !titlesOwned(state).includes(id)) return false;
+  if (isTester(state)) ex.testerTitle = id || '';
   ex.title = id || '';
   return true;
 }
@@ -89,8 +93,8 @@ function pay(state, item) {
   return true;
 }
 
-export function frameOwned(state, id) { return id === 'plain' || exchangeState(state).frames.includes(id); }
-export function activeFrame(state) { const f = exchangeState(state).frame; return frameOwned(state, f) ? f : 'plain'; }
+export function frameOwned(state, id) { return id === 'plain' || (hasStyles(state) && Object.hasOwn(FRAME_BY_ID,id)) || exchangeState(state).frames.includes(id); }
+export function activeFrame(state) { const ex = exchangeState(state), f = hasStyles(state) && ex.styleFrame || ex.frame; return frameOwned(state, f) ? f : 'plain'; }
 export function buyFrame(state, id) {
   const f = FRAME_BY_ID[id];
   if (!f || f.reward || frameOwned(state, id) || !pay(state, f)) return null;
@@ -99,12 +103,14 @@ export function buyFrame(state, id) {
 }
 export function equipFrame(state, id) {
   if (!FRAME_BY_ID[id] || !frameOwned(state, id)) return false;
-  exchangeState(state).frame = id;
+  const ex = exchangeState(state);
+  if (hasStyles(state) && id !== 'plain' && !ex.frames.includes(id)) ex.styleFrame = id;
+  else { delete ex.styleFrame; ex.frame = id; }
   return true;
 }
 
-export function portraitOwned(state, id) { return id === 'plain' || exchangeState(state).portraits.includes(id); }
-export function portraitFor(state, petId) { const ex = exchangeState(state); return ex.portrait[petId] && portraitOwned(state, ex.portrait[petId]) ? ex.portrait[petId] : 'plain'; }
+export function portraitOwned(state, id) { return id === 'plain' || (hasStyles(state) && Object.hasOwn(PORTRAIT_BY_ID,id)) || exchangeState(state).portraits.includes(id); }
+export function portraitFor(state, petId) { const ex = exchangeState(state); if (hasStyles(state) && ex.stylePortrait?.[petId] && portraitOwned(state, ex.stylePortrait[petId])) return ex.stylePortrait[petId]; return ex.portrait[petId] && portraitOwned(state, ex.portrait[petId]) ? ex.portrait[petId] : 'plain'; }
 export function buyPortraitFrame(state, id) {
   const f = PORTRAIT_BY_ID[id];
   if (!f || f.reward || portraitOwned(state, id) || !pay(state, f)) return null;
@@ -114,6 +120,11 @@ export function buyPortraitFrame(state, id) {
 export function equipPortraitFrame(state, petId, id) {
   const ex = exchangeState(state);
   if (!petById(state, petId) || !PORTRAIT_BY_ID[id] || !portraitOwned(state, id)) return false;
+  if (hasStyles(state) && id !== 'plain' && !ex.portraits.includes(id)) {
+    (ex.stylePortrait ||= {})[petId] = id;
+    return true;
+  }
+  if (ex.stylePortrait) delete ex.stylePortrait[petId];
   if (id === 'plain') delete ex.portrait[petId]; else ex.portrait[petId] = id;
   return true;
 }
@@ -121,7 +132,7 @@ export function equipPortraitFrame(state, petId, id) {
 export function decorOwned(state, key) {
   const owned = state.decor?.owned;
   // Anything that was never sold is owned by everybody, whatever the save says.
-  return !NEW_DECOR[key] || (Array.isArray(owned) && owned.includes(key));
+  return hasStyles(state) || !NEW_DECOR[key] || (Array.isArray(owned) && owned.includes(key));
 }
 export function buyDecor(state, key) {
   const item = NEW_DECOR[key];
@@ -130,7 +141,7 @@ export function buyDecor(state, key) {
   return item;
 }
 
-export function commissionDone(state, id) { return exchangeState(state).commissions.includes(id); }
+export function commissionDone(state, id) { return (isTester(state) && Object.hasOwn(COMMISSION_BY_ID, id)) || exchangeState(state).commissions.includes(id); }
 // Place a commission. It costs souls, leaves a document on the note board and a title.
 export function placeCommission(state, id, now = Date.now()) {
   const c = COMMISSION_BY_ID[id], ex = exchangeState(state);

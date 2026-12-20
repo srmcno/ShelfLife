@@ -28,6 +28,7 @@ export const CHANGES = [
       { title: 'Find your next game', text: 'Jump to puzzles or adventures from your shelf. Search More to find games, tools and settings.' },
       { title: 'Accounts and cloud saves', text: 'Sign in from the first screen or the shelf. Your first cloud save starts automatically. You can still play solo without an account.' },
       { title: 'Play together', text: 'Choose a friend for a duel, a joint case or a prediction. Pin friends on this device and check their post separately.' },
+      { title: 'My items', text: 'Open My items to check your account unlocks. Original testers have access to all styles and studio tools.' },
       { title: 'Personal care', text: 'Move straight from one resident to the next one who needs your attention.' },
       { title: 'Landscape play', text: 'On a phone turned sideways, the navigation sits beside the shelf.' }
     ]

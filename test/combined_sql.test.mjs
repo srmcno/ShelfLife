@@ -60,9 +60,37 @@ const tryHearing = () => attempt(call(A, 'public.open_hearing($1, $2, $3, $4, $5
 const QUIET = /\bdnd\b|do_not_disturb/;
 
 test('every migration loads twice in order on top of the others', () => {
-  assert.equal(MIGRATIONS.length, 16, MIGRATIONS.join(', '));
+  assert.equal(MIGRATIONS.length, 17, MIGRATIONS.join(', '));
   assert.equal(MIGRATIONS[0], '0001_accounts_and_saves.sql');
-  assert.deepEqual(MIGRATIONS.slice(-5), ['0012_push.sql', '0013_discovery.sql', '0014_parlour.sql', '0015_hardening.sql', '0016_weekly_case.sql']);
+  assert.deepEqual(MIGRATIONS.slice(-5), ['0013_discovery.sql', '0014_parlour.sql', '0015_hardening.sql', '0016_weekly_case.sql', '0017_store.sql']);
+});
+
+test('store grants are private, single-use and cannot be restored after a refund', async () => {
+  await db.query('insert into private.shelf_testers(player) values($1)', [A]);
+  assert.equal(await call(A, 'public.shelf_access()'), 'tester');
+  assert.equal(await call(B, 'public.shelf_access()'), 'free');
+  for (const role of ['authenticated','anon']) {
+    for (const fn of ['public.shelf_checkout(uuid,text,integer)','public.shelf_receipt(uuid,text,text,integer,text,text)']) {
+      assert.equal(await value('select has_function_privilege($1,$2,$3)', [role,fn,'execute']), false);
+    }
+    for (const table of ['private.shelf_testers','private.shelf_orders']) {
+      assert.equal(await value("select has_table_privilege($1,$2,'select,insert,update,delete')", [role,table]),false);
+    }
+  }
+  await db.query("update auth.users set email='example@example.test' where id in ($1,$2)", [A,B]);
+  const order = who => as(null, () => value("select public.shelf_checkout($1,'price_a',499)",[who]),'service_role');
+  await assert.rejects(order(A), /already_owned/);
+  const {order:id} = await order(B);
+  assert.equal((await order(B)).order,id);
+  const receipt = (status,cents=499) => as(null, () => value("select public.shelf_receipt($1,'cs_live_a','price_a',$2,'pi_a',$3)",[id,cents,status]),'service_role');
+  await assert.rejects(receipt('paid',99),/receipt_mismatch/);
+  await receipt('processing');
+  assert.equal(await call(B,'public.shelf_access()'),'processing');
+  await receipt('paid'); await receipt('paid');
+  assert.equal(await call(B,'public.shelf_access()'),'paid');
+  await assert.rejects(order(B), /already_owned/);
+  await receipt('revoked'); await receipt('paid');
+  assert.equal(await call(B,'public.shelf_access()'),'free');
 });
 
 test('Do not disturb from the postbox stops trades, baskets and new hearings, and lifts when switched off', async () => {

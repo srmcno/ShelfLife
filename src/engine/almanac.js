@@ -2,6 +2,7 @@ import {
   CHAPTERS, CHAPTER_BY_ID, TRACK, TIERS, TRACK_XP_PER_DAY, XP_RULES, DAILY_XP_CAP, SPOTLIGHT_XP, WEEKLY_XP, CHEST_XP,
   WEEKLY_POOL, WEEKLY_FAMILIES, WEEKLY_SOULS, CHEST_SOULS, EDITION_RARITY, ALMANAC_CURIO_BY_ID
 } from '../content/almanac.js';
+import { hasStyles, isTester } from '../access.js';
 import { BACK_ISSUE_COST, BACK_ISSUE_DECOR_COST, BACK_ISSUE_BARGAIN } from '../content/collections.js';
 import { almanacState, exchangeState, blankWeek, COUNTERS } from '../almanac-state.js';
 import { mayhemState } from '../mayhem-state.js';
@@ -397,8 +398,8 @@ export function backIssues(state, now = Date.now()) {
   const m = mayhemState(state), owned = ownedDecorKeys(state);
   const curios = [], decor = [];
   for (const c of pastChapters(now)) {
-    for (const k of c.curios) if (!m.curios[k.id]) curios.push({ kind: 'curio', id: k.id, chapter: c.id, chapterName: c.name, name: k.name, curio: ALMANAC_CURIO_BY_ID[k.id], cost: BACK_ISSUE_COST });
-    if (decorKeys(c).some(key => !owned.has(key))) decor.push({ kind: 'decor', id: 'set:' + c.id, chapter: c.id, chapterName: c.name, name: c.decor.room.name + ' room set', cost: BACK_ISSUE_DECOR_COST });
+    for (const k of c.curios) if (!isTester(state) && !m.curios[k.id]) curios.push({ kind: 'curio', id: k.id, chapter: c.id, chapterName: c.name, name: k.name, curio: ALMANAC_CURIO_BY_ID[k.id], cost: BACK_ISSUE_COST });
+    if (!hasStyles(state) && decorKeys(c).some(key => !owned.has(key))) decor.push({ kind: 'decor', id: 'set:' + c.id, chapter: c.id, chapterName: c.name, name: c.decor.room.name + ' room set', cost: BACK_ISSUE_DECOR_COST });
   }
   // One curio a week is marked down. It is chosen from every past curio, owned or not, so buying it
   // does not move the markdown onto the next one: once it is yours, the week has no bargain left.

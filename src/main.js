@@ -8,6 +8,7 @@ import { initEscapades } from './ui/escapades.js';
 import { createBackup } from './backup.js';
 import { initBackupTransfer } from './ui/backup.js';
 import { cloud, sync, social, postbox, connectCloud } from './cloud/index.js';
+import { initStore } from './ui/store.js';
 import { initCloudUI } from './ui/cloud.js';
 import { initFriends } from './ui/friends.js';
 import './ui/gazette.js';
@@ -508,6 +509,7 @@ initStories(state, () => renderAll(state), id => openCard(state, id, true));
 window.addEventListener('shelflife:care', e => openCard(state, e.detail?.petId));
 window.addEventListener('shelflife:edit', e => {const pet=state.pets.find(p=>p.id===e.detail?.petId);if(pet){closeCard();studio.open(totalBond(state),pet);}});
 initDecorUI(state);
+if (cloud.configured) initStore({ cloud, state, sync });
 initDrag(state);
 // One shared director for every pet on the shelf. getPet lets it read a pet's
 // traits for thought-bubble copy without art/ importing state.js.

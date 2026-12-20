@@ -351,3 +351,33 @@ test('Friends waits for the first save and offers retry after a failed write', a
   await expect(page.locator('#accountSaveState')).toContainText('Last synced');
   expect(fake.saves.size).toBe(1);
 });
+
+test('tester access includes items without changing the earned inventory or opening checkout', async ({page}) => {
+  const fake = createFakeSupabase({access:'tester'});
+  await boot(page,fake);
+  await page.click('#tabMore');
+  await page.click('#cloudBtn');
+  await page.click('#cloudEnable');
+  await expect(page.locator('#storeLink')).toHaveText('Tester · All items');
+  await page.click('#storeLink');
+  await expect(page.locator('#storeUse')).toBeVisible();
+  await expect(page.locator('#storeBuy')).toBeHidden();
+  await page.click('#storeUse [data-proxy]');
+  await expect(page.locator('[data-decor-value="bruise-violet"]')).toBeVisible();
+  await expect(page.locator('#decorVeil .prop-card.locked')).toHaveCount(0);
+  await page.click('[data-decor-value="bruise-violet"]');
+  const save = await page.evaluate(() => JSON.parse(localStorage.getItem('shelflife.v4')));
+  expect(save.decor.room).toBe('bruise-violet');
+  expect(save.decor.owned).not.toContain('room:bruise-violet');
+  expect(fake.calls('/functions/v1/shelf-store/checkout')).toHaveLength(0);
+  await page.click('#decorClose');
+  await page.click('#tabMore');
+  await page.click('#cloudBtn');
+  await page.click('#cloudSignOut');
+  await page.click('#cloudSignOut');
+  await expect(page.locator('#storeLink')).toBeHidden();
+  await page.click('#cloudClose');
+  await page.click('#tabMore');
+  await page.click('#decorBtn');
+  await expect(page.locator('[data-decor-value="bruise-violet"]')).toHaveCount(0);
+});

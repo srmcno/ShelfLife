@@ -12,6 +12,7 @@ import { legacyInfo } from '../engine/legacy.js';
 import { checkAchievements } from '../engine/achievements.js';
 import { almanacCurioSVG } from '../art/almanac-art.js';
 import { glyph } from '../art/mayhem-glyphs.js';
+import { isTester } from '../access.js';
 import { mayhemState } from '../mayhem-state.js';
 import { LEGACY_RANKS } from '../content/legacy.js';
 import { save, petById } from '../state.js';
@@ -58,11 +59,11 @@ function legacyHTML(state) {
 }
 function editionsHTML(state) {
   const m = mayhemState(state);
-  const groups = CHAPTERS.map(c => ({ c, got: c.curios.filter(k => (m.curios[k.id] || 0) > 0) })).filter(g => g.got.length);
+  const groups = CHAPTERS.map(c => ({ c, got: c.curios.filter(k => isTester(state) || (m.curios[k.id] || 0) > 0) })).filter(g => g.got.length);
   if (!groups.length) return '';
   return '<section class="col-block"><h3>Almanac editions <small>' + groups.reduce((n, g) => n + g.got.length, 0) + ' of 60</small></h3>' +
     groups.map(({ c, got }) => '<div class="col-edition"><h4>' + esc(c.name) + ' <small>' + got.length + '/4</small></h4><ul class="col-edition-grid">' +
-      c.curios.map(k => (m.curios[k.id] || 0) > 0
+      c.curios.map(k => isTester(state) || (m.curios[k.id] || 0) > 0
         ? '<li><button type="button" class="col-edition-item" data-col="curio" data-id="' + esc(k.id) + '" style="--rc:' + esc(c.colors.glow) + '"><span class="col-edition-art">' + almanacCurioSVG(k, c) + '</span><b>' + esc(k.name) + '</b></button></li>'
         : '<li class="missing"><span class="col-edition-art">' + almanacCurioSVG(k, c, { locked: true }) + '</span><b>???</b></li>').join('') + '</ul></div>').join('') +
     '<div class="col-curio-detail" id="colCurioDetail" hidden></div></section>';
