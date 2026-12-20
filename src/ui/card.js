@@ -1,7 +1,7 @@
 import { residentLifeHTML } from './life.js';
 import { residentStory } from './stories.js';
 import { storyState, remember } from '../engine/stories.js';
-import { moodOf, isAsleep, MOOD_WORD } from '../engine/tick.js';
+import { moodOf, isAsleep, worstNeed, MOOD_WORD } from '../engine/tick.js';
 import { careFor, previewCare } from '../engine/care.js';
 import { escapadeView } from '../engine/escapades.js';
 import { checkUnlocks } from '../engine/unlocks.js';
@@ -158,6 +158,15 @@ export function openCard(state, id, keepScroll) {
   const helpedLine = helpLineFor(state, pet); // a friend's help while you were out (engine/mischief.js)
   if (helpedLine) html += '<p class="care-helped">' + escapeHtml(helpedLine) + '</p>';
   html += '<p class="care-explainer">' + (pet.bond >= 25 ? 'Bond is full. The attachment is permanent.' : (3 - (pet.cared % 3)) + ' useful care actions until +1 bond. Care below 72 counts.') + (asleep ? ' Asleep: care has half effect.' : '') + '</p>';
+  // Recalculate after each action. Don't spend care on a comfortable
+  // resident or grant any rewards for navigating to another card.
+  const next = state.pets.filter(p => p.id !== id && p.needs[worstNeed(p)] < 72)
+    .sort((a, b) => a.needs[worstNeed(a)] - b.needs[worstNeed(b)])[0];
+  if (next) {
+    const need = worstNeed(next), label = { food: 'Food', clean: 'Cleanliness', fuss: 'Attention' }[need];
+    html += '<button type="button" id="nextCare" class="btn btn-ghost"><span>Next · ' + escapeHtml(next.name) +
+      '</span><span>' + label + ' ' + Math.round(next.needs[need]) + '/100 ›</span></button>';
+  }
   html += '<button class="play-invite" id="playPet"><span><b>Play together</b><small>Feeding Frenzy, Coffin Stack, the Séance or Grave Whack</small></span><span aria-hidden="true">↗</span></button>';
   html += '<details class="care-record" id="careRecord"><summary id="careRecordSummary">Care & games together</summary><p>Fed ' + (pet.careLog?.food || 0) + ' · Fussed ' + (pet.careLog?.fuss || 0) + ' · Cleaned ' + (pet.careLog?.clean || 0) + '</p><p>Arcade runs together: ' + (pet.arcadeRuns || 0) + ' · Court appearances: ' + (pet.courtCases || 0) + '.</p></details>';
   html += positionControl(state, pet.id);
@@ -205,6 +214,14 @@ export function openCard(state, id, keepScroll) {
   }
   else if (focused?.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
 
+  document.getElementById('nextCare')?.addEventListener('click', () => {
+    if (!next || !petById(state, next.id)) return;
+    openCard(state, next.id);
+    const target = cardSheet.querySelector('[data-care="' + worstNeed(next) + '"]');
+    target?.setAttribute('aria-label', next.name + ' · ' + target.textContent);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest' });
+  });
   document.getElementById('petMotion').disabled = asleep;
   document.getElementById('residentScene').addEventListener('click',()=>{closeCard();window.dispatchEvent(new CustomEvent('shelflife:scene',{detail:{petId:pet.id}}));});
   cardSheet.querySelectorAll('[data-pair-scene]').forEach(button => button.addEventListener('click', () => {

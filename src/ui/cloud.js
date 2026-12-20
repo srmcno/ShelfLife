@@ -1,3 +1,4 @@
+import { isNative } from '../native.js';
 import { initSignIn } from './signin.js';
 
 // The Cloud save sheet, its More tray button and the single nudge line.
@@ -74,6 +75,8 @@ export function problemText(info) {
 export function actionText(error, { emailRequest = false } = {}) {
   if (error?.offline) return 'No connection. Try again once you are back online.';
   switch (error?.code) {
+    case 'session_changed': return 'Sign-in expired or the account changed. Please start again.';
+    case 'provider_unavailable': case 'provider_failed': return 'Could not finish sign-in. Try again or use an email code.';
     case 'invalid_email': return 'That does not look like an email address.';
     case 'email_address_invalid': return 'Use a real email inbox you can open. Example and test addresses cannot receive a code.';
     case 'email_address_not_authorized': return 'Email sign-in is not available for this address yet. Your shelf is still saved on this device.';
@@ -104,6 +107,7 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
   let busy = false, message = '', sawBackupBanner = false, confirmSignOut = false;
   const signin = initSignIn({ root: parts.signin, prefix: 'cloud', cloud, sync, actionText,
     onMessage: text => { message = text; status.textContent = text; }, onSuccess: () => render() });
+  if (isNative()) $('accountIntro').textContent = 'Your game saves automatically on this device. Sign in for cloud saves and Friends, or keep playing without an account.';
   trayButton.hidden = false;
 
   const isOpen = () => veil.classList.contains('open');
@@ -120,6 +124,7 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
     // One reminder per visit: never straight after the backup banner has asked.
     const due = conflict || (!sawBackupBanner && cloudNudgeDue(getState(), info, cloud.meta()));
     nudge.hidden = !due;
+    $('shelfAccount').hidden = due || (info.signedIn && !info.anonymous);
     if (!due) return;
     $('cloudNudgeText').textContent = conflict ? 'This shelf and its cloud copy disagree. Someone has to choose.'
       : 'These residents live in one browser. Cloud save can keep a spare copy elsewhere.';
@@ -133,6 +138,16 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
     renderNudge(info);
     onChange(info);
     const on = info.signedIn, conflict = !!info.conflict;
+    $('accountStart').hidden = on && !info.anonymous;
+    $('accountStart').textContent = on ? 'Add email' : 'Sign in';
+    $('shelfAccount').querySelector('small').textContent = on ? 'Add an email to keep your guest account' : 'Sign in or create a free account';
+    $('accountTitle').textContent = !on ? 'Sign in or create an account' : info.anonymous ? 'Keep your guest account' : 'Your account';
+    $('accountIntro').hidden = on;
+    const saved = $('accountSaveState');
+    saved.hidden = !on || conflict || info.repairable;
+    saved.dataset.state = info.status;
+    saved.textContent = problemText(info) || (info.status === 'syncing' ? 'Saving your shelf…'
+      : info.lastSyncedAt ? 'Cloud save on · Last synced ' + timeAgo(info.lastSyncedAt, now) : 'Waiting for your first cloud save.');
     const show = (el, visible) => { el.hidden = !visible; };
     show(parts.conflict, conflict);
     show(parts.repair, on && info.repairable);
@@ -160,7 +175,7 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
       const who = info.safetyCopy.residents ? ' (' + names(info.safetyCopy) + ')' : '';
       $('cloudUndoText').textContent = 'The other shelf' + who + ' is kept on this device until ' + until + '. Undo swaps the two back.';
     }
-    status.textContent = message || problemText(info);
+    status.textContent = message || (!on ? problemText(info) : '');
     veil.querySelectorAll('.cloud-part:not(#cloudSignin) button').forEach(button => { button.disabled = busy; });
     keepFocus();
   }
@@ -185,6 +200,7 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
     veil.classList.add('open');
   }
   function close() {
+    signin.suspend();
     veil.classList.remove('open');
     $('cloudDeleteConfirm').hidden = true;
     confirmSignOut = false;
@@ -192,6 +208,8 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
   }
 
   trayButton.addEventListener('click', open);
+  $('accountStart').addEventListener('click', open);
+  $('shelfAccount').addEventListener('click', open);
   $('cloudNudgeOpen').addEventListener('click', open);
   $('cloudNudgeLater').addEventListener('click', () => { cloud.setMeta({ nudgeDismissedAt: Date.now() }); render(); });
   $('cloudClose').addEventListener('click', close);
@@ -220,7 +238,7 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
     const info = await sync.resolve('cloud');
     message = info.status === 'conflict' || info.repairable ? '' : info.safetyCopyFailed
       ? 'Now using the cloud copy. This browser was too full to keep the old shelf as a spare, so there is no undo.'
-      : 'Now using the cloud copy. The old shelf is kept for a week in case you change your mind.';
+      : 'Now using the cloud copy. The old shelf is kept for up to 30 days in case you change your mind.';
   }));
   $('cloudUndoBtn').addEventListener('click', () => act(async () => {
     const info = await sync.undo();
@@ -233,5 +251,5 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
   // Keeps "Saved 3 minutes ago" honest while the game sits open.
   setInterval(() => { traySub.textContent = cloudTrayLabel(sync.info()); }, MINUTE);
   render();
-  return { refresh: render, nudge: () => renderNudge(sync.info()), covers: () => cloudCovers(sync.info()), open, showError(error) { open(); message = error?.code === 'provider_failed' ? error.message : actionText(error); render(); } };
+  return { refresh: render, nudge: () => renderNudge(sync.info()), covers: () => cloudCovers(sync.info()), open, showError(error) { open(); message = actionText(error); render(); } };
 }

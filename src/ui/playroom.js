@@ -1,3 +1,4 @@
+import { initPuzzles } from './puzzles.js';
 import { ARCADE_GAMES } from '../content/arcade.js';
 import { arcadeState } from '../arcade-state.js';
 import { renderPetSprite } from '../art/sprite.js';
@@ -13,7 +14,7 @@ import { castSvg } from '../art/court-cast.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 
-export function initPlayroom(state) {
+export function initPlayroom(state, refresh) {
   const veil = document.getElementById('playroomVeil');
   const cards = document.getElementById('activityCards');
   const resident = document.getElementById('playroomResident');
@@ -22,12 +23,14 @@ export function initPlayroom(state) {
   const empty = document.getElementById('playroomEmpty');
   const purpose = document.getElementById('playroomPurpose');
   let selected = '';
+  const puzzles = initPuzzles(state, refresh, render, () => selected);
 
   function render() {
     const pet = state.pets.find(p => p.id === selected) || state.pets[0];
     selected = pet?.id || '';
     resident.replaceChildren(...state.pets.map(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; return o; }));
     resident.value = selected;
+    puzzles.home(!!pet);
     company.hidden = !pet; empty.hidden = !!pet;
     portrait.replaceChildren();
     if (pet) portrait.appendChild(renderPetSprite(pet));
@@ -50,7 +53,18 @@ export function initPlayroom(state) {
     if (document.querySelector('.veil.open')) return;
     render(); veil.classList.add('open');
   }
-  function close() { veil.classList.remove('open'); }
+  function close() { veil.classList.remove('open'); puzzles.home(!!state.pets.length); }
+  document.getElementById('shelfPuzzles').addEventListener('click', () => {
+    if (document.querySelector('.veil.open')) return;
+    open();
+    if (state.pets.length) puzzles.choose();
+  });
+  document.getElementById('shelfAdventure').addEventListener('click', () => {
+    if (document.querySelector('.veil.open')) return;
+    if (!state.pets.length) return open();
+    window.dispatchEvent(new CustomEvent('shelflife:escapade'));
+  });
+  window.addEventListener('shelflife:state-replacing', close);
   document.getElementById('playroomBtn').addEventListener('click', open);
   document.getElementById('playroomClose').addEventListener('click', close);
   resident.addEventListener('change', () => { selected = resident.value; render(); });

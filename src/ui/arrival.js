@@ -35,7 +35,7 @@ export function createArrivalInvitation() {
   const create = document.createElement('button'); create.type = 'button'; create.className = 'btn btn-ghost';
   create.textContent = 'Create someone entirely your own';
   create.addEventListener('click', () => document.getElementById('newPetBtn').click());
-  const note = document.createElement('p'); note.textContent = 'Free to play. No account. Your shelf saves on this device.';
+  const note = document.createElement('p'); note.textContent = 'Free to play. Your shelf saves on this device.';
   footer.append(create, note);
   invitation.append(heading, cast, footer);
   return invitation;

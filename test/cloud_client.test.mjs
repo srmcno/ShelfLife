@@ -492,3 +492,28 @@ test('blocked session storage leaves cloud boot usable and refuses Google sign-i
     else delete globalThis.sessionStorage;
   }
 });
+
+test('Apple native return accepts only the registered URI and consumes its local PKCE intent once', async t => {
+  const fake = createFakeSupabase(), storage = memory(), oauthStorage = memory();
+  const user = createCloud({ config: fake.config, fetch: fake.fetch, storage: memory() });
+  await user.requestEmailCode('apple@example.com');
+  await user.verifyEmailCode('apple@example.com', FAKE_CODE);
+  let authorize;
+  const original = globalThis.Capacitor;
+  globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { Browser: { async open({ url }) { authorize = new URL(url); } } } };
+  t.after(() => { globalThis.Capacitor = original; });
+  const options = { config: fake.config, fetch: fake.fetch, storage, oauthStorage, location: new URL('capacitor://localhost/') };
+  await createCloud(options).signInWithProvider('apple', { fromFriends: true });
+  assert.equal(authorize.searchParams.get('provider'), 'apple');
+  const redirect = authorize.searchParams.get('redirect_to');
+  assert.equal(redirect, 'io.github.srmcno.shelflife://auth/callback');
+  const code = fake.issueProviderCode(user.userId(), authorize.searchParams.get('code_challenge'));
+  const fresh = createCloud(options);
+  assert.equal(await fresh.completeProviderSignIn(new URL(redirect + '/wrong?code=' + code)), null);
+  const callback = new URL(redirect + '?code=' + code);
+  let fromFriends;
+  await fresh.completeProviderSignIn(callback, details => { fromFriends = details.fromFriends; });
+  assert.equal(fresh.userId(), user.userId());
+  assert.equal(fromFriends, true);
+  await assert.rejects(fresh.completeProviderSignIn(callback), { code: 'session_changed' });
+});

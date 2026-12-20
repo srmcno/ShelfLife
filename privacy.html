@@ -17,16 +17,16 @@
 <main>
   <a class="wordmark" href="./">Shelf<em>Life</em></a>
   <h1>Privacy</h1>
-  <p class="dated">Last changed 1 November 2026. This covers the game on the web and the Android app.</p>
+  <p class="dated">Last changed 20 December 2026. This covers the web, Android and iOS versions.</p>
 
   <div class="card short">
-    <p class="lede">Your household lives on your device. Nothing goes to a server unless you turn on cloud save.</p>
+    <p class="lede">Your household lives on your device. Signing in starts cloud save automatically. You can play solo without signing in.</p>
     <p>No ads. No third-party analytics or trackers. Nothing is sold, rented or swapped, including you. The only things counted are listed below, and you can switch them off.</p>
   </div>
 
   <h2>What stays on your device</h2>
   <p>The household: residents, drawings, notes, keepsakes, progress and settings. The browser keeps it in its
-    local storage (under <code>shelflife.v4</code>); the Android app keeps it in its own storage. It does not
+    local storage (under <code>shelflife.v4</code>); the mobile app keeps it in its own storage. It does not
     leave the device unless you send it somewhere: a backup file, a postcard or cloud save. Backups and
     postcards go only where you send them.</p>
   <p>Two small records sit beside the household, outside the save: the last 20 errors the game ran into
@@ -43,8 +43,7 @@
   <ul>
     <li><strong>The save.</strong> The same data as a backup file, so your shelf can follow you to another
       device.</li>
-    <li><strong>Your email address</strong>, only if you add one. It is used to send the 6 digit sign-in code
-      and for nothing else. There are no passwords.</li>
+    <li><strong>Your email address</strong>, if you add one. Supabase uses it for passwordless sign-in. If you choose Google or Apple when offered, the provider verifies your identity and sends account information such as your email and provider ID to Supabase. Friends do not see your email.</li>
     <li><strong>A random device id</strong>, such as <code>android-k2x9q4mz</code>, so the game can tell your own
       devices apart. It is made up by the game, not read from your phone.</li>
     <li><strong>An account id, a friend code and the name you choose</strong>, plus when the save was last
@@ -87,7 +86,7 @@
   <p><strong>More → Report a problem</strong> sends what you write (up to 1000 characters), the kind of report
     and, if you choose, what you were doing. The game shows you everything in the report before it goes. If
     you leave <strong>Attach diagnostics</strong> ticked it also carries: the game's version, whether it is the
-    web game or the Android app, your browser's user agent, the screen size, the effects and Calm settings,
+    web game or a mobile app, your browser's user agent, the screen size, the effects and Calm settings,
     how many residents you have, how many days the shelf has existed, the save's size, which screen was
     open, whether the device was online, whether cloud save was on (never your email) and the last 20 errors.
     It never carries your save, your residents' names or drawings, or your email address.</p>
@@ -118,13 +117,13 @@
     <li>No advertising, and no advertising identifiers.</li>
     <li>No analytics or crash reporting services and no tracking pixels. The only counting is the play days
       above, which you can switch off, and the reports you choose to send.</li>
-    <li>No third-party trackers or SDKs of any kind. The fonts ship with the game.</li>
+    <li>No advertising trackers. The fonts ship with the game.</li>
     <li>No selling or sharing of data, for marketing or anything else.</li>
-    <li>No location, contacts, photos, camera or microphone.</li>
+    <li>No background location tracking or access to contacts, camera or microphone. Nearby search uses a broad area only if you choose to share it.</li>
   </ul>
 
   <h2>Notifications and the narrator</h2>
-  <p><strong>Nudges</strong> in the Android app are local notifications. The phone schedules them from what the
+  <p><strong>Nudges</strong> in the installed mobile app are local notifications. The phone schedules them from what the
     game already knows; nothing is sent anywhere for these nudges. They stay off until you switch
     them on.</p>
   <p><strong>Web notifications</strong> are separate and optional. If you enable them, the server keeps this

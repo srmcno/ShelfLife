@@ -399,9 +399,13 @@ function showCurio(id) {
 }
 
 /* ---------------- celebrations ---------------- */
-let rankTimer = null;
+let rankTimer = null, rankAfterGame = null;
 function celebrateRank(rank) {
   if (!rankEl) return;
+  if (document.querySelector('#playroomVeil.open')) {
+    rankAfterGame = rank;
+    return;
+  }
   rankEl.innerHTML = '<div class="mh-rankup-card"><span class="mh-tile-kicker">The neighbours have a new word for you</span><b>' + esc(rank.title) + '</b><p>' + esc(rank.line) + '</p>' + (rank.legacy ? '<small>A Legacy Token and a title are waiting in the Collector’s Exchange.</small>' : '') + '</div>';
   rankEl.hidden = false;
   rankEl.classList.remove('show'); void rankEl.offsetWidth; rankEl.classList.add('show');
@@ -438,6 +442,16 @@ function later(message) {
 export function initMayhem(state, onRefresh) {
   S = state;
   refresh = onRefresh || refresh;
+  // A rank notice used to cover the board and the result for five seconds.
+  const playroom = byId('playroomVeil');
+  if (playroom) new MutationObserver(() => {
+    if (rankAfterGame && !playroom.classList.contains('open')) {
+      const rank = rankAfterGame;
+      rankAfterGame = null;
+      celebrateRank(rank);
+    }
+  }).observe(playroom, { attributes:true, attributeFilter:['class'] });
+  window.addEventListener('shelflife:state-replacing', () => { rankAfterGame = null; });
   onMayhem(event => {
     if (event.type === 'rank') celebrateRank(event.rank);
     else if (event.type === 'souls') floatSouls(event.amount);

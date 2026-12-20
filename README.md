@@ -119,7 +119,13 @@ they say about the life they have had here.
 
 ## The Playroom
 
-Shelf Court, four quick arcade games and one expedition. Arcade games are endless, come in waves,
+Open **Play** to choose a resident. **Puzzle cabinet** includes 12 levels each of Candlelight, Curio
+Pairs and Key Trail. Pick up a saved board from **Resume**, use a hint, or replay it for up to three
+stars. First solves pay souls and give the resident attention. Two or three stars on a first solve
+can add trust. Finishing the daily trio pays up to 20 extra souls within the daily game limit.
+Use **Puzzles** and **Adventures** under the shelf or search **More** to find a game or setting.
+
+You can also try Shelf Court, four quick arcade games and an expedition. Arcade games are endless, come in waves,
 and end when your luck does. Instructions are one line. A quick 3, 2, 1 starts a run (any tap skips
 it) and **Again** is always one key away. Each game has three skulls to win, shown as a ladder on
 screen with what is left to the next one. The chosen resident reacts on the field and, on the result
@@ -213,18 +219,19 @@ clearing site data or switching devices.
 
 ### Cloud save (optional)
 
-When an edition is connected to a cloud project, **More → Cloud save** can keep a copy of your shelf on
-a server so it follows you between browsers and phones. Nothing is sent until you choose **Turn on cloud
-save**. Guest play is unchanged, and offline the game carries on and catches up later.
+Play solo without signing in. To keep your shelf across devices, choose **Sign in** on the
+welcome screen or **More → Account & cloud save**. Email works for both account creation and
+sign-in. Paste the newest code from your inbox. Google and Apple appear when enabled on the server.
 
-- Turning it on makes an anonymous account that only this browser can open. Add an email to reach it
-  from anywhere: enter your email, request a code, check your inbox and spam folder, then paste the
-  digits from the newest email into the game. You do not create a code or password yourself.
+- Signing in checks for an existing shelf and starts cloud save immediately. If you sign in before
+  adopting, the first resident is uploaded as soon as you adopt them.
+- **Use cloud save without email** creates a guest session on this device. Add a verified email
+  before clearing app data, signing out or changing devices to keep your shelf and friends.
 - The shelf is copied about 20 seconds after you do something, and when you leave the page. **Sync now**
   copies it at once. A device you have not touched quietly picks up the newer copy.
-- On another device choose **Sign in or create an email account**. If only one side has
+- On another device choose **Sign in**. If only one side has
   residents, that shelf is used. If both do, you choose which to keep. Nothing is merged or overwritten
-  without asking; the other shelf stays on the device for a week and **Undo** swaps them back.
+  without asking. If space permits, **Undo** keeps the other shelf locally for up to 30 days.
 - Stored on the server: the save itself (the same data as a backup file), your email if you add one, a
   random device label such as `android-…`, and when it was last saved. The sign-in session stays in this
   browser under `shelflife.cloud`, never inside the save or its backups.
@@ -236,9 +243,9 @@ save**. Guest play is unchanged, and offline the game carries on and catches up 
 
 ### Friends (optional, needs cloud save)
 
-With cloud save on, **More → Friends** swaps shelves with people you know. Nothing social is sent until
-you open Friends for the first time on that account; without a cloud project there is no Friends
-button at all, and a player without cloud save is pointed at Cloud save first.
+Open **Friends** and sign in if needed. Under **Play together**, pick a friend for predictions,
+an arcade duel, a joint case or a treat. Pin them on this device or read just their post.
+You can paste a Shelf Life invite link or a friend code. The Friends tab requires a cloud project.
 
 - **Your friend code** is eight letters and numbers. Share it; add theirs under **Add a friend by
   code**. Asking someone who has already asked you makes you friends straight away.
@@ -314,7 +321,7 @@ prevents that refresh. Installation is available through your browser's app or h
 
 **More → Report a problem** (also in **Help → For testers**) is the main way to tell us something. Pick
 Bug, Confusing, Idea or Love it, write up to 1000 characters, optionally say what you were doing, and
-choose whether to attach diagnostics: the version and build, web or Android, the browser, screen size,
+choose whether to attach diagnostics: the version and build, web, Android or iOS, the browser, screen size,
 effects and Calm settings, how many residents, days since the shelf started, the save's size, which
 sheet was open, whether the device was online and signed in to cloud save (never the email), and the
 last 20 errors the game caught. The game shows exactly what will be sent before it sends. With cloud
@@ -472,6 +479,13 @@ Main publishes to GitHub Pages only after domain, Python and browser checks pass
 development files and writes the commit to `release.json`; the same revision identifies the offline
 cache. Add new production assets to `service-worker.js` and bump its development cache version.
 The tests check that the offline shell is complete.
+
+### The iOS app
+
+Run `npm ci`, `npm run ios:sync`, then `npm run ios:open` on a Mac with Xcode.
+The project uses Swift Package Manager. Set your signing team in Xcode. Keep both build configurations
+in `ios/App/App.xcodeproj/project.pbxproj` in sync with the version and build number in `src/version.js`.
+See [mobile release checks](docs/mobile-release.md) for provider setup and device checks.
 
 ### The Android app
 

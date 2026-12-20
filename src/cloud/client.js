@@ -3,6 +3,7 @@
 //
 // Nothing here runs by itself. Every network request starts from a method call,
 // and an unconfigured client refuses before fetch is ever touched.
+import { isNative, plugin, ACCOUNT_CALLBACK } from '../native.js';
 import { cloudConfig, cloudConfigured } from './config.js';
 
 // The session and sync bookkeeping live under their own key, never inside the
@@ -110,7 +111,9 @@ export function createCloud({ config = cloudConfig(), fetch = (...args) => globa
     const lifetime = Number.isFinite(data.expires_in) ? data.expires_in : 3600;
     const s = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Math.floor(now() / 1000) + lifetime, user: pickUser(user) };
     setMeta({ session: s });
-    emit({ type: 'session', userChanged: previous?.user.id !== s.user.id });
+    const userChanged = previous?.user.id !== s.user.id;
+    const linked = !userChanged && !previous.user.email && !!s.user.email;
+    emit(linked ? { type: 'session', userChanged, linked } : { type: 'session', userChanged });
     return s;
   }
   function forget() {
@@ -203,47 +206,54 @@ export function createCloud({ config = cloudConfig(), fetch = (...args) => globa
   const oauthKey = 'shelflife.oauth.pkce';
   const providerStorage = () => {
     if (oauthStorage !== undefined) return oauthStorage;
-    try { return globalThis.sessionStorage || null; } catch { return null; }
+    try { return (isNative() ? globalThis.localStorage : globalThis.sessionStorage) || null; } catch { return null; }
   };
-  async function signInWithProvider(provider) {
+  async function signInWithProvider(provider, { fromFriends = false } = {}) {
     const oauthStore = providerStorage();
-    if (!configured || provider !== 'google' || !crypto?.subtle || !oauthStore) throw new CloudError('This sign-in is unavailable.', { code: 'provider_unavailable' });
+    if (!configured || !['google', 'apple'].includes(provider) || !crypto?.subtle || !oauthStore) throw new CloudError('This sign-in is unavailable.', { code: 'provider_unavailable' });
     const epoch = beginAuthIntent(), owner = userId();
     const bytes = new Uint8Array(32); crypto.getRandomValues(bytes);
     const verifier = base64url(bytes);
     const challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
     requireAuthEpoch(epoch); requireSessionOwner(owner);
-    try { oauthStore.setItem(oauthKey, JSON.stringify({ intent: epoch.intent, owner, at: now(), verifier })); }
+    try { oauthStore.setItem(oauthKey, JSON.stringify({ intent: epoch.intent, owner, at: now(), verifier, fromFriends })); }
     catch { throw new CloudError('This browser could not start sign-in.', { code: 'provider_unavailable' }); }
-    const redirect = new URL(location.href);
+    const redirect = new URL(isNative() ? ACCOUNT_CALLBACK : location.href);
     redirect.hash = ''; redirect.searchParams.delete('code'); redirect.searchParams.delete('error_description');
     const url = new URL(base + '/auth/v1/authorize');
     url.searchParams.set('provider', provider);
     url.searchParams.set('redirect_to', redirect.href);
     url.searchParams.set('code_challenge', challenge);
     url.searchParams.set('code_challenge_method', 's256');
-    location.assign(url.href);
+    if (!isNative()) return location.assign(url.href);
+    try { await plugin('Browser').open({ url: url.href }); }
+    catch {
+      oauthStore.removeItem(oauthKey);
+      throw new CloudError('Could not open sign-in.', { code: 'provider_unavailable' });
+    }
   }
-  async function completeProviderSignIn() {
+  async function completeProviderSignIn(callback, onVerified) {
     if (!configured || !location) return null;
-    const fragment = new URLSearchParams((location.hash || '').slice(1));
+    const target = callback || location;
+    if (callback && (!isNative() || target.href.split(/[?#]/)[0] !== ACCOUNT_CALLBACK)) return null;
+    const fragment = new URLSearchParams((target.hash || '').slice(1));
     if (fragment.has('access_token') || fragment.has('refresh_token')) {
-      history.replaceState(history.state, '', location.pathname + location.search);
+      if (!callback) history.replaceState(history.state, '', location.pathname + location.search);
       throw new CloudError('This sign-in link could not be verified.', { code: 'provider_failed' });
     }
-    const query = new URLSearchParams(location.search || '');
+    const query = new URLSearchParams(target.search || '');
     const code = query.get('code'), error = query.get('error_description') || fragment.get('error_description');
     if (!code && !error) return null;
     query.delete('code'); query.delete('error'); query.delete('error_code'); query.delete('error_description');
     const remaining = query.toString();
-    history.replaceState(history.state, '', location.pathname + (remaining ? '?' + remaining : '') + (error ? '' : location.hash || ''));
+    if (!callback) history.replaceState(history.state, '', location.pathname + (remaining ? '?' + remaining : '') + (error ? '' : location.hash || ''));
     let intent;
     const oauthStore = providerStorage();
     try { intent = JSON.parse(oauthStore?.getItem(oauthKey) || 'null'); oauthStore?.removeItem(oauthKey); } catch { intent = null; }
-    if (!intent || intent.intent !== meta().authIntent || now() - intent.at > 3600000 || intent.owner !== userId() || !intent.verifier) {
+    if (!intent || intent.intent !== meta().authIntent || !Number.isFinite(intent.at) || now() < intent.at || now() - intent.at > 600000 || intent.owner !== userId() || !intent.verifier) {
       throw new CloudError('This sign-in has expired. Please try again.', { code: 'session_changed' });
     }
-    if (error) throw new CloudError(String(error).slice(0, 300), { code: 'provider_failed' });
+    if (error) throw new CloudError('Sign-in was cancelled or declined. Try again or use email.', { code: 'provider_failed' });
     const epoch = authSnapshot(), previous = session();
     const data = await send('/auth/v1/token?grant_type=pkce', { method: 'POST', body: { auth_code: code, code_verifier: intent.verifier } });
     requireAuthEpoch(epoch); requireSessionOwner(intent.owner);
@@ -252,7 +262,10 @@ export function createCloud({ config = cloudConfig(), fetch = (...args) => globa
       await beforeAccountSwitch(previous.user.id, data.user.id);
       requireAuthEpoch(epoch); requireSessionOwner(intent.owner);
     }
-    return keep(data, previous);
+    setMeta({ pending: undefined });
+    const result = keep(data, previous);
+    onVerified?.({ fromFriends: !!intent.fromFriends });
+    return result;
   }
   async function signInAnonymously() {
     const existing = session();
@@ -323,7 +336,7 @@ export function createCloud({ config = cloudConfig(), fetch = (...args) => globa
       const user = await authed('/auth/v1/user');
       requireAuthEpoch(epoch);
       s = setMeta({ session: { ...session(), user: pickUser(user) } }).session;
-      emit({ type: 'session', userChanged: false });
+      emit({ type: 'session', userChanged: false, linked: true });
     } else throw new CloudError('The sign-in reply was incomplete.', { code: 'bad_session' });
     setMeta({ pending: undefined });
     return { userId: s.user.id, email: s.user.email, switched: !!previous && previous.user.id !== s.user.id };

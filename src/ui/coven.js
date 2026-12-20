@@ -17,7 +17,7 @@ import { createCovenClient, covenText } from '../cloud/coven.js';
 import { coopText, coopCode } from '../cloud/coop.js';
 import { CloudError } from '../cloud/client.js';
 import { formatCode, cleanCode } from '../cloud/social.js';
-import { state as liveState, save, Store } from '../state.js';
+import { state as liveState, save, Store, onBeforeSave } from '../state.js';
 import {
   syncCoven, setCoven, pendingReports, markReported, covenWeek, daysLeft, thresholds, tierReached, goalLine, counterWord, planChest, chestPaid,
   wearFrame, planInvite, invitePaid, bindCovenRewards, randomName, randomSigil, covenName, cleanSigil, memberColours, noteParts, noteText, hideNote, computeAwards, ceremonyScript,
@@ -807,6 +807,9 @@ function readyRewards() {
 /* ---------- the quiet work ---------- */
 if (typeof window !== 'undefined') {
   readInviteLink();
+  // Record the baseline in the first saved copy, before any cloud upload.
+  // Waiting for the debounce can also lose the first actions on a new shelf.
+  onBeforeSave(st => { if (st.pets?.length && !st.coven?.init) syncCoven(st); });
   // Store.set in state.js announces every save; that is the moment the counters may have moved.
   let countDays = S().testing?.countDays !== false;
   window.addEventListener('shelflife:storage', () => {

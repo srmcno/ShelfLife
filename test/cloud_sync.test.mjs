@@ -117,6 +117,18 @@ test('checking an unchanged cloud copy fetches only its rev, not the whole shelf
   assert.equal(fake.requests.at(-1).search, '?select=rev,device_id');
 });
 
+test('signing in before adoption backs up the first resident immediately', async () => {
+  const { fake, device: make } = world();
+  const d = make(blankState());
+  await emailAccount(d);
+  const uid = d.cloud.userId();
+  assert.equal(fake.saves.get(uid).data.pets.length, 0);
+  await d.play(s => Object.assign(s, shelf(['Mabel'])));
+  assert.deepEqual(names(fake.saves.get(uid).data), ['Mabel']);
+  await d.play();
+  assert.equal(pushes(fake), 2);
+});
+
 test('pushes wait 20 s after the last save, only follow player input, and skip unchanged shelves', async () => {
   const { fake, device: make } = world();
   const d = make();

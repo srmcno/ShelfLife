@@ -14,11 +14,24 @@
 //            is one short title and one or two sentences in the game's voice.
 // No DOM and no imports: safe to load anywhere, including Node.
 
-export const VERSION = '1.2.2';
-export const BUILD = '2026-11-29';
+export const VERSION = '1.3.0';
+export const BUILD = '2026-12-20';
 export const COMMIT = '';
 
 export const CHANGES = [
+  {
+    version: '1.3.0',
+    date: '2026-12-20',
+    items: [
+      { title: 'The puzzle cabinet', text: 'Light candles, find matching curios and trace a key’s path through 36 puzzles. Close a board at any time and pick up where you left off.' },
+      { title: 'Daily trio', text: 'Solve the three marked puzzles for a daily bonus. A first solve can also build trust with your resident.' },
+      { title: 'Find your next game', text: 'Jump to puzzles or adventures from your shelf. Search More to find games, tools and settings.' },
+      { title: 'Accounts and cloud saves', text: 'Sign in from the first screen or the shelf. Your first cloud save starts automatically. You can still play solo without an account.' },
+      { title: 'Play together', text: 'Choose a friend for a duel, a joint case or a prediction. Pin friends on this device and check their post separately.' },
+      { title: 'Personal care', text: 'Move straight from one resident to the next one who needs your attention.' },
+      { title: 'Landscape play', text: 'On a phone turned sideways, the navigation sits beside the shelf.' }
+    ]
+  },
   {
     version: '1.2.2',
     date: '2026-11-29',

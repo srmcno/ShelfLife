@@ -156,6 +156,26 @@ gameVeils.forEach(veil => new MutationObserver(syncGameReturn).observe(veil, { a
 // ---------------------------------------------------------------------------
 
 let trayOpen = false;
+const search = document.getElementById('traySearch');
+const matches = document.getElementById('trayMatches');
+function filterTray() {
+  const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let count = 0;
+  for (const section of tray.querySelectorAll('.tray-section')) {
+    let found = 0;
+    for (const item of section.querySelectorAll('.tray-item,.effects-setting')) {
+      const text = [section.querySelector('h3')?.textContent, item.textContent, item.dataset.search].join(' ').toLowerCase();
+      const show = !words.length || words.every(w => text.includes(w));
+      item.classList.toggle('search-away', !show);
+      if (show && !item.hidden) found++;
+    }
+    section.classList.toggle('search-away', !!words.length && !found);
+    count += found;
+  }
+  matches.hidden = !words.length;
+  matches.textContent = count ? count + (count === 1 ? ' result' : ' results') : 'No matches. Try “puzzles”, “save” or “sound”.';
+}
+search?.addEventListener('input', filterTray);
 
 function setTray(open) {
   if (!tray) return;
@@ -167,7 +187,10 @@ function setTray(open) {
   // the capture-phase listener below), so the sheet's own lock lands after
   // this restore rather than being wiped by it.
   document.body.style.overflow = open || document.querySelectorAll('.veil.open').length ? 'hidden' : '';
-  if (open) tray.scrollTop = 0;
+  if (open) {
+    if (search) { search.value = ''; filterTray(); }
+    tray.scrollTop = 0;
+  }
 }
 
 [moreBtn, tabMore].forEach(b => b && b.addEventListener('click', () => setTray(!trayOpen)));

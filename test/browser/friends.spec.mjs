@@ -219,3 +219,30 @@ test('add a friend by code, accept one, visit a shelf and serve papers', async (
   await page.keyboard.press('Escape');
   await expect(page.locator('#friendsVeil')).toBeHidden();
 });
+
+test('pinned friends, individual post and a prediction are accessible from the list', async ({ page }) => {
+  const fake = createFakeSupabase();
+  const ada = await socialPlayer(fake, 'Ada', household());
+  const bea = await socialPlayer(fake, 'Bea', beaShelf());
+  const cat = await socialPlayer(fake, 'Cat', beaShelf());
+  for (const player of [bea, cat]) {
+    await ada.social.addFriend(player.code);
+    await player.social.respond(ada.id, true);
+  }
+  await open(page, { fake, session: pageSession(ada) });
+  await page.click('#tabFriends');
+  await page.selectOption('#frPartner', cat.id);
+  await page.click('[data-fr="pin"]');
+  await fits(page);
+  await page.reload();
+  await page.click('#tabFriends');
+  await expect(page.locator('#frPartner')).toHaveValue(cat.id);
+  await expect(page.locator('.fr-row-open').first()).toHaveAttribute('data-user', cat.id);
+  await page.click('[data-fr="their-mail"]');
+  await expect(page.locator('[data-fr-kicker]')).toHaveText('From Cat');
+  await expect(page.locator('[data-fr="clear-read"]')).toHaveCount(0);
+  await page.click('[data-fr="back"]');
+  await page.click('.fr-play [data-fr-action="parlour"]');
+  await expect(page.locator('[data-fr-view="parlour-send"]')).toBeVisible();
+  await expect(page.locator('[data-fr-kicker]')).toContainText('Cat');
+});

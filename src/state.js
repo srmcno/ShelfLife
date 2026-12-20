@@ -5,6 +5,7 @@ import { PROPS } from './content/props.js';
 import { normalizeTheatre } from './theatre-state.js';
 import { blankEscapades, normalizeEscapades } from './escapade-state.js';
 import { blankMayhem, normalizeMayhem } from './mayhem-state.js';
+import { normalizePuzzles } from './engine/puzzles.js';
 import { blankArcade, normalizeArcade } from './arcade-state.js';
 import { blankCourtroom, normalizeCourtroom } from './court-state.js';
 import { blankPaperwork, normalizePaperwork, fileNote } from './paperwork-state.js';
@@ -181,7 +182,7 @@ export function defaultLedger() { return { meeting: 1, carried: 0, struck: {}, a
 
 export function blankState() {
   return {
-    v: 4, life: blankLife(), escapades: blankEscapades(), mayhem: blankMayhem(), arcade: blankArcade(), courtroom: blankCourtroom(), ...blankRetention(), pets: [], props: [], slots: new Array(SLOT_COUNT).fill(null),
+    v: 4, life: blankLife(), escapades: blankEscapades(), mayhem: blankMayhem(), arcade: blankArcade(), puzzles: normalizePuzzles(), courtroom: blankCourtroom(), ...blankRetention(), pets: [], props: [], slots: new Array(SLOT_COUNT).fill(null),
     notes: [], paperwork: blankPaperwork(), seq: 1, lastTick: Date.now(), started: Date.now(),
     seenUnlocks: [], decor: defaultDecor(), achievements: [], feudArcs: {},
     streak: defaultStreak(), settings: defaultSettings(),
@@ -407,7 +408,7 @@ export function normalizeState(raw) {
   s.mayhem = normalizeMayhem(s.mayhem, s, now);
   s.arcade = normalizeArcade(s.arcade, s.pets);
   s.mischief = normalizeMischief(s.mischief, s, now); // friends' hexes, hauntings and helps
-  s.arcade = normalizeArcade(s.arcade);
+  s.puzzles = normalizePuzzles(s.puzzles);
   s.coop = normalizeCoop(s.coop); // co-op: hired help and duels (coop-state.js)
   // Loading/restore establishes the wallet baseline; it is not a reward.
   if (s.coop.money.checkpoint) Object.assign(s.coop.money.checkpoint, { souls: s.mayhem.souls, lifetime: s.mayhem.lifetime });

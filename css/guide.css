@@ -238,3 +238,58 @@ body.calm .earn-chip{opacity:1}
 /* Inside a sheet the result is at the bottom of the screen, so the toast goes to the top instead of covering it. */
 body.dialog-open[data-active-dialog] #toast{top:calc(10px + var(--sat));bottom:auto;transform:translateX(-50%) translateY(-16px)}
 body.dialog-open[data-active-dialog] #toast.show{transform:translateX(-50%) translateY(0)}
+
+/* Keep the Close control clear even when a long reward arrives on a phone. */
+body.dialog-open[data-active-dialog] #toast {
+  right:calc(50% - min(50vw - var(--sar), 300px) + 90px); left:auto;
+  max-width:min(calc(100vw - 108px - var(--sal) - var(--sar)),420px);
+  padding:8px 12px; font:600 15px/1.35 var(--body); overflow-wrap:anywhere;
+  transform:translateY(-12px);
+}
+body.dialog-open[data-active-dialog] #toast.show { transform:none }
+@media (max-width:900px) { .topbar .status { display:none } }
+@media (max-width:360px) {
+  .topbar { gap:5px; padding-inline:calc(7px + var(--sal)) calc(7px + var(--sar)) }
+  .topbar .wordmark { font-size:21px }
+  .topbar .topbar-actions { gap:4px }
+  .topbar #quickHelp { padding-inline:7px }
+}
+@media (max-height:500px) and (min-width:540px) and (orientation:landscape) {
+  /* Six destinations still fit on a 320pt-tall phone. Keep the rail
+     outside the cabinet so all six slots on each plank remain usable. */
+  body { padding-bottom:var(--sab) }
+  html { scroll-padding-block:12px }
+  .topbar { position:relative; padding-left:calc(88px + var(--sal)) }
+  .room-app,.update-banner,#backupBanner { padding-inline:calc(88px + var(--sal)) calc(12px + var(--sar)) }
+  .room-app { padding-top:8px }
+  .tabbar.room-nav, .tabbar.room-nav:has(#tabFriends:not([hidden])) {
+    left:calc(4px + var(--sal)); right:auto; width:72px; transform:none;
+    top:calc(4px + var(--sat)); bottom:calc(4px + var(--sab)); border-radius:12px;
+    grid-template-columns:1fr; grid-auto-rows:minmax(44px,1fr); padding:3px; gap:1px; overflow-y:auto
+  }
+  .room-nav .tab { min-height:44px; padding:1px; gap:2px }
+  .room-nav .tab svg,.room-nav #tabPlay svg { width:19px; height:19px }
+  .pane-shelf .cabinet-wrap { --shelf-w:calc(min(100vw,var(--shell)) - 100px - var(--sal) - var(--sar)) }
+  .pane-shelf .stage { margin-inline:0 }
+  .pane-shelf .shelf-heading, .pane-shelf .candles, .next-step .ns-kicker, .mh-alert-text>span { display:none }
+  .pane-shelf .mayhem-alert[hidden] + .stage { margin-top:10px }
+  .pane-shelf .mayhem-alert,#nextStep { margin-bottom:9px }
+  .pane-shelf .mayhem-alert .mh-alert { padding:4px 10px; min-height:48px }
+  #nextStep { padding:5px 10px; grid-template-columns:minmax(0,1fr) auto }
+  #nextStep .ns-actions { flex-direction:row; align-items:center }
+  #cabinet > .shelf-row:not(.row-empty) { --pet-size:min(84px,var(--pitch)); --slot-h:calc(var(--pet-size) + 14px) }
+  body:not(.dialog-open) #toast { bottom:calc(10px + var(--sab)); max-width:calc(100vw - 185px) }
+}
+@media (min-width:901px) {
+  .pane-shelf .shelf-heading { margin-bottom:12px }
+  body[data-tab="shelf"]:not(.shelf-vacant) .pane-shelf:has(.next-step:not([hidden]) + .mayhem-alert:not([hidden])) {
+    display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); column-gap:16px
+  }
+  .pane-shelf > * { grid-column:1/-1; min-width:0 }
+  .pane-shelf:has(.next-step:not([hidden]) + .mayhem-alert:not([hidden])) > #nextStep { grid-column:1; margin-bottom:48px }
+  .pane-shelf:has(.next-step:not([hidden]) + .mayhem-alert:not([hidden])) > #mayhemAlert { grid-column:2; margin-bottom:48px }
+  .mayhem-alert .mh-alert { height:100% }
+}
+#nextCare { width:100%; min-height:48px; margin:0 0 14px; padding:8px 12px; justify-content:space-between; gap:8px; text-align:left; font-size:14px; white-space:normal }
+#nextCare span:first-child { overflow-wrap:anywhere }
+#nextCare span:last-child { color:var(--mint); text-align:right; min-width:7em }

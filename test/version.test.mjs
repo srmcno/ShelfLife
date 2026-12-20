@@ -7,6 +7,13 @@ import { VERSION, BUILD, COMMIT, CHANGES, compareVersions, versionParts, version
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
+test('iOS debug and release use the game version and build number', () => {
+  const project = read('ios/App/App.xcodeproj/project.pbxproj');
+  const values = key => [...project.matchAll(new RegExp(key + ' = ([^;]+);', 'g'))].map(m => m[1]);
+  assert.deepEqual(values('MARKETING_VERSION'), [VERSION, VERSION]);
+  assert.deepEqual(values('CURRENT_PROJECT_VERSION'), [String(versionCode()), String(versionCode())]);
+});
+
 test('the Android versionName is src/version.js, read by build.gradle itself', () => {
   const gradle = read('android/app/build.gradle');
   const pattern = gradle.match(/rootProject\.file\('\.\.\/src\/version\.js'\)\.text =~ \/(.+?)\/\n/);

@@ -1,4 +1,4 @@
-// The Android app's glue, and the only module that knows it exists.
+// The mobile apps' glue, and the only module that knows it exists.
 //
 // Everything here is inert in a browser: isNative() is true only when
 // Capacitor says this page is running inside the installed app, and plugins
@@ -9,7 +9,7 @@
 // Other modules call this only where the app must behave differently:
 //   files     a WebView cannot download or use the Web Share API, so backups
 //             and postcards are written to the app's cache and handed to the
-//             Android share sheet (no storage permission needed)
+//             system share sheet (no storage permission needed)
 //   links     pages outside the game open in the browser, not over the game
 //   speech    the WebView has no working speechSynthesis; the phone's own
 //             text-to-speech engine reads the notes instead
@@ -148,6 +148,26 @@ export async function speak({ text, lang = 'en-GB', rate = 1, pitch = 1, volume 
 export function stopSpeaking() {
   const tts = plugin('TextToSpeech');
   if (tts) quietly(tts.stop());
+}
+
+// Use the system browser for provider sign-in. Only the exact registered
+// callback can reach the PKCE exchange. Launch and resume can deliver it twice.
+export const ACCOUNT_CALLBACK = 'io.github.srmcno.shelflife://auth/callback';
+export function watchAccountLinks(receive) {
+  const app = plugin('App');
+  if (!app?.addListener) return;
+  let last;
+  const accept = event => {
+    let url;
+    try { url = new URL(event?.url); } catch { return; }
+    if (url.href.split(/[?#]/)[0] !== ACCOUNT_CALLBACK || url.href === last ||
+        !(url.searchParams.has('code') || url.searchParams.has('error_description') || url.hash.includes('error_description='))) return;
+    last = url.href;
+    quietly(plugin('Browser')?.close?.());
+    receive(url);
+  };
+  quietly(app.addListener('appUrlOpen', accept));
+  if (app.getLaunchUrl) quietly(app.getLaunchUrl().then(accept));
 }
 
 // ---------- the app itself ----------

@@ -272,7 +272,7 @@ export function createSync({
       throw e;
     }
     if (result?.ok === true && Number.isFinite(Number(result.rev))) {
-      cloud.setMeta({ syncUser: uid, baseRev: Number(result.rev), lastPushHash: hash, lastSyncedAt: now() });
+      cloud.setMeta({ syncUser: uid, baseRev: Number(result.rev), lastPushHash: hash, lastSyncedAt: now(), emptyShelf: !snapshot.pets?.length });
       retryMs = 0;
       return settle();
     }
@@ -314,7 +314,7 @@ export function createSync({
     const mine = getState();
     if (shelfSummary(mine).residents && canonical(mine) !== canonical(remote.data)) keepSafetyCopy(exportState(mine), shelfSummary(mine));
     if (applyRemote(normalized, { reason, device: deviceKind(remote.device || '') }) === false) return later();
-    clean({ syncUser: uid, baseRev: Number(remote.rev) || 0, lastPushHash: saveHash(exportState(getState())), lastSyncedAt: now() });
+    clean({ syncUser: uid, baseRev: Number(remote.rev) || 0, lastPushHash: saveHash(exportState(getState())), lastSyncedAt: now(), emptyShelf: !getState().pets?.length });
     return settle();
   }
 
@@ -343,7 +343,7 @@ export function createSync({
     if (!here.residents && there.residents) return adopt(normalized, remote, 'arrived');            // (b)
     if (!there.residents) return pushNow({ base: rev, force: true, depth, keepalive });
     if (canonical(state) === canonical(remote.data)) {
-      clean({ syncUser: uid, baseRev: rev, lastPushHash: saveHash(exportState(state)), lastSyncedAt: now() });
+      clean({ syncUser: uid, baseRev: rev, lastPushHash: saveHash(exportState(state)), lastSyncedAt: now(), emptyShelf: !state.pets?.length });
       return settle();
     }
     pending = { kind: 'conflict', userId: uid, rev, data: remote.data,                                // (c)
@@ -395,7 +395,7 @@ export function createSync({
         keepSafetyCopy(exportState(getState()), shelfSummary(getState()));
         pending = null;
         applyRemote(normalized, { reason: 'chosen', device: p.remote.device });
-        clean({ syncUser: uid, baseRev: Number(rev) || 0, lastPushHash: saveHash(exportState(getState())), lastSyncedAt: now() });
+        clean({ syncUser: uid, baseRev: Number(rev) || 0, lastPushHash: saveHash(exportState(getState())), lastSyncedAt: now(), emptyShelf: !getState().pets?.length });
         return settle();
       }
       if (choice !== 'local') return settle();
@@ -452,8 +452,14 @@ export function createSync({
 
   // ---- triggers ----
   function onStored() {
-    if (!cloud.signedIn() || pending || !cloud.meta().dirty) return;
-    schedule();
+    if (!cloud.signedIn() || pending) return;
+    const m = cloud.meta();
+    if (!m.dirty) return;
+    // A player can sign in from the welcome screen, before adopting anyone.
+    // Protect their first resident immediately, then debounce routine care.
+    if (m.emptyShelf && m.syncUser === cloud.userId() && getState().pets?.length && status === 'idle') {
+      push({ requireDirty: true });
+    } else schedule();
   }
   function onHidden() {
     if (!cloud.signedIn() || pending) return;
@@ -465,8 +471,14 @@ export function createSync({
   }
   function onOnline() { if (cloud.signedIn() && (status === 'offline' || status === 'error')) { retryMs = 0; run(); } }
   function onSession(change) {
-    if (change.signedOut) { stopTimer(); pending = null; needsCheck = true; return settle(); }
-    if (change.userChanged) { pending = null; needsCheck = true; sessionCheck = check(); }
+    if (change.signedOut) { sessionCheck = null; stopTimer(); pending = null; needsCheck = true; return settle(); }
+    if (change.userChanged || change.linked) {
+      if (change.userChanged) pending = null;
+      needsCheck = true;
+      // Linking an email can leave the same user ID in place. Flush local
+      // progress immediately even if no input event marked this shelf dirty.
+      sessionCheck = check({ manual: !change.userChanged && !pending });
+    }
     else notify();
   }
 
@@ -500,7 +512,7 @@ export function createSync({
   }
 
   const api = {
-    start, stop, enable, check, requestCopyChoice, syncNow: () => check({ manual: true }), push, resolve, undo, signOut, deleteAccount,
+    start, stop, enable, check, afterSignIn: () => sessionCheck || check(), requestCopyChoice, syncNow: () => check({ manual: true }), push, resolve, undo, signOut, deleteAccount,
     dropSafetyCopy, markDirty, deviceId, info, status: () => status,
     setBeforeAccountExit(fn) { beforeAccountExit = typeof fn === 'function' ? fn : null; },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }

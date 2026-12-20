@@ -1,0 +1,179 @@
+// Each board has a known solution. Saves only contain player choices, never
+// the layout, rules, computed score or pending reward of an unfinished board.
+export const PUZZLES = ['lights', 'pairs', 'path'];
+export const LEVELS = 12;
+const switches = [
+  [4], [0,8], [1,3], [2,4,6], [1,5,7,8], [0,1,4,6,8],
+  [0,6,13], [3,4,10,15], [2,7,8,9,14], [0,1,3,6,10,15],
+  [1,3,4,6,11,12,14], [0,1,3,5,6,8,11,14]
+];
+const trails = [
+  [8,7,4,5,2], [5,4,1,0,3,6,7], [2,5,8,7,6,3,4,1], [8,7,6,3,0,1,2,5,4],
+  [3,2,6,7,11,10,14,13,9,5,1], [8,4,0,1,5,9,10,11,15,14,13,12],
+  [15,14,13,12,8,4,0,1,5,6,10,11,7,3], [12,8,4,0,1,5,9,13,14,10,11,7,3,2,6],
+  [8,7,12,11,10,15,20,21,16,17,18,19,14,9,4,3],
+  [5,10,11,12,17,16,15,20,21,22,23,18,19,14,9,8,3,2],
+  [22,17,12,13,18,23,24,19,14,9,4,3,2,7,6,1,0,5,10,11,16],
+  [17,16,11,12,13,8,9,14,19,24,23,22,21,20,15,10,5,0,1,6,7,2,3]
+];
+
+function adjacent(a, b, width) {
+  return Math.abs(a % width - b % width) + Math.abs(Math.floor(a / width) - Math.floor(b / width)) === 1;
+}
+function toggle(bits, tile, width) {
+  for (let j = 0; j < width * width; j++) {
+    if (j === tile || adjacent(tile, j, width)) bits ^= 1 << j;
+  }
+  return bits;
+}
+// Once the first row is chosen, each dark candle can only be lit from below.
+// Try at most 16 first rows so a hint always follows a shortest solution.
+function solve(bits, width) {
+  let best;
+  for (let first = 0; first < 1 << width; first++) {
+    let dark = bits;
+    const moves = [];
+    for (let i = 0; i < width * width; i++) {
+      if (i < width ? first & 1 << i : dark & 1 << (i - width)) {
+        dark = toggle(dark, i, width);
+        moves.push(i);
+      }
+    }
+    if (!dark && (!best || moves.length < best.length)) best = moves;
+  }
+  return best;
+}
+function deck(level) {
+  const size = [6,8,10,12,16,20][Math.floor(level / 2)];
+  const cards = Array.from({length:size}, (_, i) => i % (size / 2));
+  let seed = (level + 1) * 871;
+  for (let i = size - 1; i > 0; i--) {
+    seed = (seed * 16807) % 2147483647;
+    const j = seed % (i + 1);
+    [cards[j], cards[i]] = [cards[i], cards[j]];
+  }
+  return cards;
+}
+
+export function board(kind, level, saved) {
+  const b = { kind, level, moves: 0, hints: 0, won: false };
+  if (kind === 'lights') {
+    b.width = level < 6 ? 3 : 4;
+    b.size = b.width ** 2;
+    b.dark = switches[level].reduce((d, i) => toggle(d, i, b.width), 0);
+    b.goal = solve(b.dark, b.width).length;
+    // Any change must still be reachable by legal moves.
+    if (Number.isInteger(saved?.dark) && saved.dark > 0 && saved.dark < 2 ** b.size && solve(saved.dark, b.width)) b.dark = saved.dark;
+  } else if (kind === 'pairs') {
+    b.cards = deck(level);
+    b.size = b.cards.length;
+    b.width = b.size === 6 ? 3 : b.size % 4 ? 5 : 4;
+    if (b.size === 20) b.width = 5;
+    b.goal = b.size / 2 + Math.ceil(b.size / 4);
+    b.matched = [];
+    b.open = [];
+    if (Array.isArray(saved?.matched)) {
+      for (const i of saved.matched.slice(0, b.size / 2 - 1)) {
+        if (b.cards.includes(i) && !b.matched.includes(i)) b.matched.push(i);
+      }
+    }
+    if (Array.isArray(saved?.open)) {
+      for (const i of saved.open.slice(0, 2)) {
+        if (Number.isInteger(i) && i >= 0 && i < b.size && !b.matched.includes(b.cards[i]) &&
+            b.cards[i] !== b.cards[b.open[0]]) b.open.push(i);
+      }
+    }
+  } else {
+    b.width = 3 + Math.floor(level / 4);
+    b.size = b.width ** 2;
+    b.route = trails[level];
+    b.goal = b.route.length - 1;
+    b.steps = [b.route[0]];
+    if (Array.isArray(saved?.steps)) {
+      for (const i of saved.steps.slice(1, b.goal)) {
+        if (!canStep(b, i)) break;
+        b.steps.push(i);
+      }
+    }
+  }
+  for (const k of ['moves','hints']) if (Number.isInteger(saved?.[k]) && saved[k] > 0) b[k] = Math.min(saved[k], 99999);
+  return b;
+}
+
+export function snapshot(b) {
+  const { moves, hints, steps, dark, matched, open } = b;
+  return { moves, hints, steps, dark, matched, open };
+}
+export function normalizePuzzles(raw) {
+  const best = {}, runs = {};
+  for (const kind of PUZZLES) for (let level = 0; level < LEVELS; level++) {
+    const id = kind + level, score = raw?.best?.[id], run = raw?.runs?.[id];
+    if ([1,2,3].includes(score)) best[id] = score;
+    if (run && typeof run === 'object') runs[id] = snapshot(board(kind, level, run));
+  }
+  const daily = { day: '', solved: [] };
+  if (typeof raw?.daily?.day === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(raw.daily.day)) {
+    daily.day = raw.daily.day;
+    const done = Array.isArray(raw.daily.solved) ? raw.daily.solved.slice(0,3) : [];
+    daily.solved = dailyBoards(daily.day).filter(id => best[id] && done.includes(id));
+  }
+  return { best, runs, daily, last: typeof raw?.last === 'string' && Object.hasOwn(runs, raw.last) ? raw.last : '' };
+}
+// The shared local date selects one board of each kind. Rotate the three
+// at different rates so a given level turns up with different companions.
+export function dailyBoards(day) {
+  const [year,month,date] = day.split('-').map(Number);
+  const serial = Math.floor(Date.UTC(year,month,date) / 86400000);
+  return PUZZLES.map((kind,i) => kind + ((serial * [1,5,7][i] + Math.floor(serial / [144,12,8][i]) + i * 3) % LEVELS));
+}
+export function completeDaily(puzzles, id, day) {
+  const ids = dailyBoards(day);
+  if (!ids.includes(id)) return false;
+  if (puzzles.daily.day !== day) puzzles.daily = { day, solved: [] };
+  const done = puzzles.daily.solved;
+  if (done.includes(id)) return false;
+  done.push(id);
+  return done.length === ids.length;
+}
+export function canStep(b, i) {
+  return b.route.includes(i) && !b.steps.includes(i) && adjacent(b.steps.at(-1), i, b.width) &&
+    (i !== b.route.at(-1) || b.steps.length === b.goal);
+}
+export function hint(b) {
+  if (b.kind === 'lights') return solve(b.dark, b.width)[0];
+  if (b.kind === 'pairs') {
+    if (b.open.length !== 1) return b.cards.findIndex(c => !b.matched.includes(c));
+    return b.cards.findIndex((c,i) => i !== b.open[0] && c === b.cards[b.open[0]]);
+  }
+  // If the player went off the authored route, show a step back first.
+  return b.steps.every((v,i) => v === b.route[i]) ? b.route[b.steps.length] : b.steps.at(-2);
+}
+export function move(b, i) {
+  if (b.won || !Number.isInteger(i) || i < 0 || i >= b.size) return false;
+  if (b.kind === 'lights') {
+    b.dark = toggle(b.dark, i, b.width);
+    b.moves++;
+    b.won = !b.dark;
+  } else if (b.kind === 'pairs') {
+    if (b.matched.includes(b.cards[i]) || (b.open.length === 1 && b.open[0] === i)) return false;
+    if (b.open.length === 2) b.open = [];
+    b.open.push(i);
+    if (b.open.length === 2) {
+      b.moves++;
+      if (b.cards[b.open[0]] === b.cards[i]) {
+        b.matched.push(b.cards[i]);
+        b.open = [];
+      }
+    }
+    b.won = b.matched.length * 2 === b.size;
+  } else {
+    if (i === b.steps.at(-2)) b.steps.pop();
+    else if (canStep(b, i)) { b.steps.push(i); b.moves++; }
+    else return false;
+    b.won = b.steps.length === b.route.length;
+  }
+  return true;
+}
+export function stars(b) {
+  return !b.won ? 0 : b.hints || b.moves > b.goal * 2 ? 1 : b.moves > b.goal ? 2 : 3;
+}

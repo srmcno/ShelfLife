@@ -42,7 +42,7 @@ Supabase/Vercel integration. Verify the actual generated configuration after eac
 preview build; do not let preview clients write to production. A branch recreated
 after a deployment may require a new website deployment to refresh configuration.
 
-Apply migrations `0001` through `0010` in order to staging first, including the
+Apply migrations `0001` through `0016` in order to staging first, including the
 reviewed settlement, concurrency and privacy corrections. Run them twice to verify
 repeatability and run real concurrent PostgreSQL checks in addition to the SQL
 unit harness. Never run the concurrency harness against player data.
@@ -52,6 +52,8 @@ and protected staging previews. Configure SMTP on the server with a verified
 sender domain, and test delivery, linking, recovery and deletion with staging
 accounts. Supabase's default sender is limited to team addresses and is unsuitable
 for public player accounts.
+
+See [mobile release checks](mobile-release.md) for sign-in callbacks, testing and packaging.
 
 ## Release gates
 

@@ -46,6 +46,21 @@ async function png(file, svg, pixels) {
 }
 
 try {
+  const assets = path.join(ROOT, 'ios/App/App/Assets.xcassets');
+  if (existsSync(assets)) {
+    // The Apple icon must be fully opaque, with no pre-rounded corners.
+    await png(path.join(assets, 'AppIcon.appiconset/AppIcon-512@2x.png'), compose(VIEWPORT), 1024);
+    const splash = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1728 1728">' +
+      '<rect width="1728" height="1728" fill="#0B0812"/><g transform="translate(648 648)">' +
+      layers.foreground + '</g></svg>';
+    for (const [index, pixels] of [910, 1820, 2730].entries()) {
+      await png(path.join(assets, 'Splash.imageset/splash-' + (index + 1) + 'x.png'), splash, pixels);
+    }
+  }
+  if (process.argv.includes('--ios-only')) {
+    await browser.close();
+    process.exit(0);
+  }
   // The web favicon and "any" icons: rounded square with transparent corners.
   await writeFile(path.join(ROOT, 'icons', 'icon.svg'), compose(VIEWPORT, 'rounded') + '\n');
   for (const pixels of [192, 512]) await png(path.join(ROOT, 'icons', `icon-${pixels}.png`), compose(VIEWPORT, 'rounded'), pixels);

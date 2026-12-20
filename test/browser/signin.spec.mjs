@@ -306,3 +306,48 @@ test('the game boots without cloud when session storage is blocked', async ({ pa
   await expect(page.locator('#tabFriends')).toBeHidden();
   expect(outside).toEqual([]);
 });
+
+test('first email sign-up saves the resident without a second action', async ({ page }) => {
+  const fake = createFakeSupabase({ appleEnabled: true });
+  await page.addInitScript(config => { window.SHELFLIFE_CLOUD_CONFIG = config; }, fake.config);
+  await page.route(fake.url + '/**', route => fake.route(route));
+  await page.goto('/');
+  await expect(page.locator('#accountStart')).toBeVisible();
+  await page.click('[data-arrival="mabel"]');
+  await page.click('#quickAdopt');
+  await expect(page.locator('#shelfAccount')).toBeVisible();
+  expect(fake.requests).toEqual([]);
+  await page.click('#shelfAccount');
+  await expect(page.locator('#cloudApple')).toBeVisible();
+  await expect(page.locator('#cloudGoogle')).toBeHidden();
+  await page.fill('#cloudEmail', 'ada@example.com');
+  await page.click('#cloudSendCode');
+  await page.fill('#cloudCode', FAKE_CODE);
+  await expect(page.locator('#accountSaveState')).toContainText('Last synced');
+  expect([...fake.saves.values()].map(s => s.data.pets[0].name)).toEqual(['Mabel']);
+  expect(fake.calls('push_save')).toHaveLength(1);
+  await page.click('#cloudClose');
+  await expect(page.locator('#shelfAccount')).toBeHidden();
+});
+
+test('Friends waits for the first save and offers retry after a failed write', async ({ page }) => {
+  const fake = createFakeSupabase();
+  await boot(page, fake);
+  let refused = false;
+  await page.route('**/rpc/push_save', route => {
+    if (refused || route.request().method() !== 'POST') return route.fallback();
+    refused = true;
+    return route.fulfill({status:503,headers:{'access-control-allow-origin':'*'},json:{message:'Unavailable'}});
+  });
+  await page.click('#tabFriends');
+  await page.fill('#friendsEmail', 'friends@example.com');
+  await page.click('#friendsSendCode');
+  await page.fill('#friendsCode', FAKE_CODE);
+  await page.click('#friendsConfirm');
+  await expect(page.locator('#accountSaveState')).toContainText('try again');
+  expect(fake.saves.size).toBe(0);
+  expect(fake.social.shelves.size).toBe(0);
+  await page.click('#cloudSyncNow');
+  await expect(page.locator('#accountSaveState')).toContainText('Last synced');
+  expect(fake.saves.size).toBe(1);
+});

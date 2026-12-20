@@ -72,7 +72,7 @@ import { initNudgeSettings } from './ui/nudge-settings.js';
 import { openCard, closeCard, getOpenPetId } from './ui/card.js';
 import { initSoundNoteHook, isMuted, toggleMuted } from './audio/sound.js';
 import { initNarrator, initNarratorUI, isNarratorOn, toggleNarrator, stopSpeech } from './audio/narrator.js';
-import { isNative, initNative, saveFile, hideSplash } from './native.js';
+import { isNative, initNative, saveFile, hideSplash, watchAccountLinks } from './native.js';
 
 // ---------- studio (pet creation) ----------
 
@@ -313,7 +313,7 @@ void push.start();
 sync.setBeforeAccountExit(() => push.unsubscribe());
 cloud.setBeforeAccountSwitch(() => push.unsubscribe());
 cloudUI = initCloudUI({ cloud, sync, getState: () => state, onChange: () => syncBackupBanner() });
-initFriends({ state, cloud, sync, social, coven, postbox, openCloud: () => cloudUI?.open(), onRefresh: () => renderAll(state) });
+const friendsUI = initFriends({ state, cloud, sync, social, coven, postbox, openCloud: () => cloudUI?.open(), onRefresh: () => renderAll(state) });
 initGuests({ state, postbox, social, save });
 initTrades({ state, cloud, social, save, renderAll: () => renderAll(state), toast });
 initMischief({ state, cloud, social, refresh: () => renderAll(state) });
@@ -329,7 +329,25 @@ connectCloud({
   canApply: () => !document.querySelector('.veil.open:not(#cloudVeil):not(#friendsVeil)') &&
     (!document.querySelector('#friendsVeil.open') || !!document.querySelector('#friendsVeil.open .fr-guest:not([hidden])'))
 });
-if (cloud.configured) cloud.completeProviderSignIn().catch(error => { cloudUI?.showError(error); });
+if (cloud.configured) {
+  async function finishProvider(callback) {
+    try {
+      let friends = false;
+      const session = await cloud.completeProviderSignIn(callback, result => { friends = result.fromFriends; });
+      if (!session) return;
+      const info = await sync.afterSignIn();
+      if (cloud.userId() !== session.user.id) return;
+      if (friends && !info.conflict && !info.repairable && info.status === 'idle') {
+        await friendsUI.open();
+      } else {
+        friendsUI?.close();
+        cloudUI.open();
+      }
+    } catch (error) { friendsUI?.close(); cloudUI?.showError(error); }
+  }
+  if (isNative()) watchAccountLinks(finishProvider);
+  else void finishProvider();
+}
 const recoveryBtn = document.getElementById('recoveryBtn');
 recoveryBtn.hidden = !Store.get(RECOVERY_KEY);
 document.getElementById('recoveryWarn').hidden = !loadFailed;
@@ -485,7 +503,7 @@ initSchemeUI(state, () => renderAll(state));
 initLife(state, () => renderAll(state));
 initWelcome(state, () => renderAll(state));
 initEscapades(state, () => renderAll(state));
-initPlayroom(state);
+initPlayroom(state, () => renderAll(state));
 initStories(state, () => renderAll(state), id => openCard(state, id, true));
 window.addEventListener('shelflife:care', e => openCard(state, e.detail?.petId));
 window.addEventListener('shelflife:edit', e => {const pet=state.pets.find(p=>p.id===e.detail?.petId);if(pet){closeCard();studio.open(totalBond(state),pet);}});

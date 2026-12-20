@@ -1,12 +1,14 @@
 {
   "name": "shelf-life",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "test:browser": "playwright test",
     "build": "python3 scripts/build_site.py",
+    "ios:sync": "npm run build && cap sync ios",
+    "ios:open": "cap open ios",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
     "android:run": "npm run android:sync && cap run android",
@@ -26,6 +28,7 @@
     "@capacitor/core": "8.5.2",
     "@capacitor/filesystem": "8.1.3",
     "@capacitor/geolocation": "8.2.4",
+    "@capacitor/ios": "8.5.2",
     "@capacitor/local-notifications": "8.3.1",
     "@capacitor/share": "8.0.2",
     "@capacitor/splash-screen": "8.0.2"

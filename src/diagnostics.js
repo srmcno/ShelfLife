@@ -54,7 +54,7 @@ export function collectDiagnostics({ state = {}, env = {}, cloud = null, errors 
   const started = Number.isFinite(state.started) ? state.started : now;
   const base = {
     version: VERSION, build: BUILD, ...(COMMIT ? { commit: text(COMMIT, 12) } : {}),
-    platform: env.platform === 'android' ? 'android' : 'web',
+    platform: ['android', 'ios'].includes(env.platform) ? env.platform : 'web',
     residents: int((state.pets || []).length),
     days: int((now - started) / DAY)
   };
@@ -91,7 +91,7 @@ export function browserEnv({ state, sheet = '', native = false, clockDays = 0 } 
   try { bench = JSON.parse(globalThis.localStorage?.getItem('shelflife.perf') || 'null'); } catch { /* none yet */ }
   try { saveBytes = new Blob([JSON.stringify(state)]).size; } catch { try { saveBytes = JSON.stringify(state).length; } catch { saveBytes = 0; } }
   return {
-    platform: native ? 'android' : 'web', userAgent: nav.userAgent || '',
+    platform: native ? (win?.Capacitor?.getPlatform?.() === 'ios' ? 'ios' : 'android') : 'web', userAgent: nav.userAgent || '',
     screen: { width: win?.screen?.width, height: win?.screen?.height },
     viewport: { width: win?.innerWidth, height: win?.innerHeight },
     dpr: win?.devicePixelRatio || 1, online: nav.onLine !== false,
@@ -142,7 +142,7 @@ const yes = value => (value ? 'yes' : 'no');
 // The diagnostics as label and value pairs, in the order a person would read them.
 export function diagnosticRows(d) {
   if (!d) return [];
-  const rows = [['Version', d.version + ' (build ' + d.build + (d.commit ? ', ' + d.commit : '') + ')'], ['Platform', d.platform === 'android' ? 'Android app' : 'Web']];
+  const rows = [['Version', d.version + ' (build ' + d.build + (d.commit ? ', ' + d.commit : '') + ')'], ['Platform', d.platform === 'android' ? 'Android app' : d.platform === 'ios' ? 'iOS app' : 'Web']];
   if (d.userAgent !== undefined) rows.push(['Browser', d.userAgent || 'unknown']);
   if (d.screen) rows.push(['Screen', d.screen + ' at ' + d.dpr + 'x, window ' + d.viewport]);
   if (d.effects) rows.push(['Effects', d.effects.setting + (d.effects.mode ? ', running ' + d.effects.mode : '') + (d.effects.benchmark ? '; benchmark ' + d.effects.benchmark.tier + ' (median ' + d.effects.benchmark.median + ' ms, p90 ' + d.effects.benchmark.p90 + ' ms)' : '; no benchmark yet')]);

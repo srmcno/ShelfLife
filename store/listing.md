@@ -34,7 +34,7 @@ Grow a creature part by part, or draw one by hand and give it eyes that blink an
 THE PLAYROOM
 Shelf Court is a daytime small-claims TV show, filmed live on your shelf. You are Judge Mortis, a skeleton in a powdered wig. Two residents sue each other over something petty, the rest of the shelf sits on the jury, and a ghost studio audience reacts to everything. Eighteen hand-written cases, and one of the three verdicts is always the truth.
 
-Four quick arcade games too: Feeding Frenzy, Coffin Stack, The Séance and Grave Whack. And expeditions that bring home parts for household projects.
+Solve 36 puzzles and take on a daily trio. Play four quick arcade games including Feeding Frenzy, Coffin Stack, The Séance and Grave Whack. And expeditions that bring home parts for household projects.
 
 COMING BACK TOMORROW
 A daily arcade challenge, a Shelf Court case on the docket every day and a season that returns each autumn. A missed night is forgiven once. Nothing is ever taken away.
@@ -51,7 +51,7 @@ They get hungry, bored and filthy in real time. Nobody here stays buried. You ca
 If cloud save is switched on for the release, add this paragraph before the last line:
 
 ```text
-Cloud save and friends are there if you want them. Your shelf can follow you to another phone or a browser, signed in with a code sent to your email. Swap friend codes to show each other your shelves, summon each other's residents to Shelf Court and compare daily scores. Friends only: no chat, no strangers.
+Cloud save and friends are there if you want them. Your shelf can follow you to another phone or a browser, signed in with a code sent to your email. Swap friend codes to show each other your shelves, summon each other's residents to Shelf Court and compare daily scores. An optional directory lets you find other players.
 ```
 
 **App category:** Game, **Casual**. (Simulation also fits; Casual is where short daily sessions are
@@ -61,17 +61,17 @@ browsed.)
 
 **Contact details:** Play shows a developer email on the listing and requires one. Use an address made for
 the purpose, entered in the Play Console only; it must not go in this repository. Website:
-`https://srmcno.github.io/ShelfLife/`.
+`https://shelflife-game.vercel.app/`.
 
-**Privacy policy URL:** `https://srmcno.github.io/ShelfLife/privacy.html`
+**Privacy policy URL:** `https://shelflife-game.vercel.app/privacy.html`
 
 ## App content declarations
 
 | Question | Answer |
 | --- | --- |
-| Privacy policy | `https://srmcno.github.io/ShelfLife/privacy.html` |
+| Privacy policy | `https://shelflife-game.vercel.app/privacy.html` |
 | Ads | No, the app contains no ads |
-| App access | All functionality is available without special access. Cloud save is optional and signs in with an emailed code; reviewers do not need it |
+| App access | Solo play needs no account. Provide reviewers with access instructions for cloud save and Friends. |
 | Content rating | See below |
 | Target audience | 13 to 15, 16 to 17, 18 and over. Not under 13 |
 | Appeals to children | No: dry, darkly comic writing about curses, funerals and paperwork |
@@ -95,34 +95,32 @@ Category: **Game**. Answer from what is in the build:
 - **Crude humour:** mild, if the form asks: death and curse jokes, funerals for raisins.
 - **Gambling:** no real-money gambling and no simulated casino games. Coffins and the nightly omen give
   random in-game rewards, bought only with souls earned in play; nothing can be bought with money.
-- **Users interact or share content:** there is no public chat and no public profile. Without cloud save
-  configured, answer **No**. With it, answer that users can share limited content with friends they have
-  accepted: a display name, a shelf on show (which can include hand-drawn creatures), Court summonses and
-  daily scores, with no free-form messaging. Strangers see only anonymous score numbers. Players can
-  remove and block a friend and report abuse; reports are kept for moderation, so somebody has to read
-  them (in the Supabase table editor, `public.reports`).
-- **Shares location:** no. **Digital purchases:** no.
+- **Users interact or share content.** Yes. An optional player directory shows a display name and account
+  identifier to other signed-in players. Accepted friends can share a shelf including drawn residents,
+  Court summonses and scores. Moderators must review player reports in `public.reports`.
+- **Location.** Nearby search is opt-in. It sends a rounded area and shows an approximate distance
+  band to other participants. Complete the location questions for this feature before submitting.
+- **Digital purchases.** None.
 
 Expect roughly PEGI 7 / ESRB Everyone 10+ for fantasy peril and mild fear. The target audience stays 13+
 whatever the rating says.
 
 ## Data safety form
 
-Mapped from `privacy.html`. Everything below is collected **only when the player turns on cloud save**,
-so each type is marked **optional**. Supabase is a service provider processing data on our behalf, and
-things a player shows to accepted friends are user-initiated, so none of it counts as **shared** in Play's
-sense.
+Treat this table as a draft. Reconcile it with the shipped providers and `privacy.html` before submission.
+Check opt-in directory visibility, nearby distance bands and sharing with accepted friends separately.
 
 | Section | Answer |
 | --- | --- |
 | Does the app collect or share any of the required user data types? | Yes (collected, optionally) |
 | Is all user data encrypted in transit? | Yes (HTTPS to Supabase) |
-| Do you provide a way for users to request that their data is deleted? | Yes: in the app (More → Cloud save → Delete) and at `https://srmcno.github.io/ShelfLife/delete-account.html` |
+| Do you provide a way for users to request that their data is deleted? | Yes: in the app (More → Account & cloud save → Delete) and at `https://shelflife-game.vercel.app/delete-account.html` |
 
 | Data type (Play's name) | What it is here | Collected | Shared | Optional | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| Personal info: Email address | Only if the player adds one, for the sign-in code | Yes | No | Yes | Account management |
-| Personal info: Name | The display name the player chooses, shown to accepted friends | Yes | No | Yes | App functionality |
+| Location: Approximate location | Optional directory search, rounded on device to a broad area. Other participating players see distance bands. | Yes | Review user-initiated sharing | Yes | App functionality |
+| Personal info: Email address | For email codes or when shared by a sign-in provider | Yes | No | Yes | Account management |
+| Personal info: Name | The chosen display name, visible to friends and optionally to players using the directory | Yes | No | Yes | App functionality |
 | Personal info: User IDs | The account id and friend code | Yes | No | Yes | Account management, App functionality |
 | App activity: Other user-generated content | The cloud save: residents, drawings, names, notes; the shelf on show to friends; the reason typed into a report | Yes | No | Yes | App functionality, Fraud prevention, security and compliance (reports) |
 | App activity: Other actions | Game progress in the save, friend requests and blocks, Court summonses, daily arcade scores | Yes | No | Yes | App functionality |
@@ -131,13 +129,12 @@ sense.
 | App activity: Other user-generated content (feedback) | Problem reports and "How is it going?" answers the player chooses to send | Yes | No | Yes | App functionality, Analytics |
 | App info and performance: Crash logs, Diagnostics | Only inside a problem report the player sends with "Attach diagnostics" ticked: version, platform, user agent, screen size, settings, save size and the last 20 caught errors | Yes | No | Yes | App functionality, Analytics |
 
-Not collected: location, financial info, health, messages, photos and videos, audio, files, calendar,
+Not collected: precise location, financial info, health, messages, photos and videos, audio, files, calendar,
 contacts, web browsing, and device info beyond the made-up id and what a player's own problem report
 carries. There is no automatic crash reporting: errors stay on the device unless the player sends a report. Nudges are local notifications with no server. Data is not processed
 ephemerally; it is kept until the account is deleted.
 
-If the release goes out without cloud save configured, the game makes no network requests at all and the
-answer to the first question is **No**.
+The default packaged build includes cloud settings. Verify all answers against the final binary, provider settings, directory, reports, social features and retention policy before submission.
 
 ## Release checklist
 

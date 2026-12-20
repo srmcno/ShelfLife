@@ -93,3 +93,55 @@ test('on a small phone the arcade controls stay on screen', async ({ page }) => 
     await close(page);
   }
 });
+
+test('landscape leaves the cabinet usable and care can move directly to the next resident', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await openHousehold(page);
+  const rail = await page.locator('.room-nav').boundingBox();
+  const cabinet = await page.locator('#cabinet').boundingBox();
+  expect(rail.x + rail.width).toBeLessThanOrEqual(cabinet.x);
+  const pets = await page.evaluate(() => JSON.parse(localStorage.getItem('shelflife.v4')).pets);
+  const lowest = pet => Math.min(...Object.values(pet.needs));
+  const target = pets.slice().sort((a,b) => lowest(a) - lowest(b))[0];
+  const other = pets.find(p => p.id !== target.id);
+  await page.locator('#cabinet [data-id="' + other.id + '"]').click();
+  await expect(page.locator('#nextCare')).toContainText(target.name);
+  await page.locator('#nextCare').click();
+  await expect(page.locator('#cardSheet h2')).toHaveText(target.name);
+  await expect(page.locator('#cardSheet [data-care]:focus')).toHaveCount(1);
+});
+
+test('puzzles resume after reload, pay once and can be found through More', async ({ page }) => {
+  await openHousehold(page);
+  await page.locator('#shelfPuzzles').click();
+  await expect(page.locator('[data-level]')).toHaveCount(36);
+  await page.locator('[data-level="lights1"]').click();
+  await page.locator('[data-cell="0"]').click();
+  await page.reload();
+  await page.locator('#shelfPuzzles').click();
+  await page.locator('[data-pz="lights1"]').click();
+  await expect(page.locator('#pzMoves')).toHaveText('Moves 1');
+  await page.locator('[data-cell="8"]').click();
+  await expect(page.locator('.pz-win')).toContainText('+10 souls');
+  await expect(page.locator('#mayhemRankUp')).toBeHidden();
+  const balance = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)).mayhem.souls, SAVE_KEY);
+  const earned = await balance();
+  await page.locator('[data-pz="lights1"]').click();
+  for (const i of [0,8]) await page.locator('[data-cell="' + i + '"]').click();
+  await expect(page.locator('.pz-win')).toContainText('Best score');
+  expect(await balance()).toBe(earned);
+  await close(page);
+  await page.locator('#tabMore:visible,#moreBtn:visible').first().click();
+  await page.locator('#traySearch').fill('puzzle');
+  await expect(page.locator('#trayMatches')).toHaveText('1 result');
+  await page.locator('[data-proxy="shelfPuzzles"]').click();
+  await page.locator('[data-level="path11"]').click();
+  for (const [width,height] of [[320,548],[740,360]]) {
+    await page.setViewportSize({width,height});
+    await expect(page.locator('[data-pz="hint"]')).toBeInViewport({ratio:0.99});
+    await expect(page.locator('.pz-grid')).toBeInViewport({ratio:0.99});
+  }
+  await page.locator('[data-pz="hint"]').click();
+  await page.locator('.pz-grid .suggested').click();
+  await expect(page.locator('#pzMoves')).toHaveText('Moves 1');
+});

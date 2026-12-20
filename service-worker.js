@@ -1,5 +1,5 @@
 // Bump for every release that changes the application shell.
-const CACHE_VERSION = 'shelflife-v75';
+const CACHE_VERSION = 'shelflife-v76';
 const CACHE_PREFIX = 'shelflife-';
 const SHELL = [
   "./move.html",
@@ -144,6 +144,9 @@ const SHELL = [
   "./src/ui/arrival.js",
   "./css/home.css",
   "./css/playroom.css",
+  "./css/puzzles.css",
+  "./src/ui/puzzles.js",
+  "./src/engine/puzzles.js",
   "./src/engine/welcome.js",
   "./src/ui/welcome.js",
   "./src/engine/guide.js",
@@ -331,6 +334,9 @@ self.addEventListener('fetch', event => {
   // Respect other apps on the same origin and leave third-party requests alone.
   if (request.method !== 'GET' || url.origin !== self.location.origin ||
       !url.href.startsWith(self.registration.scope)) return;
+  // Account callbacks and invitation links must never become cache keys.
+  // They use the clean shell if the device loses its connection.
+  const hasQuery = !!url.search;
   const isCode = /\.(js|css|html|webmanifest)$/i.test(url.pathname) || request.mode === 'navigate' || url.pathname.endsWith('/');
   if (!isCode && !SHELL_URLS.has(url.origin + url.pathname)) return;
   event.respondWith((async () => {
@@ -343,7 +349,7 @@ self.addEventListener('fetch', event => {
     try {
       const response = await fetch(request, { signal: controller.signal, cache: isCode ? 'no-cache' : 'default' });
       if (response.ok) {
-        event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
+        if (!hasQuery) event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
         return response;
       }
       return cached || response;

@@ -15,7 +15,7 @@ import { covenState } from '../coven-state.js';
 // Features plug in through src/ui/social-registry.js and never edit this file.
 // Everything a friend wrote arrives through the readers in src/cloud/ and is
 // printed through esc(). Nothing from the server is ever markup.
-import { formatCode, socialText, guestPet } from '../cloud/social.js';
+import { cleanCode, formatCode, socialText, guestPet } from '../cloud/social.js';
 import { emptyState, loadingState } from './fx.js';
 import { PLAY_URL } from '../backup.js';
 import { isNative, shareText } from '../native.js';
@@ -28,7 +28,7 @@ import { CURIO_BY_ID } from '../engine/mayhem.js';
 import { renderPetSprite } from '../art/sprite.js';
 import { curioSVG } from '../art/curios.js';
 import { save } from '../state.js';
-import { timeAgo } from './cloud.js';
+import { timeAgo, cloudTrayLabel } from './cloud.js';
 import { toast } from './toast.js';
 import { friendActions, friendsSections, postboxSources, postboxCount, socialView, renderSafely, setSocialContext } from './social-registry.js';
 import { friendLevel } from '../engine/visits.js';
@@ -245,7 +245,20 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   let me = { code: '', name: '' }, friends = [], loaded = false, showAll = false, friendFilter = '';
   let visiting = null, serving = null, profile = null, custom = null, title = ['Friends', ''], drafts = {};
   let mail = new Map(), mailLoading = false, mailLoaded = false, mailShown = MAIL_PAGE, mailSafety = '', mailFilter = 'all', strips = new Map(), shelves = new Map();
-  let lastReaction = null;
+  let lastReaction = null, playWith = '', mailOwner = '';
+  // Personal shortcuts belong to this account on this device, never to a
+  // shared household snapshot or another player who opens it.
+  function pinned() {
+    const saved = cloud.meta().friendPins;
+    return new Set(saved?.owner === cloud.userId() && Array.isArray(saved.ids) ? saved.ids : []);
+  }
+  function savePins(ids) {
+    cloud.setMeta({ friendPins: { owner: cloud.userId(), ids: [...ids] } });
+  }
+  function roster() {
+    const pins = pinned();
+    return accepted().sort((a, b) => Number(pins.has(b.userId)) - Number(pins.has(a.userId)));
+  }
   let sent = [], sentNext = null, sentLoaded = false, sentLoading = false, sentError = '', sentRetryOlder = false, sentUser = cloud.userId(), sentToken = 0, accountEpoch = 0, justServed = false;
   const sprites = new Map(), buttonStates = new WeakMap();
   let renderedCustom = null, customFocus = null;
@@ -253,11 +266,16 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   // Built once: the head stays a direct child of the sheet (it sticks on
   // phones) and the status line stays put, so screen readers hear each change.
   sheet.innerHTML = '<div class="sheet-head"><div><span class="eyebrow" data-fr-kicker></span><h2 data-fr-title tabindex="-1">Friends</h2></div><button class="btn btn-ghost btn-sm" type="button" data-fr="close">Close</button></div>' +
-    '<p class="fr-status" role="status" aria-live="polite"></p><div class="fr-guest" hidden><p data-fr-invite hidden>A friend invited you.</p><p>Visit shelves, sue each other in Shelf Court, trade curios and join covens. An email keeps the shelf and your friends safe on any device.</p><div class="fr-signin"></div></div><div class="fr-body"></div>';
+    '<p class="fr-status" role="status" aria-live="polite"></p><div class="fr-guest" hidden><p data-fr-invite hidden>A friend invited you.</p><p>Visit shelves, sue each other in Shelf Court, trade curios and join covens. Sign in to save your shelf automatically. Guest accounts work only on this device.</p><div class="fr-signin"></div></div><div class="fr-body"></div>';
   const guest = sheet.querySelector('.fr-guest');
   const signin = initSignIn({ root: sheet.querySelector('.fr-signin'), prefix: 'friends', cloud, sync, actionText,
     anonymousLabel: 'Start without email', onMessage: text => { status.textContent = text; },
-    onSuccess: async result => { await sync.check(); if (sync.info().conflict) { close(); openCloud(); return; } await open(); if (result.anonymous && isOpen() && !message) { message = 'Add an email later so you do not lose your friends.'; render(); } } });
+    onSuccess: async result => {
+      if (!isOpen() || view !== 'guest') return;
+      if (result.info.status !== 'idle' || result.info.conflict || result.info.repairable) { close(); openCloud(); return; }
+      await open();
+      if (result.anonymous && isOpen() && !message) { message = 'Add an email later so you do not lose your friends.'; render(); }
+    } });
   const body = sheet.querySelector('.fr-body'), status = sheet.querySelector('.fr-status');
   const isOpen = () => veil.classList.contains('open');
   const accepted = () => friends.filter(f => f.status === 'accepted');
@@ -377,7 +395,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   function scopeSent() {
     const user = social.signedIn() ? cloud.userId() : null;
     if (user === sentUser) return false;
-    gazetteUnread = 0;
+    gazetteUnread = 0; playWith = mailOwner = '';
     sentUser = user; sentToken++; sent = []; sentNext = null; sentLoaded = sentLoading = false; sentError = ''; justServed = false;
     accountEpoch++; busy = false;
     ctx = epochCtx(); setSocialContext(ctx);
@@ -461,9 +479,32 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     if (!strip) return '';
     return strip.residents.map(r => '<span class="fr-mini" data-mini="' + esc(userId + '/' + r.id) + '"></span>').join('');
   }
+  function playMarkup(list) {
+    if (!list.length) return '';
+    const friend = list.find(f => f.userId === playWith) || list[0];
+    playWith = friend.userId;
+    const id = esc(playWith), pins = pinned(), isPinned = pins.has(playWith);
+    const actions = friendActions(friend, ctx);
+    const options = [['parlour', 'Predictions'], ['coop-duel', 'Arcade duel'], ['hear-together', 'Joint case'], ['treat', 'Send a treat']];
+    const shortcuts = options.map(([key, label]) => {
+      const action = actions.find(a => a.id === key);
+      if (!action) return '';
+      const why = !online() ? 'Connect to play' : action.state === true ? '' : action.state;
+      return '<button class="btn" type="button" data-fr-action="' + key + '" data-user="' + id + '"' + (why ? ' disabled' : '') + '>' +
+        actionIcon(action) + '<span>' + label + (why ? '<small>' + esc(why) + '</small>' : '') + '</span></button>';
+    }).join('');
+    const letters = allMail().filter(x => x.item.from === playWith);
+    const unread = letters.filter(x => x.item.unread).length;
+    return '<section class="fr-play" aria-labelledby="frPlayTitle"><h3 id="frPlayTitle">Play together</h3>' +
+      '<div class="fr-partner"><label for="frPartner" class="sr-only">Choose a friend</label><select id="frPartner" class="fr-input">' +
+      list.map(f => '<option value="' + esc(f.userId) + '"' + (f === friend ? ' selected' : '') + '>' + (pins.has(f.userId) ? '★ ' : '') + esc(friendName(f)) + '</option>').join('') +
+      '</select><button type="button" class="btn" data-fr="pin" data-user="' + id + '" aria-label="Pin ' + esc(friendName(friend)) + ' on this device" aria-pressed="' + isPinned + '">' + (isPinned ? '★' : '☆') + '</button></div>' +
+      '<div class="fr-shortcuts">' + shortcuts + '</div>' +
+      '<button class="btn btn-ghost" type="button" data-fr="their-mail" data-user="' + id + '">Post from ' + esc(friendName(friend)) + (unread ? ' · ' + unread + ' unread' : ' (' + letters.length + ')') + '</button></section>';
+  }
   function mainMarkup() {
     const incoming = friends.filter(f => f.status === 'pending');
-    const list = accepted();
+    const list = roster();
     const share = isNative() || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
     const count = postboxCount(ctx), dots = mailFrom(), dnd = !!postbox?.state().dnd;
     const query = friendFilter.trim().toLowerCase();
@@ -482,11 +523,15 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     ] : [];
     const jumpBar = jumpTargets.length ? '<nav class="fr-jump" aria-label="Jump to section">' +
       jumpTargets.map(([sel, label]) => '<button class="fr-jump-pill" type="button" data-fr="jump" data-jump="' + esc(sel) + '">' + esc(label) + '</button>').join('') + '</nav>' : '';
-    return invite + '<button class="fr-postbox-entry' + (count ? ' has-mail' : '') + '" type="button" data-fr="postbox"><span class="fr-pb-icon" aria-hidden="true">' + POSTBOX_ICON + '</span>' +
+    const info = sync.info();
+    const account = '<button type="button" class="fr-account" data-fr="account"><b>' + esc(me.name || (info.anonymous ? 'Guest account' : 'Your account')) +
+      '</b><span>' + esc(info.anonymous ? 'Add email' : cloudTrayLabel(info)) + ' ›</span></button>';
+    return invite + account + '<button class="fr-postbox-entry' + (count ? ' has-mail' : '') + '" type="button" data-fr="postbox"><span class="fr-pb-icon" aria-hidden="true">' + POSTBOX_ICON + '</span>' +
       '<span class="fr-pb-text"><b>Postbox</b><small>' + (count ? count + ' waiting for you' : 'Nothing waiting. Suspicious.') + '</small></span>' +
       (count ? '<i class="fr-badge" aria-hidden="true">' + (count > 99 ? '99+' : count) + '</i>' : '<span class="fr-chevron" aria-hidden="true">›</span>') + '</button>' +
       jumpBar +
       (incoming.length ? '<section aria-labelledby="frRequestsTitle"><h3 id="frRequestsTitle">Requests</h3><ul class="fr-list">' + incoming.map(f => requestRow(f, { confirm: confirm?.userId === f.userId ? confirm.kind : '' })).join('') + '</ul></section>' : '') +
+      playMarkup(list) +
       '<section aria-labelledby="frListTitle"><h3 id="frListTitle">Friends' + (list.length ? ' <small>' + list.length + '</small>' : '') + '</h3>' +
       (list.length > 5 ? '<div class="fr-filter-wrap"><label class="sr-only" for="frFilter">Filter friends by name</label><input class="fr-input fr-filter-input" id="frFilter" type="search" maxlength="24" autocomplete="off" placeholder="Filter friends by name" value="' + esc(friendFilter) + '"></div>' : '') +
       (list.length ? (shown.length ? '<ul class="fr-list">' + shown.map(f => friendRow(f, { confirm: confirm?.userId === f.userId ? confirm.kind : '', level: levelOf(f.userId),
@@ -498,7 +543,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       '<p class="fr-code" data-fr-code' + (me.code ? ' title="Tap to copy your friend code"' : '') + '>' + (me.code ? esc(formatCode(me.code)) : '<span class="fr-wait">Fetching</span>') + '</p>' +
       '<div class="fr-actions"><button class="btn" type="button" data-fr="invite-friend"' + (me.code ? '' : ' disabled') + '>Invite a friend</button><button class="btn" type="button" data-fr="copy"' + (me.code ? '' : ' disabled') + '>Copy code</button>' +
       (share ? '<button class="btn" type="button" data-fr="share"' + (me.code ? '' : ' disabled') + '>Share</button>' : '') + '</div>' +
-      '<form class="fr-form fr-add" data-fr-form="add"><label class="fr-label" for="frAdd">Add a friend by code</label><div class="fr-row"><input class="fr-input fr-code-input" id="frAdd" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH" value="' + esc(drafts.frAdd || '') + '"><button class="btn' + ((drafts.frAdd || '').trim() ? ' btn-primary' : ' fr-btn-add') + '" type="submit">Add</button></div></form>' +
+      '<form class="fr-form fr-add" data-fr-form="add"><label class="fr-label" for="frAdd">Add a friend by code or invitation link</label><div class="fr-row"><input class="fr-input fr-code-input" id="frAdd" maxlength="512" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH" value="' + esc(drafts.frAdd || '') + '"><button class="btn' + ((drafts.frAdd || '').trim() ? ' btn-primary' : ' fr-btn-add') + '" type="submit">Add</button></div></form>' +
       '<form class="fr-form" data-fr-form="name"><label class="fr-label" for="frName">Your name, as friends see it</label><div class="fr-row"><input class="fr-input" id="frName" maxlength="24" autocomplete="nickname" value="' + esc(drafts.frName ?? me.name) + '" placeholder="Leave blank to go by your code"><button class="btn" type="submit">Save name</button></div></form></section>' +
       sectionsMarkup('home') +
       sentMarkup() +
@@ -626,14 +671,15 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     return out.sort((a, b) => (b.item.at || 0) - (a.item.at || 0));
   }
   function mailMarkup() {
-    const items = allMail(), read = items.filter(x => x.item.read).length;
+    const sender = mailOwner && byId(mailOwner);
+    const items = allMail().filter(x => !mailOwner || x.item.from === mailOwner), read = items.filter(x => x.item.read).length;
     const availableFilters = MAIL_FILTERS.map(f => ({ ...f, count: items.filter(f.match).length }))
       .filter(f => f.id === 'all' || (f.count > 0 && f.count < items.length));
     if (!availableFilters.some(f => f.id === mailFilter)) mailFilter = 'all';
     const activeFilter = availableFilters.find(f => f.id === mailFilter) || MAIL_FILTERS[0];
     const filtered = items.filter(activeFilter.match);
     const shown = filtered.slice(0, mailShown);
-    title = ['Postbox', 'Everything friends sent'];
+    title = ['Postbox', sender ? 'From ' + friendName(sender) : 'Everything friends sent'];
     const rows = shown.map(({ source, item }) => {
       const key = source.id + ':' + item.id, from = item.from ? byId(item.from) : null;
       const inner = source.render ? renderSafely(() => source.render(item, ctx), '') : '';
@@ -649,11 +695,12 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       availableFilters.map(f => '<button class="pb-filter" type="button" data-fr="mail-filter" data-filter="' + esc(f.id) + '" aria-pressed="' + (f.id === mailFilter) + '">' + esc(f.label) + ' <span>' + f.count + '</span></button>').join('') + '</div>' : '';
     return '<div class="fr-actions fr-back"><button class="btn btn-ghost" type="button" data-fr="back">Back to friends</button>' +
       '<button class="btn" type="button" data-fr="postbox-refresh">Refresh</button>' +
-      '<button class="btn" type="button" data-fr="clear-read"' + (read ? '' : ' disabled') + '>Clear read' + (read ? ' (' + read + ')' : '') + '</button></div>' +
+      (mailOwner ? '<button class="btn" type="button" data-fr="postbox">All post</button>' :
+        '<button class="btn" type="button" data-fr="clear-read"' + (read ? '' : ' disabled') + '>Clear read' + (read ? ' (' + read + ')' : '') + '</button>') + '</div>' +
       filterBar +
       [...mailErrors].map(([id, line]) => '<p class="hint" role="status">Could not load ' + esc(postboxSources().find(s => s.id === id)?.label || id) + '. ' + esc(line) + '</p>').join('') +
       (mailLoading && !items.length ? loadingState('Shaking the postbox.') : !items.length
-        ? emptyState({ kind: 'friends', compact: true, line: 'Empty. Not even a bill. Friends’ visitors, treats, waves and papers land here.', lineClass: 'fr-empty' })
+        ? emptyState({ kind: 'friends', compact: true, line: sender ? 'No post from ' + friendName(sender) + ' yet.' : 'Empty. Not even a bill. Friends’ visitors, treats, waves and papers land here.', lineClass: 'fr-empty' })
         : '<ul class="pb-list" aria-label="Postbox, newest first">' + rows + '</ul>' +
           (filtered.length > shown.length ? '<div class="fr-actions"><button class="btn" type="button" data-fr="mail-more">Show ' + Math.min(MAIL_PAGE, filtered.length - shown.length) + ' older</button></div>' : '')) +
       (mailLoading && items.length ? '<p class="hint" role="status">Checking for more.</p>' : '');
@@ -787,6 +834,8 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       guest.querySelector('[data-fr-invite]').hidden = !cloud.meta().inviteArrival;
       signin.resume(); render(); return;
     }
+    if (sync.info().conflict || sync.info().repairable) { close(); openCloud(); return; }
+    signin.suspend();
     scopeSent();
     social.optIn();
     view = 'main'; message = ''; confirm = null; visiting = serving = profile = custom = null; showAll = false; mailSafety = '';
@@ -862,19 +911,22 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       }
     }
   }
-  function close() { veil.classList.remove('open'); view = 'main'; visiting = serving = profile = custom = null; confirm = null; drafts = {}; friendFilter = ''; mailSafety = ''; mailFilter = 'all'; lastReaction = null; syncTray(); }
+  function close() { signin.suspend(); mailOwner = ''; veil.classList.remove('open'); view = 'main'; visiting = serving = profile = custom = null; confirm = null; drafts = {}; friendFilter = ''; mailSafety = ''; mailFilter = 'all'; lastReaction = null; syncTray(); }
 
   let wantPostbox = false;
-  async function openPostbox() {
+  async function openPostbox(sender = '') {
     // Signed out: remember the wish for this visit only, so it cannot reopen Friends on every launch.
     if (!social.signedIn()) { cloud.setMeta({ openPostbox: undefined }); wantPostbox = true; await open(); return; }
     cloud.setMeta({ openPostbox: undefined }); wantPostbox = false;
     if (!isOpen()) { await open(); if (!isOpen()) return; }
+    mailOwner = sender;
     view = 'postbox'; custom = null; confirm = null; mailSafety = ''; mailFilter = 'all'; mailShown = MAIL_PAGE; message = ''; lastReaction = null;
     render('[data-fr="back"]');
     const local = epochCtx();
     await loadMail();
-    if (!local.current() || view !== 'postbox') return;
+    // Source-wide seen/clear operations must never affect other people's
+    // letters while viewing just one friend.
+    if (!local.current() || view !== 'postbox' || sender || mailOwner) return;
     for (const source of postboxSources()) if (source.seen) Promise.resolve().then(() => { if (local.current()) return source.seen(local); }).then(() => { if (local.current()) syncTray(); }, () => {});
   }
   async function openProfile(friend, { reload: fetch = true } = {}) {
@@ -933,6 +985,11 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     }, focusSel);
   }
 
+  sheet.addEventListener('change', e => {
+    if (e.target.id !== 'frPartner' || byId(e.target.value)?.status !== 'accepted') return;
+    playWith = e.target.value;
+    render('#frPartner');
+  });
   sheet.addEventListener('input', e => {
     if (['frAdd', 'frName'].includes(e.target.id)) drafts[e.target.id] = e.target.value;
     else if (e.target.id === 'frFilter') { friendFilter = e.target.value; render('#frFilter'); }
@@ -954,7 +1011,15 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     if (form === 'add') {
       const input = $('frAdd');
       act(async current => {
-        const r = await social.addFriend(input.value);
+        let code = input.value.trim();
+        // Accept links copied from the share sheet without following them.
+        try {
+          const link = new URL(code);
+          if (link.origin === new URL(PLAY_URL).origin && link.pathname === new URL(PLAY_URL).pathname) {
+            code = cleanCode(link.searchParams.get('invite'));
+          }
+        } catch { /* a plain friend code */ }
+        const r = await social.addFriend(code);
         if (!current()) return;
         drafts.frAdd = '';
         await reload();
@@ -997,6 +1062,16 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     const act_ = b.dataset.fr, user = b.dataset.user, friend = user ? byId(user) : null;
     switch (act_) {
       case 'close': close(); break;
+      case 'account': close(); openCloud(); break;
+      case 'pin': {
+        if (friend?.status !== 'accepted') break;
+        const ids = pinned();
+        if (ids.has(user)) ids.delete(user); else ids.add(user);
+        savePins(ids);
+        render(focusKey(b));
+        break;
+      }
+      case 'their-mail': if (friend?.status === 'accepted') openPostbox(user); break;
       case 'copy': copy(); break;
       case 'share': shareCode(); break;
       case 'invite-friend': shareInvite(); break;
@@ -1020,7 +1095,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       case 'court': close(); window.dispatchEvent(new CustomEvent('shelflife:court')); break;
       case 'postbox': openPostbox(); break;
       case 'postbox-refresh': loadMail(); break;
-      case 'show-all': { showAll = true; const next = accepted()[HOME_FRIENDS]; render(next ? '[data-fr="profile"][data-user="' + CSS.escape(next.userId) + '"]' : null); break; }
+      case 'show-all': { showAll = true; const next = roster()[HOME_FRIENDS]; render(next ? '[data-fr="profile"][data-user="' + CSS.escape(next.userId) + '"]' : null); break; }
       case 'profile': if (friend) openProfile(friend); break;
       case 'resident': if (profile) { profile.resident = profile.resident === b.dataset.res ? '' : b.dataset.res; render('[data-fr="resident"][data-res="' + CSS.escape(b.dataset.res) + '"]'); } break;
       case 'sent-view': view = 'main'; visiting = null; message = ''; render('[data-fr="sent-refresh"]'); break;
@@ -1096,6 +1171,9 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   });
   // After a remove or block, nothing of theirs stays on screen.
   function leaveFriend(userId) {
+    if (mailOwner === userId) mailOwner = '';
+    const ids = pinned();
+    if (ids.delete(userId)) savePins(ids);
     shelves.delete(userId); strips.delete(userId); mailSafety = '';
     for (const [id, items] of mail) mail.set(id, items.filter(i => i.from !== userId));
     if (profile?.friend.userId === userId || visiting?.friend.userId === userId) { view = 'main'; profile = null; visiting = null; }
@@ -1147,7 +1225,9 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     if (isOpen() && view === 'main') loadSent();
   });
   postbox?.subscribe(() => { syncTray(); if (isOpen() && (view === 'main' || view === 'friend')) render(); });
-  cloud.subscribe(() => { if (scopeSent() && isOpen() && view !== 'guest') close(); else if (isOpen() && view === 'guest' && social.signedIn()) open(); });
+  // The sign-in handler waits for the initial cloud check before entering
+  // Friends. Opening here as well would publish the device shelf too early.
+  cloud.subscribe(() => { if (scopeSent() && isOpen() && view !== 'guest') close(); });
   sync.subscribe(() => { syncTray(); if (isOpen() && !social.signedIn() && view !== 'guest') close(); });
   syncTray();
   tab.addEventListener('click', open);
