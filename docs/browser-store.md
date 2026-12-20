@@ -7,10 +7,12 @@ Check the account selector before each step. Complete business verification, pay
 support details and the statement descriptor for Shelf Life. Confirm live charges and payouts
 are enabled. Review applicable tax collection, refunds and buyer disclosures before opening sales.
 
-1. In [Products](https://dashboard.stripe.com/products) create **Shelf Life Style Collection**.
-   Use a one-time USD price at the approved amount. On the **price**, set metadata
-   `shelf_product` to `cosmetics_v1`. The price ID starts with `price_`. The browser fetches
-   the current amount. An inactive price, changed quote or missing metadata cannot start checkout.
+1. In [Products](https://dashboard.stripe.com/products) use the existing **Shelf Life Style Collection**.
+   The launch price is **$4.99 USD once**. The production price ID is saved in Supabase.
+   If you change the amount, create a replacement one-time USD price on the same product,
+   set `shelf_product` to `cosmetics_v1` on the **price**, and update `SHELF_STRIPE_PRICE`.
+   The browser fetches the current amount. An inactive price, changed quote or missing metadata
+   cannot start checkout.
 2. In [Webhooks](https://dashboard.stripe.com/webhooks) use the existing **shelf-life-browser**
    destination for production. Avoid duplicate endpoints. For a new environment configure
    snapshot events on the matching Supabase project. The production address is
