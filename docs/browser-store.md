@@ -11,8 +11,9 @@ are enabled. Review applicable tax collection, refunds and buyer disclosures bef
    Use a one-time USD price at the approved amount. On the **price**, set metadata
    `shelf_product` to `cosmetics_v1`. The price ID starts with `price_`. The browser fetches
    the current amount. An inactive price, changed quote or missing metadata cannot start checkout.
-2. In [Webhooks](https://dashboard.stripe.com/webhooks) create an account event destination for
-   snapshot events at
+2. In [Webhooks](https://dashboard.stripe.com/webhooks) use the existing **shelf-life-browser**
+   destination for production. Avoid duplicate endpoints. For a new environment configure
+   snapshot events on the matching Supabase project. The production address is
    `https://wsddmmsddghqxymwsgwt.supabase.co/functions/v1/shelf-store/webhook`.
    Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
    `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`
@@ -42,6 +43,10 @@ The browser never grants access from a return URL. The database matches order ID
 session and payment. A separate one-time enrollment granted the original eight accounts tester
 access. No migration or signup trigger grants future users tester status. Inventory for display
 cannot be traded unless independently earned.
+
+For a local check, run `deno test --allow-env --no-lock --node-modules-dir=none test/store_handler_test.ts`.
+The test uses synthetic credentials and responses with network access disabled. It checks Stripe
+signature handling, checkout parameters, price changes, tester exclusion and receipt updates.
 
 Before enabling purchases, verify successful and cancelled checkout, a resend, delayed payment,
 refund and a fresh-device restore in a separate Stripe sandbox with a separate Supabase project
