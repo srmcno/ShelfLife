@@ -1,3 +1,4 @@
+import { wardrobeSVG } from './wardrobe.js';
 import { drawingBounds, drawingFrame, measureStampInk } from './drawing.js';
 import { STAMP_SVG, STAMP_ANIM_CLASS, CANVAS_SIZE, STAMP_SCALE } from './stamps.js';
 import { renderCreatureSVG, normalizeCreature, BODIES, BASELINE, VIEW_MIN, VIEW_SIZE } from './creatures.js';
@@ -126,7 +127,14 @@ export function renderPetSprite(pet) {
   const creature = pet && pet.art && pet.art.creature;
   if (creature) {
     wrap.classList.add('sl-vector');
-    appendCreature(figure, creature);
+    const base = appendCreature(figure, creature);
+    if (pet.look) {
+      const overlay = wardrobeSVG(pet.look, pet.art);
+      if (overlay) {
+        figure.insertAdjacentHTML('beforeend', overlay);
+        figure.lastElementChild.style.setProperty('--sl-foot', base.style.getPropertyValue('--sl-foot'));
+      }
+    }
     act.appendChild(figure);
     wrap.appendChild(act);
     return wrap;
@@ -135,6 +143,12 @@ export function renderPetSprite(pet) {
   wrap.classList.add('sl-handdrawn');
   const drawing = box('sprite-drawing');
   figure.appendChild(drawing);
+  function dress() {
+    if (!pet.look) return;
+    figure.querySelector('.wd-overlay')?.remove();
+    const overlay = wardrobeSVG(pet.look, pet.art);
+    if (overlay) figure.insertAdjacentHTML('beforeend', overlay);
+  }
   function fit(bounds) {
     const frame = drawingFrame(bounds);
     if (!frame) return;
@@ -144,6 +158,7 @@ export function renderPetSprite(pet) {
     drawing.style.top = (frame.top * 100) + '%';
   }
   fit(pet.art.bounds);
+  dress();
   const img = document.createElement('img');
   img.className = 'sprite-body';
   // Old saves have no bounds. Measure their local raster once and retain the
@@ -156,7 +171,7 @@ export function renderPetSprite(pet) {
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(img, 0, 0);
       const bounds = drawingBounds(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height, pet.art.stamps, measureStampInk(pet.art.stamps));
-      if (bounds) { pet.art.bounds = bounds; fit(bounds); }
+      if (bounds) { pet.art.bounds = bounds; fit(bounds); dress(); }
     } catch { /* A legacy external image can remain at its original framing. */ }
   };
   if (pet.art.body) img.src = pet.art.body;

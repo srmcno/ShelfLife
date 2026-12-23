@@ -1,4 +1,4 @@
-# Shelf Life 1.4.0 mobile release checks
+# Shelf Life 1.5.0 mobile release checks
 
 ## Accounts
 

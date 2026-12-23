@@ -1,3 +1,8 @@
+import { normalizeAlbum } from './album-state.js';
+import { safeLook } from './art/wardrobe.js';
+import { safeTailor } from './engine/wardrobe.js';
+import { normalizeHousehold } from './engine/household.js';
+import { normalizeMysteries } from './engine/mysteries.js';
 import { normalizeMastery } from './mastery-state.js';
 import { normalizeEchoes } from './household-echoes.js';
 import { blankLife, normalizeLife } from './life-state.js';
@@ -380,6 +385,8 @@ export function normalizeState(raw) {
       ? { day: p.bonusTrust.day.slice(0, 12), n: Math.floor(finite(p.bonusTrust.n, 0, 0, 99)) } : null;
     if (!p.bonusTrust) delete p.bonusTrust;
     p.art = normalizePetArt(p.art);
+    if (p.look) p.look = safeLook(p.look);
+    if (p.tailor) p.tailor = safeTailor(p.tailor);
     p.art.stamps = p.art.stamps.filter(stamp => record(stamp) && typeof stamp.kind === 'string' && [stamp.x, stamp.y, stamp.size].every(Number.isFinite));
     if (!p.needs) p.needs = defaultNeeds();
     if (typeof p.bond !== 'number') p.bond = 0;
@@ -420,6 +427,9 @@ export function normalizeState(raw) {
   s.coven = normalizeCovenState(s.coven); // covens: counting, chests, cupboard, trophies (src/coven-state.js)
   s.kin = normalizeKin(s.kin, s, now); // foundlings, kept letters and the step (kin-state.js)
   s.trades = normalizeTrades(s.trades, s, now); // trading with friends: wishlist, escrow, applied trades, portraits
+  s.household = normalizeHousehold(s.household,s,now);
+  normalizeMysteries(s);
+  normalizeAlbum(s);
   s.friendVisits = normalizeFriendVisits(s.friendVisits); // friends' residents staying here, and ours away
   return s;
 }

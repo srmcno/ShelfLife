@@ -75,10 +75,42 @@ Run `node --test test/combined_sql.test.mjs` for the migration and entitlement c
 Postgres concurrency test in `test/store_race_pg.test.mjs` requires the project’s disposable
 local PostgreSQL test harness. Never point that harness at production.
 
-Before enabling purchases, verify successful and cancelled checkout, a resend, delayed payment,
-refund and a fresh-device restore in a separate Stripe sandbox with a separate Supabase project
-and matching test-mode guards. Production rejects test-mode events. No real card is needed to
-test in a sandbox. Monitor webhook failures and resend failed events after resolving the cause.
+### Isolated checkout test
+
+Use a dedicated, empty Supabase project and Stripe sandbox. Apply the normal migrations through
+0018 first. Before reserving an order, run this from the repository root with the staging
+project's 20-character reference. Authenticate through the private database prompt. The generator
+prints a transaction for `psql` and never connects to a database itself.
+
+```sh
+sandbox_ref='replace_with_staging_project_ref'
+sandbox_sql="$(python3 scripts/prepare_store_sandbox.py --project-ref "$sandbox_ref" --mode sandbox)" &&
+  printf '%s\n' "$sandbox_sql" | PGSSLMODE=require psql -X -h "db.$sandbox_ref.supabase.co" -U postgres -d postgres
+```
+
+For a session pooler use the staging project's pooler host and `-U "postgres.$sandbox_ref"`.
+Run the whole script through `psql` so it can check the connected host and user. Keep the generated
+SQL out of the migration directory and the SQL editor. It replaces only the original 0018
+receipt function in the named sandbox, accepting `cs_test_` sessions exclusively. It refuses
+the production project, mismatched connections, a changed receipt function, any existing
+orders and any tester grants. Use a fresh project if this check fails. Keep existing data intact.
+The disposable local database check is `node --test test/store_sandbox_sql.test.mjs` with
+the same local PostgreSQL harness as above.
+
+Deploy the function to that isolated project with `SHELF_STORE_SANDBOX=true`, a restricted
+sandbox key, its webhook signing secret and the three test price IDs. Target that project via
+the build's public client settings, then serve the build with
+`cd dist && SHELF_REAL_CLOUD_CONFIG=1 node ../test/serve.mjs`. Use exactly
+`http://localhost:4175` and check the “Test only” label. A staging project without
+sandbox mode cannot take payments. Production refuses sandbox settings and test events.
+
+Before enabling live purchases, use Stripe test payment methods to verify successful and
+cancelled checkout, a resend, delayed payment, refund and a fresh-device restore. Keep the
+sandbox separate for its entire lifetime.
+
+### Payment support
+
+Monitor webhook failures and resend failed events after resolving the cause.
 Refunds including partial refunds, and opened disputes, revoke the license. Review a won dispute
 or a partial refund manually before reinstatement. Deleting an account removes its entitlements.
 Deletion waits for a payable session to end or a delayed payment to resolve. If an account remains

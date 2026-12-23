@@ -7,6 +7,7 @@ import { missionStops } from '../content/project-encounters.js';
 import { PROJECTS, PROJECT_STOPS } from '../content/projects.js';
 import { addNote, clamp } from '../state.js';
 import { recordEscapadeEvent } from '../escapade-state.js';
+import { photograph } from '../album-state.js';
 import { fileScene } from '../paperwork-state.js';
 import { RESIDENT_TENURE } from '../content/resident-life.js';
 import { rewardGame } from './mayhem.js';
@@ -32,10 +33,11 @@ export function dailyActivity(state, kind, now=Date.now()) {
 }
 export function recordScene(state, kind, title, text, cast=[], now=Date.now(), stage=null) {
   const l=lifeState(state);
-  const scene={id:++l.serial,kind,title,text,cast:cast.slice(0,2),at:now};
+  const scene={id:++l.serial,kind,title,text,cast:cast.slice(0,3),at:now};
   if(stage && typeof stage==='object')scene.stage={...stage};
   l.scenes.unshift(scene); l.scenes.length=Math.min(18,l.scenes.length);
   fileScene(state, scene);
+  photograph(state, scene);
   const echoKind = ({court:'court',market:'market',outing:'expedition'})[kind] || (stage?.key==='game:chase'?'chase':null);
   if(echoKind&&cast[0])rememberEcho(state,echoKind,cast[0],'scene:'+scene.id,now,echoKind==='court'?stage?.branch:null);
   return scene;

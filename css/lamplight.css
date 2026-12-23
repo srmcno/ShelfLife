@@ -160,6 +160,8 @@ body[data-tab="shelf"]:not(.dialog-open) #toast {
 @media (max-width:720px) {
   /* WebKit clips the candles on both axes when only one is set to clip. */
   .pane-shelf .stage { overflow:visible }
+  /* Fit the animated light cone inside the room on narrow screens. */
+  .candles .candle i::after {width:42px;height:50px;margin:-25px 0 0 -21px}
   .shelf-vacant #cabinet { background-size:auto,100% 67%; background-position:center,center top }
   .arrival-copy > p { max-width:42ch }
   .shelf-vacant #cabinet { background-image:linear-gradient(#170f23a8,#17122773 21%,transparent 38%,#140e20 63%),url('../assets/cabinet/vale.svg') }

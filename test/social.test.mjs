@@ -322,6 +322,14 @@ test('daily scores keep the best, refuse nonsense and show strangers only as num
   assert.deepEqual(Object.keys(raw).sort(), ['beaten_percent', 'players', 'top_score']);
 });
 
+test('removing a moment overrides a previous device-local no-moment snapshot',async()=>{
+  const w=world(), ada=await w.player('Ada');
+  assert.ok(await ada.social.publish());
+  assert.ok(await ada.social.publish({force:true,explicit:true}));
+  assert.equal(w.fake.calls('publish_shelf').length,2);
+  assert.equal(await ada.social.publish({force:true}),false);
+});
+
 test('the shelf is published on opening Friends and after a cloud push, at most every ten minutes', async () => {
   const w = world();
   const ada = await w.player('Ada');

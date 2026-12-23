@@ -858,7 +858,7 @@ export function pairScore(state, pet, other, now = Date.now()) {
   let s = 0;
   if (artPersonality(other).horns && (pet.stats?.menace || 0) < 5) s -= 1.5;
   const relation = relationship(state, pet, other);
-  if (relation.appeal > 0) s += relation.appeal;
+  if (relation.appeal > 0 || relation.avoid) s += relation.appeal;
   if (petsFeud(pet, other)) {
     const arc = state.feudArcs && state.feudArcs[feudPairKey(pet.id, other.id)];
     if (arc && arc.truce) s += 1;

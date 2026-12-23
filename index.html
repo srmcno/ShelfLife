@@ -72,8 +72,12 @@
 <link rel="stylesheet" href="css/testers.css">
 <link rel="stylesheet" href="css/coop.css">
 <link rel="stylesheet" href="css/puzzles.css">
-<link rel="stylesheet" href="css/polish.css">
 <link rel="stylesheet" href="css/lamplight.css">
+<link rel="stylesheet" href="css/wardrobe.css">
+<link rel="stylesheet" href="css/diary.css">
+<link rel="stylesheet" href="css/mysteries.css">
+<link rel="stylesheet" href="css/album.css">
+<link rel="stylesheet" href="css/polish.css">
 </head>
 <body data-tab="shelf">
 <a class="skip-link" href="#cabinet">Skip to the shelf</a>
@@ -169,9 +173,10 @@
     <div id="lockedFolders" class="locked-folders" aria-label="Still to come" hidden></div>
     <section id="escapadeHub" class="escapade-hub" aria-labelledby="escapadeHubTitle" hidden></section>
     <details class="story-folder" id="correspondenceFolder">
-      <summary><span class="folder-number" aria-hidden="true">01</span><span><b>Visitors &amp; conspiracies</b><small>Someone always wants something.</small></span><span class="folder-arrow" aria-hidden="true">↗</span></summary>
+      <summary><span class="folder-number" aria-hidden="true">01</span><span><b>Mysteries, visitors &amp; plots</b><small>Someone always wants something.</small></span><span class="folder-arrow" aria-hidden="true">↗</span></summary>
       <div class="folder-content correspondence-content">
     <article id="caseCard" class="story-card case-card" tabindex="-1" aria-label="Household case file"></article>
+    <section id="mysteries" hidden></section>
     <article id="visitorCard" class="story-card visitor-card" aria-label="Temporary visitor"></article>
     <aside class="scheme-card" id="schemeCard" tabindex="-1" aria-label="Small conspiracies"></aside>
       </div>
@@ -652,7 +657,7 @@
 <div class="mh-rankup" id="mayhemRankUp" role="status" aria-live="polite" hidden></div>
 <div class="veil" id="incidentsVeil"><div class="sheet" id="incidentsSheet"></div></div>
 <div class="veil" id="lifeVeil"><div class="sheet sheet-life"><div class="sheet-head"><h2 id="lifeTitle">Your small world</h2><button class="btn btn-ghost" id="lifeClose">Close</button></div><div id="lifeContent"></div></div></div>
-<div class="veil" id="museumVeil"><div class="sheet sheet-museum"><div class="sheet-head"><div><span class="eyebrow">Long memories, short legs</span><h2>Memory museum</h2></div><button class="btn btn-ghost btn-sm" id="museumClose">Close</button></div><div id="museumContent"></div></div></div>
+<div class="veil" id="museumVeil"><div class="sheet sheet-museum"><div class="sheet-head"><div><span class="eyebrow">Long memories, short legs</span><h2>Memory museum</h2></div><button class="btn btn-ghost btn-sm" id="museumClose">Close</button></div><section id="familyAlbum" aria-label="Family album"></section><div id="museumContent"></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script type="module" src="src/move-gate.js"></script>

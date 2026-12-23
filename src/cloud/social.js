@@ -20,6 +20,9 @@ import {
 import { moodOf } from '../engine/tick.js';
 import { rankIndexFor } from '../engine/mayhem.js';
 import { CloudError } from './client.js';
+import { safeLook } from '../art/wardrobe.js';
+import { socialTie } from '../engine/household.js';
+import { MOMENTS } from '../album-state.js';
 import { shelfExtras, readShelfExtras } from './shelf-extras.js';
 
 export const MAX_RESIDENTS = 18;
@@ -134,13 +137,23 @@ export function readResident(raw, { art = true } = {}) {
   return {
     id: raw.id, name: cleanText(raw.name, 22) || 'Someone', traits: cleanTraits(raw.traits),
     mood: MOODS.includes(raw.mood) ? raw.mood : 'fine', bond: count(raw.bond, 25), art: art ? cleanArt(raw.art) : null,
-    needs: readNeeds(raw.needs)
+    ...(record(raw.look)?{look:safeLook(raw.look)}:{}), needs: readNeeds(raw.needs)
   };
 }
 // Needs as their owner last published them (neighbourly help reads them), or null.
 const readNeeds = n => record(n) && ['food', 'fuss', 'clean'].every(k => Number.isFinite(n[k]))
   ? { food: count(n.food, 100), fuss: count(n.fuss, 100), clean: count(n.clean, 100) } : null;
 
+// Share only a pre-written category and the IDs of visible residents.
+// Never expose household notes, relationship history, hidden names or the owner.
+function readMoment(moment,residents) {
+  if (!record(moment) || typeof moment.kind!=='string' || !Object.hasOwn(MOMENTS,moment.kind) ||
+      !Array.isArray(moment.cast) || !moment.cast.length || moment.cast.length>3) return {};
+  const cast=[...new Set(moment.cast)];
+  if (!cast.every(id=>residents.some(r=>r.id===id))) return {};
+  const tie=cast.length>1 && ['friends','rivals','allies','grudge'].includes(moment.tie) ? moment.tie : '';
+  return {moment:{kind:moment.kind,cast,tie}};
+}
 export function readShelf(raw) {
   if (!record(raw)) return null;
   const seen = new Set(), residents = [];
@@ -152,7 +165,7 @@ export function readShelf(raw) {
     if (residents.length >= MAX_RESIDENTS) break;
   }
   return { name: cleanText(raw.name, 24), rank: Number.isInteger(raw.rank) ? clamp(raw.rank, 0, RANKS.length - 1) : 0,
-    curios: count(raw.curios, 999), residents, ...readShelfExtras(raw) };
+    curios: count(raw.curios, 999), residents, ...readMoment(raw.moment,residents), ...readShelfExtras(raw) };
 }
 
 export function readFriend(raw) {
@@ -253,6 +266,7 @@ export function residentSnapshot(pet, { image = true } = {}) {
   const needs = record(pet?.needs) && ['food', 'fuss', 'clean'].every(k => Number.isFinite(pet.needs[k]));
   const snap = { id: String(pet.id), name: cleanText(pet.name, 22) || 'Someone', traits: cleanTraits(pet.traits),
     mood: needs ? moodOf(pet) : 'fine', bond: count(pet.bond, 25), art: out };
+  if(record(pet.look))snap.look=safeLook(pet.look);
   // Rounded to tens, so the shelf is not republished for every point a need drifts.
   if (needs) snap.needs = { food: Math.round(pet.needs.food / 10) * 10, fuss: Math.round(pet.needs.fuss / 10) * 10, clean: Math.round(pet.needs.clean / 10) * 10 };
   return snap;
@@ -260,12 +274,17 @@ export function residentSnapshot(pet, { image = true } = {}) {
 
 // Every resident's name, traits and mood; drawings while they fit, first
 // come first served. A resident whose drawing did not fit keeps its stamps.
-export function shelfSnapshot(state, { name = '' } = {}) {
+export function shelfSnapshot(state, { name = '', owner = null } = {}) {
   const pets = (Array.isArray(state?.pets) ? state.pets : []).filter(p => record(p) && petId(p.id)).slice(0, MAX_RESIDENTS);
   const m = record(state?.mayhem) ? state.mayhem : {};
   const residents = pets.map(p => residentSnapshot(p, { image: false }));
   const snapshot = { v: 1, name: cleanText(name, 24), rank: rankIndexFor(Number(m.lifetime) || 0),
     curios: record(m.curios) ? Object.values(m.curios).filter(n => Number.isFinite(n) && n > 0).length : 0, residents, ...shelfExtras(state) };
+  const selected=owner && state.albumShow?.owner===owner && state.album?.find(p=>p.id===state.albumShow.id);
+  if(selected) {
+    const [a,b]=selected.cast.map(id=>pets.find(p=>p.id===id));
+    Object.assign(snapshot,readMoment({kind:selected.kind,cast:selected.cast,tie:a&&b?socialTie(state,a,b):''}, residents));
+  }
   let size = JSON.stringify(snapshot).length;
   pets.forEach((pet, i) => {
     const body = pet.art?.creature ? '' : cleanImage(pet.art?.body);
@@ -283,7 +302,7 @@ export function guestPet(resident) {
   const level = MOOD_NEEDS[r.mood];
   return {
     id: 'guest-' + r.id.slice(0, 90), sourceId: r.id, name: r.name, traits: r.traits, mood: r.mood, bond: r.bond,
-    art: r.art || normalizePetArt(null), artMissing: !r.art,
+    ...(r.look?{look:r.look}:{}), art: r.art || normalizePetArt(null), artMissing: !r.art,
     needs: { food: level, fuss: level, clean: level }, stats: { cute: 5, menace: 5, damp: 5, mystique: 5 }, guest: true
   };
 }
@@ -417,19 +436,26 @@ export function createSocial({ cloud, getState = () => null, now = Date.now } = 
   const report = async (userId, reason) => { await call('report_user', { p_user: user(userId), p_reason: cleanText(reason, 200) }); return true; };
 
   // ---- shelves ----
-  // `force` skips only the ten minute gap: an unchanged shelf is never sent twice.
-  function publish({ force = false } = {}) {
+  // A direct privacy choice overrides a device-local hash. Another device
+  // might have shown a moment since this browser's last publish.
+  function publish({ force = false, explicit = false } = {}) {
     if (!active()) return Promise.resolve(false);
-    if (publishing) return publishing;
+    const owner=cloud.userId();
+    if (publishing) return force ? publishing.catch(()=>false).then(()=>active() && cloud.userId()===owner ? publish({force:true,explicit}) : false) : publishing;
     const state = getState();
     if (!state) return Promise.resolve(false);
     const m = cloud.meta();
-    const snapshot = shelfSnapshot(state, { name: m.socialName || '' });
+    const snapshot = shelfSnapshot(state, { name: m.socialName || '', owner });
     const text = JSON.stringify(snapshot), hash = text.length + ':' + hashText(text);
-    if (hash === m.shelfHash && m.shelfUser === cloud.userId()) return Promise.resolve(false);
+    if (explicit) cloud.setMeta({ shelfHash:'', shelfPublishedAt:0 });
+    if (!explicit && hash === m.shelfHash && m.shelfUser === cloud.userId()) return Promise.resolve(false);
     if (!force && m.shelfUser === cloud.userId() && now() - (Number(m.shelfPublishedAt) || 0) < PUBLISH_GAP_MS) return Promise.resolve(false);
     publishing = call('publish_shelf', { p_snapshot: snapshot })
-      .then(() => { cloud.setMeta({ shelfHash: hash, shelfPublishedAt: now(), shelfUser: cloud.userId() }); return true; })
+      .then(() => {
+        if(!active() || cloud.userId()!==owner) return false;
+        cloud.setMeta({ shelfHash: hash, shelfPublishedAt: now(), shelfUser: owner });
+        return true;
+      })
       .finally(() => { publishing = null; });
     return publishing;
   }

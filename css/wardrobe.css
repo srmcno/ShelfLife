@@ -1,0 +1,41 @@
+/* Generated art has a 100-unit frame on the shelf and a padded 144-unit
+   portrait on cards. The same clothes track turns, breath and foot position. */
+.sprite.sl2 .sprite-figure > .wd-overlay {
+  position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none;
+  transform:scaleX(var(--sl-face,1)); transition:transform .28s cubic-bezier(.3,.8,.4,1.2);
+}
+.sprite.sl2.sl-vector .sprite-figure > .wd-overlay {
+  inset:-22%; width:144%; height:144%; transform:translateY(calc(var(--sl-foot,8%) / 1.44)) scaleX(var(--sl-face,1));
+}
+#wdPanel { color:var(--ink); margin:10px 0; border:1px solid #b7836166; border-radius:13px; background:linear-gradient(145deg,#302135,#141327) }
+#wdSummary { display:flex; align-items:center; gap:10px; min-height:48px; cursor:pointer; padding:9px 13px; font:400 19px/1.15 var(--display); color:#ffe1ad }
+#wdSummary small { margin-left:auto; font:600 13px/1.2 var(--body); color:var(--mint) }
+#wdSummary::after { content:'+'; font:500 21px/1 var(--body) }
+#wdPanel[open] #wdSummary::after { content:'−' }
+#wdBody { padding:0 10px 12px }
+.wd-stage { position:relative; isolation:isolate; border-radius:10px; margin:0 auto; height:clamp(138px,22dvh,210px); max-width:445px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:9px; border:1px solid #daab71 }
+.wd-stage .sprite.sl2 { --pet-h:clamp(105px,17dvh,166px); height:var(--pet-h); width:var(--pet-h) }
+.wd-scene { position:absolute; inset:0; overflow:hidden; border-radius:inherit; pointer-events:none }
+.wd-scene > svg:first-child { display:block; width:100%; height:100% }
+.wd-scene .wd-furniture { position:absolute; bottom:7%; right:5%; width:21%; height:44%; transform-origin:50% 100%; filter:drop-shadow(1px 3px 2px #130b2377) }
+#cardPortraitHost .wd-scene .wd-furniture { width:25%; height:25%; right:0 }
+#wdPanel button { min-height:44px; min-width:0; border-radius:9px; line-height:1.18; overflow-wrap:anywhere; font-weight:600 }
+.wd-buttons,.wd-tabs { display:flex; flex-wrap:wrap; gap:5px }
+.wd-buttons .btn { flex:auto; padding:7px 9px; font-size:13px }
+#wdUse { border-color:#96d3ba; color:#b2f5d8 }
+.wd-tabs { padding:8px 0 }
+.wd-tabs button,.wd-items button { flex:1 0 auto; color:#f2e3cf; padding:6px; font-size:13px; background:#f5ccad0a; border:1px solid #b9a2c342 }
+.wd-items { display:grid; gap:6px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.wd-items button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; min-height:64px }
+.wd-items small { color:#f7c784; font-size:11px }
+#wdPanel button[aria-pressed=true] { color:#fff4ce; border-color:#f4bd80; background:#643f47; box-shadow:inset 0 0 0 1px #efcc9466 }
+.wd-icon { position:relative; width:50px; height:35px; border-radius:5px }
+.wd-icon > svg { width:100%; height:100% }
+.wd-status,.wd-keepsakes { padding:9px 2px; text-align:center; font:500 14px/1.38 var(--body); color:#fff0cd }
+.wd-keepsakes { color:#ebddeb; font-size:13px }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.calm,[data-effects=light]) .wd-playing .wd-furniture { animation:wd-play .62s ease-in-out }
+  body:not(.calm,[data-effects=light]) .wd-motes { animation:wd-lights 3.2s ease-in-out infinite alternate }
+}
+@keyframes wd-play { 30%{rotate:-12deg} 60%{rotate:9deg} }
+@keyframes wd-lights { to{translate:0 -4px;opacity:.59} }

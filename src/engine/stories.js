@@ -2,7 +2,8 @@ import { lifeState, awardDiscovery, recordScene } from './life.js';
 import { CASES, VISITORS } from '../content/stories.js';
 import { addNote, clamp, grantBonusTrust, petById, ROW_WIDTH } from '../state.js';
 import { fileGrudge } from './achievements.js';
-import { neighborPets, neighborProps } from './tick.js';
+import { advanceHousehold, householdProfile, pairEffect } from './household.js';
+import { isAsleep, neighborPets, neighborProps } from './tick.js';
 import { PROPS } from '../content/props.js';
 import { areRivals, advancePairSaga, normalizePairSaga } from './pair-sagas.js';
 const DAY = 86400000;
@@ -104,6 +105,8 @@ export function relationship(state, a, b, stories = storyState(state)) {
   const key = pairKey(a.id, b.id), arc = state.feudArcs?.[key], rel = stories.relationships[key];
   if (arc?.truce) return { label: 'Uneasy allies', detail: 'A truce is on file. They can share a plank without reopening the feud.', appeal: 1 };
   if (areRivals(a, b)) return { label: 'Rivals', detail: 'Conflicting traits. Separate them, or broker a truce after both reach 3 trust.', appeal: -2 };
+  const effect = pairEffect(state,a,b);
+  if (effect) return effect;
   if ((rel?.plots || 0) >= 2) return { label: 'Co-conspirators', detail: 'Two supervised plots shared as neighbours. They seek each other out.', appeal: 2 };
   if ((rel?.time || 0) >= 15 * 60000 && Math.min(a.bond, b.bond) >= 1) return { label: 'Friends', detail: 'At least 15 minutes as neighbours, with trust on both sides. Company is reassuring.', appeal: 1.5 };
   return { label: 'Getting acquainted', detail: 'Place them side by side and care for both. Friendship takes 15 minutes together.', appeal: 0 };
@@ -350,6 +353,11 @@ function advanceStoryTransaction(state, now, rng) {
       if (candidate) s.requests[pet.id] = { ...candidate, status: 'offered', at: now };
     }
   }
+  const exchange = advanceHousehold(state,now,pet => !isAsleep(pet,new Date(now)));
+  if (exchange) {
+    recordScene(state,'household',exchange.title,exchange.text,exchange.cast,now,{key:exchange.key});
+    addNote(state,exchange.text,'the household','note');
+  }
   for (const id of Object.keys(s.requests)) if (!state.pets.some(p => p.id === id)) delete s.requests[id];
 }
 
@@ -366,12 +374,18 @@ export function chooseRequest(state, pet) {
     .sort((a,b) => b.appeal - a.appeal || a.p.id.localeCompare(b.p.id));
   if (wanted.length) candidates.push({ kind: 'neighbor', target: wanted[0].p.id });
   const furnishings = { food: 'bowl', fuss: 'yarn', clean: 'tub' };
-  const target = furnishings[needs[0]];
+  const profile = householdProfile(state,pet);
+  const target = furnishings[profile.learned ? profile.favorite : needs[0]];
   const hasRoom = state.slots.some(x => !x) || state.props.some(p => p.kind === target);
   const unlocked = state.pets.reduce((n,p) => n + p.bond, 0) >= PROPS[target].at;
   if (hasRoom && unlocked && !nearProps.some(p => p.kind === target)) candidates.push({ kind: 'prop', target });
   if (state.decor.room !== 'parlor') candidates.push({ kind: 'room', target: 'parlor' });
   const n = (pet.fulfilledRequests || 0) + (pet.refusedRequests || 0);
+  // Keep requests varied and prioritize urgent needs above a learned habit.
+  if (profile.learned && n % 2 === 0) {
+    const request = candidates.find(c => c.kind === profile.favorite) || candidates.find(c => c.kind === 'prop');
+    if (request) return request;
+  }
   return candidates[n % candidates.length];
 }
 

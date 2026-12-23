@@ -7,6 +7,8 @@ import { registerPostboxSource, registerFriendAction, registerFriendsSection, re
 import { esc, friendName } from './friends.js';
 import { timeAgo } from './cloud.js';
 import { curioSVG } from '../art/curios.js';
+import { householdGift } from '../engine/household.js';
+import { recordScene } from '../engine/life.js';
 import { boxCounts } from '../cloud/postbox.js';
 import { applyPostbox, collectEnding, collectGift, fill, souvenirInfo, dropDepartedGuests } from '../engine/visits.js';
 import {
@@ -127,22 +129,30 @@ registerPostboxSource({
           : (treat?.line || 'It is wrapped. It is breathing.') + ' Open it within a week or it goes off.' };
     });
   },
-  render(item) {
+  render(item,ctx) {
+    const pets=ctx?.state?.pets||[];
+    const choose=pets.length ? '<label class="pb-gift-for">Open with <select class="fr-input" data-gift-pet="'+esc(item.id)+'">'+pets.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select></label>' : '';
     return '<div class="pb-with-art">' + glyph(item.glyph) + '<div><p class="pb-title">' + kind('Treat', 'treat') + '<b>' + esc(item.title) + '</b></p><p class="pb-line">' + esc(item.line) + '</p></div></div>' +
-      (item.status === 'sent' ? '<div class="pb-acts"><button class="btn btn-sm btn-primary" type="button" data-sx="open" data-sx-id="' + esc(item.id) + '">Open it</button>' +
+      (item.status === 'sent' ? choose + '<div class="pb-acts"><button class="btn btn-sm btn-primary" type="button" data-sx="open" data-sx-id="' + esc(item.id) + '">Open it</button>' +
         '<button class="btn btn-sm" type="button" data-sx="decline" data-sx-id="' + esc(item.id) + '">Decline</button></div>' : '');
   },
   async onClick(action, id, ctx) {
+    // act redraws the mail list. Read the player's choice before that happens.
+    const recipient=action==='open' ? document.querySelector('[data-gift-pet="'+CSS.escape(id)+'"]')?.value : null;
     await ctx.act(async current => {
       if (action === 'open') {
         const gift = ctx.postbox.state().gifts.find(g => g.id === id);
         const r = await ctx.postbox.openGift(id);
         if (!current()) return;
+        const pet=ctx.state.pets.find(p=>p.id===recipient);
+        const fresh=!ctx.state.friendVisits?.paid?.includes(id);
         const paid = collectGift(ctx.state, id, r.souls);
+        const reaction=fresh && pet ? householdGift(ctx.state,pet) : '';
+        if(reaction)recordScene(ctx.state,'friendship','A gift from a friend',reaction,[pet.id]);
         ctx.save(); ctx.renderAll();
         await ctx.reloadMail();
         const treat = TREAT_BY_ID[r.treat || gift?.treat];
-        ctx.say('You open ' + (treat ? treat.name.replace(/^A /, 'a ').replace(/^The /, 'the ').replace(/^One /, 'one ') : 'it') + '. ' + (treat?.line || '') + (paid ? soulsWord(paid) : ' No souls today: five treats is the limit. It is still the thought.'));
+        ctx.say('You open ' + (treat ? treat.name.replace(/^A /, 'a ').replace(/^The /, 'the ').replace(/^One /, 'one ') : 'it') + '. ' + (treat?.line || '') + (paid ? soulsWord(paid) : ' No souls today: five treats is the limit. It is still the thought.') + (reaction?' '+reaction:''));
       } else if (action === 'decline') {
         await ctx.postbox.declineGift(id);
         if (!current()) return;

@@ -1,0 +1,126 @@
+import { safeLook, roomScene, itemIcon, pieces } from '../art/wardrobe.js';
+import { renderPetSprite } from '../art/sprite.js';
+import { reactTo } from '../art/animator.js';
+import { sets, labels, activities, goal, lockedGoal, safeTailor, equip, useFurniture } from '../engine/wardrobe.js';
+import { householdProfile } from '../engine/household.js';
+import { recordScene } from '../engine/life.js';
+import { renderAll, escapeHtml } from './render.js';
+import { playTone, playUnlock } from '../audio/sound.js';
+
+const drawers = { sets:'Outfits', hat:'Hats', wear:'Clothes', charm:'Pins', room:'Rooms', furniture:'Furniture', aura:'Rare' };
+const drafts = new WeakMap();
+const description = look => Object.values(look).filter(Boolean).map(id => labels[id]).join(' · ');
+const empty = { sets:'Undress', hat:'No hat', wear:'No clothes', charm:'No pin', room:'Default', furniture:'Remove', aura:'No effect' };
+
+export function wardrobeButton(state,pet) {
+  const look = safeLook(pet.look);
+  return '<details id="wdPanel"><summary id="wdSummary"><span>Wardrobe &amp; room</span><small>' +
+    (look.room ? labels[look.room] : 'Dress up')+'</small></summary><div id="wdBody"></div></details>';
+}
+
+// Keep a pending fitting through the automatic 30-second card refresh, never
+// through a deliberate close, a resident switch or an account change.
+export function wireWardrobe(state,pet,refresh) {
+  const panel = document.getElementById('wdPanel');
+  const host = panel.querySelector('#wdBody');
+  const saved = safeLook(pet.look);
+  if (saved.room || saved.furniture) document.getElementById('cardPortraitHost').insertAdjacentHTML('afterbegin',roomScene(saved));
+  let session;
+  function start() {
+    session = drafts.get(pet) || { draft:saved, section:'sets', message:'' };
+    drafts.set(pet,session);
+    draw();
+  }
+  panel.addEventListener('toggle',()=>{
+    if (!panel.open) {
+      drafts.delete(pet);
+      host.replaceChildren();
+      return;
+    }
+    if (!session || !host.firstChild) start();
+  });
+  // Card.js restores the details state immediately after wiring us up.
+  queueMicrotask(()=>{
+    if (!panel.isConnected) return;
+    if (!panel.open) drafts.delete(pet);
+    else if (!session) start();
+  });
+
+  function nextLook(value) {
+    if (session.section !== 'sets') return { ...session.draft, [session.section]:value };
+    const set = sets.find(s=>s.hat===value);
+    return safeLook({ ...set, room:session.draft.room, furniture:session.draft.furniture, aura:session.draft.aura });
+  }
+  function drawerItem(value) {
+    const slot = session.section;
+    const set = slot === 'sets';
+    const selected = set ? ['hat','wear','charm'].every(key=>session.draft[key]===nextLook(value)[key]) : session.draft[slot]===value;
+    const locked = value && goal(state,pet,value);
+    const name = !value ? empty[slot] : set ? sets.find(s=>s.hat===value).name : labels[value];
+    const icon = itemIcon(set?'hat':slot,value);
+    const found = slot==='furniture' && safeTailor(pet.tailor).found.includes(value);
+    return '<button type="button" id="wdPick-'+value+'" data-wd-pick="'+value+'" aria-pressed="'+selected+'">'+
+      (icon?'<span class="wd-icon">'+icon+'</span>':'')+'<span>'+name+'</span>'+
+      (locked?'<small>Preview</small>':found?'<small>Found</small>':'')+'</button>';
+  }
+
+  function draw(focus='') {
+    const {draft,section,message} = session;
+    const locked = lockedGoal(state,pet,draft);
+    const dirty = Object.keys(saved).some(k=>saved[k]!==draft[k]);
+    const list = Object.keys(pieces[section==='sets'?'hat':section]);
+    const active = draft.furniture && activities[draft.furniture];
+    const journal = safeTailor(pet.tailor);
+    const scene = description(draft) || 'No outfit';
+    host.innerHTML =
+      '<div class="wd-stage" role="img" aria-label="'+escapeHtml(pet.name)+' · '+scene+'">'+roomScene(draft)+'</div>'+
+      '<div class="wd-status" role="status">'+ (locked ? 'Preview only · '+locked : message ? escapeHtml(message) : scene)+'</div>'+
+      '<div class="wd-buttons"><button type="button" class="btn" id="wdReset" '+(dirty?'':'disabled')+'>Undo</button>'+
+      '<button type="button" class="btn btn-primary" id="wdSave" '+(!dirty||locked?'disabled':'')+'>Save look</button>'+
+      (active && !dirty?'<button type="button" class="btn" id="wdUse">'+active.verb+'</button>':'')+'</div>'+
+      '<div class="wd-tabs" role="group" aria-label="Wardrobe sections">'+Object.entries(drawers).map(([slot,name])=>
+        '<button type="button" id="wdTab-'+slot+'" aria-pressed="'+(section===slot)+'" data-wd-section="'+slot+'">'+name+'</button>').join('')+'</div>'+
+      '<div class="wd-items" role="group" aria-label="'+drawers[section]+'">'+['',...list].map(drawerItem).join('')+'</div>'+
+      (section==='furniture' || section==='aura' ? '<p class="wd-keepsakes"><b>Room keepsakes · '+journal.found.length+'/5</b><br>'+
+        (journal.found.length?journal.found.map(id=>activities[id].token).join(' · ')+'<br>':'')+
+        'The first piece of furniture used each day helps with care. Use a different one tomorrow for a new keepsake.</p>':'');
+    host.querySelector('.wd-stage').append(renderPetSprite({ ...pet,look:draft }));
+    if (focus) document.getElementById(focus)?.focus({preventScroll:true});
+  }
+
+  host.addEventListener('click',event=>{
+    const button = event.target.closest('button');
+    if (!button || button.disabled || !session || !state.pets.includes(pet)) return;
+    const id = button.id;
+    session.message = '';
+    if (button.dataset.wdSection) session.section=button.dataset.wdSection;
+    else if (button.hasAttribute('data-wd-pick')) session.draft=nextLook(button.dataset.wdPick);
+    else if (id==='wdReset') session.draft=saved;
+    else if (id==='wdSave') {
+      if (!equip(state,pet,session.draft)) return;
+      session.message = 'Saved · '+(description(pet.look) || 'No outfit');
+      recordScene(state,'portrait',pet.name+'’s new look',description(pet.look) || 'Back to the original look.',[pet.id]);
+      playUnlock();
+      renderAll(state);
+      refresh();
+      return;
+    } else if (id==='wdUse') {
+      const result = useFurniture(state,pet,householdProfile(state,pet));
+      if (!result) return;
+      const need = { food:'food', fuss:'attention', clean:'cleanliness' }[result.need];
+      session.message = result.line + (result.gain?' +'+Math.round(result.gain)+' '+need+'.':'') +
+        (result.found?' Found: '+result.found+'.':!result.firstToday?' Today’s room bonus is already claimed.':'');
+      if (result.found) recordScene(state,'household',result.found,pet.name+' · '+result.line,[pet.id]);
+      playTone({harp:740,scope:622,stove:330,basin:880,cabinet:440}[result.key],{gain:.09,duration:.55});
+      if (result.firstToday) { renderAll(state); refresh(); }
+      else draw(id);
+      requestAnimationFrame(()=>{
+        document.querySelector('#wdPanel .wd-stage')?.classList.add('wd-playing');
+        document.getElementById('wdUse')?.focus({preventScroll:true});
+        reactTo(pet.id,result.need);
+      });
+      return;
+    } else return;
+    draw(id==='wdReset'?'wdTab-'+session.section:id);
+  });
+}

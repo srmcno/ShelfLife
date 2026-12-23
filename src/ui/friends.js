@@ -25,6 +25,8 @@ import { RANKS } from '../content/mayhem.js';
 import { COURT_CASES } from '../content/court.js';
 import { COURT_BY_ID, docketToday, summonsReward } from '../engine/court.js';
 import { CURIO_BY_ID } from '../engine/mayhem.js';
+import { MOMENTS } from '../album-state.js';
+import { roomScene } from '../art/wardrobe.js';
 import { renderPetSprite } from '../art/sprite.js';
 import { curioSVG } from '../art/curios.js';
 import { save } from '../state.js';
@@ -193,11 +195,20 @@ export function confirmBox(kind, f) {
     '<label class="fr-label" for="frReportMore">Anything to add (optional)</label><input class="fr-input" id="frReportMore" maxlength="150" autocomplete="off">' + yes('report-yes', 'Send report') + '</div>';
 }
 // A resident on a friend's shelf you are visiting: wave, poke or serve papers.
+export function visitMoment(shelf) {
+  const moment=shelf?.moment;
+  if (!moment || !Object.hasOwn(MOMENTS,moment.kind))return '';
+  const cast=moment.cast.map(id=>shelf.residents.find(r=>r.id===id));
+  if (!cast.length || cast.some(x=>!x))return '';
+  const relation={friends:'are friends',allies:'are allies',grudge:'still have a score to settle',rivals:'are rivals'}[moment.tie];
+  const bond=cast.length>1 && relation ? '<br>'+esc(cast[0].name)+' and '+esc(cast[1].name)+' '+relation+'.' : '';
+  return '<aside class="fr-souvenir"><small>From the family album</small><h3>'+MOMENTS[moment.kind]+'</h3>'+cast.map(p=>esc(p.name)).join(' · ')+bond+'</aside>';
+}
 export function residentCard(r, { waves = true, reaction = null } = {}) {
   const name = esc(r.name), mood = MOOD_LINES[r.mood] ? r.mood : 'fine';
   const reacting = reaction && reaction.resId === r.id;
   return '<article class="fr-res' + (reacting ? ' is-reacting' : '') + '" data-res="' + esc(r.id) + '">' +
-    '<span class="fr-res-art' + (reacting ? ' fr-react-pop' : '') + '" data-res-art="' + esc(r.id) + '"></span><h4>' + name + '</h4>' +
+    '<span class="fr-res-art' + (r.look?.room?' dressed':'') + (reacting ? ' fr-react-pop' : '') + '" data-res-art="' + esc(r.id) + '">' + (r.look?.room?roomScene(r.look):'') + '</span><h4>' + name + '</h4>' +
     '<p class="fr-mood"><i class="fr-mood-dot" data-mood="' + esc(mood) + '" aria-hidden="true"></i>' + esc(MOOD_LINES[mood]) + '</p>' +
     (r.traits.length ? '<p class="fr-traits">' + esc(traitNames(r.traits)) + '</p>' : '') +
     (reacting ? '<p class="fr-reaction" role="status">' + esc(reaction.line) + '</p>' : '') +
@@ -645,7 +656,8 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     return '<div class="fr-actions fr-back"><button class="btn btn-ghost" type="button" data-fr="back">Back to ' + esc(v.from === 'profile' ? friendName(f) : 'friends') + '</button>' + (justServed ? '<button class="btn" type="button" data-fr="sent-view">View my cases</button>' : '') + '</div>' +
       (v.loading ? loadingState('Wiping their doormat.')
         : !s || !s.residents.length ? emptyState({ kind: 'friends', compact: true, line: 'Nothing on show yet. Their shelf appears here once they open Friends.', lineClass: 'fr-empty' })
-        : '<p class="fr-facts">' + esc(facts) + '</p>' + sceneMarkup(s) +
+        : '<p class="fr-facts">' + esc(facts) + '</p>' + sceneMarkup(s) + visitMoment(s) +
+          (friendActions(f,ctx).some(a=>a.id==='treat' && a.state===true) ? '<button class="btn btn-sm" type="button" data-fr-action="treat" data-user="'+esc(f.userId)+'">Send a treat</button> ' : '') +
           (s.decor ? '<button class="btn btn-sm" type="button" data-fr="try-design">Try this room on my shelf</button>' : '') + '<p class="hint fr-small">Wave or poke and they hear about it in their postbox. Three a day each, so make them count.</p>' +
           '<div class="fr-shelf">' + s.residents.map(r => residentCard(r, { waves: !!postbox, reaction: lastReaction })).join('') + '</div>');
   }
@@ -749,7 +761,10 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   // Sprites are drawn once per resident and moved into each fresh render.
   function sprite(key, resident) {
     let el = sprites.get(key);
-    if (!el) { el = guestSprite(resident); sprites.set(key, el); }
+    const signature=JSON.stringify(resident.look || {});
+    if (!el || el.dataset.look!==signature) {
+      el = guestSprite(resident); el.dataset.look=signature; sprites.set(key, el);
+    }
     return el;
   }
   function paintSprites() {

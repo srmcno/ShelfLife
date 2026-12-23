@@ -1,0 +1,40 @@
+import { test, expect } from 'playwright/test';
+import { householdFixture } from '../household-fixtures.mjs';
+
+test('a shared decision and celebration persist once across all resident cards and a reload',async ({page}) => {
+  const now = Date.now(), shelf = householdFixture('established',now);
+  shelf.pets[0].born = now - 8*86400000;
+  shelf.settings.theatreOn = false;
+  shelf.lastBackup = now;
+  const errors = [];
+  page.on('pageerror',error => errors.push(error.message));
+  await page.addInitScript(value => {
+    if (!localStorage.getItem('shelflife.v4')) localStorage.setItem('shelflife.v4',value);
+  },JSON.stringify(shelf));
+  await page.goto('/');
+  const open = i => page.locator('#cabinet .piece.pet[data-id="qa'+i+'"]').click();
+  await open(0);
+  await page.locator('#houseBirthday').click();
+  await expect(page.locator('#houseBirthday')).toHaveCount(0);
+  await page.locator('#houseEventOpen').click();
+  const event = page.locator('#houseEvent');
+  await expect(event.locator('button')).toHaveCount(2);
+  expect(await event.evaluate(node => node.scrollWidth <= node.clientWidth+1)).toBeTruthy();
+  await event.scrollIntoViewIfNeeded();
+  await test.info().attach('household-choice',{body:await page.screenshot(),contentType:'image/png'});
+  await page.locator('#houseChoice-share').click();
+  await expect(page.locator('#houseEvent')).toHaveCount(0);
+  await expect(page.locator('.house-history')).toContainText('Lord Dampington');
+  await page.locator('#cardClose').click();
+  await open(1);
+  await expect(page.locator('#houseEvent')).toHaveCount(0);
+  await page.reload();
+  await open(0);
+  await expect(page.locator('#houseBirthday,#houseEvent')).toHaveCount(0);
+  await page.locator('#houseJournalOpen').click();
+  await expect(page.locator('.house-history')).toContainText('Lord Dampington');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('shelflife.v4')));
+  expect(saved.household.meetings).toBe(1);
+  expect(saved.album.some(m => m.kind === 'household' && m.cast.length === 3)).toBeTruthy();
+  expect(errors).toEqual([]);
+});

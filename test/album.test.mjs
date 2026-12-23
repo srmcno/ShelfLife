@@ -1,0 +1,84 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import { householdFixture } from './household-fixtures.mjs';
+import { normalizeState } from '../src/state.js';
+import { recordScene } from '../src/engine/life.js';
+import { albumCast } from '../src/album-state.js';
+import { storedResident } from '../src/visits-state.js';
+import { residentSnapshot,shelfSnapshot,readShelf,guestPet } from '../src/cloud/social.js';
+import { useFurniture,equip,sets } from '../src/engine/wardrobe.js';
+import { householdProfile,advanceHousehold } from '../src/engine/household.js';
+import { tick } from '../src/engine/tick.js';
+import { postView,collectPost } from '../src/engine/weekly-post.js';
+const now=Date.now();
+test('a three-person picture preserves clothes, bodies and names, and stays small after years of memories',()=>{
+  const s=householdFixture('established',now), [a]=s.pets;
+  assert.ok(equip(s,a,sets[1]));
+  const cast=s.pets.map(p=>p.id);
+  const scene=recordScene(s,'household','A decision','Shared equally.',cast,now);
+  s.album[0].pinned=true;
+  a.name='New name';equip(s,a,sets[0]);
+  for(let i=0;i<200;i++)recordScene(s,'mystery','Clue '+i,'The evidence.',cast,now+i);
+  const restored=normalizeState(JSON.parse(JSON.stringify(s)));
+  const photo=restored.album.find(x=>x.id===scene.id);
+  assert.equal(restored.album.length,16);
+  assert.equal(photo.cast.length,3);
+  assert.equal(albumCast(restored,photo)[0].name,'Agnes');
+  assert.equal(photo.portraits[0].look.hat,'cap');
+  assert.ok(JSON.stringify(restored.album).length<48000);
+  const drawing=householdFixture('drawing-heavy');
+  recordScene(drawing,'celebration','Arrival','Welcome.',drawing.pets.slice(0,3).map(p=>p.id));
+  assert.ok(JSON.stringify(drawing.album).length<3000);
+  assert.equal(albumCast(drawing,drawing.album[0])[0].art.body,drawing.pets[0].art.body);
+});
+
+test('friend shelf includes only consented category and resident IDs and strips hostile outfit data',()=>{
+  const s=householdFixture('established');
+  const [a,b]=s.pets;
+  equip(s,a,sets[1]);
+  s.household.ties[[a.id,b.id].sort().join('|')]={affinity:6,history:[]};
+  const event=recordScene(s,'household','Private title','private journal line',[a.id,b.id]);
+  assert.equal(shelfSnapshot(s,{owner:'accountA'}).moment,undefined);
+  s.albumShow={owner:'accountA',id:event.id};
+  const shared=shelfSnapshot(s,{owner:'accountA'});
+  assert.ok(!JSON.stringify(shared).includes('private journal'));
+  assert.equal(shelfSnapshot(s,{owner:'accountB'}).moment,undefined);
+  assert.equal(shelfSnapshot(s).moment,undefined);
+  assert.deepEqual(shared.moment.cast,[a.id,b.id]);
+  assert.equal(guestPet(readShelf(shared).residents[0]).look.hat,'cap');
+  const stay=storedResident(JSON.parse(JSON.stringify(residentSnapshot(a))));
+  assert.equal(guestPet(stay).look.hat,'cap');
+  assert.equal(stay.moment,undefined);
+  shared.residents[0].look.hat='constructor';
+  shared.residents[0].look.wear='<img src=x>';
+  shared.moment.cast.push('removed');
+  const incoming=readShelf(shared);
+  assert.equal(incoming.moment,undefined);
+  assert.equal(incoming.residents[0].look.hat,'');
+  assert.equal(incoming.residents[0].look.wear,'');
+});
+
+test('upgraded saves create a bounded album without minting money or changing unlocks across a long absence',()=>{
+  const s=householdFixture('established',now-450*86400000);
+  delete s.album; delete s.household; delete s.mysteries;
+  s.life.scenes=[{id:42,kind:'outing',title:'First journey',text:'By land',cast:[s.pets[0].id],at:now-3600000}];
+  s.mayhem.souls=119;
+  let next=normalizeState(s);
+  assert.equal(next.album[0].title,'First journey');
+  const actor=next.pets[0];
+  assert.ok(equip(next,actor,sets[0]));
+  const profile=householdProfile(next,actor);
+  assert.ok(useFurniture(next,actor,profile,now).firstToday);
+  tick(next,now);
+  for(let i=0;i<4;i++){
+    next=normalizeState(JSON.parse(JSON.stringify(next)));
+    advanceHousehold(next,now);
+    const pet=next.pets[0];
+    assert.equal(useFurniture(next,pet,profile,now).firstToday,false);
+    assert.equal(pet.tailor.found.length,1);
+    assert.equal(pet.look.hat,'stovepipe');
+    assert.equal(next.mayhem.souls,119);
+    assert.ok(next.pets.every(r=>Object.values(r.needs).every(n=>Number.isFinite(n)&&n>=0&&n<=100)));
+    if(!postView(next,now).ready)assert.equal(collectPost(next,now),0);
+  }
+});

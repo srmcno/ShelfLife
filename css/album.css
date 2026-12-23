@@ -1,0 +1,19 @@
+#familyAlbum {border-bottom:1px solid var(--hair);padding:0 0 16px;margin:0 auto 16px;max-width:640px}
+.album-bar,.album-tools {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.album-bar h3 {margin:0 auto 0 0!important;font-family:Gloock,serif}
+.album-bar .btn,.album-tools .btn {min-height:44px;min-width:44px;overflow-wrap:anywhere;max-width:100%;white-space:normal}
+.album-bar .btn {font-size:23px}
+.album-print {margin:14px 1px 10px;padding:10px 10px 16px;background:linear-gradient(115deg,#fff2db,#e1c9af);color:#301e31;border-radius:3px;box-shadow:0 7px 18px #0d071a88;overflow-wrap:anywhere}
+.album-stage {position:relative;isolation:isolate;display:flex;justify-content:center;align-items:flex-end;gap:1%;height:clamp(140px,27vh,222px);border-radius:40% 40% 2px 2px / 26% 26% 2px 2px;overflow:hidden;background:url(../assets/cabinet/crest.svg) center 6px/70% 18% no-repeat,radial-gradient(ellipse at 50% 77%,#ffd9765c,transparent 65%),url(../assets/cabinet/brocade.svg) center/55px,var(--photo-wall);box-shadow:inset 0 0 30px #160c21aa;border-bottom:9px ridge #ae7747}
+.album-sitter {position:relative;display:flex;align-items:flex-end;justify-content:center;flex:0 1 37%;max-width:149px;height:78%;z-index:1;min-width:0}
+.album-sitter .sprite.sl2 {flex:none;max-width:100%;width:min(100%,18vh,130px);height:auto;aspect-ratio:1}
+.album-sitter i {color:#ffdda3;font:72px Gloock,serif}
+.album-print h4 {font:clamp(20px,5vw,26px) Gloock,serif;margin:8px 5px}
+.album-print p,.album-print small {display:block;font:500 15px/1.35 Karla,sans-serif;margin:5px;color:#352336}
+.album-print small {font-size:13px;font-weight:bold;margin:10px 5px 5px}
+.album-tools {margin:8px 0}
+.album-tools button[aria-pressed=true] {color:#321d28;background:#f5cd96}
+.fr-souvenir {border:1px solid #cdab7877;color:var(--ink);padding:12px;border-radius:12px;margin:12px auto;background:#120c202e}
+.fr-res-art.dressed {position:relative;isolation:isolate;overflow:hidden;border-radius:45px 45px 4px 4px;width:100%;height:116px}
+.fr-res-art.dressed>span {position:relative;z-index:1;max-width:96px;height:96px}
+@media(max-width:360px){.album-bar h3{width:100%}}

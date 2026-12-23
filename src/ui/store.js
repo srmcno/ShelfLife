@@ -1,3 +1,4 @@
+import { cloudConfig } from '../cloud/config.js';
 import { setAccess, hasStyles, hasFounder, isTester } from '../access.js';
 import { isNative } from '../native.js';
 import { applyDecor, buildDecor } from './decorUI.js';
@@ -11,7 +12,9 @@ export function initStore({cloud,state,sync}) {
   const $ = id => document.getElementById(id);
   const veil = $('storeVeil'), buy = $('storeBuy'), status = $('storeStatus');
   const native = isNative();
-  const web = !native && location.origin === 'https://shelflife-game.netlify.app';
+  const sandbox = location.origin === 'http://localhost:4175' &&
+    /^https:\/\/(?!wsddmmsddghqxymwsgwt\.)[a-z0-9]{20}\.supabase\.co$/.test(cloudConfig()?.url);
+  const web = !native && (location.origin === 'https://shelflife-game.netlify.app' || sandbox);
   const url = new URL(location.href);
   const outcome = url.searchParams.get('store');
   let returning = outcome === 'return', cancelled = outcome === 'cancel';
@@ -56,7 +59,7 @@ export function initStore({cloud,state,sync}) {
     buy.hidden = !web || !selected() || unlocked || needsAccount || returning || pending;
     $('storeTerms').hidden = buy.hidden;
     buy.disabled = busy;
-    if (!buy.hidden) buy.textContent = (sku === 'upgrade' ? 'Upgrade once' : 'Buy once') + ' · ' + price(sku) + ' USD';
+    if (!buy.hidden) buy.textContent = (sandbox ? 'Test only · ' : '') + (sku === 'upgrade' ? 'Upgrade once' : 'Buy once') + ' · ' + price(sku) + ' USD';
     status.textContent = (cancelled ? 'Checkout cancelled. ' : '') + (message ||
       (busy ? 'Checking your items…' :
         pending || returning ? 'Checking payment. You can close this and restore purchases later.' :

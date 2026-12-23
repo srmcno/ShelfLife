@@ -4,6 +4,8 @@ import { COURT_BY_ID, docketToday, DOCKET_SOULS } from './court.js';
 import { challengeToday } from './arcade.js';
 import { ARCADE_BY_ID } from '../content/arcade.js';
 import { DAILY_SOULS } from '../content/daily.js';
+import { mysteryView } from './mysteries.js';
+import { gatheringView, occasion } from './household.js';
 import { welcomeView } from './welcome.js';
 import { escapadeView } from './escapades.js';
 import { roundsWait } from './care.js';
@@ -159,6 +161,20 @@ function storyCandidates(state, now) {
     out.push({ id: 'welcome', kind: 'welcome', label: welcome.pet.name + ' has a housewarming invitation.', hint: 'Unpack a little bowl and make your first household memory.', verb: 'Come in',
       tab: 'plots', priority: PRIORITY.welcome, action: { type: 'goto', tab: 'plots', target: '#welcomePanel' } });
   }
+  if (state.mysteries?.active) {
+    const v=mysteryView(state,now);
+    if (v.stage!=='wait') out.push({ id:'case:'+v.active.id,kind:'mystery',label:v.title,
+      hint:v.stage==='handover'?'Choose a new investigator.':'Day '+v.day+' of 3 with '+v.pet.name+'. '+(v.ready?'The next decision is yours.':'Follow the clue.'),
+      verb:'Investigate',tab:'plots',priority:v.ready?825:575,action:{type:'goto',tab:'plots',target:'#mysteries'} });
+  }
+  const members=state.household?.gathering?.cast;
+  const host=members && state.pets.find(p=>members.includes(p.id));
+  const meeting=host && gatheringView(state,host);
+  if (meeting) out.push({id:'gathering',kind:'household',label:meeting.title,
+    hint:clip(meeting.prompt,110),verb:'Decide',tab:'shelf',priority:675,action:{type:'event',name:'shelflife:care',detail:{petId:host.id,focus:'meeting'}}});
+  const honoree=state.pets.find(p=>state.household?.residents?.[p.id] && occasion(state,p,now));
+  if (honoree) out.push({id:'occasion',kind:'household',label:honoree.name+' has a milestone.',
+    hint:'Bring the household together to celebrate.',verb:'Visit',tab:'shelf',priority:835,action:{type:'event',name:'shelflife:care',detail:{petId:honoree.id,focus:'milestone'}}});
   const adventure = escapadeView(state, now).active;
   if (adventure?.pet) {
     out.push({ id: 'adventure', kind: 'adventure', label: adventure.pet.name + ' saved you a place.',

@@ -6,6 +6,17 @@ Small creatures. Long memories. A free, darkly comic creature game for phones an
 Make peculiar residents, look after them, play together and collect the evidence of a small life.
 Immortal. Unwashed. In arrears.
 
+## 1.5 · Living residents
+
+Open a resident to choose **Wardrobe & room**, use furniture or read the household journal.
+Choose sides in a disagreement, help neighbours make peace and mark anniversaries.
+In **Stories**, open **Mysteries, visitors & plots** for six cases. Each takes three days
+and has four endings. There is no deadline. **More → Memory museum** holds illustrated
+moments. Pin four favourites, make a postcard or show one event to Friends.
+
+All these features are free. See [progression and seasons](docs/living-residents.md).
+The hosted shop remains in preview until the owner completes the [payment checks](docs/browser-store.md).
+
 ## 1.4 · The first key
 
 Choose a room when your first resident arrives, fill a weekly stamp book, preview rooms

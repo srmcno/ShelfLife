@@ -1,3 +1,5 @@
+import { wardrobeButton, wireWardrobe } from './wardrobe.js';
+import { householdHTML, wireHousehold } from './household.js';
 import { residentLifeHTML } from './life.js';
 import { residentStory } from './stories.js';
 import { storyState, remember } from '../engine/stories.js';
@@ -168,6 +170,7 @@ export function openCard(state, id, keepScroll) {
       '</span><span>' + label + ' ' + Math.round(next.needs[need]) + '/100 ›</span></button>';
   }
   html += '<button class="play-invite" id="playPet"><span><b>Play together</b><small>Feeding Frenzy, Coffin Stack, the Séance or Grave Whack</small></span><span aria-hidden="true">↗</span></button>';
+  html += wardrobeButton(state,pet) + householdHTML(state,pet);
   html += '<details class="care-record" id="careRecord"><summary id="careRecordSummary">Care & games together</summary><p>Fed ' + (pet.careLog?.food || 0) + ' · Fussed ' + (pet.careLog?.fuss || 0) + ' · Cleaned ' + (pet.careLog?.clean || 0) + '</p><p>Arcade runs together: ' + (pet.arcadeRuns || 0) + ' · Court appearances: ' + (pet.courtCases || 0) + '.</p></details>';
   html += positionControl(state, pet.id);
   const intention=residentIntention(state,pet),memories=residentMemories(state,pet);
@@ -193,6 +196,11 @@ export function openCard(state, id, keepScroll) {
     '<button class="btn btn-sm" id="renameBtn">Rename</button><button class="btn btn-sm" id="appearanceBtn">Edit appearance</button></div>';
 
   cardSheet.innerHTML = html;
+  wireWardrobe(state,pet,() => openCard(state,pet.id,true));
+  wireHousehold(cardSheet,state,pet,() => {
+    renderAll(state);
+    if (openPetId === pet.id && cardVeil.classList.contains('open')) openCard(state,pet.id,true);
+  });
   // Restore disclosures before scroll and focus, so a quiet refresh keeps the
   // passage the player is reading in place.
   cardSheet.querySelectorAll('details[id]').forEach(detail => {

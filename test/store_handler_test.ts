@@ -2,14 +2,20 @@
 import assert from "node:assert/strict";
 import Stripe from "npm:stripe@23.4.0";
 
-Deno.test("browser checkout, authentication and signed receipts", async () => {
-  const site = "https://shelflife-game.netlify.app";
+Deno.test("browser checkout, authentication and signed receipts", () =>
+  check(false));
+Deno.test("isolated sandbox checkout and test receipts", () => check(true));
+
+async function check(sandbox: boolean) {
+  const site = sandbox
+    ? "http://localhost:4175"
+    : "https://shelflife-game.netlify.app";
   const oldSite = "https://shelflife-game.vercel.app";
   const signing = "whsec_" + crypto.randomUUID();
   const price = {
     id: "price_fixture",
     currency: "usd",
-    livemode: true,
+    livemode: !sandbox,
     type: "one_time",
     active: true,
     unit_amount: 499,
@@ -29,10 +35,10 @@ Deno.test("browser checkout, authentication and signed receipts", async () => {
   };
   const order = crypto.randomUUID();
   const session = {
-    id: "cs_live_fixture",
+    id: sandbox ? "cs_test_fixture" : "cs_live_fixture",
     client_reference_id: order,
     mode: "payment",
-    livemode: true,
+    livemode: !sandbox,
     metadata: { product: "shelf_cosmetics_v1", price: price.id },
     currency: "usd",
     amount_subtotal: 499,
@@ -52,9 +58,13 @@ Deno.test("browser checkout, authentication and signed receipts", async () => {
   };
   for (
     const [k, v] of Object.entries({
-      SUPABASE_URL: "https://db.invalid",
+      SUPABASE_URL: sandbox
+        ? "https://abcdefghijklmnopqrst.supabase.co"
+        : "https://wsddmmsddghqxymwsgwt.supabase.co",
+      SHELF_STORE_SANDBOX: String(sandbox),
       SUPABASE_SERVICE_ROLE_KEY: "fixture",
-      SHELF_STRIPE_KEY: "rk_live_" + crypto.randomUUID(),
+      SHELF_STRIPE_KEY: (sandbox ? "rk_test_" : "rk_live_") +
+        crypto.randomUUID(),
       SHELF_STRIPE_WEBHOOK: signing,
       SHELF_STRIPE_PRICE: price.id,
       SHELF_STRIPE_FOUNDER_PRICE: founder.id,
@@ -132,7 +142,10 @@ Deno.test("browser checkout, authentication and signed receipts", async () => {
           );
           return Response.json({ data: [session] });
         }
-        assert.equal(req.headers.get("idempotency-key"), "shelflife-" + order);
+        assert.equal(
+          req.headers.get("idempotency-key"),
+          "shelflife-" + order,
+        );
         const body = new URLSearchParams(await req.text());
         assert.equal(body.get("line_items[0][price]"), selection.id);
         assert.equal(body.get("metadata[price]"), selection.id);
@@ -171,20 +184,28 @@ Deno.test("browser checkout, authentication and signed receipts", async () => {
     }
   };
   try {
-    const { store } = await import(
-      "../supabase/functions/shelf-store/handler.ts"
-    );
-    const post = (route: string, body = "", signature = "", origin = site) =>
+    const { store } = sandbox
+      ? await import("../supabase/functions/shelf-store/handler.ts?sandbox")
+      : await import("../supabase/functions/shelf-store/handler.ts");
+    const post = (
+      route: string,
+      body = "",
+      signature = "",
+      origin = site,
+    ) =>
       store(
-        new Request("https://db.invalid/functions/v1/shelf-store/" + route, {
-          method: "POST",
-          body,
-          headers: {
-            origin,
-            authorization: "Bearer fixture",
-            "stripe-signature": signature,
+        new Request(
+          "https://db.invalid/functions/v1/shelf-store/" + route,
+          {
+            method: "POST",
+            body,
+            headers: {
+              origin,
+              authorization: "Bearer fixture",
+              "stripe-signature": signature,
+            },
           },
-        }),
+        ),
       );
     assert.equal((await post("quote")).status, 403);
     player.is_anonymous = false;
@@ -205,16 +226,37 @@ Deno.test("browser checkout, authentication and signed receipts", async () => {
       price: price.id,
       offers: [styles, edition],
     });
-    for (const from of [oldSite, site + ".invalid", "null", ""]) {
+    for (
+      const from of [
+        oldSite,
+        site + ".invalid",
+        "null",
+        "",
+        sandbox
+          ? "https://shelflife-game.netlify.app"
+          : "http://localhost:4175",
+      ]
+    ) {
       assert.equal((await post("quote", "", "", from)).status, 403);
-      const checkout = await post("checkout", JSON.stringify(styles), "", from);
+      const checkout = await post(
+        "checkout",
+        JSON.stringify(styles),
+        "",
+        from,
+      );
       assert.equal(checkout.status, 403);
-      assert.equal(checkout.headers.get("access-control-allow-origin"), site);
+      assert.equal(
+        checkout.headers.get("access-control-allow-origin"),
+        site,
+      );
     }
     const orderOffer = async (o: unknown) =>
       await post("checkout", JSON.stringify(o));
     assert.equal((await orderOffer(difference)).status, 409);
-    assert.equal((await orderOffer({ ...edition, sku: "style" })).status, 409);
+    assert.equal(
+      (await orderOffer({ ...edition, sku: "style" })).status,
+      409,
+    );
     founder.active = false;
     assert.equal((await orderOffer(edition)).status, 409);
     founder.active = true;
@@ -222,11 +264,15 @@ Deno.test("browser checkout, authentication and signed receipts", async () => {
     assert.equal((await orderOffer(edition)).status, 409);
     founder.metadata.shelf_product = "founder_v1";
     founder.unit_amount = 990;
-    assert.equal((await orderOffer({ ...edition, cents: 990 })).status, 409);
+    assert.equal(
+      (await orderOffer({ ...edition, cents: 990 })).status,
+      409,
+    );
     founder.unit_amount = 999;
     assert.equal((await post("checkout", "{")).status, 409);
     assert.equal(
-      (await post("checkout", JSON.stringify({ ...quote, cents: 1 }))).status,
+      (await post("checkout", JSON.stringify({ ...quote, cents: 1 })))
+        .status,
       409,
     );
     assert.equal(created, 0);
@@ -240,9 +286,12 @@ Deno.test("browser checkout, authentication and signed receipts", async () => {
     const notify = async (type: string, live = true, expected = 200) => {
       const payload = JSON.stringify({
         type,
-        livemode: live,
+        livemode: sandbox ? !live : live,
         data: {
-          object: { id: session.id, payment_intent: session.payment_intent },
+          object: {
+            id: session.id,
+            payment_intent: session.payment_intent,
+          },
         },
       });
       const sig = await stripe.webhooks.generateTestHeaderStringAsync({
@@ -274,7 +323,9 @@ Deno.test("browser checkout, authentication and signed receipts", async () => {
       "revoked",
     ]);
     access = "paid";
-    assert.deepEqual((await (await post("quote")).json()).offers, [difference]);
+    assert.deepEqual((await (await post("quote")).json()).offers, [
+      difference,
+    ]);
     assert.equal((await orderOffer(edition)).status, 409);
     assert.equal((await orderOffer(styles)).status, 409);
     pending = true;
@@ -287,7 +338,11 @@ Deno.test("browser checkout, authentication and signed receipts", async () => {
     pending = false;
     assert.equal((await orderOffer(difference)).status, 200);
     assert.equal((await orderOffer(difference)).status, 200);
-    assert.equal(created, 2, "bound order retries must reuse Stripe session");
+    assert.equal(
+      created,
+      2,
+      "bound order retries must reuse Stripe session",
+    );
     session.status = "complete";
     session.payment_status = "paid";
     session.line_items.data[0].quantity = 2;
@@ -333,4 +388,4 @@ Deno.test("browser checkout, authentication and signed receipts", async () => {
   } finally {
     globalThis.fetch = original;
   }
-});
+}

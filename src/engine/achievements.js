@@ -1,3 +1,4 @@
+import { MYSTERY_ACHIEVEMENTS } from '../content/mysteries.js';
 import { VISITORS } from '../content/stories.js';
 import { ARCADE_GAMES } from '../content/arcade.js';
 import { COURT_CASES } from '../content/court.js';
@@ -161,6 +162,7 @@ function closedCases(state) {
 }
 
 export const ACHIEVEMENTS = [
+  ...MYSTERY_ACHIEVEMENTS,
   { id: 'first-arrival', hint: 'Make a pet. Any pet. It will not be grateful.', label: 'Move-In Day', desc: 'Made your first pet.', toastLine: 'First one. There will be more.', check: state => state.pets.length >= 1 },
   { id: 'full-shelf', hint: 'Fill all eighteen slots. Nobody will thank you.', label: 'No Vacancy', desc: 'Filled every slot on the shelf.', toastLine: 'The shelf is full. So are your obligations.', check: state => state.slots.every(s => s !== null) },
   { id: 'first-feud', hint: 'Put two creatures who cannot stand each other side by side.', label: 'Drama', desc: 'Witnessed your first feud.', toastLine: 'Someone is not speaking to someone else. Achievement unlocked.', check: state => activeFeuds(state).length >= 1 },
@@ -248,7 +250,7 @@ export const INCIDENT_GROUPS = [
   { id: 'word', title: 'Your word',
     ids: ['promise-kept', 'promises-five', 'promise-broken'] },
   { id: 'record', title: 'The long record',
-    ids: ['first-case', 'three-cases', 'first-visitor', 'all-visitors', 'archivist', 'dreamt-of'] },
+    ids: ['first-case', 'three-cases', 'mystery-first', 'mystery-year', 'first-visitor', 'all-visitors', 'archivist', 'dreamt-of'] },
   { id: 'long', title: 'The long game',
     ids: ['cabinet-10', 'cabinet-full', 'set-first', 'set-five', 'rank-legend', 'legacy-one', 'coffins-50', 'omen-14', 'tiers-10', 'badge-first', 'weekly-first', 'weekly-five', 'freeze-saved'] }
 ];

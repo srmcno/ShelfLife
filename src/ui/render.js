@@ -1,5 +1,7 @@
 import { householdAftermath } from '../household-echoes.js';
 import { renderLife } from './life.js';
+import { householdHint } from '../engine/household.js';
+import { renderMysteries } from './mysteries.js';
 import { renderPost } from './weekly-post.js';
 import { renderWelcome } from './welcome.js';
 import { renderEscapades } from './escapades.js';
@@ -65,6 +67,7 @@ export function renderAll(state) {
     renderBrief(state);
     renderNeeds(state);
     renderStories(state);
+    renderMysteries(state);
     renderLife(state);
     renderWelcome(state);
     renderEscapades(state);
@@ -158,14 +161,18 @@ function petEl(state, pet, slotIndex, existing, feuds, feudIds) {
   btn.classList.toggle('packing', packing);
   const needs = Object.keys(needWords).filter(k => pet.needs[k] < 42).map(k => needWords[k]);
   btn.setAttribute('aria-label', 'Take care of ' + pet.name + ', currently ' + MOOD_WORD[mood] + (needs.length ? ', ' + needs.join(', ') : ''));
-  btn.title = pet.name + ' · ' + (needs.join(', ') || MOOD_WORD[mood]);
+  const current = householdHint(state,pet);
+  btn.title = pet.name + ' · ' + (current || needs.join(', ') || MOOD_WORD[mood]);
+  if (current) btn.setAttribute('aria-label', btn.getAttribute('aria-label') + '. ' + current);
 
   // Trait flags are resolved here rather than inside art/sprite.js so the art
   // layer keeps its "no engine/content imports" rule; the animation director
   // reads them back off the element to weight which idle behaviours a pet gets.
   const traits = MOTION_TRAIT_FLAGS.filter(k => hasTrait(pet, k));
   let sprite = btn.querySelector('.sprite');
-  if (!sprite || artForNode.get(btn) !== pet.art) {
+  const outfit = pet.look ? JSON.stringify(pet.look) : '';
+  if (!sprite || artForNode.get(btn) !== pet.art || btn.dataset.outfit !== outfit) {
+    btn.dataset.outfit = outfit;
     const next = renderPetSprite(pet);
     if (sprite) sprite.replaceWith(next); else btn.appendChild(next);
     sprite = next; artForNode.set(btn, pet.art);

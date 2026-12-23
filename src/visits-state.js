@@ -1,3 +1,4 @@
+import { safeLook } from './art/wardrobe.js';
 // Residents staying between friends' shelves, kept in the save as
 // state.friendVisits. (state.visits was already taken: it is the log of the
 // player's own sessions, read by the note templates.)
@@ -46,6 +47,7 @@ export function storedResident(raw) {
   }
   return {
     id: raw.id, name: text(raw.name, 22) || 'Someone',
+    ...(record(raw.look)?{look:safeLook(raw.look)}:{}),
     traits: Array.isArray(raw.traits) ? [...new Set(raw.traits.filter(t => typeof t === 'string' && SLUG.test(t)))].slice(0, 6) : [],
     mood: MOODS.includes(raw.mood) ? raw.mood : 'fine', bond: int(raw.bond, 25), art
   };

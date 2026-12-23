@@ -2,11 +2,12 @@
 // player can send the residents somewhere they cannot follow. Everything is
 // drawn from the same sources the shelf uses (the creature renderer, the
 // stamp art, the prop art), so the picture matches what is on screen.
+import { wardrobeSVG } from '../art/wardrobe.js';
+import { albumCast, momentCaption } from '../album-state.js';
 import { PLAY_URL } from '../backup.js';
 import { effectiveDecor } from './showroom.js';
 import { ROOMS, WOODS, ACCENTS, WALLS } from '../content/decor.js';
 import { storyState } from '../engine/stories.js';
-import { displayHelpNote } from '../engine/mischief.js';
 import { state, save } from '../state.js';
 import { PROPS, PROP_ART } from '../content/props.js';
 import { POSTCARD_CAPTIONS } from '../content/postcards.js';
@@ -121,12 +122,15 @@ export async function loadFonts() {
 }
 
 export async function drawPet(ctx, pet, cx, plankY, size) {
+  const overlay=pet.look && wardrobeSVG(pet.look,pet.art);
+  const clothes=overlay ? await loadSvgCached(overlay) : null;
   if (pet.art && pet.art.creature) {
     const { svg, foot } = creatureSvg(pet.art.creature, size);
     const image = await loadSvgCached(svg);
     if (!image) return;
     const unit = size / 144;
     ctx.drawImage(image, cx - size / 2, plankY - (foot + 72) * unit, size, size);
+    if(clothes)ctx.drawImage(clothes, cx-size/2, plankY-(foot+72)*unit, size,size);
     return;
   }
   // A drawing: the raster body fitted the way the shelf fits it, then the
@@ -150,6 +154,7 @@ export async function drawPet(ctx, pet, cx, plankY, size) {
     ctx.drawImage(image, -px / 2, -px / 2, px, px);
     ctx.restore();
   }
+  if(clothes)ctx.drawImage(clothes,fx,fy,box,box);
 }
 
 function bubbleAt(ctx, text, cx, topY, bounds) {
@@ -282,7 +287,9 @@ export async function renderPostcard(caption) {
 
   // a note, pinned under the case
   // A short note reads on a postcard; a filled-in document does not.
-  const recent = state.notes.slice(0, 8).map(displayHelpNote);
+  const residents=new Set(state.pets.map(p=>p.name));
+  const recent = state.notes.filter(n=>['note','angry','happy'].includes(n.kind) &&
+    residents.has(n.from) && !['beyond the shelf','a neighbour'].includes(n.from)).slice(0,8);
   const short = recent.filter(n => n.form !== 'doc' && n.form !== 'list' && n.text.length <= 170);
   const pool = short.length ? short : recent;
   const note = pool.length ? pool[Math.floor(Math.random() * Math.min(4, pool.length))] : null;
@@ -327,8 +334,14 @@ export async function renderPostcard(caption) {
 let mode='shelf', subject=0, preview=null, generation=0;
 const choice = document.getElementById('postChoice');
 const modes = [...document.querySelectorAll('[data-post-mode]')];
+function memories() {
+  const list=state.album||[];
+  const ids=new Set(list.map(m=>m.id));
+  return list.concat(state.life.scenes.filter(scene=>!ids.has(scene.id) &&
+    ['care','celebration','housewarming','outing'].includes(scene.kind)));
+}
 function options() {
-  return mode==='memory' ? state.life.scenes.filter(scene=>['care','celebration','housewarming','outing'].includes(scene.kind))
+  return mode==='memory' ? memories()
     : mode==='portrait' ? state.pets : [];
 }
 function setMode(next, index=0) {
@@ -340,7 +353,7 @@ function setMode(next, index=0) {
   choice.selectedIndex=subject;
   for(const b of modes) {
     b.setAttribute('aria-pressed',String(mode===b.dataset.postMode));
-    b.disabled=b.dataset.postMode==='memory' ? !state.life.scenes.some(scene=>['care','celebration','housewarming','outing'].includes(scene.kind)) : !state.pets.length && b.dataset.postMode!=='shelf';
+    b.disabled=b.dataset.postMode==='memory' ? !memories().length : !state.pets.length && b.dataset.postMode!=='shelf';
   }
   present();
 }
@@ -348,7 +361,8 @@ function setMode(next, index=0) {
 // An illuminated miniature printed entirely on device. Never include friend codes or account names.
 async function miniature(kind, item, decor) {
   const pet=kind==='portrait'?item:state.pets.find(p=>item?.cast?.includes(p.id))||state.pets[0];
-  const cast=kind==='room'?state.pets.slice(0,4):[pet].filter(Boolean);
+  const cast=kind==='room'?state.pets.slice(0,4):kind==='memory' && item.portraits ?
+    albumCast(state,item).filter(p=>p.art) : [pet].filter(Boolean);
   const room=ROOMS[decor.room]||ROOMS.aubergine, wood=WOODS[decor.wood]||WOODS.rosewood;
   const accent=ACCENTS[decor.accent]?.c||'#ffc280';
   const canvas=document.createElement('canvas');
@@ -381,7 +395,7 @@ async function miniature(kind, item, decor) {
   for(const [i,resident] of cast.entries())await drawPet(c,resident,540+(i-(cast.length-1)/2)*(810/cast.length),793,Math.min(505,913/cast.length));
   c.restore();
   c.strokeStyle=gold;c.lineWidth=5;c.stroke();
-  const words=kind==='memory'?item.text:kind==='room'?[wood.name,WALLS[decor.wall],ACCENTS[decor.accent]?.name].filter(Boolean).join('  ·  '):
+  const words=kind==='memory'?(item.portraits?item.text:momentCaption(item)):kind==='room'?[wood.name,WALLS[decor.wall],ACCENTS[decor.accent]?.name].filter(Boolean).join('  ·  '):
     'Day '+Math.max(1,Math.floor((Date.now()-pet.born)/86400000)+1)+' at home  ·  '+pet.bond+' trust';
   label(kind==='room'?room.name:kind==='memory'?item.title:pet.name,945,'400 68px Gloock');
   c.font='500 38px Karla';
@@ -402,6 +416,7 @@ async function present() {
   document.getElementById('postcardKeep').disabled = true;
   const item=options()[subject];
   const decor=mode==='room' && preview ? preview : effectiveDecor(state);
+  const setting=mode==='memory' && item?.room ? {...decor,room:item.room} : decor;
   lastCaption=mode==='room' ? (ROOMS[decor.room]?.name || 'Room') + (preview?' · Design preview':' · My room') : item?.title || item?.name || pick(POSTCARD_CAPTIONS);
   img.alt=mode==='shelf'?'Shelf postcard with residents and a note':lastCaption;
   shareBtn.disabled=true;
@@ -411,7 +426,7 @@ async function present() {
   try {
     await loadFonts();
     if(ticket!==generation)return;
-    const canvas = mode==='shelf' ? await renderPostcard(lastCaption) : await miniature(mode,item,decor);
+    const canvas = mode==='shelf' ? await renderPostcard(lastCaption) : await miniature(mode,item,setting);
     if(ticket!==generation)return;
     const thumbnail = document.createElement('canvas');
     thumbnail.width = 324; thumbnail.height = 405;
@@ -447,7 +462,7 @@ export function canShareFiles() {
   } catch (e) { return false; }
 }
 
-export function openPostcard(view='shelf', decor=null) {
+export function openPostcard(view='shelf', decor=null, index=0) {
   preview=decor;
   if (!veil) return;
   veil.classList.add('open');
@@ -456,7 +471,7 @@ export function openPostcard(view='shelf', decor=null) {
   hint.textContent = shareBtn.hidden
     ? 'Save the picture, or press and hold it to copy it. It is 1080 by 1350, which fits a phone screen and most feeds.'
     : 'Share sends the picture straight to another app. Save keeps a copy. Another changes the subject, when available.';
-  setMode(typeof view==='string'?view:'shelf');
+  setMode(typeof view==='string'?view:'shelf',index);
   closeBtn.focus({ preventScroll: true });
 }
 
@@ -487,6 +502,10 @@ export function initPostcard() {
   choice.addEventListener('change',()=>setMode(mode,choice.selectedIndex));
   for(const b of modes)b.addEventListener('click',()=>setMode(b.dataset.postMode));
   window.addEventListener('shelflife:state-replacing',closePostcard);
+  window.addEventListener('shelflife:memory',e=>{
+    const index=memories().findIndex(m=>m.id===e.detail?.id);
+    if(index!==-1)openPostcard('memory',null,index);
+  });
   window.addEventListener('shelflife:share-look',e=>{
     if(!e.detail?.decor)return;
     document.getElementById('storeClose')?.click();

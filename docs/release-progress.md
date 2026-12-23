@@ -11,7 +11,12 @@ recoverable. Supabase has nine accounts, eight testers, zero orders at baseline.
 - [x] Shop previews, friend designs, 84 styles, Founder art and $5 upgrade.
 - [x] Harden billing, preserve tester access and test account/sync behavior.
 - [x] Targeted regressions, mobile screenshots, independent review and fixes.
-- [ ] Release build, checkpoint, push and verify production. Record external limitations.
+- [x] Release build, checkpoint, push and verify production. Record external limitations.
+  GitHub v1.4.0 = 404a21e. Netlify deployment 6b2b385de6197f018f2f108d served this revision.
+  The same revision on Vercel transferred a disposable three-resident household to Netlify.
+  Both that test and the new-player test passed on live mobile Chromium and WebKit.
+  Supabase site URL verified on Netlify. Android debug APK and unsigned app bundle built,
+  and both mobile platforms synced. No Xcode app or physical device testing.
 
 ### Evidence and operational limits
 
@@ -35,12 +40,36 @@ recoverable. Supabase has nine accounts, eight testers, zero orders at baseline.
   published manually from the tested commit. Playable deploys are separate from checkout.
 
 ## 1.5.0 · Living residents
-- [ ] Behavior and long memories, relationship history, ancestry, group play and milestones.
-- [ ] Outfit inventory, earned variations, personal rooms and interactive objects.
-- [ ] Branching multi-day stories, seasonal mysteries, rewards, automatic album.
-- [ ] Integrate Friends, visits, sharing, economy and privacy.
-- [ ] Migration, absence, regression, browser and mobile checks. Review and resolve findings.
+- [x] Behavior and long memories, relationship history, ancestry, group play and milestones.
+- [x] Outfit inventory, earned variations, personal rooms and interactive objects.
+- [x] Branching multi-day stories, seasonal mysteries, rewards, automatic album.
+- [x] Integrate Friends, visits, sharing, economy and privacy.
+- [x] Migration, absence, regression, browser and mobile checks. Review and resolve findings.
 - [ ] Build, checkpoint, push, verify deployment, record evidence, roadmap and limitations.
+
+### Verification record
+
+- Upgraded a synthetic save created in 96e7785 through the 1.4 build into 1.5 in Chromium
+  and WebKit. All three residents, three props and balance survived. A new outfit persisted
+  after reload, including offline in Chromium. Checked 390×844, 740×360 and 820×1100.
+  Over six shop openings in Chromium after garbage collection, listeners and DOM nodes
+  held at 468 and 8,374. JS heap went from 9.56 MB after one open to 9.67 MB after six.
+- Independent review found cross-device sharing, visit clothing, sandbox mode and
+  full-household progression issues. Fixed the stale device hash, sharing during conflicts,
+  visit serialization, public trip captions, gift recipient selection and full-cabinet proof.
+  WebKit and Chromium played the three-day case, group decisions, wardrobe and album.
+- All 48 concurrent PostgreSQL checks ran with an isolated local server, including webhook
+  retries and double checkout. Signed synthetic events passed in production and test modes.
+  Sandbox SQL tests ran separately. Production remains live-mode only, gated on private
+  activation. No provider sandbox purchase or live charge. See [billing](browser-store.md).
+- The full Node run identified four failures, all fixed and confirmed in focused reruns.
+  The mobile matrix passed 97 cases directly and both gift tests after the fix. Three
+  engine-specific checks ran on their intended browser instead. Chromium and Firefox
+  verified cloud conflict resolution and friend visits against a synthetic backend.
+  Fixed a candle halo extending beyond the viewport at 320 px. Firefox passed all five
+  focused checks including audio resume. Mobile Chromium and WebKit verified cancellation,
+  the $5 upgrade, one pending order, restore and revocation with an isolated fake provider.
+- [Economy, album limits and future seasons](living-residents.md).
 
 ## Direction
 Keep the original illustrated cabinet at center. Gloock headings, Karla controls and Caveat

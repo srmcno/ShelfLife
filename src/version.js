@@ -14,11 +14,20 @@
 //            is one short title and one or two sentences in the game's voice.
 // No DOM and no imports: safe to load anywhere, including Node.
 
-export const VERSION = '1.4.0';
+export const VERSION = '1.5.0';
 export const BUILD = '2026-12-22';
 export const COMMIT = '';
 
 export const CHANGES = [
+  {
+    version: '1.5.0', date: '2026-12-22',
+    items: [
+      { title: 'Life on the shelf', text: 'Open a resident card to see what they remember, who they trust and what they want from you.' },
+      { title: 'A room of their own', text: 'Dress each resident and furnish their corner. Your neighbours can see the results on visits.' },
+      { title: 'Unfinished business', text: 'Open Stories for seasonal mysteries. Follow the clues over several days and choose how each case ends.' },
+      { title: 'The family album', text: 'The museum keeps illustrated moments for you. Pin a favourite or turn it into a postcard.' }
+    ]
+  },
   {
     version: '1.4.0', date: '2026-12-22',
     items: [

@@ -1,0 +1,105 @@
+import { isTester } from '../access.js';
+import { safeLook, pieces } from '../art/wardrobe.js';
+
+export const sets = [
+  { name:'Midnight usher', hat:'stovepipe', wear:'tails', charm:'bow', room:'attic', furniture:'harp' },
+  { name:'Ghost ship', hat:'cap', wear:'sailor', charm:'shell', room:'pier', furniture:'scope' },
+  { name:'Night baker', hat:'toque', wear:'apron', charm:'spoon', room:'bakery', furniture:'stove' },
+  { name:'Hedge keeper', hat:'petals', wear:'leaves', charm:'beetle', room:'glade', furniture:'basin' },
+  { name:'Moth royalty', hat:'coronet', wear:'ermine', charm:'star', room:'royal', furniture:'cabinet' },
+];
+export const labels = {
+  stovepipe:'Top hat', cap:'Sea cap', toque:'Chef’s hat', petals:'Wild rose', coronet:'Coronet',
+  tails:'Tailcoat', sailor:'Sailor suit', apron:'Apron', leaves:'Leaf cape', ermine:'Royal cape',
+  bow:'Bow tie', shell:'Scallop', spoon:'Spoon pin', beetle:'Beetle', star:'Star clasp',
+  attic:'Attic', pier:'Lighthouse', bakery:'Bakery', glade:'Forest', royal:'Ballroom',
+  harp:'Harp', scope:'Telescope', stove:'Stove', basin:'Basin', cabinet:'Curios',
+  lunar:'Moon dust', fireflies:'Fireflies', monarch:'Moth wings',
+};
+export const activities = {
+  harp:{ verb:'Pluck the harp', token:'A silver string', need:'fuss',
+    food:'A funeral march. Every note sounds like a dinner bell.',
+    clean:'The high strings are polished to a shine. The low ones are still sulking.',
+    fuss:'A duet begins. There is only one of us in here.' },
+  scope:{ verb:'Watch the sky', token:'A fallen star', need:'fuss',
+    food:'There’s a constellation shaped like a pie. A slice is missing.',
+    clean:'The telescope is spotless. The moon, regrettably, is not.',
+    fuss:'Something on the moon waves back. It knows our names.' },
+  stove:{ verb:'Bake a bun', token:'A tooth in the flour', need:'food',
+    food:'Two buns go in. Three come out. We eat the witness.',
+    clean:'The oven is scrubbed until a tiny door appears in the back.',
+    fuss:'A gingerbread friend. It immediately asks to move out.' },
+  basin:{ verb:'Blow bubbles', token:'A pearl of soap', need:'clean',
+    food:'The bubbles smell of lemons. One tastes of consequences.',
+    clean:'A ring of grime floats away and asks for a forwarding address.',
+    fuss:'The reflection stays for a chat after the water drains.' },
+  cabinet:{ verb:'Open a drawer', token:'The lost key', need:'clean',
+    food:'Three crumbs and a shopping list from a century ago.',
+    clean:'A family of dust bunnies has been served notice.',
+    fuss:'A toy theatre inside. The audience is waiting for us.' },
+};
+
+export function safeTailor(raw) {
+  return {
+    found: [...new Set((Array.isArray(raw?.found) ? raw.found : []).filter(key =>
+      typeof key === 'string' && Object.hasOwn(pieces.furniture, key)))],
+    day: Number.isSafeInteger(raw?.day) && raw.day > 0 ? Math.min(99991231,raw.day) : 0,
+    days: Number.isSafeInteger(raw?.days) && raw.days > 0 ? Math.min(50000,raw.days) : 0,
+  };
+}
+
+// These goals use lifetime counters only. No loss of inventory from a broken
+// streak, time away or changing a room, and no need to repurchase a piece.
+export function goal(state,pet,id) {
+  if (isTester(state)) return '';
+  const journal = safeTailor(pet.tailor);
+  const care = Number.isFinite(pet.cared) ? Math.max(0,Math.floor(pet.cared)) : 0;
+  const target = (have, total, task) => have < total ? task+' · '+have+'/'+total : '';
+  if (id === 'monarch') return target(journal.found.length,5,'Find all room keepsakes');
+  if (id === 'lunar') return target(journal.days,7,'Use furniture on different days');
+  if (id === 'fireflies') return target(care,24,'Useful care');
+  if (['petals','leaves','beetle','glade'].includes(id)) return target(care,6,'Useful care');
+  if (['coronet','ermine','star','royal'].includes(id)) return target(journal.found.length,3,'Find room keepsakes');
+  return '';
+}
+export function lockedGoal(state,pet,raw) {
+  return Object.values(safeLook(raw)).map(id=>goal(state,pet,id)).find(Boolean) || '';
+}
+export function equip(state,pet,raw) {
+  if (!state.pets.includes(pet) || !raw || typeof raw!=='object') return false;
+  const look = safeLook(raw);
+  if (Object.keys(look).some(slot=>raw[slot] && raw[slot]!==look[slot]) || lockedGoal(state,pet,look)) return false;
+  pet.look = look;
+  // Shelf sprites cache the art object by identity. Only the changed
+  // resident needs to rebuild. Leave body, bounds, stamps and creature alone.
+  pet.art = { ...pet.art };
+  return true;
+}
+function dayNumber(now) {
+  const d = new Date(now);
+  return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
+}
+export function useFurniture(state,pet,profile,now=Date.now()) {
+  if (!state.pets.includes(pet) || !Number.isFinite(now)) return null;
+  const key = safeLook(pet.look).furniture;
+  const activity = activities[key];
+  if (!activity) return null;
+  const t = safeTailor(pet.tailor);
+  const day = dayNumber(now);
+  const firstToday = day > t.day;
+  // One room bonus per resident each calendar day, regardless of equipment.
+  // A keepsake is permanent. A different piece tomorrow uncovers a new one.
+  const discovered = firstToday && !t.found.includes(key);
+  if (discovered) t.found.push(key);
+  const need = activity.need;
+  let gain = 0;
+  if (firstToday) {
+    t.day = day;
+    t.days++;
+    gain = Math.max(0,Math.min(100-pet.needs[need],profile.favorite === need ? 10 : 6));
+    pet.needs[need] += gain;
+    pet.tailor = t;
+  }
+  const line = activity[profile.favorite] || activity.fuss;
+  return { key, line, firstToday, gain, need, found: discovered ? activity.token : '' };
+}

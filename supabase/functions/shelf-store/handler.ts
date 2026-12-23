@@ -2,10 +2,20 @@
 // signatures separately. Deploy this function with --no-verify-jwt.
 import Stripe from "npm:stripe@23.4.0";
 
-const origin = "https://shelflife-game.netlify.app";
+// Sandbox orders belong in a separate Supabase project. No request parameter
+// can select the mode or the destination for purchase or cancellation.
+const base = Deno.env.get("SUPABASE_URL")!.replace(/\/+$/, "");
+const production = base === "https://wsddmmsddghqxymwsgwt.supabase.co";
+const sandbox = Deno.env.get("SHELF_STORE_SANDBOX") === "true";
+const validMode = production ? !sandbox : sandbox &&
+  /^https:\/\/(?!wsddmmsddghqxymwsgwt\.)[a-z0-9]{20}\.supabase\.co$/.test(
+    base,
+  );
+const origin = sandbox
+  ? "http://localhost:4175"
+  : "https://shelflife-game.netlify.app";
 const successUrl = origin + "/?store=return";
 const cancelUrl = origin + "/?store=cancel";
-const base = Deno.env.get("SUPABASE_URL")!;
 const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const restricted = Deno.env.get("SHELF_STRIPE_KEY") || "";
 const signing = Deno.env.get("SHELF_STRIPE_WEBHOOK") || "";
@@ -48,12 +58,14 @@ const cors = {
 const reply = (body: object, status = 200) =>
   Response.json(body, { status, headers: cors });
 // Keep validating paid receipts and refunds even while prices are paused.
-const stripe = restricted.startsWith("rk_live_") && signing.startsWith("whsec_")
-  ? new Stripe(restricted, {
-    httpClient: Stripe.createFetchHttpClient(),
-    maxNetworkRetries: 1,
-  })
-  : null;
+const stripe =
+  validMode && restricted.startsWith(sandbox ? "rk_test_" : "rk_live_") &&
+    signing.startsWith("whsec_")
+    ? new Stripe(restricted, {
+      httpClient: Stripe.createFetchHttpClient(),
+      maxNetworkRetries: 1,
+    })
+    : null;
 
 class AccountChanged extends Error {}
 async function rpc(name: string, args: object) {
@@ -79,7 +91,7 @@ async function liveOffer(api: Stripe, item: Item) {
   if (!item.price || !/^price_[A-Za-z0-9]+$/.test(item.price)) return null;
   const price = await api.prices.retrieve(item.price);
   if (
-    !price.active || price.id !== item.price || !price.livemode ||
+    !price.active || price.id !== item.price || price.livemode !== !sandbox ||
     price.currency !== "usd" ||
     price.type !== "one_time" || price.unit_amount !== item.cents ||
     price.metadata.shelf_product !== item.tag
@@ -100,7 +112,7 @@ async function webhook(req: Request, api: Stripe) {
   } catch {
     return reply({ error: "invalid_signature" }, 400);
   }
-  if (!event.livemode) return reply({ ignored: true });
+  if (event.livemode !== !sandbox) return reply({ ignored: true });
   let sessionId: string;
   let reversedPayment: string | undefined;
   switch (event.type) {
@@ -134,11 +146,12 @@ async function webhook(req: Request, api: Stripe) {
   if (!item) return reply({ ignored: true });
   const lines = s.line_items, line = lines?.data[0], price = line?.price;
   if (
-    !s.livemode || s.id !== sessionId || s.mode !== "payment" ||
+    s.livemode !== !sandbox || s.id !== sessionId || s.mode !== "payment" ||
     !s.client_reference_id ||
     s.currency !== "usd" ||
     (reversedPayment && s.payment_intent !== reversedPayment) ||
-    !price || line.quantity !== 1 || lines?.has_more ||
+    !price || price.livemode !== !sandbox || line.quantity !== 1 ||
+    lines?.has_more ||
     lines?.data.length !== 1 || price.currency !== "usd" ||
     price.type !== "one_time" ||
     s.amount_subtotal !== item.cents || price.unit_amount !== item.cents ||
@@ -237,7 +250,8 @@ async function checkout(
       !same || session.status !== "open" || !session.url ||
       session.success_url !== successUrl || session.cancel_url !== cancelUrl ||
       new URL(session.url).origin !== "https://checkout.stripe.com" ||
-      !session.livemode || session.client_reference_id !== o.order ||
+      session.livemode !== !sandbox ||
+      session.client_reference_id !== o.order ||
       session.metadata?.price !== price ||
       session.metadata?.product !== "shelf_" + item.tag ||
       session.mode !== "payment" || session.currency !== "usd" ||

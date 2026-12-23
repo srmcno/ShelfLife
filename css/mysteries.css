@@ -1,0 +1,40 @@
+/* Folded casebook in the existing Stories folder. */
+#mysteries[hidden]{display:none!important}
+#mysteries{
+  grid-column:1 / -1;min-width:0;overflow-wrap:anywhere;scroll-margin-top:110px;
+  padding:clamp(14px,3vw,24px);border-radius:20px;border:1px solid var(--hair-lit);
+  background:radial-gradient(ellipse at 10% 0%,color-mix(in srgb,var(--ms-color) 13%,transparent),transparent 75%),linear-gradient(115deg,#211929,#120e1b);
+  box-shadow:inset 0 3px 0 -1px var(--ms-color);color:#f6edda
+}
+#mysteries header{display:flex;align-items:center;gap:14px;margin:8px 0}
+#mysteries h2{margin:3px 0;font:400 clamp(22px,3vw,30px)/1.18 var(--display)}
+#mysteries header small{color:var(--ms-color);font-weight:700}
+#mysteries p{margin:10px 0 14px;line-height:1.48;font-size:16px}
+#mysteries small,#mysteries label{display:block;font:500 14px/1.38 var(--body);color:#e8d9d3}
+#mysteries .ms-stamp{width:64px;height:auto;flex:none;color:var(--ms-color);transform:rotate(-9deg)}
+#mysteries .ms-select,#mysteries .ms-choices,.ms-drawer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin:10px 0}
+#mysteries .ms-select{margin:0 0 16px}
+#mysteries select{width:100%;margin:4px 0 0;display:block;background:#191421;color:#fff4df;border:1px solid #897283;padding:8px;min-height:44px;border-radius:9px;font:600 16px var(--body)}
+#mysteries .btn{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:100%;white-space:normal;min-width:0;min-height:48px;text-align:center;margin:5px 0;line-height:1.3}
+#mysteries .btn small{font-size:14px;color:inherit}
+#mysteries .ms-choices .btn{margin:0;color:var(--ms-color);background:#191522;border-color:color-mix(in srgb,var(--ms-color) 48%,transparent)}
+#mysteries .ms-choices small{color:#efe3db}
+#mysteries .ms-task,#mysteries .ms-clue{padding:12px 14px;background:#110e178c;border-left:2px solid var(--ms-color);line-height:1.4}
+#mysteries .ms-task .btn{margin-bottom:0}
+#msArchive{margin-top:14px;border-top:1px solid #f1d79347}
+#mysteries summary{cursor:pointer;min-height:48px;padding:14px 0;font-weight:700}
+#mysteries .ms-drawer summary{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ms-color)}
+#mysteries .ms-drawer .ms-stamp{width:42px}
+#mysteries :is(button,select,summary):focus-visible{outline:3px solid var(--ms-color);outline-offset:3px}
+@media(min-width:721px){
+  .correspondence-content #visitorCard{grid-row:1;grid-column:2}
+  #mysteries .ms-select{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+}
+@media(max-width:430px){
+  #mysteries .ms-stamp{width:50px}
+  #mysteries header{gap:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.calm) #mysteries header .ms-stamp{animation:ms-file .35s ease-out}
+  @keyframes ms-file{from{opacity:.3;transform:scale(1.22) rotate(-16deg)}}
+}

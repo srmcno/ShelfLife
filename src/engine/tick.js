@@ -1,3 +1,4 @@
+import { socialTie } from './household.js';
 import { artPersonality } from './personality.js';
 import { TRAIT_BY_ID } from '../content/traits.js';
 import { PROPS } from '../content/props.js';
@@ -50,7 +51,11 @@ export function decayRate(pet, need, state) {
   });
   const i = state.slots.indexOf(pet.id);
   if (i >= 0) {
-    if (need === 'fuss' && neighborPets(state, i).some(p => artPersonality(p).halo)) r *= .9;
+    if (need === 'fuss') {
+      const neighbors = neighborPets(state,i);
+      if (neighbors.some(p => artPersonality(p).halo)) r *= .9;
+      if (neighbors.some(p => socialTie(state,pet,p) === 'allies')) r *= .85;
+    }
     const nbrs = neighborProps(state, i);
     nbrs.forEach(pr => {
       if (pr.kind === 'lamp' && state.theatre?.lamps?.[pr.id] === false) return;

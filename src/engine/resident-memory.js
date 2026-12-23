@@ -1,3 +1,4 @@
+import { personalMemories } from './household.js';
 // Read the record before writing the callback. These selectors never create
 // history, infer a missed promise, or treat the household's win as this pet's.
 import { normalizeEscapades } from '../escapade-state.js';
@@ -26,6 +27,9 @@ function voice(pet, lines) { return lines[residentVoice(pet)] || lines.plain; }
 export function residentMemories(state, pet, now = Date.now()) {
   if (!pet || !state.pets?.some(p => p.id === pet.id)) return [];
   const out = [], add = (key, text, evidence) => out.push({ key, text, evidence });
+  for (const memory of personalMemories(state,pet,now).slice(0,2)) {
+    add('household:' + memory.at, memory.text, 'In the household journal on ' + new Date(memory.at).toLocaleDateString() + '.');
+  }
   const kept = normalizeEscapades(state.escapades, state, now).album.filter(r => r.petId === pet.id).at(-1);
   // The album holds the first earned ending. A later replay is a new event,
   // possibly in a new authored edition, without rewriting that old keepsake.

@@ -245,10 +245,16 @@ test('treats: send one a day, open one for souls, and the sixth of the day pays 
   await openPostbox(page);
   const gift = mail(page, 'gifts');
   await expect(gift).toContainText('Bea sent you a Jar of Teeth');
-  const before = (await read(page, 'shelflife.v4')).mayhem.souls;
+  const shelf = await read(page, 'shelflife.v4');
+  const before = shelf.mayhem.souls;
+  const recipient=shelf.pets.at(-1).id;
+  await gift.locator('[data-gift-pet]').selectOption(recipient);
   await gift.locator('[data-sx="open"]').click();
   await expect(status(page)).toContainText('No souls today: five treats is the limit.');
   expect((await read(page, 'shelflife.v4')).mayhem.souls).toBe(before);
+  const after = await read(page,'shelflife.v4');
+  expect(after.album.some(m=>m.kind==='friendship' && m.cast[0]===recipient)).toBe(true);
+  expect(after.household.residents[recipient].gifts).toBe(1);
   await expect(gift).toContainText('Opened.');
   await expect(gift).toHaveClass(/pb-read/);
   await page.locator('#friendsSheet [data-fr="clear-read"]').click();
