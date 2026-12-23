@@ -6,7 +6,7 @@
 import { ROOMS, WALLS, WOODS, ACCENTS } from '../content/decor.js';
 import { CURIO_BY_ID } from '../engine/mayhem.js';
 import { RARITIES } from '../content/mayhem.js';
-import { activeTitle } from '../engine/collections.js';
+import { activeTitle, decorOwned } from '../engine/collections.js';
 import { titleText } from '../content/collections.js';
 
 const record = value => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -20,10 +20,10 @@ export function shelfExtras(state) {
   const out = {};
   const d = record(state?.decor) ? state.decor : {};
   const decor = {};
-  if (own(ROOMS, d.room)) decor.room = d.room;
-  if (own(WALLS, d.wall)) decor.wall = d.wall;
-  if (own(WOODS, d.wood)) decor.wood = d.wood;
-  if (own(ACCENTS, d.accent)) decor.accent = d.accent;
+  if (own(ROOMS, d.room) && decorOwned(state, 'room:' + d.room)) decor.room = d.room;
+  if (own(WALLS, d.wall) && decorOwned(state, 'wall:' + d.wall)) decor.wall = d.wall;
+  if (own(WOODS, d.wood) && decorOwned(state, 'wood:' + d.wood)) decor.wood = d.wood;
+  if (own(ACCENTS, d.accent) && decorOwned(state, 'accent:' + d.accent)) decor.accent = d.accent;
   if (Object.keys(decor).length) out.decor = decor;
   const slots = {};
   (Array.isArray(state?.slots) ? state.slots : []).slice(0, SLOTS).forEach((id, i) => {

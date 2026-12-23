@@ -2,6 +2,9 @@
 // player can send the residents somewhere they cannot follow. Everything is
 // drawn from the same sources the shelf uses (the creature renderer, the
 // stamp art, the prop art), so the picture matches what is on screen.
+import { PLAY_URL } from '../backup.js';
+import { effectiveDecor } from './showroom.js';
+import { ROOMS, WOODS, ACCENTS, WALLS } from '../content/decor.js';
 import { storyState } from '../engine/stories.js';
 import { displayHelpNote } from '../engine/mischief.js';
 import { state, save } from '../state.js';
@@ -34,7 +37,7 @@ let lastBlob = null;
 let lastUrl = null;
 let lastCaption = '';
 let lastThumb = null;
-let rendering = false;
+
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const cssVar = (name, fallback) => (getComputedStyle(document.body).getPropertyValue(name) || '').trim() || fallback;
@@ -316,28 +319,106 @@ export async function renderPostcard(caption) {
   ctx.fillText(caption, W / 2, H - 78);
   ctx.font = '600 15px Karla'; ctx.fillStyle = '#D8CCDB';
   if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '3px';
-  ctx.fillText('SRMCNO.GITHUB.IO/SHELFLIFE', W / 2, H - 42);
+  ctx.fillText(PLAY_URL.replace(/^https?:\/\//,'').toUpperCase(), W / 2, H - 42);
   if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
   return canvas;
 }
 
+let mode='shelf', subject=0, preview=null, generation=0;
+const choice = document.getElementById('postChoice');
+const modes = [...document.querySelectorAll('[data-post-mode]')];
+function options() {
+  return mode==='memory' ? state.life.scenes.filter(scene=>['care','celebration','housewarming','outing'].includes(scene.kind))
+    : mode==='portrait' ? state.pets : [];
+}
+function setMode(next, index=0) {
+  mode=next;
+  const list=options();
+  subject=list[index]?index:0;
+  choice.hidden=list.length===0;
+  choice.replaceChildren(...list.map((v,i)=>new Option(v.name || v.title, String(i))));
+  choice.selectedIndex=subject;
+  for(const b of modes) {
+    b.setAttribute('aria-pressed',String(mode===b.dataset.postMode));
+    b.disabled=b.dataset.postMode==='memory' ? !state.life.scenes.some(scene=>['care','celebration','housewarming','outing'].includes(scene.kind)) : !state.pets.length && b.dataset.postMode!=='shelf';
+  }
+  present();
+}
+
+// An illuminated miniature printed entirely on device. Never include friend codes or account names.
+async function miniature(kind, item, decor) {
+  const pet=kind==='portrait'?item:state.pets.find(p=>item?.cast?.includes(p.id))||state.pets[0];
+  const cast=kind==='room'?state.pets.slice(0,4):[pet].filter(Boolean);
+  const room=ROOMS[decor.room]||ROOMS.aubergine, wood=WOODS[decor.wood]||WOODS.rosewood;
+  const accent=ACCENTS[decor.accent]?.c||'#ffc280';
+  const canvas=document.createElement('canvas');
+  canvas.width=W;canvas.height=H;
+  const c=canvas.getContext('2d');
+  const gold='#efc58e', plum='#241629', paper='#ffeed4';
+  c.fillStyle=plum;c.fillRect(0,0,W,H);
+  for (const n of [32,46]) {
+    c.strokeStyle=gold;c.lineWidth=n===32?4:1;
+    roundRect(c,n,n,W-n*2,H-n*2,50);c.stroke();
+  }
+  function label(str,y,font,color=paper,max=898) {
+    c.fillStyle=color;c.textAlign='center';c.font=font;c.fillText(str,W/2,y,max);
+  }
+  label('Shelf Life',146,'400 80px Gloock',gold);
+  c.save();
+  c.beginPath();c.arc(540,644,444,Math.PI,2*Math.PI);c.lineTo(984,846);c.lineTo(96,846);c.closePath();c.clip();
+  const sky=c.createLinearGradient(0,200,0,840);
+  sky.addColorStop(0,room.vars['--room-a']);sky.addColorStop(1,room.vars['--room-b']);
+  c.fillStyle=sky;c.fillRect(0,185,W,675);
+  const light=c.createRadialGradient(510,550,15,510,550,415);
+  light.addColorStop(0,accent);light.addColorStop(1,'transparent');
+  c.globalAlpha=.38;c.fillStyle=light;c.fillRect(0,185,W,675);c.globalAlpha=1;
+  for(let i=0;i<50;i++){
+    c.fillStyle=i%3?gold:accent;c.font=(i%5+3)*5+'px Gloock';c.fillText('✦',108+(i*197)%876,216+(i*113)%525);
+  }
+  c.fillStyle=wood.wood;c.fillRect(0,793,W,58);
+  c.fillStyle=wood.lip;c.fillRect(0,793,W,12);
+  c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=24;c.shadowOffsetY=14;
+  for(const [i,resident] of cast.entries())await drawPet(c,resident,540+(i-(cast.length-1)/2)*(810/cast.length),793,Math.min(505,913/cast.length));
+  c.restore();
+  c.strokeStyle=gold;c.lineWidth=5;c.stroke();
+  const words=kind==='memory'?item.text:kind==='room'?[wood.name,WALLS[decor.wall],ACCENTS[decor.accent]?.name].filter(Boolean).join('  ·  '):
+    'Day '+Math.max(1,Math.floor((Date.now()-pet.born)/86400000)+1)+' at home  ·  '+pet.bond+' trust';
+  label(kind==='room'?room.name:kind==='memory'?item.title:pet.name,945,'400 68px Gloock');
+  c.font='500 38px Karla';
+  wrap(c,String(words),850,4).forEach((l,i)=>label(l,1015+i*46,c.font));
+  const mark=state.coven?.rewards?.[state.coven?.rewardOwner]?.paid?.length;
+  if(mark){
+    c.save();c.translate(875,263);c.rotate(.26);c.fillStyle=gold;c.beginPath();c.arc(0,0,79,0,7);c.fill();
+    c.strokeStyle=plum;c.beginPath();c.arc(0,0,70,0,7);c.stroke();c.fillStyle=plum;c.font='bold 19px Karla';c.fillText('ACCOMPLICE',0,8);c.restore();
+  }
+  label(PLAY_URL.replace(/^https?:\/\//,''),1260,'700 31px Karla',gold);
+  return canvas;
+}
+
 async function present() {
-  if (rendering) return;
-  rendering = true;
+  const ticket=++generation;
   lastThumb = null; lastBlob = null;
   saveBtn.disabled = true;
   document.getElementById('postcardKeep').disabled = true;
-  lastCaption = pick(POSTCARD_CAPTIONS);
+  const item=options()[subject];
+  const decor=mode==='room' && preview ? preview : effectiveDecor(state);
+  lastCaption=mode==='room' ? (ROOMS[decor.room]?.name || 'Room') + (preview?' · Design preview':' · My room') : item?.title || item?.name || pick(POSTCARD_CAPTIONS);
+  img.alt=mode==='shelf'?'Shelf postcard with residents and a note':lastCaption;
+  shareBtn.disabled=true;
   meta.textContent = lastCaption;
   frame.classList.add('busy');
   img.removeAttribute('src');
   try {
-    const canvas = await renderPostcard(lastCaption);
+    await loadFonts();
+    if(ticket!==generation)return;
+    const canvas = mode==='shelf' ? await renderPostcard(lastCaption) : await miniature(mode,item,decor);
+    if(ticket!==generation)return;
     const thumbnail = document.createElement('canvas');
     thumbnail.width = 324; thumbnail.height = 405;
     thumbnail.getContext('2d').drawImage(canvas, 0, 0, 324, 405);
     lastThumb = thumbnail.toDataURL('image/jpeg', .72);
     const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    if(ticket!==generation)return;
     if (lastUrl) URL.revokeObjectURL(lastUrl);
     lastBlob = blob;
     lastUrl = URL.createObjectURL(blob);
@@ -345,8 +426,9 @@ async function present() {
   } catch (e) {
     toast('The postcard would not develop. Try again in a moment.');
   } finally {
+    if(ticket!==generation)return;
+    shareBtn.disabled=!lastBlob;
     frame.classList.remove('busy');
-    rendering = false;
     saveBtn.disabled = !lastBlob;
     document.getElementById('postcardKeep').disabled = !lastThumb;
   }
@@ -365,20 +447,25 @@ export function canShareFiles() {
   } catch (e) { return false; }
 }
 
-export function openPostcard() {
+export function openPostcard(view='shelf', decor=null) {
+  preview=decor;
   if (!veil) return;
   veil.classList.add('open');
   veil.scrollTop = 0;
   shareBtn.hidden = !canShareFiles();
   hint.textContent = shareBtn.hidden
     ? 'Save the picture, or press and hold it to copy it. It is 1080 by 1350, which fits a phone screen and most feeds.'
-    : 'Share sends the picture straight to another app. Save keeps a copy. Another deals a new caption and a new note.';
-  present();
+    : 'Share sends the picture straight to another app. Save keeps a copy. Another changes the subject, when available.';
+  setMode(typeof view==='string'?view:'shelf');
   closeBtn.focus({ preventScroll: true });
 }
 
 export function closePostcard() {
   if (!veil) return;
+  generation++;
+  lastThumb=lastBlob=preview=null;
+  if(lastUrl){URL.revokeObjectURL(lastUrl);lastUrl=null;}
+  img.removeAttribute('src');
   veil.classList.remove('open');
 }
 
@@ -396,11 +483,19 @@ export function initPostcard() {
   closeBtn.addEventListener('click', closePostcard);
   veil.addEventListener('click', e => { if (e.target === veil) closePostcard(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && veil.classList.contains('open')) closePostcard(); });
-  againBtn.addEventListener('click', present);
+  againBtn.addEventListener('click',()=>setMode(mode,(subject+1)%Math.max(1,options().length)));
+  choice.addEventListener('change',()=>setMode(mode,choice.selectedIndex));
+  for(const b of modes)b.addEventListener('click',()=>setMode(b.dataset.postMode));
+  window.addEventListener('shelflife:state-replacing',closePostcard);
+  window.addEventListener('shelflife:share-look',e=>{
+    if(!e.detail?.decor)return;
+    document.getElementById('storeClose')?.click();
+    openPostcard('room',e.detail.decor);
+  });
   saveBtn.addEventListener('click', async () => {
     if (!lastBlob) return;
     if (isNative()) {
-      const result = await saveFile({ name: fileName(), blob: lastBlob, title: 'Shelf Life', text: lastCaption, dialogTitle: 'Keep the postcard' });
+      const result = await saveFile({ name: fileName(), blob: lastBlob, title: 'Shelf Life', text: lastCaption+' '+PLAY_URL, dialogTitle: 'Keep the postcard' });
       if (result === 'shared') toast('Handed over. They will want to see it.');
       else if (result === 'failed') toast('The postcard would not save. Try Share instead.');
       return;
@@ -413,12 +508,12 @@ export function initPostcard() {
   shareBtn.addEventListener('click', async () => {
     if (!lastBlob) return;
     if (isNative()) {
-      if (await shareFile({ name: fileName(), blob: lastBlob, title: 'Shelf Life', text: lastCaption, dialogTitle: 'Send the postcard' }) === 'failed') toast('Sharing did not go through. Save it instead.');
+      if (await shareFile({ name: fileName(), blob: lastBlob, title: 'Shelf Life', text: lastCaption+' '+PLAY_URL, dialogTitle: 'Send the postcard' }) === 'failed') toast('Sharing did not go through. Save it instead.');
       return;
     }
     try {
       const file = new File([lastBlob], fileName(), { type: 'image/png' });
-      await navigator.share({ files: [file], title: 'Shelf Life', text: lastCaption });
+      await navigator.share({ files: [file], title: 'Shelf Life', text: lastCaption+' '+PLAY_URL });
     } catch (e) {
       if (!e || e.name !== 'AbortError') toast('Sharing did not go through. Save it instead.');
     }

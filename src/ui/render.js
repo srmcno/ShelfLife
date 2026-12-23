@@ -1,5 +1,6 @@
 import { householdAftermath } from '../household-echoes.js';
 import { renderLife } from './life.js';
+import { renderPost } from './weekly-post.js';
 import { renderWelcome } from './welcome.js';
 import { renderEscapades } from './escapades.js';
 import { advanceStories, withStories } from '../engine/stories.js';
@@ -69,6 +70,7 @@ export function renderAll(state) {
     renderEscapades(state);
     renderTheatreControls(state);
     renderMayhem(state);
+    renderPost(state);
     save();
   });
 }

@@ -1,4 +1,4 @@
-// All ten migrations together, as the live project will run them: loaded in
+// All migrations together, as the live project will run them: loaded in
 // order, twice, against a real Postgres (PGlite). The per-feature tests load
 // their own file alone; this one checks what only shows up in combination.
 import { test, before } from 'node:test';
@@ -60,9 +60,9 @@ const tryHearing = () => attempt(call(A, 'public.open_hearing($1, $2, $3, $4, $5
 const QUIET = /\bdnd\b|do_not_disturb/;
 
 test('every migration loads twice in order on top of the others', () => {
-  assert.equal(MIGRATIONS.length, 17, MIGRATIONS.join(', '));
+  assert.equal(MIGRATIONS.length, 18, MIGRATIONS.join(', '));
   assert.equal(MIGRATIONS[0], '0001_accounts_and_saves.sql');
-  assert.deepEqual(MIGRATIONS.slice(-5), ['0013_discovery.sql', '0014_parlour.sql', '0015_hardening.sql', '0016_weekly_case.sql', '0017_store.sql']);
+  assert.deepEqual(MIGRATIONS.slice(-6), ['0013_discovery.sql', '0014_parlour.sql', '0015_hardening.sql', '0016_weekly_case.sql', '0017_store.sql', '0018_founder_store.sql']);
 });
 
 test('store grants are private, single-use and cannot be restored after a refund', async () => {
@@ -70,7 +70,7 @@ test('store grants are private, single-use and cannot be restored after a refund
   assert.equal(await call(A, 'public.shelf_access()'), 'tester');
   assert.equal(await call(B, 'public.shelf_access()'), 'free');
   for (const role of ['authenticated','anon']) {
-    for (const fn of ['public.shelf_checkout(uuid,text,integer)','public.shelf_receipt(uuid,text,text,integer,text,text)']) {
+    for (const fn of ['public.shelf_start_order(uuid,text,text,integer)','public.shelf_store_state(uuid)','public.shelf_checkout(uuid,text,integer)','public.shelf_receipt(uuid,text,text,integer,text,text)']) {
       assert.equal(await value('select has_function_privilege($1,$2,$3)', [role,fn,'execute']), false);
     }
     for (const table of ['private.shelf_testers','private.shelf_orders']) {
@@ -170,4 +170,93 @@ test('switching the day count off erases both histories, passive marks never rev
   assert.equal(await value('select has_table_privilege($1, $2, $3)', ['authenticated', 'private.play_day_optouts', 'select']), false);
   assert.equal(await value('select has_function_privilege($1, $2, $3)', ['anon', 'public.resume_play_days()', 'execute']), false);
   assert.equal(await value('select has_function_privilege($1, $2, $3)', ['authenticated', 'public.resume_play_days()', 'execute']), true);
+});
+
+test('Founders, partial refunds and delayed payments never charge for the same component twice', async () => {
+  const uid = '00000000-0000-4000-8000-000000009999';
+  await db.query("insert into auth.users(id,email) values($1,'founder@example.test')",[uid]);
+  const service = (fn,...args) => as(null, () => value('select public.'+fn+'('+args.map((_,i)=>'$'+(i+1)).join(',')+')',args),'service_role');
+  const access = () => call(uid,'public.shelf_access()');
+  const state = () => service('shelf_store_state',uid);
+  const buy = (sku,cents) => service('shelf_start_order',uid,sku,'price_'+sku,cents);
+  const pay = (o,status='paid',payment) => service('shelf_receipt',o.order,'cs_live_'+o.order.replaceAll('-',''),
+    o.price,o.cents,payment===undefined?'pi_'+o.order.replaceAll('-',''):payment,status);
+  await assert.rejects(buy('upgrade',500),/already_owned/);
+  await assert.rejects(buy('founder',499),/invalid_offer/);
+  const base = await buy('style',499);
+  await pay(base,'open',null);
+  assert.equal((await buy('founder',999)).order,base.order,'bound session must expire before another can be sold');
+  await pay(base);
+  assert.equal(await access(),'paid');
+  assert.deepEqual((await state()).eligible,['upgrade']);
+  await assert.rejects(buy('founder',999),/already_owned/);
+  await assert.rejects(buy('style',499),/already_owned/);
+  const upgrade = await buy('upgrade',500);
+  await pay(upgrade,'processing');
+  assert.equal(await access(),'paid');
+  assert.equal((await state()).processing,true);
+  await assert.rejects(buy('upgrade',500),/already_owned/);
+  await pay(upgrade);
+  await pay(upgrade,'processing');
+  assert.equal(await access(),'founder');
+  assert.equal(await call(A,'public.shelf_access()'),'tester');
+  assert.deepEqual((await state()).eligible,[]);
+  await assert.rejects(pay(upgrade,'revoked','pi_unrelated'),/receipt_mismatch/);
+  await pay(base,'revoked');
+  await pay(base);
+  assert.equal(await access(),'free');
+  assert.deepEqual((await state()).eligible,['style']);
+  await assert.rejects(buy('founder',999),/already_owned/);
+  const replacement = await buy('style',499);
+  await pay(replacement);
+  assert.equal(await access(),'founder');
+  await pay(upgrade,'revoked');
+  assert.equal(await access(),'paid');
+  await pay(replacement,'revoked');
+  const full = await buy('founder',999);
+  await pay(full); await pay(full);
+  assert.equal(await access(),'founder');
+  await pay(full,'revoked');
+  await pay(full);
+  assert.equal(await access(),'free');
+  const reversed = await buy('founder',999);
+  await pay(reversed,'revoked');
+  await pay(reversed);
+  assert.equal(await access(),'free');
+  const abandoned = await buy('founder',999);
+  const switched = await buy('style',499);
+  assert.equal(await pay(abandoned,'open',null),false,'never deliver abandoned sessions');
+  await pay(switched,'open',null);
+  await db.query("update private.shelf_orders set created_at=now()-interval '2 days' where id=$1",[switched.order]);
+  assert.equal((await buy('founder',999)).order,switched.order,'bound session stays locked even if webhooks are late');
+  await pay(switched,'failed',null);
+  assert.notEqual((await buy('founder',999)).order,switched.order);
+  await db.query('delete from auth.users where id=$1',[uid]);
+  assert.equal(await pay(switched),false);
+});
+
+test('deletion waits for confirmed Stripe expiry or settlement, never just a redirect or elapsed time', async () => {
+  const uid = '00000000-0000-4000-8000-000000009998';
+  const remove = () => call(uid,'public.delete_my_account()');
+  for (const end of ['expired', 'paid', 'unbound']) {
+    await db.query("insert into auth.users(id,email) values($1,'delete@example.test')",[uid]);
+    const {order} = await as(null, () => value("select public.shelf_checkout($1,'price_style',499)", [uid]), 'service_role');
+    const receipt = status => as(null, () => value(
+      "select public.shelf_receipt($1,'cs_live_delete','price_style',499,$2,$3)",
+      [order,['paid','processing'].includes(status) ? 'pi_delete' : null,status]),'service_role');
+    if (end !== 'unbound') {
+      assert.equal(await receipt('open'),true);
+      await db.query("update private.shelf_orders set created_at=now()-interval '2 days' where id=$1",[order]);
+      await assert.rejects(remove(),{code:'SL001'});
+      if (end === 'paid') {
+        await receipt('processing');
+        await assert.rejects(remove(),{code:'SL002'});
+        await receipt('paid');
+        assert.equal(await call(uid,'public.shelf_access()'),'paid');
+      } else await receipt('failed');
+    }
+    await remove();
+    assert.equal(await value('select exists(select from auth.users where id=$1)',[uid]),false);
+    assert.equal(await receipt('open'),false);
+  }
 });

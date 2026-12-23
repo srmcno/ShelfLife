@@ -404,7 +404,7 @@ test('select reads only the caller rows, and delete_my_account ends the account'
 
 test('Google PKCE rejects hostile callbacks and exchanges a code bound to this browser', async () => {
   const fake = createFakeSupabase(), storage = memory(), oauthStorage = memory();
-  const location = { href: 'https://shelflife-game.vercel.app/?invite=ABCDEFGH', pathname: '/', search: '?invite=ABCDEFGH', hash: '', assign(value) { this.authorize = value; } };
+  const location = { href: 'https://shelflife-game.netlify.app/?invite=ABCDEFGH', pathname: '/', search: '?invite=ABCDEFGH', hash: '', assign(value) { this.authorize = value; } };
   const history = { state: null, replaceState(_state, _title, url) { location.stripped = url; const next = new URL(url, location.href); location.search = next.search; location.hash = next.hash; } };
   const cloud = createCloud({ config: fake.config, fetch: fake.fetch, storage, location, history, oauthStorage });
   const other = createCloud({ config: fake.config, fetch: fake.fetch, storage: memory() });
@@ -457,7 +457,7 @@ test('account-switch cleanup completes under the old identity and cannot overwri
 
 test('Google PKCE account replacement runs cleanup under the previous account', async () => {
   const fake = createFakeSupabase(), oauthStorage = memory();
-  const location = { href: 'https://shelflife-game.vercel.app/', pathname: '/', search: '', hash: '', assign(value) { this.authorize = value; } };
+  const location = { href: 'https://shelflife-game.netlify.app/', pathname: '/', search: '', hash: '', assign(value) { this.authorize = value; } };
   const history = { state: null, replaceState(_state, _title, url) { const next = new URL(url, location.href); location.search = next.search; location.hash = next.hash; } };
   const cloud = createCloud({ config: fake.config, fetch: fake.fetch, storage: memory(), location, history, oauthStorage });
   const old = await cloud.signInAnonymously();

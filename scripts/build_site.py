@@ -56,10 +56,10 @@ def deployment_settings(env, require_cloud=False):
 
 
 def build_revision(env):
-    revision = env.get("VERCEL_GIT_COMMIT_SHA", "").strip()
+    revision = (env.get("VERCEL_GIT_COMMIT_SHA") or env.get("COMMIT_REF") or "").strip()
     if revision:
         if not re.fullmatch(r"[a-fA-F0-9]{40}", revision):
-            raise ValueError("VERCEL_GIT_COMMIT_SHA must identify the full Git commit")
+            raise ValueError("VERCEL_GIT_COMMIT_SHA or COMMIT_REF must identify the full Git commit")
         return revision.lower()
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
 

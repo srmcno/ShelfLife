@@ -120,11 +120,11 @@ body::before{
 #wall{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.9}
 body { --wall-pattern: none; --wall-pattern-size: auto; }
 #wall { background-image: var(--wall-pattern); background-size: var(--wall-pattern-size); }
-body.wall-stripes { --wall-pattern: repeating-linear-gradient(90deg,var(--wall-ink) 0 2px,transparent 2px 30px); }
-body.wall-dots { --wall-pattern: radial-gradient(var(--wall-ink) 1.5px,transparent 1.6px); --wall-pattern-size: 26px 26px; }
-body.wall-grid { --wall-pattern: repeating-linear-gradient(0deg,var(--wall-ink) 0 1px,transparent 1px 36px),repeating-linear-gradient(90deg,var(--wall-ink) 0 1px,transparent 1px 36px); }
-body.wall-web { --wall-pattern: repeating-radial-gradient(circle at 0 0,transparent 0 30px,var(--wall-ink) 30px 31px),repeating-radial-gradient(circle at 100% 0,transparent 0 30px,var(--wall-ink) 30px 31px); }
-body.wall-diamond { --wall-pattern: repeating-linear-gradient(45deg,var(--wall-ink) 0 1px,transparent 1px 28px),repeating-linear-gradient(-45deg,var(--wall-ink) 0 1px,transparent 1px 28px); }
+body.wall-stripes,.show-window.wall-stripes { --wall-pattern: repeating-linear-gradient(90deg,var(--wall-ink) 0 2px,transparent 2px 30px); }
+body.wall-dots,.show-window.wall-dots { --wall-pattern: radial-gradient(var(--wall-ink) 1.5px,transparent 1.6px); --wall-pattern-size: 26px 26px; }
+body.wall-grid,.show-window.wall-grid { --wall-pattern: repeating-linear-gradient(0deg,var(--wall-ink) 0 1px,transparent 1px 36px),repeating-linear-gradient(90deg,var(--wall-ink) 0 1px,transparent 1px 36px); }
+body.wall-web,.show-window.wall-web { --wall-pattern: repeating-radial-gradient(circle at 0 0,transparent 0 30px,var(--wall-ink) 30px 31px),repeating-radial-gradient(circle at 100% 0,transparent 0 30px,var(--wall-ink) 30px 31px); }
+body.wall-diamond,.show-window.wall-diamond { --wall-pattern: repeating-linear-gradient(45deg,var(--wall-ink) 0 1px,transparent 1px 28px),repeating-linear-gradient(-45deg,var(--wall-ink) 0 1px,transparent 1px 28px); }
 /* dust in the beam */
 #wall::before{
   content:'';position:absolute;left:0;right:0;top:-4vh;height:70vh;pointer-events:none;opacity:.14;

@@ -436,7 +436,7 @@ function recruitHTML(ctx) {
     '<p>' + esc('Bring in somebody new. When they add you as a friend and play on ' + INVITE_DAYS + ' different days, you both get a matching pair of portrait frames: ' + pair + '.') + '</p>' +
     '<p class="cv-code">' + (code ? esc(formatCode(code)) : '<span class="cv-quiet">Your code appears once Friends has loaded.</span>') + '</p>' +
     '<div class="fr-actions"><button class="btn btn-primary" type="button" data-sx="recruit-share"' + (code ? '' : ' disabled') + '>Share an invitation</button></div>' +
-    '<p class="cv-small cv-quiet">The link opens Shelf Life with your code ready. Ten rewards at most, which is a lot of friends.</p></section>' +
+    '<p class="cv-small cv-quiet">The link opens Shelf Life with your code ready. Your first reward adds a brass postmark to your portrait cards. After the frames, earn 50 souls per recruit, up to ten rewards.</p></section>' +
     (r === null ? loadingState('Counting your recruits.') : (r.invited.length ? '<section><h3>Brought in so far</h3><ul class="cv-members">' + r.invited.map(x => {
       const ready = x.friends && x.days >= INVITE_DAYS, paid = x.claimed && invitePaid(S(), x.userId, me());
       return '<li><span class="cv-dot"></span><div><b>' + esc(x.name || 'A new player') + '</b><small>' + esc(!x.friends ? 'Not friends yet: they add your code.' : paid ? 'Rewarded.' : Math.min(x.days, INVITE_DAYS) + ' of ' + INVITE_DAYS + ' days played.') + '</small></div>' +
@@ -674,7 +674,7 @@ async function handle(action, el, ctx) {
       const paid = coopRewardReceipt(S(), owner, operation);
       ctx.renderAll?.();
       referrals = await owned(ctx, coven.referrals());
-      notice = !paid ? 'Already collected.' : paid.detail.frames.length ? 'A matching pair of portrait frames. Wear them in the Collector’s Exchange, on any resident’s card.' : '+' + paid.delta + ' souls. You already own the frames.';
+      notice = !paid ? 'Already collected.' : paid.detail.frames.length ? 'Matching portrait frames and a brass postmark for your postcards.' : '+' + paid.delta + ' souls. You already own the frames.';
       if (paid) { celebrate('chest'); chime('curio'); toastOf(ctx, notice); }
     });
   }

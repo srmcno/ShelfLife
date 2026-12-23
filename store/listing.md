@@ -61,15 +61,15 @@ browsed.)
 
 **Contact details:** Play shows a developer email on the listing and requires one. Use an address made for
 the purpose, entered in the Play Console only; it must not go in this repository. Website:
-`https://shelflife-game.vercel.app/`.
+`https://shelflife-game.netlify.app/`.
 
-**Privacy policy URL:** `https://shelflife-game.vercel.app/privacy.html`
+**Privacy policy URL:** `https://shelflife-game.netlify.app/privacy.html`
 
 ## App content declarations
 
 | Question | Answer |
 | --- | --- |
-| Privacy policy | `https://shelflife-game.vercel.app/privacy.html` |
+| Privacy policy | `https://shelflife-game.netlify.app/privacy.html` |
 | Ads | No, the app contains no ads |
 | App access | Solo play needs no account. Provide reviewers with access instructions for cloud save and Friends. |
 | Content rating | See below |
@@ -114,7 +114,7 @@ Check opt-in directory visibility, nearby distance bands and sharing with accept
 | --- | --- |
 | Does the app collect or share any of the required user data types? | Yes (collected, optionally) |
 | Is all user data encrypted in transit? | Yes (HTTPS to Supabase) |
-| Do you provide a way for users to request that their data is deleted? | Yes: in the app (More → Account & cloud save → Delete) and at `https://shelflife-game.vercel.app/delete-account.html` |
+| Do you provide a way for users to request that their data is deleted? | Yes: in the app (More → Account & cloud save → Delete) and at `https://shelflife-game.netlify.app/delete-account.html` |
 
 | Data type (Play's name) | What it is here | Collected | Shared | Optional | Purpose |
 | --- | --- | --- | --- | --- | --- |

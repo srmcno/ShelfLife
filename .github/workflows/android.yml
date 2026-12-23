@@ -33,7 +33,7 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-          SHELFLIFE_PUBLIC_URL: https://shelflife-game.vercel.app/
+          SHELFLIFE_PUBLIC_URL: https://shelflife-game.netlify.app/
         run: python3 scripts/build_site.py --require-cloud
       - run: npx cap sync android
       - name: Preserve the test app signing identity

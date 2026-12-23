@@ -63,3 +63,8 @@ test('mail shortcuts use trusted destinations for supported inboxes', async () =
   assert.deepEqual(mailLink('mabel@icloud.com'), ['iCloud Mail', 'https://www.icloud.com/mail/']);
   assert.equal(mailLink('mabel@example.com'), null);
 });
+
+test('both account deletion paths explain when retrying is safe', () => {
+  assert.match(actionText({ code: 'SL001' }), /Finish checkout or let it expire.*try deleting again/);
+  assert.match(actionText({ code: 'SL002' }), /payment is processing.*deleting again once it settles/);
+});

@@ -3,6 +3,7 @@ import { nextSteps } from '../engine/nextstep.js';
 import { mayhemState } from '../mayhem-state.js';
 import { omenPending, nextEmergencyIn, onMayhem } from '../engine/mayhem.js';
 import { save } from '../state.js';
+import { takeKey } from '../engine/weekly-post.js';
 import { toast } from './toast.js';
 
 /* The one "do this next" card. It replaces the brief and the competing omen
@@ -81,6 +82,7 @@ function dotsHTML(view) {
 
 function cardMarkup(step, state, now) {
   const kind = step.kind;
+  const first = kind === 'guide' && state.firstKey === 'waiting' && !state.life.guide?.replay && !state.life.guide?.done.length;
   const attrs = step.action?.type === 'dom' ? Object.entries(step.action.attrs).map(([k, v]) => ' ' + k + '="' + esc(v) + '"').join('') : '';
   let kicker = 'Do this next', dots = '', extra = '';
   if (kind === 'guide') {
@@ -93,8 +95,8 @@ function cardMarkup(step, state, now) {
   }
   return '<div class="ns-main"><span class="ns-kicker">' + kicker + dots + '</span>' +
     '<h2 class="ns-title" id="nextStepTitle">' + esc(step.label) + '</h2>' +
-    (step.hint ? '<p class="ns-hint">' + esc(step.hint) + '</p>' : '') + '</div>' +
-    '<div class="ns-actions"><button class="btn btn-primary ns-go" id="nextStepGo" type="button" data-ns-go' + attrs + '>' + esc(step.verb) + '</button>' + extra + '</div>';
+    (first ? '<p class="ns-hint">Two keys fell out of the lock. Pick a room for 5 souls, or leave it as it is.</p>' : step.hint ? '<p class="ns-hint">' + esc(step.hint) + '</p>' : '') + '</div>' +
+    '<div class="ns-actions"><button class="btn btn-primary ns-go" id="nextStepGo" type="button" data-ns-go' + attrs + '>' + esc(step.verb) + '</button>' + extra + '</div>' + (first ? '<div class="arrival-keys"><button type="button" data-first-key="moon">Midnight</button><button type="button" data-first-key="rose">Haunted nursery</button></div>' : '');
 }
 
 // A finished tour gets one card of its own, with the reason to come back.
@@ -232,6 +234,14 @@ export function initNextStep(state, onRefresh, { getOpenPetId } = {}) {
   refresh = onRefresh || refresh;
   const host = $('nextStep');
   host?.addEventListener('click', event => {
+    const key = event.target.closest('[data-first-key]')?.dataset.firstKey;
+    if (key && takeKey(S,key)) {
+      fire('shelflife:key-room');
+      refresh();
+      $('nextStepGo')?.focus({preventScroll:true});
+      toast('Room chosen. +5 souls. Change it anytime in Decorate.');
+      return;
+    }
     if (event.target.closest('[data-ns-skip]')) {
       if (skipGuide(S)) { save(); toast('Tour skipped. Help brings it back if you change your mind.'); refresh(); }
       return;

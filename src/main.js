@@ -3,6 +3,8 @@ import './clock.js';
 import './errors.js';
 import './ui/calm.js';
 import { initLife } from './ui/life.js';
+import { initCounts } from './ui/device-counts.js';
+import { initPost } from './ui/weekly-post.js';
 import { initWelcome } from './ui/welcome.js';
 import { initEscapades } from './ui/escapades.js';
 import { createBackup } from './backup.js';
@@ -71,6 +73,7 @@ import { initCollections } from './ui/collections.js';
 import { initReturns } from './ui/returns.js';
 import { initNudgeSettings } from './ui/nudge-settings.js';
 import { openCard, closeCard, getOpenPetId } from './ui/card.js';
+import { initLamplight } from './art/lamplight.js';
 import { initSoundNoteHook, isMuted, toggleMuted } from './audio/sound.js';
 import { initNarrator, initNarratorUI, isNarratorOn, toggleNarrator, stopSpeech } from './audio/narrator.js';
 import { isNative, initNative, saveFile, hideSplash, watchAccountLinks } from './native.js';
@@ -110,7 +113,10 @@ const studio = initStudio({
       needs: { food: 58, fuss: 54, clean: 66 },
       bond: 0, cared: 0, grudges: 0, grudgeStage: 0
     };
-    if (!state.pets.length) lifeState(state).introStarted = true;
+    if (!state.pets.length) {
+      lifeState(state).introStarted = true;
+      if (!state.firstKey && !lifeState(state).introDone) state.firstKey = 'waiting';
+    }
     state.pets.push(pet);
     state.slots[slot] = pet.id;
     addNote(state, finalName + ' has moved in. ' + TRAIT_BY_ID[traits[0]].blurb + ' ' + pick([
@@ -503,19 +509,22 @@ initTesters({ state, cloud, save, refresh: () => renderAll(state) });
 initSchemeUI(state, () => renderAll(state));
 initLife(state, () => renderAll(state));
 initWelcome(state, () => renderAll(state));
+initPost(state, () => renderAll(state));
 initEscapades(state, () => renderAll(state));
 initPlayroom(state, () => renderAll(state));
 initStories(state, () => renderAll(state), id => openCard(state, id, true));
 window.addEventListener('shelflife:care', e => openCard(state, e.detail?.petId));
 window.addEventListener('shelflife:edit', e => {const pet=state.pets.find(p=>p.id===e.detail?.petId);if(pet){closeCard();studio.open(totalBond(state),pet);}});
 initDecorUI(state);
-if (cloud.configured) initStore({ cloud, state, sync });
+window.addEventListener('shelflife:key-room',()=>applyDecor(state));
+initStore({ cloud, state, sync });
 initDrag(state);
 // One shared director for every pet on the shelf. getPet lets it read a pet's
 // traits for thought-bubble copy without art/ importing state.js.
 // Night on the shelf: css/style.css dims the case and lets the eyes catch the
 // light. Checked once a minute so the room changes while the game sits open.
 initPostcard();
+initCounts();
 
 function syncNight() { document.body.classList.toggle('night', isNight()); }
 syncNight();
@@ -525,6 +534,7 @@ const shelfTheatre = initTheatreControls({ getState: () => state, refresh: () =>
 initNarrator();
 initNarratorUI();
 initSoundNoteHook();
+initLamplight();
 
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
@@ -641,7 +651,8 @@ if ('serviceWorker' in navigator && !isNative()) {
     wasControlled = true;
   });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js').then(registration => registration.update()).catch(() => {
+    // Registration already checks for updates. A second request can race an immediate reload in WebKit.
+    navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).catch(() => {
       // Offline first visits may not have an update available.
     });
   });

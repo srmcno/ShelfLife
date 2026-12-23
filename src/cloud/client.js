@@ -367,7 +367,7 @@ export function createCloud({ config = cloudConfig(), fetch = (...args) => globa
   }
   function store(quote) {
     return authed('/functions/v1/shelf-store/' + (quote ? 'checkout' : 'quote'),
-      { method:'POST', body:quote ? { price:quote.price, cents:quote.cents } : {} });
+      { method:'POST', body:quote ? { sku:quote.sku, price:quote.price, cents:quote.cents } : {} });
   }
   async function deleteAccount() {
     await rpc('delete_my_account');

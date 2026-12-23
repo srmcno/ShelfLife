@@ -14,11 +14,21 @@
 //            is one short title and one or two sentences in the game's voice.
 // No DOM and no imports: safe to load anywhere, including Node.
 
-export const VERSION = '1.3.0';
-export const BUILD = '2026-12-20';
+export const VERSION = '1.4.0';
+export const BUILD = '2026-12-22';
 export const COMMIT = '';
 
 export const CHANGES = [
+  {
+    version: '1.4.0', date: '2026-12-22',
+    items: [
+      { title: 'The first key', text: 'Your first arrival brings a choice of rooms. Pick a key to change the shelf and earn your first five souls.' },
+      { title: 'Shop with your own residents', text: 'Try room combinations, compare them with home and preview a friend’s style. Original testers keep all items.' },
+      { title: 'The weekly post', text: 'Care, play and visits home fill a stamp book. Collect three stamps in one week for a bonus.' },
+      { title: 'Postcards', text: 'Make a portrait, send a memory or show how your shelf looks in a new room.' },
+      { title: 'After dark', text: 'Explore the new cabinet lighting and sound settings. Calm mode still keeps things quiet.' }
+    ]
+  },
   {
     version: '1.3.0',
     date: '2026-12-20',

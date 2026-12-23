@@ -104,7 +104,8 @@ test('a shelf already started at the new address is kept as a spare, never overw
   await page.waitForURL(NEW, { timeout: 20000 });
   expect(await residents(page)).toEqual(['Mabel', 'Grubbs', 'Pip']);
   expect(await residents(page, 'shelflife.v4.beforemove')).toEqual(['Newbie']);
-  expect(await residents(page, 'shelflife.v4.beforecloud')).toEqual(['Newbie']);
+  expect(await read(page, 'shelflife.v4.beforecloud')).toBeNull();
+  await expect(page.locator('#moveBackup')).toHaveCount(1);
   await expect(page.locator('#toast')).toContainText('kept as a spare', { timeout: 8000 });
   await context.close();
 });
@@ -140,11 +141,12 @@ test('each production alias moves its stored shelf to the canonical host', async
   // Three whole moves, one after another: three times the usual budget, so a slow runner still finishes.
   test.slow();
   const aliases = ['shelf-life-five-ebon.vercel.app', 'shelf-life-srmcnos-projects.vercel.app', 'shelf-life-git-main-srmcnos-projects.vercel.app'];
-  const canonical = 'shelflife-game.vercel.app';
+  aliases.push('shelflife-game.vercel.app');
+  const canonical = 'shelflife-game.netlify.app';
   const dir = path.join(ROOT, 'test-results', 'move-new');
   for (const alias of aliases) {
     const context = await browser.newContext({ serviceWorkers: 'block' });
-    await context.route(/^https:\/\/(shelf-life-five-ebon|shelf-life-srmcnos-projects|shelf-life-git-main-srmcnos-projects|shelflife-game)\.vercel\.app\//, async route => {
+    await context.route(/^https:\/\/(shelf-life-five-ebon|shelf-life-srmcnos-projects|shelf-life-git-main-srmcnos-projects|shelflife-game)\.(?:vercel|netlify)\.app\//, async route => {
       const url = new URL(route.request().url());
       const filename = path.resolve(dir, '.' + url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
       if (!filename.startsWith(dir + path.sep)) return route.abort();
@@ -153,12 +155,33 @@ test('each production alias moves its stored shelf to the canonical host', async
     });
     const page = await context.newPage();
     const old = `https://${alias}/`, home = `https://${canonical}/`;
-    await seed(page, old, { 'shelflife.v4': household(['Mabel', 'Grubbs'], Date.now()) });
+    await seed(page, old, { 'shelflife.v4': household(['Mabel', 'Grubbs'], Date.now()), 'shelflife.cloud':'{"syncUser":"private"}', 'shelflife.oauth.pkce': 'private' });
+    page.on('framenavigated', frame => {
+      if (!frame.url().includes('move.html#m=')) return;
+      expect(frame.url()).not.toContain('private');
+    });
     await page.goto(old + '?invite=ABC123');
     await page.waitForURL(home + '?invite=ABC123', { timeout: 20000 });
     expect(await residents(page)).toEqual(['Mabel', 'Grubbs']);
+    expect(await read(page, 'shelflife.cloud')).toBeNull();
+    expect(await read(page, 'shelflife.oauth.pkce')).toBeNull();
     await page.goto(old + 'privacy.html');
     expect(await residents(page)).toEqual(['Mabel', 'Grubbs']);
     await context.close();
   }
+});
+
+
+test('a second tab reload cannot save its empty shelf over the migrated one', async ({browser}) => {
+  const context = await browser.newContext({serviceWorkers:'block'});
+  const open = await context.newPage();
+  await open.goto(NEW);
+  await expect(open.locator('#quickAdopt')).toHaveCount(1);
+  const transfer = await context.newPage();
+  await seed(transfer, OLD, { 'shelflife.v4': household(['Mabel'], Date.now()) });
+  await transfer.goto(OLD);
+  await transfer.waitForURL(NEW);
+  await expect(open.locator('#cabinet .piece.pet')).toHaveCount(1);
+  expect(await residents(open)).toEqual(['Mabel']);
+  await context.close();
 });

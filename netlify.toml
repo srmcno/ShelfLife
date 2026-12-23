@@ -1,0 +1,35 @@
+# Publish only the release builder’s static files. No private runtime configuration.
+[build]
+  command = "python3 scripts/build_site.py"
+  publish = "dist"
+
+[build.environment]
+  SHELFLIFE_PUBLIC_URL = "https://shelflife-game.netlify.app/"
+  SHELFLIFE_MOVE_FROM = "https://shelflife-game.vercel.app/,https://srmcno.github.io/ShelfLife/"
+
+[build.processing]
+  skip_processing = true
+
+[[headers]]
+  for = "/service-worker.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/src/cloud/deployment-config.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/release.json"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; connect-src 'self' https:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    Referrer-Policy = "origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
+    X-Frame-Options = "DENY"

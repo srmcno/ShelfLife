@@ -1,49 +1,72 @@
-import { setAccess, hasStyles, isTester } from '../access.js';
+import { setAccess, hasStyles, hasFounder, isTester } from '../access.js';
 import { isNative } from '../native.js';
 import { applyDecor, buildDecor } from './decorUI.js';
 import { openExchange } from './collections.js';
-import { glyph } from '../art/mayhem-glyphs.js';
+import { createShowroom } from './showroom.js';
+import { OFFERS, STYLE_COUNT, quotedOffer } from '../content/shop.js';
 import { save } from '../state.js';
 
+const price = sku => '$' + (OFFERS[sku].cents / 100).toFixed(2);
 export function initStore({cloud,state,sync}) {
   const $ = id => document.getElementById(id);
   const veil = $('storeVeil'), buy = $('storeBuy'), status = $('storeStatus');
-  const web = !isNative() && location.origin === 'https://shelflife-game.vercel.app';
+  const native = isNative();
+  const web = !native && location.origin === 'https://shelflife-game.netlify.app';
   const url = new URL(location.href);
   const outcome = url.searchParams.get('store');
-  let returning = outcome === 'return';
+  let returning = outcome === 'return', cancelled = outcome === 'cancel';
   if (outcome) {
     url.searchParams.delete('store');
     history.replaceState(history.state, '', url);
   }
-  let generation = 0, owner = undefined, quote = null, access = '', timer, retries = 0, busy = false;
+  let generation = 0, owner, quote, access = '', timer, retries = 0, busy = false, checkingOut = false, edition = 'style';
   const opened = () => veil.classList.contains('open');
   const active = () => owner && owner === cloud.userId();
-  const owned = () => active() && hasStyles(state);
-  const label = () => isTester(state) ? 'Tester · All items' : 'Style collection · Owned';
-  const samples = [['moth','Bruise Violet'],['candle','Tallow'],['key','Embalmer’s Teal']];
-  veil.querySelector('.store-samples').innerHTML = samples.map(([icon,title]) =>
-    '<span>' + glyph(icon) + '<b>' + title + '</b></span>').join('');
+  const owned = id => !!active() && (id === 'style' ? hasStyles(state) : hasFounder(state));
+  const skuFor = id => id === 'founder' && access === 'paid' ? 'upgrade' : id;
+  const selected = () => quotedOffer(access, edition, quote);
+  const studio = createShowroom(state,applyDecor,id=>{ edition = id; render(); });
 
   function render(message = '') {
-    const unlocked = owned();
-    $('storeBtn').hidden = !active() || !(web || unlocked);
-    $('storeLink').hidden = $('storeBtn').hidden;
-    $('storeSummary').textContent = unlocked ? label() : 'Styles and purchases';
-    $('storeLink').textContent = unlocked ? label() : 'My items';
-    $('storeTitle').textContent = isTester(state) ? 'Tester collection' : 'Style collection';
-    $('storeDetails').textContent = isTester(state) ?
-      'All styles, furniture, studio tools and curios are available. Only copies you earn can be traded or counted toward prizes.' :
-      'Unlock all room sets, shelf woods, wall patterns, accents, cabinet and portrait frames, and arcade themes.';
-    $('storeUse').hidden = !unlocked;
+    const label = isTester(state) ? 'Tester · All items' : owned('founder') ? 'Founder’s Edition · Owned' :
+      owned('style') ? 'Style Collection · Owned' : 'Preview room styles';
+    $('storeSummary').textContent = label;
+    $('storeLink').hidden = !active();
+    $('storeLink').textContent = owned('style') ? label : 'Shop';
+    if (!opened()) return;
+    const unlocked = owned(edition), sku = skuFor(edition);
+    const needsAccount = !active() || cloud.isAnonymous();
+    const pending = access === 'processing' || quote?.processing;
+    for (const button of veil.querySelectorAll('[data-edition]')) {
+      button.disabled = checkingOut;
+      const id = button.dataset.edition, offer = skuFor(id);
+      button.querySelector('small').textContent = owned(id) ? 'Owned' : native ? 'Preview' :
+        (offer === 'upgrade' ? 'Upgrade · ' : '') + price(offer) + ' USD';
+    }
+    $('showHeading').textContent = OFFERS[sku].name;
+    $('storeDetails').textContent = edition === 'style' ?
+      STYLE_COUNT + ' styles beyond the starter set. Rooms, woods, walls, accents, cabinet and portrait frames, and arcade themes. You can also earn them by playing.' :
+      (sku === 'upgrade' ? 'Your Style Collection is credited in full. Add ' : 'Includes the Style Collection plus ') +
+      'a permanent Founder badge and three animated cabinet ornaments. Choose the Luna moth, Moon clock or Eclipse.';
+    $('storeUse').hidden = !owned('style');
+    $('storeRefresh').hidden = !active() || (needsAccount && !owned('style'));
     $('storeRefresh').disabled = busy;
-    $('storeTerms').hidden = buy.hidden = !quote || !web || !active() || !!unlocked || returning || access !== 'free';
+    $('storeSignIn').hidden = !cloud.configured || !needsAccount || unlocked || native || busy;
+    $('storeSignIn').textContent = active() ? 'Add an email to your shelf' : 'Sign in or create a free account';
+    buy.hidden = !web || !selected() || unlocked || needsAccount || returning || pending;
+    $('storeTerms').hidden = buy.hidden;
     buy.disabled = busy;
-    if (!buy.hidden) buy.textContent = 'Buy once · $' + (quote.cents / 100).toFixed(2) + ' USD';
-    status.textContent = message || (unlocked ? 'Included with your account.' :
-      access === 'processing' || returning ? 'Checking payment. You can close this and restore purchases later.' :
-      cloud.isAnonymous() ? 'Add an email to your account to keep your purchases across devices.' :
-      quote ? 'One-time unlock for the current collection.' : 'You can earn items in the game. Purchases are currently unavailable.');
+    if (!buy.hidden) buy.textContent = (sku === 'upgrade' ? 'Upgrade once' : 'Buy once') + ' · ' + price(sku) + ' USD';
+    status.textContent = (cancelled ? 'Checkout cancelled. ' : '') + (message ||
+      (busy ? 'Checking your items…' :
+        pending || returning ? 'Checking payment. You can close this and restore purchases later.' :
+        isTester(state) ? 'Tester access includes both collections, furniture, studio tools and display curios. Only earned copies count for trades or prizes.' :
+        unlocked ? 'Included with your account.' :
+        native ? 'Preview styles here. Check the Exchange and Almanac for rewards.' :
+        !cloud.configured ? 'Offline preview. Your shelf stays on this device.' :
+        needsAccount ? 'Preview freely. A verified account keeps purchases available across devices.' :
+        !buy.hidden ? 'One payment. This collection stays with your account.' :
+        'Purchases are currently unavailable. You can still try every room.'));
   }
 
   function apply(accessLevel) {
@@ -53,24 +76,26 @@ export function initStore({cloud,state,sync}) {
     if (changed) {
       applyDecor(state);
       if ($('decorVeil').classList.contains('open')) buildDecor(state);
+      if (opened()) studio.refresh();
     }
   }
   async function refresh() {
+    if (checkingOut) return;
     const ticket = ++generation;
     clearTimeout(timer);
     quote = null;
-    if (!active()) return;
+    if (!active()) { busy = false; render(); return; }
     busy = true;
-    render('Checking your items…');
+    render();
     try {
       const result = await cloud.rpc('shelf_access');
       if (!active() || ticket !== generation) return;
       apply(result);
-      if (owned()) returning = false;
-      if (web && opened() && !returning && result === 'free' && !cloud.isAnonymous()) {
-        const offer = await cloud.store();
+      if (result === 'founder' || result === 'tester' || result === 'paid' && edition === 'style') returning = false;
+      if (web && opened() && ['paid','free'].includes(result) && !cloud.isAnonymous()) {
+        const data = await cloud.store();
         if (!active() || ticket !== generation) return;
-        if (offer?.available && Number.isSafeInteger(offer.cents) && offer.cents > 0 && /^price_[A-Za-z0-9]+$/.test(offer.price)) quote = offer;
+        quote = data;
       }
       if (returning && opened() && retries++ < 5) timer = setTimeout(refresh, 2800);
       busy = false;
@@ -81,60 +106,75 @@ export function initStore({cloud,state,sync}) {
       render('Could not check your account. Reconnect and try Restore purchases.');
     }
   }
-  function changeOwner() {
+  function changeOwner(initial = false) {
     const uid = cloud.userId();
     if (owner === uid) return;
-    if (owner) { veil.classList.remove('open'); returning = false; }
+    if (owner) close();
     clearTimeout(timer);
     owner = uid; generation++; quote = null; busy = false;
     apply('');
     render();
-    if (uid) refresh();
+    if (uid && !(initial === true && (returning || cancelled) && !document.querySelector('.veil.open'))) refresh();
   }
-  function open() {
-    if (!active() || document.querySelector('.veil.open')) return;
+  function open(friend, first = 'style') {
+    if (document.querySelector('.veil.open')) return;
     veil.classList.add('open');
+    veil.scrollTop = veil.querySelector('.sheet').scrollTop = 0;
+    studio.open(friend,first);
     refresh();
   }
   function close() {
     veil.classList.remove('open');
     clearTimeout(timer);
     generation++;
-    quote = null; busy = false;
+    quote = null; checkingOut = busy = returning = cancelled = false;
+    studio.close();
   }
   buy.addEventListener('click', async () => {
-    if (!web || !active() || !quote || owned() || busy || !opened()) return;
+    const offer = selected();
+    if (!web || !active() || !offer || owned(edition) || busy || !opened() || cloud.isAnonymous() || returning || buy.hidden) return;
     const ticket = ++generation;
-    busy = true;
+    checkingOut = busy = true;
+    cancelled = false;
     render('Saving your shelf before checkout…');
     try {
       if (!save()) throw new Error();
       const info = await sync.syncNow();
       if (!active() || ticket !== generation) return;
       if (info.status !== 'idle' || info.conflict || info.repairable || !info.lastSyncedAt) throw new Error();
-      const checkout = await cloud.store(quote);
+      const checkout = await cloud.store(offer);
       if (!active() || ticket !== generation) return;
       const target = new URL(checkout.url);
       if (target.origin !== 'https://checkout.stripe.com') throw new Error();
+      try { sessionStorage.setItem('shelf.checkout.edition',offer.sku === 'style' ? 'style' : 'founder'); } catch { /* return still checks server ownership */ }
       location.assign(target.href);
-    } catch {
-      if (!active() || ticket !== generation) return;
-      busy = false; quote = null;
-      render('Checkout could not open. Check your cloud save and restore purchases before trying again.');
+    } catch (error) {
+      if (ticket !== generation || !active()) return;
+      checkingOut = busy = false; quote = null;
+      render(error.status === 409 ? 'Price or checkout changed. Restore purchases and finish any open checkout before switching editions.' :
+        'Checkout could not open. Check your cloud save and restore purchases before trying again.');
     }
   });
-  $('storeBtn').addEventListener('click', open);
+  $('storeBtn').addEventListener('click', () => open());
   $('storeLink').addEventListener('click', () => { $('cloudClose').click(); open(); });
   $('storeClose').addEventListener('click', close);
-  $('storeRefresh').addEventListener('click', () => { returning = false; refresh(); });
+  $('storeSignIn').addEventListener('click', () => { close(); $('cloudBtn').click(); });
+  $('storeRefresh').addEventListener('click', () => { returning = cancelled = false; refresh(); });
   $('storeUse').querySelector('[data-proxy]').addEventListener('click', close);
   $('storeFrames').addEventListener('click', () => { close(); openExchange('frames',state); });
   veil.addEventListener('click', e => { if (e.target === veil) close(); });
+  window.addEventListener('shelflife:try-look', e=>{ if (e.detail?.decor) open(e.detail.decor); });
   cloud.subscribe(changeOwner);
   window.addEventListener('storage', changeOwner);
   window.addEventListener('online', refresh);
-  window.addEventListener('pageshow', e => { if (e.persisted) { changeOwner(); refresh(); } });
-  window.addEventListener('shelflife:state-replaced', () => { applyDecor(state); });
-  changeOwner();
-  if (outcome && active()) open();
+  window.addEventListener('pageshow', e => { if (e.persisted) { checkingOut = false; changeOwner(); refresh(); } });
+  window.addEventListener('shelflife:state-replaced', () => { applyDecor(state); if (opened()) close(); });
+  changeOwner(true);
+  if ((returning || cancelled) && active()) {
+    try {
+      if (sessionStorage.getItem('shelf.checkout.edition') === 'founder') edition = 'founder';
+      sessionStorage.removeItem('shelf.checkout.edition');
+    } catch { /* optional UI preference */ }
+    open(null,edition);
+  }
 }

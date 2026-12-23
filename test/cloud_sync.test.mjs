@@ -381,6 +381,27 @@ test('choosing a shown cloud copy never falls back to an old account after a swi
   assert.equal(result.error.code, 'session_changed');
 });
 
+test('Undo is private to the account that created the safety copy and expires even in an open tab', async () => {
+  const { fake, clock, device: make } = world();
+  const d = make(shelf(['Local'])); await d.sync.enable();
+  fake.setRemote(d.cloud.userId(), shelf(['PrivateA']), { device:'iphone' });
+  await d.play(); await d.sync.syncNow(); await d.sync.resolve('local');
+  const session = d.cloud.meta().session;
+  assert.ok(d.sync.info().safetyCopy);
+  const other = createCloud({ config: fake.config, fetch: fake.fetch, storage: memory(), now: () => clock.now });
+  d.cloud.setMeta({ session: await other.signInAnonymously() });
+  const before = pushes(fake);
+  assert.equal(d.sync.info().safetyCopy, null);
+  await d.sync.undo();
+  d.cloud.setMeta({ session });
+  assert.ok(d.sync.info().safetyCopy);
+  clock.now += SAFETY_MS;
+  await d.sync.undo();
+  assert.equal(d.sync.info().safetyCopy, null);
+  assert.deepEqual(names(d.local), ['Local']);
+  assert.equal(pushes(fake), before);
+});
+
 test('a conflict captured for a different stored account cannot be chosen later', async () => {
   const { fake, clock, device: make } = world();
   const d = make(shelf(['Local'])); await d.sync.enable();

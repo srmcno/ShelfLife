@@ -11,14 +11,14 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Shelf Life: small creatures, long memories">
 <meta property="og:description" content="Make a home for peculiar creatures in this free, offline-friendly game.">
-<meta property="og:url" content="https://shelflife-game.vercel.app/">
-<meta property="og:image" content="https://shelflife-game.vercel.app/icons/og-card.png">
+<meta property="og:url" content="https://shelflife-game.netlify.app/">
+<meta property="og:image" content="https://shelflife-game.netlify.app/icons/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Shelf Life: small creatures, long memories">
 <meta name="twitter:description" content="Make a home for peculiar creatures in this free, offline-friendly game.">
-<meta name="twitter:image" content="https://shelflife-game.vercel.app/icons/og-card.png">
+<meta name="twitter:image" content="https://shelflife-game.netlify.app/icons/og-card.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -53,6 +53,7 @@
 <link rel="stylesheet" href="css/atmosphere.css">
 <link rel="stylesheet" href="css/cloud.css">
 <link rel="stylesheet" href="css/signin.css">
+<link rel="stylesheet" href="css/showroom.css">
 <link rel="stylesheet" href="css/social.css">
 <link rel="stylesheet" href="css/coven.css">
 <link rel="stylesheet" href="css/kin.css">
@@ -61,6 +62,7 @@
 <link rel="stylesheet" href="css/postbox.css">
 <link rel="stylesheet" href="css/gazette.css">
 <link rel="stylesheet" href="css/weekly.css">
+<link rel="stylesheet" href="css/post.css">
 <link rel="stylesheet" href="css/discovery.css">
 <link rel="stylesheet" href="css/parlour.css">
 <link rel="stylesheet" href="css/push.css">
@@ -71,6 +73,7 @@
 <link rel="stylesheet" href="css/coop.css">
 <link rel="stylesheet" href="css/puzzles.css">
 <link rel="stylesheet" href="css/polish.css">
+<link rel="stylesheet" href="css/lamplight.css">
 </head>
 <body data-tab="shelf">
 <a class="skip-link" href="#cabinet">Skip to the shelf</a>
@@ -135,6 +138,12 @@
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a5 5 0 0 1-.6-10 7 7 0 0 1 13.3 2A4 4 0 0 1 18 18M12 21V11m-4 4 4-4 4 4"/></svg>
       <span><b>Keep your shelf on any device</b><small>Sign in or create a free account</small></span><span aria-hidden="true">›</span>
     </button>
+    <details id="weeklyPost" hidden>
+      <summary>Weekly post <small></small></summary>
+      <div class="stamp-strip"></div>
+      <p>Do any two activities for a daily stamp and 5 souls. Your third stamp each week adds a letter and 30 more souls. Resets Monday.</p>
+      <ul></ul><button type="button" class="btn btn-primary"></button>
+    </details>
     <section class="mayhem-desk" id="mayhemDesk" aria-label="Tonight on the shelf" hidden></section>
     <section id="shelfTheatre" class="shelf-theatre-controls" aria-labelledby="theatreHeading" hidden>
       <div class="theatre-heading"><h2 id="theatreHeading">Meanwhile, on the shelf</h2><span id="theatreCount"></span></div>
@@ -220,31 +229,31 @@
 <!-- ---- the room navigation, at every width -------------------------------- -->
 <nav class="tabbar room-nav" aria-label="Sections">
   <button class="tab" type="button" data-tab="shelf" aria-current="page" aria-describedby="shelfBadgeSr">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 13h16M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 7V4.5M15 7V3.5M11 13v-2.5M17 19v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path fill="#eeb57b" fill-opacity=".18" d="M3 21V9Q3 3 12 3t9 6v12z"/><path d="M3 21V9Q3 3 12 3t9 6v12M2 21h20M3 14h18M7 14v-3a3 3 0 0 1 6 0v3M16 14V9l2-1M7 18h4m4 0h2"/><path d="M10 2h4"/></svg>
     <span>Shelf</span>
     <span class="tab-badge mh-badge" id="shelfBadge" aria-hidden="true" hidden></span>
     <span id="shelfBadgeSr" hidden></span>
   </button>
   <button class="tab" type="button" id="tabPlay" data-proxy="playroomBtn" aria-haspopup="dialog">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10v5m-2-2.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="11" r="1.2" fill="currentColor"/><circle cx="18" cy="14" r="1.2" fill="currentColor"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path fill="#ad86de" fill-opacity=".24" d="M8 6h8q4 0 5 6l1 5q0 5-5 2l-2-2H9l-2 2q-5 3-5-2l1-5q1-6 5-6Z"/><path d="M7.5 9.5v5m-2.5-2.5h5M12 6V4h3V2"/><path d="M16 11h.3m2 2H18" stroke-width="2.6"/></svg>
     <span>Play</span>
   </button>
   <button class="tab" type="button" id="tabFriends" aria-haspopup="dialog" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path fill="#8ec9c1" fill-opacity=".22" d="M2 21v-2a6.5 6.5 0 0 1 13 0v2zm13-7q6-1 7 5v2h-4"/><circle cx="8.5" cy="7.5" r="4"/><path d="M15 5q6 2 2 6"/></svg>
     <span>Friends</span><span class="tab-badge" id="tabFriendsBadge" hidden></span>
   </button>
   <button class="tab" type="button" data-tab="plots">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2 3 3 4.5 3 6.5a3 3 0 0 1-6 0C9 7.5 10 6 12 3z" fill="currentColor"/><path d="M9 13h6v7H9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 20h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path fill="#e77770" fill-opacity=".22" d="M9 11h6v8H9zM13 2c-1 3 4 4 1 7-4 3-8-4-1-7Z"/><path d="M3 17q0 4 6 4h8q4 0 4-4c0-3-4-3-4 0M9 14h2v2M4 8l2 1M19 4l-1 2"/></svg>
     <span>Stories</span>
     <span class="tab-dot" id="plotsDot" hidden></span>
   </button>
   <button class="tab" type="button" data-tab="notes">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 10h7M8.5 14h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="4.5" r="1.6" fill="currentColor"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path fill="#efd5ae" fill-opacity=".2" d="M5 4h15v13l-4 4H5z"/><path d="M3 7h4M3 12h4M3 17h4M10 9h7M10 13h5m1 8v-4h4"/><path d="M10 2v3M15 2v3"/></svg>
     <span>Notes</span>
     <span class="tab-badge" id="notesBadge" hidden></span>
   </button>
   <button class="tab" type="button" id="tabMore" aria-expanded="false" aria-controls="moreTray">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path fill="#eca66e" fill-opacity=".2" d="M3 20V10q0-5 5-5h8q5 0 5 5v10z"/><path d="M3 12h7m4 0h7M7 5v15M17 5v15M10 11h4v4h-4zM10 4V3h4v1"/></svg>
     <span>More</span>
   </button>
 </nav>
@@ -265,17 +274,24 @@
     <button class="btn tray-item" id="helpBtn"><span>How to play</span><small>A short field guide</small></button>
     <button class="btn tray-item" id="almanacBtn"><span>Almanac</span><small>This month’s chapter and its prizes</small></button>
     <button class="btn tray-item" id="collectionsBtn"><span>Collections</span><small>Sets, frames and titles</small></button>
-    <button class="btn tray-item" id="storeBtn" data-search="shop purchases stripe premium cosmetics unlock" aria-haspopup="dialog" hidden><span>My items</span><small id="storeSummary">Check account access</small></button>
+    <button class="btn tray-item" id="storeBtn" data-search="shop purchases stripe premium cosmetics unlock my items styles founder" aria-haspopup="dialog"><span>Shop</span><small id="storeSummary">Preview room styles</small></button>
     <button class="btn tray-item" id="exchangeBtn"><span>Collector’s Exchange</span><small>What souls buy once the cabinet is full</small></button>
     <button class="btn tray-item" id="decorBtn"><span>Decorate</span><small>Room, shelf, furniture</small></button>
     <button class="btn tray-item" id="incidentsBtn"><span>Incidents</span><small>What has happened so far</small></button>
     <button class="btn tray-item" id="museumBtn"><span>Memory museum</span><small>Cases, visitors, names and postcards</small></button>
     <button class="btn tray-item" id="postcardBtn"><span>Postcard</span><small>Share a picture of the shelf</small></button>
   </div></section>
-  <section class="tray-section" aria-labelledby="trayPreferences"><h3 id="trayPreferences">Sound &amp; motion</h3><div class="tray-grid">
+  <section class="tray-section" aria-labelledby="trayPreferences"><h3 id="trayPreferences">Sound, motion &amp; display</h3><div class="tray-grid">
+    <details id="deviceCounts"><summary>My activity counts</summary>
+      <label><input type="checkbox"> Count selected button taps on this device</label>
+      <p class="hint">Includes everyone using this browser. Never sent or backed up. Switching off clears the totals.</p><output></output>
+    </details>
     <label class="effects-setting" for="effectsMode"><span>Animation & performance</span><select id="effectsMode"><option value="auto">Automatic</option><option value="light">Light effects</option><option value="full">Full effects</option></select><small id="effectsHint"></small></label>
     <button class="btn tray-item" id="calmBtn" aria-pressed="false"><span>Calm mode</span><small>Stills the room and keeps effects light</small></button>
     <button class="btn tray-item" id="muteBtn" aria-pressed="false"><span>Sound</span><small>Small noises</small></button>
+    <button type="button" class="btn tray-item" id="musicBoxBtn" aria-pressed="false"><span>Music box waltz</span><small>Off</small></button>
+    <button type="button" class="btn tray-item" id="windowRainBtn" aria-pressed="false" data-search="ambient ambience rain"><span>Wind and rain</span><small>Off</small></button>
+    <button type="button" class="btn tray-item" id="contrastBtn" aria-pressed="false" data-search="accessibility color"><span>Higher contrast</span><small>Off</small></button>
     <button class="btn tray-item" id="hapticsBtn" aria-pressed="true" hidden><span>Haptics</span><small>Small buzzes in the arcade</small></button>
     <button class="btn tray-item" id="narratorBtn" aria-pressed="false"><span>Narrator</span><small>Reads the notes aloud</small></button>
     <button class="btn tray-item" id="voiceBtn" title="Choose who reads the notes out loud."><span>Voice</span><small>Who does the reading</small></button>
@@ -513,16 +529,42 @@
   <div class="studio-actions"><button class="btn btn-ghost" id="restoreCancel">Cancel</button><button class="btn" id="restoreBackup">Back up current shelf</button><button class="btn btn-primary" id="restoreConfirm">Replace shelf</button></div>
 </div></div>
 <!-- Only reachable when src/cloud/config.js is filled in. ui/cloud.js shows one part at a time. -->
-<div class="veil" id="storeVeil"><div class="sheet sheet-store">
-  <div class="sheet-head"><div><span class="eyebrow">My items</span><h2 id="storeTitle">Style collection</h2></div><button type="button" class="btn btn-ghost btn-sm" id="storeClose">Close</button></div>
-  <div class="store-samples" aria-hidden="true"></div>
-  <p id="storeDetails"></p>
-  <p id="storeStatus" role="status" aria-live="polite"></p>
-  <button type="button" class="btn btn-primary" id="storeBuy" hidden></button>
-  <p id="storeTerms" class="hint" hidden>One payment through Stripe for this account. No subscription. You can still earn styles by playing. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
-  <div id="storeUse" hidden><button type="button" class="btn" data-proxy="decorBtn">Decorate</button><button type="button" class="btn" id="storeFrames">Choose frames</button></div>
-  <button type="button" class="btn btn-ghost" id="storeRefresh">Restore purchases</button>
+<div class="veil" id="storeVeil" aria-labelledby="storeTitle"><div class="sheet sheet-store">
+  <div class="sheet-head"><h2 id="storeTitle">Shelf shop</h2><button type="button" class="btn btn-ghost btn-sm" id="storeClose">Close</button></div>
+  <div class="show-editions" role="group" aria-label="Collections">
+    <button type="button" data-edition="style" aria-pressed="true">Style Collection<small></small></button>
+    <button type="button" data-edition="founder" aria-pressed="false">Founder’s Edition<small></small></button>
+  </div>
+  <div class="show-layout">
+    <div class="show-left">
+      <div class="show-window" id="showWindow" role="img"></div>
+      <div class="show-step">
+        <button type="button" id="showPrev" aria-label="Previous room">‹</button>
+        <div aria-live="polite"><strong id="showName"></strong><small id="showNo"></small></div>
+        <button type="button" id="showNext" aria-label="Next room">›</button>
+      </div>
+      <div class="show-tools">
+        <button type="button" id="showCompare" aria-pressed="false">Show before</button>
+        <button type="button" id="showShare">Share design</button>
+      </div>
+      <details id="showMaterials"><summary>Mix room materials</summary><div id="showFields"></div></details>
+      <button type="button" class="btn" id="showApply" hidden>Apply room</button>
+      <p id="showResult" role="status"></p>
+    </div>
+    <div class="show-info">
+      <h3 id="showHeading"></h3>
+      <p id="storeDetails"></p>
+      <button type="button" class="btn btn-primary" id="storeBuy" hidden></button>
+      <button type="button" class="btn" id="storeSignIn" hidden></button>
+      <p id="storeStatus" role="status" aria-live="polite"></p>
+      <p id="storeTerms" class="hint" hidden>One payment through Stripe for this account. No subscription. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+      <div id="storeUse" hidden><button type="button" class="btn" data-proxy="decorBtn">Decorate</button><button type="button" class="btn" id="storeFrames">Choose frames</button></div>
+      <button type="button" class="btn btn-ghost" id="storeRefresh">Restore purchases</button>
+      <details id="showExtras"><summary>Preview frames &amp; arcade themes</summary><div id="showGallery"></div></details>
+    </div>
+  </div>
 </div></div>
+
 <div class="veil" id="cloudVeil"><div class="sheet sheet-cloud">
   <div class="sheet-head"><div><span class="eyebrow">Cloud save</span><h2 id="accountTitle">Sign in or create an account</h2></div><button class="btn btn-ghost btn-sm" id="cloudClose">Close</button></div>
   <p class="hint" id="accountIntro">The game saves automatically in this browser. Sign in for cloud saves and Friends, or keep playing without an account.</p>
@@ -581,6 +623,13 @@
       </div>
       <button class="btn btn-ghost btn-sm" id="postcardClose">Close</button>
     </div>
+    <div class="post-types" role="group" aria-label="Picture type">
+      <button class="btn" type="button" data-post-mode="shelf">Shelf</button>
+      <button class="btn" type="button" data-post-mode="portrait">Portrait</button>
+      <button class="btn" type="button" data-post-mode="memory">Memory</button>
+      <button class="btn" type="button" data-post-mode="room">Room</button>
+    </div>
+    <select id="postChoice" aria-label="Subject of postcard" hidden></select>
     <figure class="postcard-frame busy" id="postcardFrame">
       <img id="postcardImg" alt="A postcard of your shelf: the residents on their planks, a note, and a caption">
       <figcaption>Developing…</figcaption>

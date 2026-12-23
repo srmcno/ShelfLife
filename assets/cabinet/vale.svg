@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 520" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#171529"/><stop offset=".48" stop-color="#433058"/><stop offset=".74" stop-color="#99586b"/><stop offset="1" stop-color="#3d243c"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffc99d" stop-opacity=".48"/><stop offset="1" stop-color="#ea998d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="veil" x2="0" y2="1">
+      <stop stop-color="#0d0b22" stop-opacity=".5"/><stop offset=".42" stop-color="#141126" stop-opacity=".13"/>
+      <stop offset=".76" stop-color="#0e0a21" stop-opacity=".75"/><stop offset="1" stop-color="#110d1f"/>
+    </linearGradient>
+    <path id="star" fill="#fff3ce" d="M0 -5Q1 -1 4 0Q1 1 0 5Q-1 1 -4 0Q-1 -1 0 -5"/>
+    <pattern id="dust" width="192" height="163" patternUnits="userSpaceOnUse">
+      <use xlink:href="#star" x="126" y="46"/><use xlink:href="#star" transform="translate(20 82) scale(.64)"/>
+      <path stroke="#ffd694" stroke-linecap="round" stroke-width="1.6" d="M30 18h.1M81 60h.1M130 132h.1M145 95h.1M183 122h.1M37 114h.1M99 7h.1M80 155h.1M58 88h.1"/>
+    </pattern>
+    <g id="manor">
+      <path d="M0 0v-80h-6l16-17-2-10H6v-5h10v4h-2v8l8-9 21 31h-7l4 84z"/>
+      <path d="M9-70q2-12 6 0v7H9zM23-70q2-12 6 0v7h-6zM12-37v-12h6v12z" fill="#ffbc72"/>
+      <path d="M12-72v10m14-10v10M8-68h22" stroke="#382441"/>
+    </g>
+    <g id="tower">
+      <path d="M0 0l-4-110h-6q19-20 20-53 4 31 21 53h-7V0z"/>
+      <circle cx="10" cy="-158" r="3"/><circle cx="10" cy="-97" r="6" fill="#ffda97"/>
+      <path d="M10-102v5l4 2" fill="none" stroke="#4e394f" stroke-width="2"/>
+      <path d="M4-70v-9h3v9zm9-9h3v9h-3z" fill="#ff9c6e"/>
+    </g>
+    <g id="town" fill="#211932">
+      <use xlink:href="#manor" x="5" y="373"/><use xlink:href="#tower" x="68" y="332"/>
+      <use xlink:href="#manor" transform="translate(93 345) rotate(5) scale(.8)"/>
+      <use xlink:href="#manor" transform="translate(126 347) rotate(-4) scale(.64)"/>
+      <use xlink:href="#manor" transform="translate(165 371) scale(.89)"/>
+      <path d="M0 297q121-17 203 30t195-18l-5 150H0Z"/>
+    </g>
+    <g id="thorn" fill="#130f20">
+      <path d="M0 390V119l28 81 8-47 3-9-2-34 4 28 21-25-23 41-5 53 14 31 59-33-24 19-22 8-14 16-1 28 13 31 10 71z"/>
+      <path d="M0 131l34-53-9 19 25-10-30 18-15 33 8 5 21-6-25 11zm38 32 36-31-8-18 14 16 34-24-50 41-27 21zm19 74 21-43v-32l6 30 15-18-18 27z"/>
+    </g>
+  </defs>
+  <path fill="url(#night)" d="M0 0h960v520H0z"/>
+  <path fill="url(#dust)" d="M0 0h960v370H0z" opacity=".76"/>
+  <circle cx="808" cy="100" r="133" fill="url(#glow)"/>
+  <path fill="#ffe0a1" d="M826 64a40 40 0 1 0 18 50 34 34 0 0 1-18-50z"/>
+  <path fill="#dba9ab" opacity=".23" d="M670 134q11-13 49-7 26-21 71-3 58-6 73 8l-54-2-34 8zM0 175q29-8 39-6 32-24 91-7 31-4 87 10l-76-1-31 10z"/>
+  <path fill="#35223f" d="M142 117q15-2 20 6 2-10 20-12-16 6-19 16-10-9-21-10zm32 20q8 0 13 4 2-6 11-8-9 5-10 12-8-7-14-8zM760 77q7-2 12 3 0-7 11-11-9 7-10 17-5-6-13-9z"/>
+  <path fill="#543551" d="M0 283q60-59 124-33 85 34 144 9t171-7q106 18 178 13t120 3q105-64 223-48v187H0z"/>
+  <use xlink:href="#town"/><use xlink:href="#town" transform="translate(960 25) scale(-1 1)"/>
+  <use xlink:href="#tower" transform="translate(819 360) scale(1.12 1.28)" fill="#191227"/>
+  <path fill="#161024" d="M0 303q120 62 225 22t279 15 207-14q145-23 249 21v173H0z"/>
+  <use xlink:href="#thorn"/><use xlink:href="#thorn" transform="translate(960 -39) scale(-1 1.2)"/>
+  <path fill="url(#veil)" d="M0 0h960v520H0z"/>
+</svg>

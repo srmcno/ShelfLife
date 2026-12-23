@@ -75,6 +75,8 @@ export function problemText(info) {
 export function actionText(error, { emailRequest = false } = {}) {
   if (error?.offline) return 'No connection. Try again once you are back online.';
   switch (error?.code) {
+    case 'SL001': return 'Account kept. Finish checkout or let it expire within an hour, then try deleting again.';
+    case 'SL002': return 'Account kept. Your payment is processing. Try deleting again once it settles.';
     case 'session_changed': return 'Sign-in expired or the account changed. Please start again.';
     case 'provider_unavailable': case 'provider_failed': return 'Could not finish sign-in. Try again or use an email code.';
     case 'invalid_email': return 'That does not look like an email address.';

@@ -100,7 +100,8 @@ export function createSync({
   // ---- status ----
   function info() {
     const m = cloud.meta(), uid = cloud.userId();
-    const safe = m.safetyCopyAt && now() - m.safetyCopyAt < SAFETY_MS
+    const age = now() - m.safetyCopyAt;
+    const safe = uid && m.safetyOwner === uid && m.safetyCopyAt && age >= 0 && age < SAFETY_MS
       ? { at: m.safetyCopyAt, until: m.safetyCopyAt + SAFETY_MS, ...(m.safetySummary || { residents: 0, names: [] }) } : null;
     return {
       status, error, lastSyncedAt: uid && m.syncUser === uid ? m.lastSyncedAt || 0 : 0,
@@ -164,19 +165,19 @@ export function createSync({
     try {
       storage.setItem(SAFETY_KEY, text);
       safetyFailed = false;
-      cloud.setMeta({ safetyCopyAt: now(), safetySummary: summary });
+      cloud.setMeta({ safetyCopyAt: now(), safetyOwner: cloud.userId(), safetyHash: saveHash(text), safetySummary: summary });
       return true;
     } catch {
       // Usually a full quota. The choice still goes ahead; the UI says no spare was kept.
       safetyFailed = true;
-      cloud.setMeta({ safetyCopyAt: 0, safetySummary: undefined });
+      cloud.setMeta({ safetyCopyAt: 0, safetyOwner: undefined, safetyHash: undefined, safetySummary: undefined });
       return false;
     }
   }
   function dropSafetyCopy() {
     const had = !!cloud.meta().safetyCopyAt;
     try { storage.removeItem(SAFETY_KEY); } catch { /* already gone */ }
-    if (had) cloud.setMeta({ safetyCopyAt: 0, safetySummary: undefined });
+    if (had) cloud.setMeta({ safetyCopyAt: 0, safetyOwner: undefined, safetyHash: undefined, safetySummary: undefined });
     return had;
   }
 
@@ -412,8 +413,11 @@ export function createSync({
   // Swap the current shelf with the one kept aside, here and in the cloud.
   function undo() {
     return exclusive(async () => {
+      // A different account may now be active, even if Undo was visible when tapped.
+      if (!info().safetyCopy) return;
+      const expected = cloud.meta().safetyHash;
       let text = null, normalized = null;
-      try { text = storage.getItem(SAFETY_KEY); normalized = text ? normalize(JSON.parse(text)) : null; } catch { normalized = null; }
+      try { text = storage.getItem(SAFETY_KEY); normalized = text && expected === saveHash(text) ? normalize(JSON.parse(text)) : null; } catch { normalized = null; }
       if (!normalized) { dropSafetyCopy(); throw new CloudError('The other shelf could not be read back.', { code: 'safety_missing' }); }
       keepSafetyCopy(exportState(getState()), shelfSummary(getState()));
       applyRemote(normalized, { reason: 'undo' });

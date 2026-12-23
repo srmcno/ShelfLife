@@ -11,3 +11,6 @@ playwright-report/
 *.jks
 *.keystore
 keystore.properties
+
+# Netlify local project link
+.netlify/

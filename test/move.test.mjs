@@ -60,9 +60,9 @@ test('the payload survives compression, base64url and splitting into URL-sized p
   assert.deepEqual(partsOf(''), ['']);
 });
 
-test('everything the game keeps comes along, but not the move bookkeeping', () => {
+test('the handoff allows saves and selected preferences only', () => {
   const s = new Storage({ 'shelflife.v4': 'save', 'shelflife.v4.recovery': 'rec', 'shelflife.cloud': 'c', 'shelflife.tab': 'court', 'shelflife-move.done': 'x', other: 'y' });
-  assert.deepEqual(Object.keys(collectKeys(s)), ['shelflife.cloud', 'shelflife.tab', 'shelflife.v4', 'shelflife.v4.recovery']);
+  assert.deepEqual(Object.keys(collectKeys(s)), ['shelflife.v4', 'shelflife.v4.recovery', 'shelflife.tab']);
 });
 
 test('applying a move: a fresh address takes the shelf and the extras', () => {
@@ -80,22 +80,28 @@ test('applying a move: a fresh address takes the shelf and the extras', () => {
   assert.match(s.getItem(SAVE_KEY), /Played here since/);
 });
 
-test('applying a move over a shelf started at the new address keeps that one as a spare with Undo', () => {
+test('a different account at the destination blocks migration and keeps both recovery slots', () => {
   const startedHere = shelf(['Newbie'], 900);
-  const s = new Storage({ [SAVE_KEY]: startedHere, [CLOUD_KEY]: JSON.stringify({ syncUser: 'u1', baseRev: 3 }), 'shelflife.tab': 'shelf' });
+  const s = new Storage({ [SAVE_KEY]: startedHere, [CLOUD_KEY]: JSON.stringify({ syncUser: 'u1', baseRev: 3 }), [SAFETY_KEY]: 'cloud copy', [SPARE_KEY]: 'local spare', 'shelflife.tab': 'shelf' });
+  const before = [...s.map];
+  const r = applyIncoming(s, { [SAVE_KEY]: shelf(['Mabel', 'Grubbs']), 'shelflife.tab': 'court', [CLOUD_KEY]: '{"syncUser":"other"}' }, { sha: 'b'.repeat(64), now: 42 });
+  assert.deepEqual(r, { ok: false, took: false, spare: false, reason: 'account' });
+  assert.deepEqual([...s.map], before);
+});
+
+test('an earlier migration spare never gets replaced and guest saves stay out of cloud undo', () => {
+  const startedHere = shelf(['Newbie'], 900);
+  const s = new Storage({ [SAVE_KEY]: startedHere, [SAFETY_KEY]: 'untouched' });
   const old = shelf(['Mabel', 'Grubbs'], 500);
-  const r = applyIncoming(s, { [SAVE_KEY]: old, 'shelflife.tab': 'court', [CLOUD_KEY]: '{"syncUser":"other"}' }, { sha: 'b'.repeat(64), now: 42 });
-  assert.deepEqual(r, { ok: true, took: true, spare: true, reason: 'bigger' });
+  assert.equal(applyIncoming(s, { [SAVE_KEY]: old }).took, true);
   assert.equal(s.getItem(SAVE_KEY), old);
   assert.equal(s.getItem(SPARE_KEY), startedHere);
-  assert.equal(s.getItem(SAFETY_KEY), startedHere, 'the Cloud sheet Undo swaps them');
-  const cloud = JSON.parse(s.getItem(CLOUD_KEY));
-  assert.equal(cloud.syncUser, 'u1', "this address's own cloud session is not replaced");
-  assert.equal(cloud.dirty, true, 'so the cloud asks before swapping either shelf');
-  assert.equal(cloud.safetyCopyAt, 42);
-  assert.deepEqual(cloud.safetySummary.names, ['Newbie']);
-  assert.equal(s.getItem('shelflife.tab'), 'shelf', 'settings here win');
-  assert.match(arrivalLine(JSON.parse(s.getItem(NOTE_KEY))), /kept as a spare/);
+  assert.equal(s.getItem(SAFETY_KEY), 'untouched');
+  assert.equal(s.getItem(CLOUD_KEY), null);
+  assert.match(arrivalLine(JSON.parse(s.getItem(NOTE_KEY))), /Migration backup/);
+  assert.equal(applyIncoming(s, { [SAVE_KEY]: shelf(['A', 'B', 'C']) }, {from:'https://different/'}).reason, 'spare-in-use');
+  assert.equal(s.getItem(SAVE_KEY), old);
+  assert.equal(s.getItem(SPARE_KEY), startedHere);
 });
 
 test('a move that cannot fit changes nothing that matters, so the old address tries again later', () => {
@@ -156,7 +162,9 @@ test('production aliases begin the storage handover and keep invite links', () =
     assert.equal(gate(fakeWin('https://' + host + '/', { online: false })), false);
     assert.equal(gate(fakeWin('https://' + host + '/', { native: true })), false);
   }
-  assert.equal(gate(fakeWin('https://shelflife-game.vercel.app/')), false);
+  assert.equal(gate(fakeWin('https://shelflife-game.vercel.app/')), true);
+  assert.equal(gate(fakeWin('https://shelflife-game.vercel.app/?code=private')), false);
+  assert.equal(gate(fakeWin('https://shelflife-game.netlify.app/'), {to:'https://shelflife-game.vercel.app/'}), false);
 });
 
 test('a shelf that won at the new address survives a later move from the old one', () => {
@@ -181,15 +189,14 @@ test('a move that does not fit leaves no sign-in or extras behind', () => {
   assert.equal(s.getItem('shelflife.v4.recovery'), null);
 });
 
-test('the moved sign-in comes along only with the moved shelf', () => {
-  const kept = new Storage({ [SAVE_KEY]: shelf(['A', 'B', 'C', 'D'], 900) });
-  applyIncoming(kept, { [SAVE_KEY]: shelf(['Mabel']), [CLOUD_KEY]: '{"syncUser":"src","session":{}}' }, { sha: '1'.repeat(64) });
-  assert.equal(JSON.parse(kept.getItem(CLOUD_KEY)).syncUser, undefined, 'the shelf playing here is not signed in as the old one');
-  const took = new Storage({ [SAVE_KEY]: shelf(['Newbie']) });
-  applyIncoming(took, { [SAVE_KEY]: shelf(['Mabel', 'Grubbs']), [CLOUD_KEY]: '{"syncUser":"src"}' }, { sha: '2'.repeat(64) });
-  const cloud = JSON.parse(took.getItem(CLOUD_KEY));
-  assert.equal(cloud.syncUser, 'src');
-  assert.ok(cloud.safetyCopyAt, 'and the spare keeps its Undo');
+test('legacy payloads cannot import credentials, safety data, or unrelated storage entries', () => {
+  const entries = { [SAVE_KEY]: shelf(['Mabel']), [CLOUD_KEY]: '{"syncUser":"src","session":{}}',
+    [SAFETY_KEY]: 'private', 'shelflife.oauth.pkce': 'private', other: 'value' };
+  const s = new Storage();
+  assert.deepEqual(collectKeys(new Storage(entries)), { [SAVE_KEY]: entries[SAVE_KEY] });
+  assert.equal(applyIncoming(s, entries).took, true);
+  for (const key of Object.keys(entries).filter(k => k !== SAVE_KEY)) assert.equal(s.getItem(key), null);
+  assert.equal(collectKeys(new Storage({ 'shelflife.v3': 'legacy' }))[SAVE_KEY], 'legacy');
 });
 
 test('a move to another path on the same site just redirects', () => {
@@ -203,4 +210,15 @@ test('a move to another path on the same site just redirects', () => {
   assert.equal(gate(toRoot, { to: 'https://example.com/' }), true);
   assert.equal(toRoot.went, 'https://example.com/');
   assert.equal(gate(fakeWin('https://example.com/'), { to: 'https://example.com/' }), false);
+});
+
+test('anonymous Friends players stay at their original address until email is linked', () => {
+  const win = fakeWin('https://shelflife-game.vercel.app/', { entries: {
+    [CLOUD_KEY]: JSON.stringify({session:{user:{id:'a',email:'',is_anonymous:true}}})
+  } });
+  assert.equal(gate(win), false);
+  assert.equal(win.went, null);
+  win.localStorage.setItem(CLOUD_KEY, JSON.stringify({session:{user:{id:'a',email:'player@example.com'}}}));
+  assert.equal(gate(win), true);
+  assert.equal(win.went, 'https://shelflife-game.vercel.app/move.html');
 });

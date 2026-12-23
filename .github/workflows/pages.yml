@@ -24,7 +24,7 @@ jobs:
         # redirects there (src/move.js). The repository variable
         # SHELFLIFE_MOVE_TO overrides the address for a later move.
         env:
-          SHELFLIFE_MOVE_TO: ${{ vars.SHELFLIFE_MOVE_TO || 'https://shelflife-game.vercel.app/' }}
+          SHELFLIFE_MOVE_TO: ${{ vars.SHELFLIFE_MOVE_TO || 'https://shelflife-game.netlify.app/' }}
           SHELFLIFE_VAPID_PUBLIC_KEY: ${{ vars.SHELFLIFE_VAPID_PUBLIC_KEY }}
         run: python3 scripts/build_site.py
       - uses: actions/upload-pages-artifact@v5.0.0

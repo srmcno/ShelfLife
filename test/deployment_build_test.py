@@ -85,6 +85,13 @@ class DeploymentBuildTests(unittest.TestCase):
             self.assertEqual(json.loads((output / "release.json").read_text())["revision"], env["VERCEL_GIT_COMMIT_SHA"])
             self.assertIn("shelflife-abcdef0123ab", (output / "service-worker.js").read_text())
 
+    def test_netlify_revision_and_protective_headers(self):
+        self.assertEqual(site_build.build_revision({"COMMIT_REF": "d"*40}), "d"*40)
+        netlify = (ROOT / 'netlify.toml').read_text()
+        for rule in json.loads((ROOT / 'vercel.json').read_text())["headers"]:
+            for header in rule["headers"]:
+                self.assertIn(header["key"] + ' = ' + json.dumps(header["value"]), netlify)
+
     def test_invalid_hosted_revision_preserves_previous_output(self):
         env = self.env()
         env["VERCEL_GIT_COMMIT_SHA"] = "unverified-revision"

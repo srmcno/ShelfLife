@@ -1,0 +1,21 @@
+.arrival-keys{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.arrival-keys button{flex:1 1 118px;display:flex;align-items:center;justify-content:center;gap:6px;font:700 14px/1.16 var(--body);border-radius:10px;min-height:44px;background:linear-gradient(120deg,#233859,#131325);border:1px solid #88aac9;color:#eefaff;cursor:pointer}
+.arrival-keys button::before{content:"";width:14px;height:14px;border-radius:50%;box-shadow:-5px 3px #ffdf9b;transform:translateY(-2px)}
+.arrival-keys [data-first-key=rose]{background:repeating-linear-gradient(90deg,#623947 0 10px,#583340 10px 20px);border-color:#e8adad;color:#fff5ed}
+.arrival-keys [data-first-key=rose]::before{content:"✦";color:#ffc2bb;box-shadow:none;font-size:18px}
+#weeklyPost{margin:14px auto;width:100%;max-width:760px;color:var(--bone);border-block:1px solid var(--line);font:500 15px/1.4 var(--body)}
+#weeklyPost summary{cursor:pointer;padding:12px 4px;font-weight:700;min-height:44px}
+#weeklyPost summary small{float:right;color:var(--bone-dim);font-size:14px}
+#weeklyPost ul{list-style:none;padding:0;margin:10px 0}#weeklyPost button{margin-bottom:14px}
+.stamp-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.stamp-strip span{text-align:center;border:1px dashed var(--bone-dim);padding:4px 0;font-size:13px}
+.stamp-strip span[aria-current]{outline:2px solid var(--bone);outline-offset:1px}
+.stamp-strip .inked{background:#f5d8a9;color:#63233c;border-color:#63233c;transform:rotate(-3deg)}
+.stamp-strip b{display:block;font-size:20px}
+.post-types{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.post-types button{flex:auto;font-size:14px;min-height:44px;padding:6px 9px}
+.post-types button[aria-pressed=true]{background:#f2c083;color:#211928}
+#postChoice{width:100%;color:var(--bone);background:var(--panel-a);min-height:44px;border:1px solid var(--line);border-radius:8px;font-size:16px;margin-bottom:10px}
+#deviceCounts{padding:10px 4px;line-height:1.5;color:var(--bone)}
+#deviceCounts label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}
+#deviceCounts output{display:block;font-variant-numeric:tabular-nums}

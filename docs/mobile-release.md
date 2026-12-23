@@ -1,12 +1,12 @@
-# Shelf Life 1.3.0 mobile release checks
+# Shelf Life 1.4.0 mobile release checks
 
 ## Accounts
 
-Keep the existing Vercel origin and Supabase project together. Changing origins leaves browser
-storage and guest sessions behind. The build uses the existing public configuration. Follow
+Keep the transfer page on the former Vercel address for returning guests. A new browser origin
+requires a fresh sign-in to the same Supabase project. The build uses the existing public configuration. Follow
 [managed hosting](managed-hosting.md) for isolated staging.
 
-1. In Supabase Authentication, use `https://shelflife-game.vercel.app/` as the production site.
+1. In Supabase Authentication, use `https://shelflife-game.netlify.app/` as the production site.
    Allow the web return URL and `io.github.srmcno.shelflife://auth/callback` for both apps.
    Use separate staging URLs and provider clients when testing. Avoid wildcard host access.
 2. Register `https://wsddmmsddghqxymwsgwt.supabase.co/auth/v1/callback` as the production

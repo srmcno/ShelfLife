@@ -1,0 +1,74 @@
+/* Brass orrery. Use the shelf's own wall patterns inside the sample window. */
+#storeVeil .sheet{max-width:880px}
+#storeVeil .sheet-head{align-items:center;margin-bottom:12px;padding-bottom:8px}
+#storeVeil #storeClose{width:auto;min-height:44px;margin:0}
+#storeVeil .btn{white-space:normal;text-align:center}
+.show-layout{display:grid;gap:12px 24px;grid-template-columns:minmax(0,1fr)}
+.show-editions,.show-tools,#showFields{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.show-editions{margin:0 0 14px}
+#storeVeil button:not(.btn),#showFields select{
+  min-height:44px;min-width:0;background:var(--field);color:var(--ink);
+  border:1px solid var(--hair-lit);border-radius:12px;cursor:pointer;font:600 15px/1.25 var(--body)
+}
+#storeVeil button:not(.btn):disabled{cursor:default;opacity:.65}
+#storeVeil .show-editions button{padding:10px 4px;font:400 clamp(15px,4vw,20px)/1.25 var(--display)}
+#storeVeil button[aria-pressed="true"]{background:linear-gradient(160deg,#ffe8b8,#dfa769);color:#2a1733;border-color:#ffe3ae}
+.show-editions small,#showNo{display:block;margin-top:5px;font:600 13px/1.3 var(--body)}
+#storeVeil summary{cursor:pointer;line-height:1.25;padding:12px 0;font-weight:600;min-height:44px}
+#storeVeil :is(summary,select,button):focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.show-step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;text-align:center;align-items:center;gap:6px;margin:12px 0}
+#storeVeil .show-step button{font:normal 30px/1 var(--display)}
+#showName{font:400 21px/1.25 var(--display)}
+#showNo{color:var(--ink-2)}
+#showFields label{display:block;min-width:0}
+#showFields select{display:block;margin-top:4px;padding:5px;width:100%;font-size:16px}
+#storeVeil .show-cycle{display:block;font-size:14px;margin:4px auto -6px;padding:0 20px}
+#showHeading{margin:0 0 8px;font:400 24px/1.25 var(--display)}
+#storeVeil #storeDetails,#storeVeil #storeStatus,#storeVeil #showResult{margin:6px 0;line-height:1.4}
+#storeVeil #showResult:empty{display:none}
+#showGallery h4{margin:0 0 10px;font:400 19px var(--display)}
+.show-grid{display:grid;gap:12px 8px;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));margin-bottom:16px}
+.show-tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;font-size:13px}
+.so-arena{display:block;width:100%;height:52px;border:1px solid var(--hair-lit);border-radius:6px}
+.show-window{
+  --wall-pattern:none;--wall-pattern-size:auto;position:relative;isolation:isolate;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(56px,16vw,75px) 3% 20px;
+  background:radial-gradient(ellipse at center top,var(--room-a) 10%,var(--room-b) 95%);
+  border:2px solid var(--wood-lip);border-radius:30px 30px 8px 8px;
+  box-shadow:inset 0 0 0 4px var(--wood),inset 0 8px 22px #100620aa,0 6px 16px #0e081e33
+}
+.show-window:before{content:'';position:absolute;inset:4px;z-index:-1;border-radius:25px 25px 0 0;
+  background-image:var(--wall-pattern);background-size:var(--wall-pattern-size);border-top:2px solid var(--pink)}
+.show-window:after{position:absolute;inset:auto 0 0;content:'';height:13px;
+  background:linear-gradient(to bottom,var(--wood) 0 46%,var(--pink) 46% 56%,var(--wood) 56%);
+  box-shadow:inset 0 -4px 7px #10071b5e,0 -2px 10px #180f2240;border-top:6px solid var(--wood-lip);z-index:-1}
+.show-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end}
+.show-slot{display:flex;justify-content:center;align-items:flex-end;position:relative;aspect-ratio:1}
+.show-slot:has(>*)::before{content:'';position:absolute;inset:92% 8% -3%;background:#10082188;border-radius:50%;filter:blur(3px)}
+.show-slot .sprite,.show-slot>svg{--pet-h:78px;width:100%;height:auto;max-height:78px}
+.show-window .so-ornament{position:absolute;top:7px;left:6%;width:88%;max-width:410px;max-height:45%}
+.so-ornament{color:#ffd894;filter:drop-shadow(0 2px 3px #170825ab);pointer-events:none}
+.so-ornament svg{display:block;width:100%;height:auto;overflow:visible}
+.so-ornament[data-crown="eye"]{color:#ffbaa3}
+.so-ornament[data-crown="moth"]{color:#ffe8a3}
+.so-inlay{position:relative;display:flex;justify-content:center;align-items:center;flex-direction:column;pointer-events:none;margin:4px 0 8px}
+.so-inlay .so-ornament{width:min(94%,410px)}
+.so-badge{display:flex;align-items:center;gap:5px;letter-spacing:.1em;text-transform:uppercase;font:bold 11px var(--body);padding:4px 10px;border:1px solid #f2cb79;border-radius:4px 4px 12px 12px;color:#ffe59a;background:#26192c}
+.so-badge svg{height:16px;width:16px}
+@keyframes so-orbit{to{transform:rotate(360deg)}}
+@keyframes so-blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes so-flight{50%{transform:scaleX(.65) skewY(-15deg)}}
+@keyframes so-pulse{50%{opacity:.32}}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.calm):not([data-effects="light"]) .so-wing{transform-origin:right center;transform-box:fill-box;animation:so-flight 2.8s ease-in-out infinite}
+  body:not(.calm):not([data-effects="light"]) .so-eye{transform-origin:center;transform-box:fill-box;animation:so-blink 5s ease-in-out infinite}
+  body:not(.calm):not([data-effects="light"]) .so-clock{transform-origin:200px 32px;animation:so-orbit 14s linear infinite}
+  body:not(.calm):not([data-effects="light"]) .so-twinkle{animation:so-pulse 3s ease-in-out infinite}
+}
+@media(min-width:760px){
+  .show-layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+}
+@media(max-width:759px){
+  #storeVeil .sheet{max-width:500px}
+  .show-info{border-top:1px solid var(--hair-lit);padding-top:12px}
+}

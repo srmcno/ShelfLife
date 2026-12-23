@@ -1,11 +1,28 @@
 # Managed website and backend deployment
 
-The prepared target is Vercel Pro for the static game, Supabase Pro for accounts,
-saves and social APIs, and a dedicated SMTP provider such as Resend. This file
-describes the configuration and verification gates; it does not indicate that a
-hosting account, subscription, domain or database migration has been created.
+## Primary site on Netlify
 
-## Build configuration
+The production game is [Shelf Life](https://shelflife-game.netlify.app/).
+The site uses the existing Netlify Personal team and a manual static deployment.
+A push by itself does not publish it. Verify the CLI project is `shelflife-game`
+before deploying. Use the public client settings described below, including the public
+push key and Supabase publishable key, with a clean release commit.
+
+```sh
+export SHELFLIFE_PUBLIC_URL=https://shelflife-game.netlify.app/
+export SHELFLIFE_MOVE_FROM=https://shelflife-game.vercel.app/,https://srmcno.github.io/ShelfLife/
+python3 scripts/build_site.py --require-cloud
+netlify deploy --no-build --prod --dir=dist --site ecc0962e-cf4a-4d95-ba7c-b0bf6b1836be
+```
+
+Confirm `/release.json` matches the full Git revision, check `/service-worker.js` and
+test a new guest plus a migration in a clean browser profile. Netlify headers mirror the
+CSP and security headers below. Keep the old Vercel address and its move page available
+for guests with a local save. An HTTP redirect bypasses the local transfer. Never pass
+account credentials or private keys to the static site builder. The separate Stripe
+function on Supabase only accepts the exact production Netlify origin.
+
+## Legacy Vercel transfer site
 
 Import this repository with Vercel's **Other** framework. `vercel.json` packages
 the playable assets into `dist/` with `python3 scripts/build_site.py --require-cloud`.

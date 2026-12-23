@@ -1,5 +1,5 @@
 // Moving house. A browser keeps each web address's storage apart, so when the
-// game changes address (GitHub Pages to Vercel, say) every shelf would stay behind
+// game changes address (Vercel to Netlify) every shelf would stay behind
 // on the old one. Instead the old address hands its storage over by itself the
 // first time a player opens it online, and nobody taps anything:
 //
@@ -15,20 +15,31 @@
 // whole payload matches its SHA-256. The old address only accepts "done" for the
 // SHA of what it actually holds. Nothing is ever dropped: the old copy stays where
 // it was, and when the new address already has a shelf with residents, the bigger
-// one is used and the other is kept as a spare (the Cloud sheet's Undo swaps them).
+// one plays and the other is kept as a separate, downloadable migration backup.
+// Account state, cloud recovery and sign-in credentials never travel.
 import { MOVE_TO, MOVE_FROM } from './move-config.js';
 
-const CANONICAL_HOME = 'https://shelflife-game.vercel.app/';
+const CANONICAL_HOME = 'https://shelflife-game.netlify.app/';
+const PAGES = 'https://srmcno.github.io/ShelfLife/';
+const VERCEL = 'https://shelflife-game.vercel.app/';
 const ALIAS_HOMES = [
   'https://shelf-life-five-ebon.vercel.app/',
   'https://shelf-life-srmcnos-projects.vercel.app/',
   'https://shelf-life-git-main-srmcnos-projects.vercel.app/'
 ];
-function aliasTarget(win) {
-  return ALIAS_HOMES.some(url => originOf(url) === win.location.origin) ? CANONICAL_HOME : '';
+// Lock the production path even if an older build variable names Vercel.
+// Other hosts (including staging and local tests) use their own build config.
+function target(win, to) {
+  const origin = win.location.origin;
+  if (origin === originOf(CANONICAL_HOME)) return '';
+  if ([VERCEL, ...ALIAS_HOMES].some(url => originOf(url) === origin)) return CANONICAL_HOME;
+  return to;
 }
 function acceptedSources(win, sources) {
-  return win.location.origin === originOf(CANONICAL_HOME) ? [...new Set([...sources, ...ALIAS_HOMES])] : sources;
+  const origin = win.location.origin;
+  if (origin === originOf(CANONICAL_HOME)) return [VERCEL, PAGES, ...ALIAS_HOMES];
+  if (origin === originOf(VERCEL)) return [PAGES, ...ALIAS_HOMES];
+  return sources;
 }
 
 export const SAVE_KEY = 'shelflife.v4';
@@ -66,15 +77,24 @@ export function fnv(text) {
   return h.toString(16).padStart(8, '0') + ':' + text.length;
 }
 
-// Everything the game keeps: the save, its recovery and spare copies, the cloud
-// session and the small settings. The move's own bookkeeping stays put.
-export function collectKeys(storage) {
+// Explicit allowlist in both directions. Older clients sent every "shelflife."
+// entry, including bearer tokens, PKCE state, pending social actions and undo.
+const PORTABLE = [SAVE_KEY, SAVE_KEY + '.recovery', 'shelflife.tab', 'shelflife.lamplight'];
+const SAVES = [SAVE_KEY, 'shelflife.v3', 'shelflife.v2', 'shelflife.v1'];
+function portable(read) {
   const keys = {};
-  for (let i = 0; i < storage.length; i++) {
-    const k = storage.key(i);
-    if (typeof k === 'string' && k.startsWith('shelflife.')) keys[k] = storage.getItem(k);
+  for (const k of PORTABLE) {
+    const value = read(k);
+    if (typeof value === 'string') keys[k] = value;
   }
-  return Object.fromEntries(Object.keys(keys).sort().map(k => [k, keys[k]]));
+  for (const k of SAVES) {
+    const raw = read(k);
+    if (typeof raw === 'string' && raw) { keys[SAVE_KEY] = raw; break; }
+  }
+  return keys;
+}
+export function collectKeys(storage) {
+  return portable(k => storage.getItem(k));
 }
 
 export function partsOf(text, size = PART) {
@@ -159,49 +179,38 @@ function readJson(storage, key) {
 export function applyIncoming(storage, keys, { from = '', sha = '', now = Date.now() } = {}) {
   const applied = readJson(storage, APPLIED_KEY);
   if (applied && sha && applied.sha === sha) return { ok: true, took: false, spare: false, reason: 'already' };
-  const hereRaw = storage.getItem(SAVE_KEY);
-  const choice = chooseShelf(hereRaw, keys[SAVE_KEY], applied);
-  const hadCloud = storage.getItem(CLOUD_KEY) !== null;
+  keys = portable(k => keys?.[k]);
+  const hereRaw = collectKeys(storage)[SAVE_KEY] || null;
+  const choice = chooseShelf(hereRaw, keys[SAVE_KEY], applied?.from === from ? applied : null);
+  const cloud = readJson(storage, CLOUD_KEY);
+  const blocked = reason => ({ ok: false, took: false, spare: false, reason });
+  // A cloud account already here may upload on the next tick. Never put a
+  // foreign guest save in that account, or touch its safety copy.
+  if (keys[SAVE_KEY] && !summary(keys[SAVE_KEY]).valid) return blocked('unreadable');
+  if (cloud?.session || cloud?.syncUser || cloud?.pending || cloud?.safetyOwner) {
+    if (keys[SAVE_KEY] && hereRaw !== keys[SAVE_KEY]) return blocked('account');
+    return { ok: true, took: false, spare: false, reason: 'same' };
+  }
   let spareKept = false;
   if (choice.spare) {
-    const s = summary(choice.spare);
-    try { storage.setItem(SPARE_KEY, choice.spare); spareKept = true; } catch { spareKept = false; }
-    // The Cloud sheet's Undo swaps the playing shelf with this one.
-    const cloud = readJson(storage, CLOUD_KEY) || {};
-    if (storage.getItem(SAFETY_KEY) === null || !cloud.safetyCopyAt) {
-      try {
-        storage.setItem(SAFETY_KEY, choice.spare);
-        storage.setItem(CLOUD_KEY, JSON.stringify({ ...cloud, safetyCopyAt: now, safetySummary: { residents: s.residents, names: s.names, souls: s.souls, lastSaved: s.lastSaved } }));
-        spareKept = true;
-      } catch { /* SPARE_KEY still holds it */ }
-    }
-    if (!spareKept) return { ok: false, took: false, spare: false, reason: 'no-room-for-spare' };
+    const prior = storage.getItem(SPARE_KEY);
+    if (prior !== null && prior !== choice.spare) return blocked('spare-in-use');
+    try { storage.setItem(SPARE_KEY, choice.spare); spareKept = true; }
+    catch { return blocked('no-room-for-spare'); }
   }
   if (choice.take) {
-    try { storage.setItem(SAVE_KEY, keys[SAVE_KEY]); } catch { return { ok: false, took: false, spare: spareKept, reason: 'no-room' }; }
-    // A signed-in cloud copy here belongs to the shelf that was here. Mark the
-    // device as changed, so the cloud asks rather than quietly swapping either way.
-    const cloud = readJson(storage, CLOUD_KEY);
-    if (cloud && cloud.syncUser) { try { storage.setItem(CLOUD_KEY, JSON.stringify({ ...cloud, dirty: true })); } catch { /* the conflict card still guards it */ } }
+    try { storage.setItem(SAVE_KEY, keys[SAVE_KEY]); }
+    catch { return blocked('no-room'); }
   }
-  // Settings, the cloud session and the recovery copy come along wherever this
-  // address has none of its own, and only once the shelf itself is safely written,
-  // so a move that does not fit leaves nothing behind.
+  // Only copy optional settings into unused slots. Leave the source intact.
   for (const [k, v] of Object.entries(keys)) {
-    if (k === SAVE_KEY || typeof v !== 'string') continue;
-    if (k === CLOUD_KEY) {
-      // The moved sign-in belongs to the moved shelf: it comes along only when that shelf is the
-      // one played here and this address had no cloud bookkeeping of its own.
-      if (hadCloud || !choice.take) continue;
-      let moved = null;
-      try { moved = JSON.parse(v); } catch { moved = null; }
-      const here = readJson(storage, CLOUD_KEY) || {};
-      if (moved && typeof moved === 'object') { try { storage.setItem(CLOUD_KEY, JSON.stringify({ ...moved, ...here })); } catch { /* optional */ } }
-      continue;
+    if (k !== SAVE_KEY && storage.getItem(k) === null) {
+      try { storage.setItem(k, v); } catch { /* still available at the source */ }
     }
-    if (storage.getItem(k) === null) { try { storage.setItem(k, v); } catch { /* optional extras; the save matters */ } }
   }
   const finalRaw = storage.getItem(SAVE_KEY) || '';
+  // Vercel can receive an older Pages handover after it forwarded its own save.
+  if (choice.take) storage.removeItem(DONE_KEY);
   try {
     storage.setItem(APPLIED_KEY, JSON.stringify({ from, sha, at: now, hash: fnv(finalRaw), took: choice.take }));
     storage.setItem(NOTE_KEY, JSON.stringify({ took: choice.take, spare: spareKept, reason: choice.reason, at: now }));
@@ -211,9 +220,9 @@ export function applyIncoming(storage, keys, { from = '', sha = '', now = Date.n
 
 export function arrivalLine(note) {
   if (!note || typeof note !== 'object') return '';
-  if (note.took && note.spare) return 'Your shelf moved to its new address. The one started here is kept as a spare: Cloud, then Undo, swaps them.';
+  if (note.took && note.spare) return 'Your shelf moved to its new address. The one started here is kept as a spare in More → Migration backup.';
   if (note.took) return 'Your shelf moved to its new address. Everyone made it.';
-  if (note.spare) return 'Your shelf from the old address is kept here as a spare: Cloud, then Undo, swaps them.';
+  if (note.spare) return 'Your shelf from the old address is kept as a spare in More → Migration backup.';
   return '';
 }
 
@@ -238,11 +247,18 @@ export function role({ to = MOVE_TO, from = MOVE_FROM, origin } = {}) {
   return 'none';
 }
 
+function needsEmail(storage) {
+  const cloud = readJson(storage, CLOUD_KEY);
+  const user = cloud?.session?.user;
+  const verifying = cloud?.pending && Date.now() - cloud.pending.at < HOUR;
+  return !!verifying || !!(user && (!user.email || user.is_anonymous));
+}
+
 // Runs before the game on the old address's index page. True means the page is
 // on its way somewhere else.
 export function gate(win = globalThis, { to = MOVE_TO } = {}) {
   if (isNative(win)) return false;
-  to = to || aliasTarget(win);
+  to = target(win, to);
   // Moving to another path on the same site: storage is already shared, so only redirect.
   if (to && originOf(to) === win.location.origin) {
     const home = new URL(to);
@@ -256,12 +272,19 @@ export function gate(win = globalThis, { to = MOVE_TO } = {}) {
   const query = new URLSearchParams(win.location.search);
   if (query.has('stay')) session(win, STAY_KEY, '1');
   if (session(win, STAY_KEY)) return false;
+  // An anonymous identity cannot be recovered at a different origin. Leave
+  // this session playable where it is until the player has linked their email.
+  if (needsEmail(storage)) return false;
   const done = readJson(storage, DONE_KEY);
   if (win.navigator.onLine === false) {
     // Played offline after moving: the next online visit hands the newer shelf over again.
     if (done) win.addEventListener('shelflife:storage', () => { try { storage.setItem(DONE_KEY, JSON.stringify({ ...done, stale: true })); } catch { /* next time */ } }, { once: true });
     return false;
   }
+  // Auth callbacks must finish where sign-in began. Never forward credentials
+  // or an authorization code to another origin.
+  const hash = hashParams(win);
+  if (['code','token_hash','access_token','refresh_token','id_token'].some(k => query.has(k) || hash.has(k))) return false;
   const back = win.location.search + win.location.hash;
   if (done && done.to === to && !done.stale) { go(win, new URL('./' + back, to)); return true; }
   session(win, RETURN_KEY, back);
@@ -281,6 +304,7 @@ async function reachable(win, to, ms = 6000) {
 async function runOld(win, to) {
   const storage = win.localStorage;
   const p = hashParams(win);
+  if (needsEmail(storage)) return go(win, './');
   const home = new URL('./' + (session(win, RETURN_KEY) || ''), to);
   const keys = collectKeys(storage);
   if (!keys[SAVE_KEY] && !Object.keys(keys).length) {
@@ -306,7 +330,10 @@ async function runOld(win, to) {
     session(win, OUT_KEY, null);
     return go(win, home);
   }
-  if (p.get('fail')) return go(win, './?stay=1');
+  if (p.get('fail')) {
+    session(win, OUT_KEY, null);
+    return go(win, './?stay=1&move=blocked');
+  }
   let i = p.get('sha') === sha ? Number(p.get('next')) : 0;
   if (!Number.isInteger(i) || i < 0 || i >= parts.length) i = 0;
   if (i === 0) {
@@ -350,6 +377,7 @@ async function runNew(win, from) {
   let payload;
   try { payload = await decodePayload(text); } catch { return back({ fail: 'read' }); }
   const keys = payload && typeof payload.keys === 'object' && payload.keys ? payload.keys : {};
+  if (payload?.v !== 1 || Array.isArray(keys)) return back({ fail: 'read' });
   const result = applyIncoming(storage, keys, { from: base, sha });
   if (!result.ok) return back({ fail: result.reason });
   // A tab of the game already open here would save its old shelf over this one.
@@ -359,7 +387,8 @@ async function runNew(win, from) {
 
 // move.html on either address.
 export async function runMovePage(win = globalThis, { to = MOVE_TO, from = MOVE_FROM } = {}) {
-  to = to || aliasTarget(win);
+  if (isNative(win)) return go(win, './');
+  to = target(win, to);
   from = acceptedSources(win, from);
   const r = role({ to, from, origin: win.location.origin });
   // One address can be both: it takes shelves from where the game used to be
@@ -379,8 +408,46 @@ export async function runMovePage(win = globalThis, { to = MOVE_TO, from = MOVE_
 // another tab finishes a move while this one is open.
 export function watchArrivals(win = globalThis, say = () => {}) {
   try {
+    if (!isNative(win) && target(win, MOVE_TO) && needsEmail(win.localStorage)) {
+      const notice = win.document.createElement('div');
+      notice.className = 'storage-warn';
+      notice.textContent = 'To keep Friends when Shelf Life moves, verify your email in Account & cloud save, then reopen this page. You can keep playing here. ';
+      const button = win.document.createElement('button');
+      button.className = 'btn btn-sm';
+      button.type = 'button';
+      button.textContent = 'Open account';
+      button.addEventListener('click', () => win.document.getElementById('cloudBtn')?.click());
+      notice.append(button);
+      win.document.getElementById('storageWarn')?.after(notice);
+    }
+    if (new URLSearchParams(win.location.search).get('move') === 'blocked')
+      say('Your shelf stayed here. Use More → Back up to move it manually. The other shelf is unchanged.');
+    // A migration backup is a local file, never Cloud Undo or an automatic upload.
+    const backup = win.document?.getElementById('exportBtn');
+    if (backup && win.localStorage.getItem(SPARE_KEY) && !win.document.getElementById('moveBackup')) {
+      const button = win.document.createElement('button');
+      button.id = 'moveBackup';
+      button.className = 'btn tray-item';
+      button.type = 'button';
+      button.textContent = 'Migration backup';
+      button.addEventListener('click', () => {
+        const raw = win.localStorage.getItem(SPARE_KEY);
+        if (!raw) return;
+        const link = win.document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+        link.download = 'shelf-life-migration-backup.json';
+        link.click();
+        win.addEventListener('pagehide', () => URL.revokeObjectURL(link.href), { once: true });
+      });
+      backup.after(button);
+    }
     const note = readJson(win.localStorage, NOTE_KEY);
     if (note) { win.localStorage.removeItem(NOTE_KEY); const line = arrivalLine(note); if (line) say(line); }
   } catch { /* no note */ }
-  try { const ch = new win.BroadcastChannel(CHANNEL); ch.onmessage = () => win.location.reload(); } catch { /* single tab */ }
+  const reload = () => {
+    const applied = readJson(win.localStorage, APPLIED_KEY);
+    if (applied?.took && SHA.test(applied.sha)) win.location.reload();
+  };
+  win.addEventListener?.('storage', event => { if (event.key === APPLIED_KEY) reload(); });
+  try { const ch = new win.BroadcastChannel(CHANNEL); ch.onmessage = reload; } catch { /* storage events still work */ }
 }

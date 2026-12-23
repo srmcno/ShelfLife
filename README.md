@@ -1,10 +1,18 @@
 # Shelf Life
 
-**[Play Shelf Life](https://srmcno.github.io/ShelfLife/)** · [Report a problem](https://github.com/srmcno/ShelfLife/issues/new/choose) · [Privacy](https://srmcno.github.io/ShelfLife/privacy.html) · [Delete your account](https://srmcno.github.io/ShelfLife/delete-account.html)
+**[Play Shelf Life](https://shelflife-game.netlify.app/)** · [Report a problem](https://github.com/srmcno/ShelfLife/issues/new/choose) · [Privacy](https://shelflife-game.netlify.app/privacy.html) · [Delete your account](https://shelflife-game.netlify.app/delete-account.html)
 
 Small creatures. Long memories. A free, darkly comic creature game for phones and desktops.
 Make peculiar residents, look after them, play together and collect the evidence of a small life.
 Immortal. Unwashed. In arrears.
+
+## 1.4 · The first key
+
+Choose a room when your first resident arrives, fill a weekly stamp book, preview rooms
+with your own residents and keep illustrated memories. See [release checks](docs/release-progress.md),
+[mobile testing](docs/mobile-release.md) and [the optional browser store](docs/browser-store.md).
+Guests moving from the previous web address should visit that address in the original browser
+first. The game keeps the old copy on that device. Sign in again on the new site for cloud saves.
 
 ## Something has gone wrong
 

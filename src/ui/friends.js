@@ -645,7 +645,8 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     return '<div class="fr-actions fr-back"><button class="btn btn-ghost" type="button" data-fr="back">Back to ' + esc(v.from === 'profile' ? friendName(f) : 'friends') + '</button>' + (justServed ? '<button class="btn" type="button" data-fr="sent-view">View my cases</button>' : '') + '</div>' +
       (v.loading ? loadingState('Wiping their doormat.')
         : !s || !s.residents.length ? emptyState({ kind: 'friends', compact: true, line: 'Nothing on show yet. Their shelf appears here once they open Friends.', lineClass: 'fr-empty' })
-        : '<p class="fr-facts">' + esc(facts) + '</p>' + sceneMarkup(s) + '<p class="hint fr-small">Wave or poke and they hear about it in their postbox. Three a day each, so make them count.</p>' +
+        : '<p class="fr-facts">' + esc(facts) + '</p>' + sceneMarkup(s) +
+          (s.decor ? '<button class="btn btn-sm" type="button" data-fr="try-design">Try this room on my shelf</button>' : '') + '<p class="hint fr-small">Wave or poke and they hear about it in their postbox. Three a day each, so make them count.</p>' +
           '<div class="fr-shelf">' + s.residents.map(r => residentCard(r, { waves: !!postbox, reaction: lastReaction })).join('') + '</div>');
   }
   function serveMarkup() {
@@ -1121,6 +1122,13 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       case 'jump': {
         const target = b.dataset.jump && body.querySelector(b.dataset.jump);
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        break;
+      }
+      case 'try-design': {
+        const decor = visiting?.shelf?.decor;
+        if (!decor || byId(visiting.friend.userId)?.status !== 'accepted') break;
+        close();
+        window.dispatchEvent(new CustomEvent('shelflife:try-look', { detail: { decor } }));
         break;
       }
       case 'scene-pet': {

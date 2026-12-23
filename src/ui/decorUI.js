@@ -5,7 +5,8 @@ import { isTester } from '../access.js';
 import { ROOMS, WALLS, WOODS, ACCENTS } from '../content/decor.js';
 import { PROPS, PROP_ART } from '../content/props.js';
 import { totalBond } from '../engine/unlocks.js';
-import { save, addNote, defaultDecor } from '../state.js';
+import { effectiveDecor, mountFounder } from './showroom.js';
+import { save, addNote } from '../state.js';
 import { toast } from './toast.js';
 import { renderAll, escapeHtml } from './render.js';
 import { renderPetSprite } from '../art/sprite.js';
@@ -24,12 +25,8 @@ function optButton(label, pressed, swatchColor, onClick, disabled) {
   return b;
 }
 
-function effectiveDecor(state) {
-  const d = state.decor || defaultDecor(), fallback = defaultDecor();
-  return Object.fromEntries(['room','wood','wall','accent'].map(k =>
-    [k, decorOwned(state, k + ':' + d[k]) ? d[k] : fallback[k]]));
-}
 export function applyDecor(state) {
+  mountFounder(state);
   const d = effectiveDecor(state);
   const root = document.documentElement.style;
   const room = ROOMS[d.room] || ROOMS.aubergine;
@@ -147,6 +144,13 @@ export function initDecorUI(state) {
     document.body.style.overflow = '';
   }
 
+  const preview = document.createElement('button');
+  preview.className = 'btn btn-sm';
+  preview.type = 'button';
+  preview.id = 'previewStyles';
+  preview.textContent = 'Preview all styles';
+  preview.addEventListener('click', () => { closeIt(); document.getElementById('storeBtn').click(); });
+  document.getElementById('decorShop').after(preview);
   decorBtn.addEventListener('click', openIt);
   decorClose.addEventListener('click', closeIt);
   decorVeil.addEventListener('click', e => {

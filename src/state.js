@@ -615,6 +615,9 @@ export function load() {
   } catch { return raw ? preserveUnreadableSave(raw) : blankState(); }
 }
 
+// A move can replace this origin's save from a second tab. Its older page
+// must never write over that arrival, even while unloading or refreshing.
+const moveAtLoad = Store.get('shelflife-move.applied');
 export let state = load();
 export function setState(next) {
   state = next;
@@ -624,6 +627,10 @@ const saveObservers = new Set();
 export function onBeforeSave(observer) { saveObservers.add(observer); return () => saveObservers.delete(observer); }
 export function save() {
   try {
+    const move = Store.get('shelflife-move.applied');
+    if (move && move !== moveAtLoad) {
+      try { if (JSON.parse(move)?.took === true) return false; } catch { /* unreadable marker */ }
+    }
     // Never overwrite an unreadable original until its recovery copy is safe.
     if (recoveryRequired) {
       if (!Store.set(RECOVERY_KEY, Store.get(RECOVERY_KEY))) return false;
