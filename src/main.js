@@ -63,6 +63,7 @@ import { initSchemeUI } from './ui/schemes.js';
 import { initDialogs } from './ui/dialogs.js';
 import { initPostcard } from './ui/postcard.js';
 import { initStudio } from './art/studio.js';
+import { starterLook } from './engine/wardrobe.js';
 import { initAnimator, reactShelf, reactTo, previewMotion } from './art/animator.js';
 import { applyDecor, initDecorUI } from './ui/decorUI.js';
 import { initDrag } from './ui/drag.js';
@@ -90,7 +91,7 @@ const studio = initStudio({
   // Grow tab, `{ body, stamps }` from the Draw tab. normalizePetArt reconciles
   // them into the one stored shape (see the art-model note in state.js), so
   // everything downstream of here is identical for both kinds of pet.
-  onSave: (art, name, editingId, personalityDraft) => {
+  onSave: (art, name, editingId, personalityDraft, outfitId) => {
     if(editingId){
       const existing=state.pets.find(p=>p.id===editingId);if(!existing)return;
       existing.art=normalizePetArt(art);
@@ -119,6 +120,8 @@ const studio = initStudio({
       lifeState(state).introStarted = true;
       if (!state.firstKey && !lifeState(state).introDone) state.firstKey = 'waiting';
     }
+    const look = starterLook(state, outfitId);
+    if (look) pet.look = look;
     state.pets.push(pet);
     state.slots[slot] = pet.id;
     addNote(state, finalName + ' has moved in. ' + TRAIT_BY_ID[traits[0]].blurb + ' ' + pick([

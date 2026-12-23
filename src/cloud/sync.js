@@ -443,15 +443,25 @@ export function createSync({
     return info();
   }
 
-  async function deleteAccount() {
+  async function deleteAccount(owner = cloud.userId()) {
+    const checkOwner = () => {
+      if (!owner || cloud.userId() !== owner) throw new CloudError('Your account changed.', { code: 'session_changed' });
+    };
+    checkOwner();
     if (beforeAccountExit) await beforeAccountExit();
-    await exclusive(() => cloud.deleteAccount());
-    stopTimer();
-    pending = null;
-    dropSafetyCopy();
-    clean({ syncUser: undefined, baseRev: 0, lastPushHash: '', lastSyncedAt: 0 });
-    setStatus('off');
-    return info();
+    return exclusive(async () => {
+      checkOwner();
+      await cloud.deleteAccount(owner);
+      // Successful deletion signs out this user. A replacement account owns
+      // its own sync state, including any conflict backup.
+      if (cloud.userId()) return info();
+      stopTimer();
+      pending = null;
+      if (cloud.meta().safetyOwner === owner) dropSafetyCopy();
+      if (cloud.meta().syncUser === owner) clean({ syncUser: undefined, baseRev: 0, lastPushHash: '', lastSyncedAt: 0 });
+      setStatus('off');
+      return info();
+    });
   }
 
   // ---- triggers ----

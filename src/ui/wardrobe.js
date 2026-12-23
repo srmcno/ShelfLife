@@ -1,16 +1,16 @@
 import { safeLook, roomScene, itemIcon, pieces } from '../art/wardrobe.js';
 import { renderPetSprite } from '../art/sprite.js';
 import { reactTo } from '../art/animator.js';
-import { sets, labels, activities, goal, lockedGoal, safeTailor, equip, useFurniture } from '../engine/wardrobe.js';
+import { sets, trySet, labels, activities, goal, lockedGoal, safeTailor, equip, useFurniture } from '../engine/wardrobe.js';
 import { householdProfile } from '../engine/household.js';
 import { recordScene } from '../engine/life.js';
 import { renderAll, escapeHtml } from './render.js';
 import { playTone, playUnlock } from '../audio/sound.js';
 
-const drawers = { sets:'Outfits', hat:'Hats', wear:'Clothes', charm:'Pins', room:'Rooms', furniture:'Furniture', aura:'Rare' };
+const drawers = { sets:'Outfits', hat:'Hats', wear:'Clothes', charm:'Pins', room:'Rooms', furniture:'Furniture', mark:'Markings', aura:'Rare' };
 const drafts = new WeakMap();
 const description = look => Object.values(look).filter(Boolean).map(id => labels[id]).join(' · ');
-const empty = { sets:'Undress', hat:'No hat', wear:'No clothes', charm:'No pin', room:'Default', furniture:'Remove', aura:'No effect' };
+const empty = { sets:'Undress', hat:'No hat', wear:'No clothes', charm:'No pin', room:'Default', furniture:'Remove', mark:'Clear marks', aura:'No effect' };
 
 export function wardrobeButton(state,pet) {
   const look = safeLook(pet.look);
@@ -48,13 +48,13 @@ export function wireWardrobe(state,pet,refresh) {
 
   function nextLook(value) {
     if (session.section !== 'sets') return { ...session.draft, [session.section]:value };
-    const set = sets.find(s=>s.hat===value);
-    return safeLook({ ...set, room:session.draft.room, furniture:session.draft.furniture, aura:session.draft.aura });
+    return trySet(session.draft,value);
   }
   function drawerItem(value) {
     const slot = session.section;
     const set = slot === 'sets';
-    const selected = set ? ['hat','wear','charm'].every(key=>session.draft[key]===nextLook(value)[key]) : session.draft[slot]===value;
+    const candidate = nextLook(value);
+    const selected = set ? ['hat','wear','charm'].every(key=>session.draft[key]===candidate[key]) : session.draft[slot]===value;
     const locked = value && goal(state,pet,value);
     const name = !value ? empty[slot] : set ? sets.find(s=>s.hat===value).name : labels[value];
     const icon = itemIcon(set?'hat':slot,value);
@@ -70,6 +70,8 @@ export function wireWardrobe(state,pet,refresh) {
     const dirty = Object.keys(saved).some(k=>saved[k]!==draft[k]);
     const list = Object.keys(pieces[section==='sets'?'hat':section]);
     const active = draft.furniture && activities[draft.furniture];
+    const set = section === 'sets' && sets.find(s=>s.hat===draft.hat && s.wear===draft.wear && s.charm===draft.charm);
+    const matched = set && set.room===draft.room && set.furniture===draft.furniture;
     const journal = safeTailor(pet.tailor);
     const scene = description(draft) || 'No outfit';
     host.innerHTML =
@@ -81,6 +83,9 @@ export function wireWardrobe(state,pet,refresh) {
       '<div class="wd-tabs" role="group" aria-label="Wardrobe sections">'+Object.entries(drawers).map(([slot,name])=>
         '<button type="button" id="wdTab-'+slot+'" aria-pressed="'+(section===slot)+'" data-wd-section="'+slot+'">'+name+'</button>').join('')+'</div>'+
       '<div class="wd-items" role="group" aria-label="'+drawers[section]+'">'+['',...list].map(drawerItem).join('')+'</div>'+
+      (set ? '<button type="button" class="btn" id="wdMatchRoom" '+(matched?'disabled':'')+'>'+
+        '<span class="wd-icon">'+roomScene(set)+'</span><span>'+(matched?'Matching room':'Try matching room')+
+        '<small>'+labels[set.room]+' · '+labels[set.furniture]+'</small></span></button>' : '')+
       (section==='furniture' || section==='aura' ? '<p class="wd-keepsakes"><b>Room keepsakes · '+journal.found.length+'/5</b><br>'+
         (journal.found.length?journal.found.map(id=>activities[id].token).join(' · ')+'<br>':'')+
         'The first piece of furniture used each day helps with care. Use a different one tomorrow for a new keepsake.</p>':'');
@@ -95,7 +100,12 @@ export function wireWardrobe(state,pet,refresh) {
     session.message = '';
     if (button.dataset.wdSection) session.section=button.dataset.wdSection;
     else if (button.hasAttribute('data-wd-pick')) session.draft=nextLook(button.dataset.wdPick);
-    else if (id==='wdReset') session.draft=saved;
+    else if (id==='wdMatchRoom') {
+      session.draft=trySet(session.draft,session.draft.hat,true);
+      draw('wdPick-'+session.draft.hat);
+      host.querySelector('.wd-stage').scrollIntoView({block:'nearest'});
+      return;
+    } else if (id==='wdReset') session.draft=saved;
     else if (id==='wdSave') {
       if (!equip(state,pet,session.draft)) return;
       session.message = 'Saved · '+(description(pet.look) || 'No outfit');

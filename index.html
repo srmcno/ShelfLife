@@ -146,7 +146,7 @@
       <summary>Weekly post <small></small></summary>
       <div class="stamp-strip"></div>
       <p>Do any two activities for a daily stamp and 5 souls. Your third stamp each week adds a letter and 30 more souls. Resets Monday.</p>
-      <ul></ul><button type="button" class="btn btn-primary"></button>
+      <ul></ul><button id="postClaim" type="button" class="btn btn-primary"></button>
     </details>
     <section class="mayhem-desk" id="mayhemDesk" aria-label="Tonight on the shelf" hidden></section>
     <section id="shelfTheatre" class="shelf-theatre-controls" aria-labelledby="theatreHeading" hidden>
@@ -605,7 +605,7 @@
   <section class="cloud-part cloud-danger" id="cloudDelete" hidden>
     <button class="btn btn-ghost" id="cloudDeleteStart">Delete my cloud data and account</button>
     <div id="cloudDeleteConfirm" role="group" aria-labelledby="cloudDeleteQuestion" hidden>
-      <p id="cloudDeleteQuestion"><b>Delete the cloud copy and the account?</b> The shelf on this device stays exactly as it is. There is no undo for this part.</p>
+      <p id="cloudDeleteQuestion"><b>Delete the cloud copy and the account?</b> The shelf on this device stays exactly as it is. You lose access to purchases tied to this account and can’t restore them. There is no undo for this part.</p>
       <div class="cloud-actions"><button class="btn" id="cloudDeleteCancel">Keep the account</button><button class="btn cloud-destroy" id="cloudDeleteConfirmBtn">Delete for good</button></div>
     </div>
   </section>

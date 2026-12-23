@@ -24,8 +24,9 @@
     <h3>What goes</h3>
     <p>The account, your email address, the cloud copy of your shelf, the device ids, your friend code and
       name, your friend links, your shelf on show, Shelf Court summonses, arcade scores, your blocks, and
-      reports made by you or about you. All of it, at once, for good. There is no undo.</p>
+      reports made by you or about you. You also lose access to purchases tied to this account. You can’t restore them on a new account. There is no undo.</p>
     <h3>What stays</h3>
+    <p>Stripe may keep payment records for legal and accounting purposes. Deleting the account does not issue a refund.</p>
     <p>The household on your phone or in your browser. It lives on the device, not the server, and stays
       until you clear it: clear the site's data in the browser, or uninstall the app. Back it up first if
       you might want it.</p>
@@ -33,11 +34,11 @@
 
   <h2>In the game</h2>
   <ol>
-    <li>Open the game at <a href="https://srmcno.github.io/ShelfLife/">srmcno.github.io/ShelfLife</a> in any
+    <li>Open the game at <a href="https://shelflife-game.netlify.app/">shelflife-game.netlify.app</a> in any
       browser, or open the app.</li>
     <li>Choose <strong>More</strong>, then <strong>Account &amp; cloud save</strong>.</li>
-    <li>If this device is not signed in, choose <strong>Already have an account? Sign in on this device</strong>
-      and enter the code we email you. On a browser with an empty shelf this brings your household there
+    <li>If this device is not signed in, enter your account email, choose <strong>Email me a code</strong>
+      and enter the code we send you. On a browser with an empty shelf this brings your household there
       too, and it stays after the account has gone.</li>
     <li>Choose <strong>Delete my cloud data and account</strong>, then <strong>Delete for good</strong>.</li>
   </ol>
@@ -56,7 +57,7 @@
     </form>
     <div id="confirm" role="group" aria-labelledby="confirmQuestion" hidden>
       <p id="confirmQuestion"><b>Delete the account for <span id="who"></span>, and everything on the server?</b>
-        The shelf on your devices stays as it is.</p>
+        The shelf on your devices stays as it is. You can’t restore this account’s purchases after deletion.</p>
       <div class="row"><button type="button" class="quiet" id="keepAccount">Keep the account</button><button type="button" class="danger" id="deleteAccount">Delete for good</button></div>
     </div>
     <p id="done" hidden><b>Deleted.</b> The account and everything the server held for it are gone. Any

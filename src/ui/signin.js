@@ -10,7 +10,7 @@ export function mailLink(email) {
   return null;
 }
 
-export function initSignIn({ root, prefix, cloud, sync, actionText, onMessage = () => {}, onSuccess = () => {}, anonymousLabel = 'Use cloud save without email' }) {
+export function initSignIn({ root, prefix, cloud, sync, actionText, beforeAction = () => true, onMessage = () => {}, onSuccess = () => {}, anonymousLabel = 'Use cloud save without email' }) {
   root.innerHTML = `<div class="signin-providers">
       <button class="btn signin-google" type="button" id="${prefix}Google" hidden>Continue with Google</button>
       <button class="btn signin-apple" type="button" id="${prefix}Apple" hidden>Continue with Apple</button>
@@ -50,8 +50,9 @@ export function initSignIn({ root, prefix, cloud, sync, actionText, onMessage = 
       if (link) { mail.textContent = 'Open ' + link[0]; mail.href = link[1]; }
     }
   }
-  function resume() {
+  function resume({ invitation = false } = {}) {
     active = true;
+    $('Enable').textContent = invitation ? 'Accept and start without email' : anonymousLabel;
     const p = cloud.pendingEmail(), info = sync.info();
     pending = p && Date.now() - p.at < 3600000 && (info.anonymous || (p.mode === 'signin' && !info.signedIn)) ? p : null;
     if (pending) email.value = pending.email;
@@ -68,7 +69,7 @@ export function initSignIn({ root, prefix, cloud, sync, actionText, onMessage = 
     }
   }
   async function run(work, context = {}) {
-    if (busy) return false;
+    if (busy || !beforeAction()) return false;
     busy = true; onMessage(''); render();
     try { await work(); return true; }
     catch (error) { onMessage(actionText(error, context)); return false; }

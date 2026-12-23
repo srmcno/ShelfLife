@@ -6,7 +6,11 @@
 #weeklyPost{margin:14px auto;width:100%;max-width:760px;color:var(--bone);border-block:1px solid var(--line);font:500 15px/1.4 var(--body)}
 #weeklyPost summary{cursor:pointer;padding:12px 4px;font-weight:700;min-height:44px}
 #weeklyPost summary small{float:right;color:var(--bone-dim);font-size:14px}
-#weeklyPost ul{list-style:none;padding:0;margin:10px 0}#weeklyPost button{margin-bottom:14px}
+#weeklyPost ul{list-style:none;padding:0;margin:10px 0}#postClaim{margin-bottom:14px}
+#weeklyPost li{padding:4px 0}
+#weeklyPost li button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:6px 12px;text-align:left;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--bone);background:rgb(255 255 255 / .05);cursor:pointer}
+#weeklyPost li button::after{content:"›";font-size:1.3em;color:var(--bone-dim)}
+#weeklyPost li button:hover{background:rgb(255 255 255 / .1)}
 .stamp-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .stamp-strip span{text-align:center;border:1px dashed var(--bone-dim);padding:4px 0;font-size:13px}
 .stamp-strip span[aria-current]{outline:2px solid var(--bone);outline-offset:1px}

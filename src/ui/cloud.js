@@ -107,6 +107,11 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
     signin: $('cloudSignin'), account: $('cloudAccount'), undo: $('cloudUndo'), remove: $('cloudDelete')
   };
   let busy = false, message = '', sawBackupBanner = false, confirmSignOut = false;
+  let displayedOwner = null, deleteOwner = null;
+  function cancelDeletion() {
+    deleteOwner = null;
+    $('cloudDeleteConfirm').hidden = true;
+  }
   const signin = initSignIn({ root: parts.signin, prefix: 'cloud', cloud, sync, actionText,
     onMessage: text => { message = text; status.textContent = text; }, onSuccess: () => render() });
   if (isNative()) $('accountIntro').textContent = 'Your game saves automatically on this device. Sign in for cloud saves and Friends, or keep playing without an account.';
@@ -158,7 +163,8 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
     show(parts.account, on && !conflict);
     show(parts.undo, !!info.safetyCopy && !conflict);
     show(parts.remove, on && !conflict);
-    if (parts.remove.hidden) $('cloudDeleteConfirm').hidden = true;
+    displayedOwner = cloud.userId();
+    if (parts.remove.hidden || deleteOwner !== displayedOwner) cancelDeletion();
     signin.render();
     $('cloudEmailShown').textContent = info.email || 'None yet. This browser is the only way in.';
     $('cloudSynced').textContent = info.status === 'syncing' ? 'Syncing now' : info.lastSyncedAt ? timeAgo(info.lastSyncedAt, now) : 'Not yet';
@@ -197,14 +203,14 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
   function open() {
     signin.resume();
     message = '';
-    $('cloudDeleteConfirm').hidden = true;
+    cancelDeletion();
     render();
     veil.classList.add('open');
   }
   function close() {
     signin.suspend();
     veil.classList.remove('open');
-    $('cloudDeleteConfirm').hidden = true;
+    cancelDeletion();
     confirmSignOut = false;
     render();
   }
@@ -223,13 +229,28 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
     confirmSignOut = false;
     act(async () => { await sync.signOut(); message = 'Signed out of this device. The shelf stays here, uncopied.'; });
   });
-  $('cloudDeleteStart').addEventListener('click', () => { $('cloudDeleteConfirm').hidden = false; $('cloudDeleteCancel').focus(); });
-  $('cloudDeleteCancel').addEventListener('click', () => { $('cloudDeleteConfirm').hidden = true; $('cloudDeleteStart').focus(); });
-  $('cloudDeleteConfirmBtn').addEventListener('click', () => act(async () => {
-    await sync.deleteAccount();
-    $('cloudDeleteConfirm').hidden = true;
-    message = 'Deleted. The cloud copy and the account are gone. This shelf is still here.';
-  }));
+  $('cloudDeleteStart').addEventListener('click', () => {
+    if (!displayedOwner || displayedOwner !== cloud.userId()) { render(); return; }
+    deleteOwner = displayedOwner;
+    $('cloudDeleteConfirm').hidden = false;
+    $('cloudDeleteCancel').focus();
+  });
+  $('cloudDeleteCancel').addEventListener('click', () => { cancelDeletion(); $('cloudDeleteStart').focus(); });
+  $('cloudDeleteConfirmBtn').addEventListener('click', () => {
+    const owner = deleteOwner;
+    if (!owner || owner !== cloud.userId() || $('cloudDeleteConfirm').hidden) { cancelDeletion(); render(); return; }
+    act(async () => {
+      await sync.deleteAccount(owner);
+      cancelDeletion();
+      message = 'Deleted. The cloud copy and the account are gone. This shelf is still here.';
+    });
+  });
+  window.addEventListener('storage', () => {
+    if (displayedOwner === cloud.userId()) return;
+    cancelDeletion();
+    confirmSignOut = false;
+    if (isOpen()) { message = 'The account changed on this device. Check which account is signed in.'; render(); }
+  });
   $('cloudKeepLocal').addEventListener('click', () => act(async () => {
     const info = await sync.resolve('local');
     message = info.status === 'offline' ? 'Kept this device. It will be copied to the cloud when the connection is back.'

@@ -12,6 +12,7 @@
 // Everything a friend can make appear here is from a word bank, a part list or
 // a cleaned display name, and goes through esc().
 import { registerFriendAction, registerPostboxSource, registerFriendsSection, registerSocialView } from './social-registry.js';
+import { clockOffset } from '../clock.js';
 import { cloud, social, sync } from '../cloud/index.js';
 import { createCovenClient, covenText } from '../cloud/coven.js';
 import { coopText, coopCode } from '../cloud/coop.js';
@@ -26,7 +27,7 @@ import {
 import { covenState } from '../coven-state.js';
 import {
   MAX_MEMBERS, NAME_FORMS, SIGIL_SHAPES, SIGIL_SYMBOLS, SIGIL_COLOURS, GOAL_BY_ID, CHEST_TIERS, COVEN_CURIOS, SIGIL_FRAMES, SIGIL_FRAME_BY_ID,
-  AWARD_BY_ID, COVEN_LINES, EMPTY_BOARD, INVITE_DAYS, INVITE_FRAMES
+  AWARD_BY_ID, COVEN_LINES, EMPTY_BOARD, INVITE_DAYS, INVITE_FRAMES, INVITE_REWARD_CAP
 } from '../content/coven.js';
 import { PORTRAIT_BY_ID } from '../content/collections.js';
 import { sigilSVG, covenCurioSVG, trophySVG, STAGE_SVG } from '../art/coven-art.js';
@@ -52,7 +53,7 @@ const lineOf = (list, seed = 0) => list[Math.abs(seed) % list.length];
 
 /* ---------- what this page knows ---------- */
 let status = null, statusAt = 0, statusError = '', loading = null;
-let board = null, boardError = '', referrals = null;
+let board = null, boardError = '', referrals = null, referralError = '';
 let draft = null, pendingInvite = null, confirm = '', notice = '', recoveryCode = '', busy = false, ceremony = null, composer = null, recruitDraft = '';
 // Backup restores replace the nested coven while keeping the exported shelf
 // object and account. Pending rewards belong to that original nested state.
@@ -145,15 +146,23 @@ function scheduleSync() {
   }, 1500);
 }
 // One play day a day, for invite rewards. Remembered beside the session, never in the save.
+let dayTask = null, dayDeclined = false;
 function markDay() {
   const uid = me();
   const version = accountVersion;
-  if (!uid || !coven.active() || S().testing?.countDays === false) return;
+  if (!uid || !coven.active() || S().testing?.countDays === false || dayDeclined || clockOffset()) return;
   const key = uid + '|' + utcDay();
   if (cloud.meta().covenDay === key) return;
-  coven.markActiveDay().then(result => {
-    if (identity(uid, version) && result.counted && S().testing?.countDays !== false) cloud.setMeta({ covenDay: key });
-  }).catch(() => { /* tomorrow, then */ });
+  if (dayTask?.key === key && dayTask.version === version) return dayTask.promise;
+  const task = {key,version};
+  dayTask = task;
+  task.promise = coven.markActiveDay().then(result => {
+    if (dayTask !== task || !identity(uid,version) || S().testing?.countDays === false) return;
+    if (result.counted) cloud.setMeta({ covenDay:key });
+    else dayDeclined = true;
+  }).catch(() => { /* Offline. The server count remains authoritative. */ })
+    .finally(() => { if (dayTask === task) dayTask = null; });
+  return task.promise;
 }
 async function wake() {
   if (!coven.active()) return;
@@ -161,12 +170,19 @@ async function wake() {
   try { await refreshStatus(); } catch { /* the sheet says so when it is opened */ }
   reportNow();
 }
-// A shared link: ?invite=CODE. Kept with the shelf until it has been used.
+// An invitation belongs to this device and account, never to a shared save.
 function readInviteLink() {
   try {
     const url = new URL(globalThis.location.href), code = cleanCode(url.searchParams.get('invite'));
     if (!url.searchParams.has('invite')) return;
-    if (code) { covenState(S()).invite.code = code; save(); }
+    if (cloud.configured && code && url.searchParams.getAll('invite').length === 1 &&
+        /^[a-z0-9]{8}$/i.test(url.searchParams.get('invite'))) {
+      const owner = cloud.userId(), pending = cloud.meta().inviteArrival;
+      // Preserve already completed steps when a link is opened again.
+      if (!pending || pending.code !== code || (pending.owner || null) !== owner) {
+        cloud.setMeta({inviteArrival:owner ? {code,owner,needsConsent:true} : {code}});
+      }
+    }
     url.searchParams.delete('invite');
     globalThis.history?.replaceState?.(globalThis.history.state, '', url.pathname + url.search + url.hash);
   } catch { /* a link we cannot read is a link we ignore */ }
@@ -427,30 +443,59 @@ function finishCeremony() {
 }
 
 /* ---------- invite rewards ---------- */
+function countingNote() {
+  return dayDeclined || S().testing?.countDays === false ?
+    '<p class="cv-count-off">Play-day counting is off. You can still add friends. Your days only count if you turn it on in More → Help improve the game.</p>' : '';
+}
+function progressText(person) {
+  return Math.min(person.days,INVITE_DAYS) + ' of ' + INVITE_DAYS + ' days played';
+}
+function inviteProgress(ctx) {
+  if (ctx?.isCurrent?.() === false || !coven.active() || accountOwner !== me() || shelfOwner !== covenState(S())) return '';
+  const r = referrals, ready = readyRewards();
+  const incoming = r?.invitedBy;
+  // Never show a non-friend’s name or activity on the home screen.
+  const ongoing = r?.invited.find(x => x.friends && !x.claimed);
+  const tracked = incoming && !incoming.claimed ? incoming : ongoing;
+  const waiting = incoming && !incoming.friends && !incoming.claimed;
+  const count = tracked ? Math.min(INVITE_DAYS,tracked.days) : 0;
+  const status = ready.length ? plural(ready.length,'reward') + ' ready to collect' :
+    tracked ? (tracked === incoming ? 'Your progress' : tracked.name || 'A friend') + ' · ' +
+      progressText(tracked) + (waiting ? ' · Friendship pending' : '') :
+    r?.invited.some(x => !x.friends) ? 'Friendship pending' : r?.rewarded ? r.rewarded + ' of ' + INVITE_REWARD_CAP + ' invites rewarded' :
+    incoming?.claimed ? 'Matching frames collected' : 'View invite rewards';
+  return '<div class="cv-progress"><p>Invite a new player in their first 14 days. Once you’re friends and they play on ' +
+    INVITE_DAYS + ' different days, you can both earn matching portrait frames.</p>' +
+    countingNote() +
+    (tracked && !ready.length ? '<progress aria-label="Play days toward invite reward" value="' + count + '" max="' + INVITE_DAYS + '"></progress>' : '') +
+    '<button class="btn btn-sm" data-sx="invite-progress" type="button">' + esc(status) + ' ›</button></div>';
+}
 function recruitHTML(ctx) {
   const code = ctx?.me?.code || '';
   const r = referrals, st = covenState(S());
   const pair = INVITE_FRAMES.map(id => PORTRAIT_BY_ID[id]?.name).filter(Boolean).join(' and ');
   return noticeMarkup() +
     '<section class="cv-recruit"><div class="cv-pair"><span class="pf-sample pf-accomplice-l"></span><span class="pf-sample pf-accomplice-r"></span></div>' +
-    '<p>' + esc('Bring in somebody new. When they add you as a friend and play on ' + INVITE_DAYS + ' different days, you both get a matching pair of portrait frames: ' + pair + '.') + '</p>' +
+    '<p>' + esc('New players can use one invite link during their first 14 days. Become friends and have them play on ' + INVITE_DAYS + ' different days to earn matching portrait frames, ' + pair + '.') + '</p>' + countingNote() +
     '<p class="cv-code">' + (code ? esc(formatCode(code)) : '<span class="cv-quiet">Your code appears once Friends has loaded.</span>') + '</p>' +
     '<div class="fr-actions"><button class="btn btn-primary" type="button" data-sx="recruit-share"' + (code ? '' : ' disabled') + '>Share an invitation</button></div>' +
     '<p class="cv-small cv-quiet">The link opens Shelf Life with your code ready. Your first reward adds a brass postmark to your portrait cards. After the frames, earn 50 souls per recruit, up to ten rewards.</p></section>' +
-    (r === null ? loadingState('Counting your recruits.') : (r.invited.length ? '<section><h3>Brought in so far</h3><ul class="cv-members">' + r.invited.map(x => {
-      const ready = x.friends && x.days >= INVITE_DAYS, paid = x.claimed && invitePaid(S(), x.userId, me());
-      return '<li><span class="cv-dot"></span><div><b>' + esc(x.name || 'A new player') + '</b><small>' + esc(!x.friends ? 'Not friends yet: they add your code.' : paid ? 'Rewarded.' : Math.min(x.days, INVITE_DAYS) + ' of ' + INVITE_DAYS + ' days played.') + '</small></div>' +
+    (r === null ? (referralError
+      ? '<p class="cv-notice" role="status">Could not check invite progress. ' + esc(referralError) + '</p><button class="btn" type="button" data-sx="coven-recruit">Try again</button>'
+      : loadingState('Counting your recruits.')) : (r.invited.length ? '<section><h3>Brought in so far</h3><ul class="cv-members">' + r.invited.map(x => {
+      const capped = !x.claimed && r.rewarded >= INVITE_REWARD_CAP, ready = !capped && x.friends && x.days >= INVITE_DAYS, paid = x.claimed && invitePaid(S(), x.userId, me());
+      return '<li><span class="cv-dot"></span><div><b>' + esc(x.name || 'A new player') + '</b><small>' + esc(!x.friends ? 'Friendship pending.' : paid ? 'Rewarded.' : capped ? 'Invite reward limit reached.' : progressText(x) + '.') + '</small></div>' +
         (ready && !paid ? '<button class="btn btn-sm btn-primary" type="button" data-sx="recruit-claim" data-user="' + esc(x.userId) + '">Collect</button>' : '') + '</li>';
     }).join('') + '</ul><p class="cv-small">' + esc(r.rewarded + ' of 10 rewards collected.') + '</p></section>' : '') +
-    (r.invitedBy ? invitedByHTML(r.invitedBy) : r.canRegister ? '<section><h3>Were you invited?</h3><p class="cv-small">Enter the friend code of whoever brought you. You become friends, and after three days of play you both get the frames.</p>' +
+    (r.invitedBy ? invitedByHTML(r.invitedBy) : r.canRegister ? '<section><h3>Were you invited?</h3><p class="cv-small">Enter their friend code to register your one referral and send or accept a friend request.</p>' +
       '<form class="fr-form" data-cv-form="referral"><label class="fr-label" for="cvReferral">Their friend code</label><div class="fr-row"><input class="fr-input fr-code-input" id="cvReferral" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH" value="' + esc(recruitDraft || (st.invite.code ? formatCode(st.invite.code) : '')) + '">' +
-      '<button class="btn" type="button" data-sx="recruit-register">That is who</button></div></form></section>' : '')) +
+      '<button class="btn" type="button" data-sx="recruit-register">Register invitation</button></div></form></section>' : '<p class="cv-small">This account can’t register an inviter. You can still invite others.</p>')) +
     '<div class="fr-actions"><button class="btn btn-ghost" type="button" data-sx="back-home">Back</button></div>';
 }
 function invitedByHTML(x) {
   const st = covenState(S()), ready = x.friends && x.days >= INVITE_DAYS, paid = x.claimed && invitePaid(S(), x.userId, me());
   return '<section><h3>Who brought you</h3><ul class="cv-members"><li><span class="cv-dot"></span><div><b>' + esc(x.name || 'Your inviter') + '</b><small>' +
-    esc(!x.friends ? 'Waiting for them to accept your friend request.' : paid ? 'Rewarded. The frames are in the Exchange, ready to wear.' : Math.min(x.days, INVITE_DAYS) + ' of ' + INVITE_DAYS + ' days played.') + '</small></div>' +
+    esc(paid ? 'Rewarded. The frames are in the Exchange, ready to wear.' : progressText(x) + (x.friends ? '.' : ' · Friendship pending.')) + '</small></div>' +
     (ready && !paid ? '<button class="btn btn-sm btn-primary" type="button" data-sx="recruit-claim" data-user="' + esc(x.userId) + '">Collect</button>' : '') + '</li></ul></section>';
 }
 
@@ -531,9 +576,13 @@ function openFound(ctx, { restyle = false } = {}) {
   show(ctx, VIEW.found, '[data-sx="reroll"]');
 }
 async function openRecruit(ctx) {
-  notice = ''; referrals = null;
+  notice = ''; referrals = null; referralError = '';
   show(ctx, VIEW.recruit);
-  try { referrals = await owned(ctx, coven.referrals()); } catch (error) { if (!currentCtx(ctx)) return; notice = covenText(error); referrals = { invitedBy: null, invited: [], rewarded: 0, canRegister: false }; }
+  try { referrals = await owned(ctx, coven.referrals()); }
+  catch (error) {
+    if (!currentCtx(ctx)) return;
+    referralError = covenText(error);
+  }
   repaint();
 }
 
@@ -720,15 +769,22 @@ async function shareInvite(ctx) {
   const code = ctx?.me?.code || '';
   if (!code) return;
   const url = PLAY_URL + '?invite=' + code;
-  const text = 'Join me on Shelf Life. Add my friend code ' + formatCode(code) + ', play on three different days, and we both get a matching pair of portrait frames.';
+  const text = 'Join me on Shelf Life. Use my invite link within your first 14 days. Become friends and play on 3 different days to earn matching portrait frames.';
   try {
     if (isNative()) await shareText({ title: 'Shelf Life', text, url, dialogTitle: 'Send an invitation' });
     else if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') await navigator.share({ title: 'Shelf Life', text, url });
-    else { await navigator.clipboard.writeText(text + ' ' + url); say(ctx, 'Copied. Paste it to someone who needs a hobby.'); repaint(); }
+    else { await navigator.clipboard.writeText(url); say(ctx, 'Invitation link copied.'); repaint(); }
   } catch { /* they changed their mind */ }
 }
 
 /* ---------- registering with the Friends sheet ---------- */
+// Reuse the Postbox's owner-scoped referral snapshot beside the friend
+// code. Details and collection still go through the same server ledger.
+registerFriendsSection({
+  id: 'invite-rewards', where: 'invite',
+  render: inviteProgress,
+  onClick(action, el, ctx) { if (action === 'invite-progress') return openRecruit(ctx); }
+});
 registerFriendsSection({
   id: 'coven', order: 15, where: 'home',
   render(ctx) { lastCtx = ctx; return homeHTML(); },
@@ -795,13 +851,14 @@ registerPostboxSource({
 registerPostboxSource({
   id: 'coven-rewards', order: 44, label: 'Invite rewards',
   count() { return readyRewards().length; },
-  async load(ctx) { referrals = await owned(ctx, coven.referrals()); return readyRewards().map(x => ({ id: x.userId, at: Date.now(), title: 'Invite reward ready', line: (x.name || 'Your recruit') + ' has played three days.' })); },
+  async load(ctx) { await owned(ctx, markDay()); referrals = await owned(ctx, coven.referrals()); return readyRewards().map(x => ({ id: x.userId, at: Date.now(), title: 'Invite reward ready', line: (x.name || 'Your recruit') + ' has played three days.' })); },
   render(item) { return '<div class="cv-mail"><p class="pb-title"><span class="pb-kind pb-kind-coven">Coven</span><b>Invite reward ready.</b></p><p>' + esc(item.line) + '</p><div class="fr-actions"><button class="btn btn-sm btn-primary" type="button" data-sx="recruit-claim" data-sx-id="' + esc(item.id) + '" data-user="' + esc(item.id) + '">Collect</button></div></div>'; },
   onClick(action, itemId, ctx) { return handle('recruit-claim', { dataset: { user: itemId } }, ctx); }
 });
 function readyRewards() {
   if (!referrals || !coven.active()) return [];
-  return [referrals.invitedBy, ...referrals.invited].filter(x => x && x.friends && x.days >= INVITE_DAYS && !(x.claimed && invitePaid(S(), x.userId, me())));
+  return [referrals.invitedBy, ...referrals.invited].filter(x => x && x.friends && x.days >= INVITE_DAYS &&
+    (x === referrals.invitedBy || x.claimed || referrals.rewarded < INVITE_REWARD_CAP) && !(x.claimed && invitePaid(S(), x.userId, me())));
 }
 
 /* ---------- the quiet work ---------- */
@@ -816,7 +873,7 @@ if (typeof window !== 'undefined') {
     accountChanged();
     const next = S().testing?.countDays !== false;
     if (next !== countDays) {
-      countDays = next;
+      countDays = next; dayTask = null; dayDeclined = false;
       cloud.setMeta({ covenDay: undefined });
       if (next) markDay();
     }
@@ -827,9 +884,9 @@ if (typeof window !== 'undefined') {
   const accountChanged = () => {
     const user = me(), shelf = covenState(S());
     if (accountOwner === user && shelfOwner === shelf) return;
-    accountOwner = user; shelfOwner = shelf; accountVersion++;
+    accountOwner = user; shelfOwner = shelf; accountVersion++; dayTask = null; dayDeclined = false;
     status = null; statusAt = 0; statusError = ''; loading = null;
-    board = null; boardError = ''; referrals = null; composer = null; ceremony = null;
+    board = null; boardError = ''; referrals = null; referralError = ''; composer = null; ceremony = null;
     draft = null; pendingInvite = null; confirm = ''; notice = ''; recoveryCode = ''; busy = false; recruitDraft = '';
     reporting = null; lastReport = 0; lastCtx = null; open = '';
     const membershipChanged = setCoven(S(), '', Date.now());
@@ -843,4 +900,4 @@ if (typeof window !== 'undefined') {
 }
 
 // For tests: the module's private view of the world.
-export const covenDebug = { current, refreshStatus, reportNow, handle, chestsReady, awardsWaiting, rewardWallet, reset() { status = null; board = null; referrals = null; composer = null; ceremony = null; notice = ''; confirm = ''; } };
+export const covenDebug = { current, refreshStatus, reportNow, handle, chestsReady, awardsWaiting, rewardWallet, reset() { status = null; board = null; referrals = null; referralError = ''; composer = null; ceremony = null; notice = ''; confirm = ''; } };

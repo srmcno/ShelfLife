@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { safeTailor, equip, sets, useFurniture, goal } from '../src/engine/wardrobe.js';
+import { safeTailor, equip, sets, useFurniture, goal, trySet, starterLook } from '../src/engine/wardrobe.js';
 import { safeLook, roomScene, wardrobeSVG } from '../src/art/wardrobe.js';
 import { BODIES, generateCreature } from '../src/art/creatures.js';
 import { setAccess } from '../src/access.js';
@@ -8,8 +8,8 @@ import { normalizeState } from '../src/state.js';
 import { householdFixture } from './household-fixtures.mjs';
 
 test('looks and progress contain only supported catalogue entries, never markup',()=>{
-  const look = { ...sets[0],hat:'__proto__',furniture:'constructor',charm:'<img onerror=alert()>',room: ['pier'] };
-  assert.deepEqual(safeLook(look),{ hat:'',wear:'tails',charm:'',room:'',furniture:'',aura:'' });
+  const look = { ...sets[0],hat:'__proto__',furniture:'constructor',charm:'<img onerror=alert()>',room: ['pier'],mark:'<svg onload=alert()>' };
+  assert.deepEqual(safeLook(look),{ hat:'',wear:'tails',charm:'',room:'',furniture:'',aura:'',mark:'' });
   assert.doesNotMatch(roomScene(look)+wardrobeSVG(look),/constructor|__proto__|onerror/);
   assert.deepEqual(safeTailor({found:['scope','scope',null,'__proto__'],days:Infinity}),{found:['scope'],days:0,day:0});
 });
@@ -17,12 +17,14 @@ test('looks and progress contain only supported catalogue entries, never markup'
 test('tailoring works on all body plans and freehand drawings, including missing ink bounds',()=>{
   for(const body of Object.keys(BODIES)) {
     const creature = generateCreature({seed:'tailor-'+body}); creature.body = body;
-    const svg = wardrobeSVG(sets[0],{creature});
+    const svg = wardrobeSVG({...sets[0],mark:'vines'},{creature});
+    assert.equal(svg.match(/wd-mark/g)?.length,2);
     assert.match(svg,/wd-hat/);
     assert.doesNotMatch(svg,/NaN|undefined|Infinity/);
   }
   for(const bounds of [null,{ x:.3,y:.2,width:.35,height:.7 }]) {
-    assert.match(wardrobeSVG(sets[2],{bounds}),/wd-charm/);
+    assert.match(wardrobeSVG({...sets[2],mark:'constellation'},{bounds}),/wd-charm/);
+    assert.match(wardrobeSVG({mark:'freckles'},{bounds}),/wd-mark/);
   }
 });
 
@@ -66,4 +68,38 @@ test('daily furniture bonus survives migration, does not stack on switching furn
   assert.equal(pet.tailor.found.length,5);
   assert.equal(goal(state,pet,'lunar'),'');
   assert.equal(equip(state,pet,{...sets[4],aura:'monarch'}),true);
+});
+
+test('adoption validates outfits independently of play history and rechecks tester status',()=>{
+  const state = householdFixture();
+  for (const id of ['',null,'__proto__','petals','coronet',{hat:'cap'}]) assert.equal(starterLook(state,id),null);
+  const sailor = starterLook(state,'cap');
+  assert.deepEqual(sailor,safeLook({hat:'cap',wear:'sailor',charm:'shell'}));
+  setAccess(state,'tester');
+  assert.equal(starterLook(state,'coronet').wear,'ermine');
+  setAccess(state,'founder');
+  assert.equal(starterLook(state,'coronet'),null);
+});
+
+test('matching rooms are opt-in, and markings can be earned and removed without changing the drawing',()=>{
+  const state = householdFixture(),pet = state.pets[0];
+  const original = structuredClone(pet.art);
+  const look = safeLook({room:'attic',furniture:'harp',mark:'freckles'});
+  const next = trySet(look,'cap');
+  assert.equal(next.room,'attic');
+  assert.equal(next.furniture,'harp');
+  const matched = trySet(next,'cap',true);
+  assert.equal(matched.room,'pier');
+  assert.equal(matched.furniture,'scope');
+  assert.equal(matched.mark,'freckles');
+  assert.equal(equip(state,pet,matched),true);
+  assert.equal(equip(state,pet,{...matched,mark:'constellation'}),false);
+  assert.equal(pet.look.mark,'freckles');
+  pet.cared=36;
+  assert.equal(equip(state,pet,{...matched,mark:'constellation'}),true);
+  assert.equal(trySet(pet.look,'').mark,'constellation');
+  assert.equal(normalizeState(structuredClone(state)).pets[0].look.mark,'constellation');
+  assert.equal(equip(state,pet,{...matched,mark:''}),true);
+  assert.equal(pet.look.mark,'');
+  assert.deepEqual(pet.art,original);
 });

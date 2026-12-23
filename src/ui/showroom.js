@@ -206,12 +206,29 @@ export function createShowroom(state, applyDecor, select) {
     button.addEventListener('click',()=>pick(button.dataset.edition));
 
   return {
-    open(friend, id) {
+    // Keep just the selected catalog entries. Rebuild the shelf and ownership
+    // from the active household when the player returns from sign-in.
+    draft() {
+      return {
+        edition, cursor, row, mixed,
+        look: cleanLook(look, defaultDecor()),
+        friend: sets !== SETS[edition] ? cleanLook(sets[0].decor, defaultDecor()) : null
+      };
+    },
+    open(friend, id, draft) {
       $('showMaterials').open = $('showExtras').open = false;
       rows = shelfRows(state);
       row = Math.max(0, rows.findIndex(r => r.some(p=>p?.art)));
+      if (Number.isInteger(draft?.row) && rows[draft.row]) row = draft.row;
       makeRow();
-      pick(id, friend);
+      if (!draft) { pick(id, friend); return; }
+      pick(draft.edition === 'founder' ? 'founder' : 'style', draft.friend);
+      if (Number.isInteger(draft.cursor) && sets[draft.cursor]) choose(draft.cursor);
+      if (draft.mixed === true) {
+        look = cleanLook(draft.look, look);
+        mixed = true;
+        paint();
+      }
     },
     refresh() { if (look) paint(); },
     close() { rows = look = null; stage.replaceChildren(); }

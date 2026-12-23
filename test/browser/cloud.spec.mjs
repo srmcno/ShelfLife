@@ -324,3 +324,25 @@ test('a new shelf is not nagged', async ({ page }) => {
   await page.waitForTimeout(200);
   await expect(page.locator('#cloudNudge')).toBeHidden();
 });
+
+test('a sign-out in another tab dismisses deletion and cannot authorize a new account',async({page, context})=>{
+  const fake=createFakeSupabase();
+  await open(page,{fake});
+  await openCloud(page);
+  await page.click('#cloudEnable');
+  await expect(page.locator('#cloudStatus')).toContainText('Cloud save is on.');
+  await page.click('#cloudDeleteStart');
+  await expect(page.locator('#cloudDeleteQuestion')).toContainText('lose access to purchases');
+  const other=await context.newPage();
+  await open(other,{fake,snapshot:null});
+  await openCloud(other);
+  await other.click('#cloudSignOut');
+  await other.click('#cloudSignOut');
+  await expect(page.locator('#cloudDeleteConfirm')).toBeHidden();
+  await other.click('#cloudEnable');
+  await expect(other.locator('#cloudStatus')).toContainText('Cloud save is on.');
+  await expect(page.locator('#cloudDeleteConfirm')).toBeHidden();
+  expect(fake.users.size).toBe(2);
+  expect(fake.calls('/rest/v1/rpc/delete_my_account')).toHaveLength(0);
+  await other.close();
+});

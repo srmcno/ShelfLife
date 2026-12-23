@@ -78,7 +78,7 @@ local PostgreSQL test harness. Never point that harness at production.
 ### Isolated checkout test
 
 Use a dedicated, empty Supabase project and Stripe sandbox. Apply the normal migrations through
-0018 first. Before reserving an order, run this from the repository root with the staging
+0019 first. Before reserving an order, run this from the repository root with the staging
 project's 20-character reference. Authenticate through the private database prompt. The generator
 prints a transaction for `psql` and never connects to a database itself.
 

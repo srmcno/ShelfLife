@@ -41,7 +41,14 @@ const furniture = {
   basin: '<path d="M17 55 22 40H38l5 15Z" fill="#c28e64"/><path d="M5 28q25-4 50 0Q30 66 5 28Z" fill="#94b2d2"/><ellipse cx="30" cy="28" rx="25" ry="7" fill="#8adfd9"/><path d="M46 27V12q-5-10-12-2" stroke="#ebcf87" stroke-width="4" fill="none"/><circle cx="20" cy="21" r="8" fill="#d4faf3"/><circle cx="30" cy="24" r="5" fill="#b3f6ed"/><circle cx="14" cy="10" r="4" fill="#d4faf3"/>',
   cabinet: '<rect x="8" y="7" width="44" height="50" rx="3" fill="#87516a"/><path d="M12 11h36v37H12Z" fill="#271530"/><path stroke="#c48769" stroke-width="3" d="M9 29h42m-22-19v38"/><path fill="#84cdc7" d="M17 15h5v5l4 6H14l3-6zm17 26 7-8 5 9-6 4z"/><path fill="#f1bc6d" d="M18 43q-5-11 7-9l-3 9Zm20-18q-8-5-2-10t9 6l-3 4Z"/>',
 };
-export const pieces = { hat: hats, wear: coats, charm: charms, room: rooms, furniture, aura: auras };
+// Small reversible designs follow the blush anchors. Mirror one motif for
+// both cheeks so they turn with the face and leave the mouth unobstructed.
+const markings = {
+  freckles: '<g stroke="#7b3c2c" stroke-width=".7" fill="#ffdc79"><circle cx="-2.7" cy="1.1" r="1.25"/><circle cx="2.8" cy=".2" r="1"/><path d="M0-3.7.9-1 2.4 0 .8.8 0 3.4-.8.8-2.4 0-.9-1Z" fill="#fff2aa"/></g>',
+  vines: '<g stroke="#193c45" stroke-width=".7" fill="#74e4bd"><path d="M-4 2Q1 2 4-3" fill="none" stroke-width="1.3"/><path d="M-2 2Q-5-2-2-3 1-1-2 2M0 1Q4 0 4 3 1 4 0 1M2-1Q-1-2 1-4 3-4 2-1"/></g>',
+  constellation: '<g stroke="#41307c" stroke-width=".6" fill="#bde6ff"><path d="M-4 2 0-1 3 1 5-3" stroke-width="1.3" fill="none"/><path d="M0-4 1-1.8 3-1 1 0 0 2-1 0-3-1-1-1.8Z" fill="#fff2ba"/><circle cx="-4" cy="2" r="1.1"/><circle cx="3" cy="1" r="1.2"/><circle cx="5" cy="-3" r="1"/></g>',
+};
+export const pieces = { hat: hats, wear: coats, charm: charms, room: rooms, furniture, aura: auras, mark: markings };
 
 export function safeLook(raw) {
   return Object.fromEntries(Object.entries(pieces).map(([slot, catalogue]) => {
@@ -75,7 +82,7 @@ export function itemIcon(slot, id) {
   if (!id || !Object.hasOwn(pieces,slot) || !Object.hasOwn(pieces[slot],id)) return '';
   if (slot === 'room') return roomScene({ room: id });
   if (slot === 'furniture') return furnitureIcon(id);
-  const views = { hat:'-24 -23 48 41', wear:'-27 -9 54 36', charm:'-17 -14 34 28', aura:'-48 -35 96 70' };
+  const views = { hat:'-24 -23 48 41', wear:'-27 -9 54 36', charm:'-17 -14 34 28', aura:'-48 -35 96 70', mark:'-8 -6 16 12' };
   return '<svg aria-hidden="true" viewBox="'+views[slot]+'" stroke="#361e33" stroke-width="1.5" stroke-linejoin="round">'+pieces[slot][id]+'</svg>';
 }
 
@@ -92,8 +99,18 @@ function fittedParts(look, body, bounds) {
   const w = stem ? .51 : body ? body.anchors.detail.w / 31 : Math.min(1.7,width/46);
   const h = stem ? .82 : Math.min(1.23, (bottom-y)/18);
   const group = (name, x, y, sx, sy, part) => '<g class="wd-'+name+'" transform="translate('+x+' '+y+') scale('+sx+' '+sy+')">'+part+'</g>';
+  let markingsLayer = '';
+  if (look.mark) {
+    const eyes = body?.anchors.eyes;
+    const small = body?.tags.includes('smallFace');
+    const size = eyes ? eyes.scale * (small ? .78 : 1) : Math.min(1.45, width/43, height/36);
+    const edge = eyes ? eyes.spread * (small ? 1 : 1.31) : width * .27;
+    const middle = eyes ? eyes.x : 0;
+    const cheekY = eyes ? eyes.y + (small ? 7 : 8.4) * eyes.scale : bottom - height * .44;
+    markingsLayer = [-1,1].map(side=>group('mark',middle+side*edge,cheekY,side*size,size,markings[look.mark])).join('');
+  }
   return '<g class="wd-attire" stroke="#361e33" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">' +
-    (look.aura ? auras[look.aura] : '') +
+    (look.aura ? auras[look.aura] : '') + markingsLayer +
     (look.hat ? group('hat',top.x,top.y+4,top.scale,top.scale,hats[look.hat]) : '') +
     (look.wear ? group('wear',0,y,w,h,coats[look.wear]) : '') +
     (look.charm ? group('charm',0,y+6*h,stem ? .78 : Math.min(w,h),stem ? .78 : Math.min(w,h),charms[look.charm]) : '') +
@@ -104,7 +121,7 @@ function fittedParts(look, body, bounds) {
 // measured visible ink box, never the original canvas's transparent border.
 export function wardrobeSVG(raw, art) {
   const look = safeLook(raw);
-  if (!look.hat && !look.wear && !look.charm && !look.aura) return '';
+  if (!look.hat && !look.wear && !look.charm && !look.aura && !look.mark) return '';
   const c = art?.creature && normalizeCreature(art.creature);
   const body = c && BODIES[c.body];
   const size = body ? 144 : 100;

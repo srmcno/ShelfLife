@@ -143,7 +143,26 @@ ACTS.push(
   { id: 'preen',      name: 'sl2-wiggle',  ms: 950,  ease: 'cubic-bezier(.35,.85,.4,1)', gaze: 'down',
     w: { content: 0, fine: 0, annoyed: 0, furious: 0, asleep: 0 } }
 );
-export const ACT_IDS = ACTS.map(a => a.id);
+// A trained habit competes with birth traits. It never wakes a resident or
+// replaces the more urgent signals of anger and exhaustion.
+const HABIT_ACTS = {
+  food: { id: 'crumbs', name: 'sl2-crumbs', ms: 1550, gaze: 'down', dir: true,
+    lines: ['one crumb for me.', 'i counted these yesterday.', 'table for two. possibly three.'] },
+  clean: { id: 'polish', name: 'sl2-polish', ms: 1350, gaze: 'down', body: 'sl-reaching', dir: true,
+    lines: ['there was a floor under here.', 'the stain moved.', 'i can see my other face.'] },
+  fuss: { id: 'curtain', name: 'sl2-curtain', ms: 1750, gaze: 'you', body: 'sl-waving', dir: true,
+    lines: ['you missed my entrance.', 'even the dust stood up.', 'i accept your silence.'] }
+};
+const CONFIDENCE_FIDGETS = {
+  guarded: { leanaway: 5, doubletake: 3 },
+  curious: { look: 2, perk: 1 },
+  generous: { wave: 4, sway: 3, perk: 2 }
+};
+export function householdFidget(habit, mood, drowsy) {
+  if (drowsy || (mood !== 'content' && mood !== 'fine')) return null;
+  return Object.hasOwn(HABIT_ACTS, habit) ? HABIT_ACTS[habit] : null;
+}
+export const ACT_IDS = [...ACTS, ...Object.values(HABIT_ACTS)].map(a => a.id);
 // Bonus weight, by trait id, for a resident's favourite fidgets. Only traits
 // whose temperament shows are listed; the rest behave as their mood dictates.
 export const TRAIT_FIDGETS = {
@@ -210,6 +229,20 @@ const DUETS = [
   { id: 'mirror',  a: { name: 'sl2-mirror', ms: 900 }, b: { name: 'sl2-mirror', ms: 900, delay: 150 },
     bDir: 'toward', awake: true, w: { content: 4, fine: 1, annoyed: 0, furious: 0 }, reply: 0.6 }
 ];
+// Both partners move relative to one another, including when the initiator
+// is on the right. A slight delay lets the first gesture invite a response.
+const TOGETHER = {
+  friends: { id: 'salute', a: { name: 'sl2-salute', ms: 1350 }, b: { name: 'sl2-salute', ms: 1150, delay: 310 },
+    lines: ['our signal.', 'you kept my spot.', 'you remembered.'] },
+  allies: { id: 'huddle', a: { name: 'sl2-huddle', ms: 2100 }, b: { name: 'sl2-huddle', ms: 1860, delay: 210 },
+    lines: ['i saved you a seat.', 'you can lean on me.', 'we can split the blame.'] },
+  grudge: { id: 'snub', squint: true, avert: true, a: { name: 'sl2-snub', ms: 1650 }, b: { name: 'sl2-snub', ms: 1420, delay: 270 },
+    lines: ['we are not speaking.', 'i remember.', 'i prefer the wall.'] }
+};
+export function householdDuet(tie, mood, otherMood) {
+  if (mood === 'asleep' || otherMood === 'asleep') return null;
+  return Object.hasOwn(TOGETHER, tie) ? TOGETHER[tie] : null;
+}
 const DUET_EASE = 'cubic-bezier(.4,0,.25,1)';
 
 // How long a pet waits between idle behaviours, by mood. Furious creatures
@@ -672,7 +705,11 @@ function travel(el, dx, dy) {
 function chooseAct(el, mood) {
   const feuding = isFeuding(el);
   const drowsy = el.classList.contains('sl-drowsy');
-  const bias = mood === 'asleep' ? null : fidgetBias(el.closest('.piece')?.dataset.traits);
+  const data = mood === 'asleep' ? null : el.closest('.piece')?.dataset;
+  const bias = fidgetBias(data?.traits);
+  const temperament = CONFIDENCE_FIDGETS[data?.temperament];
+  const learned = householdFidget(data?.habit, mood, drowsy);
+  if (learned && chance(0.25)) return learned;
   let total = 0;
   const pool = [];
   for (let i = 0; i < ACTS.length; i++) {
@@ -683,6 +720,7 @@ function chooseAct(el, mood) {
     let w = a.w[mood] || 0;
     if (a.drowsy) w = mood === 'furious' ? 0 : 6;
     if (bias && bias[a.id]) w += bias[a.id];
+    if (temperament && mood !== 'furious') w += temperament[a.id] || 0;
     // Past bedtime the lively ones lose their nerve and the sighs gain weight.
     if (drowsy && !a.drowsy) w = ['hop', 'skitter', 'stomp', 'flutter', 'saunter', 'snatch', 'wave'].includes(a.id) ? w * 0.3 : a.id === 'sigh' ? w + 2 : w;
     if (mood === 'asleep' && !w) continue;
@@ -718,7 +756,13 @@ function neighboursOf(el) {
     const s = row.querySelector('.slot[data-slot="' + j + '"]');
     if (!s) return;
     const pet = s.querySelector('.pet .sprite.sl2[data-pet]');
-    if (pet) { if (!pet.dataset.slReserved) out.push({ kind: 'pet', el: pet, slot: s, dir }); return; }
+    if (pet) {
+      if (!pet.dataset.slReserved && !pet.classList.contains('sl-offscreen')) {
+        const tie = (dir > 0 ? el : pet).closest('.piece')?.dataset.tieRight;
+        out.push({ kind: 'pet', el: pet, slot: s, dir, tie });
+      }
+      return;
+    }
     const prop = s.querySelector('.prop[data-prop]');
     if (prop) out.push({ kind: 'prop', el: prop, slot: s, dir });
   });
@@ -730,11 +774,19 @@ function chooseDuet(el, mood, nb, now) {
   const bAsleep = bMood === 'asleep';
   const bc = clocks.get(nb.el.dataset.pet);
   if (bc && bc.busy > now) return null;
-  const partner = feudDir(el) === nb.dir;
+  // A grudge means avoiding contact. Close companions let sleepers rest.
+  // Keep their older whispers and mirror games in rotation when awake.
+  const close = nb.tie === 'friends' || nb.tie === 'allies';
+  if (nb.tie === 'grudge' || (close && (bAsleep || chance(0.62)))) {
+    return householdDuet(nb.tie, mood, bMood);
+  }
+  // A resident between two neighbours can feud with only one of them.
+  const partner = nb.tie === 'rivals' || (nb.tie === undefined && feudDir(el) === nb.dir);
   let total = 0;
   const pool = [];
   for (let i = 0; i < DUETS.length; i++) {
     const d = DUETS[i];
+    if (close && (d.id === 'nudge' || d.id === 'glare')) continue;
     if (d.sleeper && !bAsleep) continue;
     if (d.awake && bAsleep) continue;
     let w = d.w[mood] || 0;
@@ -758,29 +810,37 @@ function runDuet(el, id, mood, nb, duet, now) {
   const dirA = nb.dir;
   const dirB = duet.bDir === 'away' ? dirA : -dirA;
   const pinnedA = isFeuding(el), pinnedB = isFeuding(b);
+  const slotA = el.closest('.slot');
+  // The player may move a resident or change a relationship mid-exchange.
+  const stillTogether = () => visibleSprite(el) && visibleSprite(b) &&
+    el.closest('.slot') === slotA && b.closest('.slot') === nb.slot &&
+    (dirA > 0 ? el : b).closest('.piece')?.dataset.tieRight === nb.tie;
 
   playAnim(el, duet.a.name, duet.a.ms, DUET_EASE, dirA);
-  gaze(el, dirA, 0.15, duet.a.ms + 300);
+  gaze(el, duet.avert ? -dirA : dirA, 0.15, duet.a.ms + 300);
   if (duet.squint) holdClass(el, 'sl-squint', duet.a.ms);
   if (duet.id === 'nudge' || duet.id === 'poke') holdClass(el, 'sl-reaching', Math.min(900, duet.a.ms));
   if (pinnedA) setTimeout(() => el.style.removeProperty('--sl-dir'), duet.a.ms + 50);
 
   afterMotion(() => {
-    if (!visibleSprite(b)) return;
+    if (!stillTogether()) return;
+    if (!duet.sleeper && moodOfEl(b) === 'asleep') return;
     playAnim(b, duet.b.name, duet.b.ms, DUET_EASE, dirB);
-    if (moodOfEl(b) !== 'asleep') gaze(b, -dirA, 0.1, duet.b.ms + 400);
+    if (moodOfEl(b) !== 'asleep') gaze(b, duet.avert ? dirA : -dirA, 0.1, duet.b.ms + 400);
     if (duet.squint) holdClass(b, 'sl-squint', duet.b.ms);
     if (pinnedB) setTimeout(() => b.style.removeProperty('--sl-dir'), duet.b.ms + 50);
   }, duet.b.delay);
 
-  // The two halves of the exchange. The reply is the joke, so it is the half
+  // One short shared thought leaves the gap between the two faces clear.
+  if (duet.lines && chance(0.65)) solo(el, pickFresh(duet.lines), false, duet.avert ? 'bubble-dark' : '');
+  // In a two-line exchange the reply is the joke, so it is the half
   // that almost always shows; the opener only sometimes.
   const lines = DUET_BUBBLES[duet.id];
   if (lines && document.querySelectorAll('.sl-bubble').length < BUBBLE_HARD_MAX - 1) {
     const opened = chance(0.62);
-    if (opened) bubble(el.closest('.slot'), pickFresh(lines.a), duet.dark ? 'bubble-dark' : '');
+    if (opened) bubble(slotA, pickFresh(lines.a), duet.dark ? 'bubble-dark' : '');
     if (chance(opened ? duet.reply : duet.reply * 0.7)) {
-      afterMotion(() => { if (visibleSprite(b)) bubble(b.closest('.slot'), pickFresh(lines.b), 'bubble-reply' + (duet.dark ? ' bubble-dark' : '')); }, duet.b.delay + 420);
+      afterMotion(() => { if (stillTogether()) bubble(nb.slot, pickFresh(lines.b), 'bubble-reply' + (duet.dark ? ' bubble-dark' : '')); }, duet.b.delay + 420);
     }
     lastBubble = now;
   }
@@ -953,8 +1013,10 @@ function pass() {
       const r = Math.random();
       const friends = r < 0.55 ? neighboursOf(el).filter(n => n.kind === 'pet') : [];
       // Mostly at whoever is actually next door, rather than a random side.
-      if (friends.length) gaze(el, pickOne(friends).dir * rand(0.7, 1), rand(-0.1, 0.35), rand(900, 2200));
-      else if (r < 0.55) gaze(el, pickOne([-1, -0.6, 0.6, 1]), rand(-0.2, 0.4), rand(900, 2200));
+      if (friends.length) {
+        const other = pickOne(friends);
+        gaze(el, other.dir * (other.tie === 'grudge' ? -1 : 1) * rand(0.7, 1), rand(-0.1, 0.35), rand(900, 2200));
+      } else if (r < 0.55) gaze(el, pickOne([-1, -0.6, 0.6, 1]), rand(-0.2, 0.4), rand(900, 2200));
       else if (r < 0.8) gaze(el, rand(-0.5, 0.5), -0.9, rand(700, 1600));
       else gaze(el, 0, 0.3, rand(1200, 2600));
     }
@@ -989,7 +1051,7 @@ function pass() {
           if (chance(0.6)) zzz(el);
           else if (chance(0.15)) solo(el, thought(el, mood), false, 'bubble-dark');
         } else if (Math.random() < 0.3) {
-          solo(el, thought(el, mood));
+          solo(el, choice.lines ? pickFresh(choice.lines) : thought(el, mood));
         }
       }
     }

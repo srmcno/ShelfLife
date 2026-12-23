@@ -6,6 +6,7 @@ import { ARCADE_BY_ID } from '../content/arcade.js';
 import { DAILY_SOULS } from '../content/daily.js';
 import { mysteryView } from './mysteries.js';
 import { gatheringView, occasion } from './household.js';
+import { postView } from './weekly-post.js';
 import { welcomeView } from './welcome.js';
 import { escapadeView } from './escapades.js';
 import { roundsWait } from './care.js';
@@ -25,6 +26,7 @@ import { localDayKey } from '../state.js';
    Order, most urgent first:
      the next step of the first-session guide
      a pending emergency
+     a weekly stamp ready to collect
      an affordable coffin
      a chore that is one action from done
      a resident who is properly in need
@@ -50,7 +52,7 @@ import { localDayKey } from '../state.js';
      { id, label, hint, tab, priority }   (plus optional verb, target, event) */
 
 export const PRIORITY = {
-  guide: 1000, emergency: 900, coffin: 800, chore: 700, need: 650, omen: 600,
+  guide: 1000, emergency: 900, stamp: 810, coffin: 800, chore: 700, need: 650, omen: 600,
   welcome: 550, adventure: 500, recap: 480, docket: 400, challenge: 300, extra: 200, play: 100
 };
 // Past this many coffins' worth of souls the player is probably saving for a special order.
@@ -192,6 +194,13 @@ function storyCandidates(state, now) {
 
 function todayCandidates(state, now) {
   const out = [];
+  const post = postView(state, now);
+  if (post.ready && guideOf(state)?.status !== 'on') out.push({
+    id: 'stamp', kind: 'stamp', label: 'Your daily stamp is ready.',
+    hint: post.reward === 35 ? 'Third stamp this week. A letter and 35 souls are waiting.' : 'Collect 5 souls. Three stamps in a week earn a letter and 30 extra souls.',
+    verb: 'Open post', tab: 'shelf', priority: PRIORITY.stamp,
+    action: { type: 'goto', tab: 'shelf', target: '#postClaim' }
+  });
   const docket = docketToday(state, now), kase = COURT_BY_ID[docket.caseId];
   if (kase && !docket.done) out.push({ id: 'docket', kind: 'docket', label: 'Shelf Court has a case.', hint: kase.title + ' · +' + DOCKET_SOULS + ' souls', verb: 'Hear it', tab: 'play',
     priority: PRIORITY.docket, action: { type: 'event', name: 'shelflife:court', detail: {} } });

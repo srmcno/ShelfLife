@@ -517,3 +517,26 @@ test('Apple native return accepts only the registered URI and consumes its local
   assert.equal(fromFriends, true);
   await assert.rejects(fresh.completeProviderSignIn(callback), { code: 'session_changed' });
 });
+
+test('a deletion response cannot sign out a replacement account', async () => {
+  const now=()=>Date.UTC(2026,8,29,12), fake=createFakeSupabase({now}), storage=memory();
+  const arrived=deferred(), resume=deferred();
+  const a=createCloud({config:fake.config,storage,now,fetch:async (url,opts)=>{
+    const response=await fake.fetch(url,opts);
+    if(url.endsWith('/delete_my_account')){arrived.resolve();await resume.promise;}
+    return response;
+  }});
+  const b=createCloud({config:fake.config,storage:memory(),now,fetch:fake.fetch});
+  const first=(await a.signInAnonymously()).user.id;
+  const second=await b.signInAnonymously();
+  const request=a.deleteAccount(first);
+  await arrived.promise;
+  a.setMeta({session:second});
+  resume.resolve();
+  await assert.rejects(request,{code:'session_changed'});
+  assert.equal(a.userId(),second.user.id);
+  assert.equal(fake.users.has(first),false);
+  assert.equal(fake.users.has(second.user.id),true);
+  await assert.rejects(a.deleteAccount(first),{code:'session_changed'});
+  assert.equal(fake.calls('/rest/v1/rpc/delete_my_account').length,1);
+});

@@ -60,9 +60,9 @@ const tryHearing = () => attempt(call(A, 'public.open_hearing($1, $2, $3, $4, $5
 const QUIET = /\bdnd\b|do_not_disturb/;
 
 test('every migration loads twice in order on top of the others', () => {
-  assert.equal(MIGRATIONS.length, 18, MIGRATIONS.join(', '));
+  assert.equal(MIGRATIONS.length, 19, MIGRATIONS.join(', '));
   assert.equal(MIGRATIONS[0], '0001_accounts_and_saves.sql');
-  assert.deepEqual(MIGRATIONS.slice(-6), ['0013_discovery.sql', '0014_parlour.sql', '0015_hardening.sql', '0016_weekly_case.sql', '0017_store.sql', '0018_founder_store.sql']);
+  assert.deepEqual(MIGRATIONS.slice(-7), ['0013_discovery.sql', '0014_parlour.sql', '0015_hardening.sql', '0016_weekly_case.sql', '0017_store.sql', '0018_founder_store.sql', '0019_referral_privacy.sql']);
 });
 
 test('store grants are private, single-use and cannot be restored after a refund', async () => {
@@ -128,7 +128,7 @@ test('the private helpers cannot be called by players or by anonymous callers', 
   }
 });
 
-test('no public table is open to direct reads or writes by players after all ten migrations', async () => {
+test('no public table is open to direct reads or writes by players after all migrations', async () => {
   const tables = (await db.query(`select c.relname, c.relrowsecurity from pg_class c
     where c.relkind = 'r' and c.relnamespace = 'public'::regnamespace order by c.relname`)).rows;
   assert.ok(tables.length > 10);

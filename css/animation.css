@@ -35,3 +35,42 @@ body[data-effects="light"] .sl2:is(.sl-testifying,.sl-denying,.sl-confessing,.sl
   text-shadow:0 0 8px #000a,0 1.5px 0 #000;animation:react-mark-pop 1.05s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes react-mark-pop{0%{opacity:0;transform:translateY(8px) scale(.4)}22%{opacity:1;transform:translateY(-4px) scale(1.25)}70%{opacity:1;transform:translateY(-9px) scale(1)}100%{opacity:0;transform:translateY(-15px) scale(.9)}}
 @media (prefers-reduced-motion:reduce){.react-mark{display:none}}
+
+/* Household gestures stay inside the existing sprite-act layer. Each has a
+   settling beat at the end so control can pass back to the idle loop. */
+@keyframes sl2-crumbs {
+  0%,100% { transform:none }
+  16% { transform:translateY(-3%) rotate(calc(-4deg * var(--sl-dir,1))) }
+  32%,64% { transform:translateX(calc(6% * var(--sl-dir,1))) translateY(3%) rotate(calc(12deg * var(--sl-dir,1))) scale(1.06,.89) }
+  46%,81% { transform:translateX(calc(3% * var(--sl-dir,1))) rotate(calc(5deg * var(--sl-dir,1))) }
+}
+@keyframes sl2-polish {
+  0%,100% { transform:none }
+  16%,50%,78% { transform:translateX(calc(-5% * var(--sl-dir,1))) rotate(calc(-5deg * var(--sl-dir,1))) scale(1.04,.95) }
+  32%,65% { transform:translateX(calc(6% * var(--sl-dir,1))) rotate(calc(9deg * var(--sl-dir,1))) scale(1.08,.91) }
+}
+@keyframes sl2-curtain {
+  0%,100% { transform:none }
+  15% { transform:scale(1.1,.86) }
+  30% { transform:translateY(-12%) rotate(calc(-6deg * var(--sl-dir,1))) scale(.95,1.08) }
+  51%,76% { transform:translateX(calc(4% * var(--sl-dir,1))) rotate(calc(14deg * var(--sl-dir,1))) scale(1.08,.85) }
+  91% { transform:scale(.99,1.03) }
+}
+@keyframes sl2-salute {
+  0%,100% { transform:none }
+  15% { transform:translateY(-4%) scale(.95,1.04) }
+  34%,67% { transform:translateX(calc(6% * var(--sl-dir,1))) rotate(calc(8deg * var(--sl-dir,1))) scale(1.06,.92) }
+  48% { transform:translateX(calc(3% * var(--sl-dir,1))) }
+}
+@keyframes sl2-huddle {
+  0%,100% { transform:none }
+  12% { transform:translateY(-2%) scale(.98,1.03) }
+  35%,73% { transform:translateX(calc(15% * var(--sl-dir,1))) rotate(calc(10deg * var(--sl-dir,1))) scale(1.03,.96) }
+  54% { transform:translateX(calc(15% * var(--sl-dir,1))) rotate(calc(11deg * var(--sl-dir,1))) scale(1.05,.92) }
+}
+@keyframes sl2-snub {
+  0%,100% { transform:none }
+  14% { transform:translateX(calc(3% * var(--sl-dir,1))) rotate(calc(3deg * var(--sl-dir,1))) }
+  31%,76% { transform:translateX(calc(-6% * var(--sl-dir,1))) rotate(calc(-9deg * var(--sl-dir,1))) }
+  42% { transform:translateX(calc(-5% * var(--sl-dir,1))) rotate(calc(-7deg * var(--sl-dir,1))) scale(.96,1.05) }
+}

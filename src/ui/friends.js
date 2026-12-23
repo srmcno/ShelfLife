@@ -38,6 +38,25 @@ import { roomLook } from '../cloud/shelf-extras.js';
 import { HISTORY_KINDS, DND, WAVE_LINES, POKE_LINES, WAVE_SENT } from '../content/postbox.js';
 import { CloudError } from '../cloud/client.js';
 
+// Pasting is never a navigation. Only a single invitation on the exact
+// public game path (including the former production URL) is a referral.
+export function invitationCode(value) {
+  let url;
+  try { url = new URL(value); } catch { return null; } // ordinary friend code
+  const publicSite = new URL(PLAY_URL);
+  const known = url.origin === publicSite.origin && url.pathname === publicSite.pathname ||
+    url.origin === 'https://shelflife-game.vercel.app' && url.pathname === '/';
+  const codes = url.searchParams.getAll('invite');
+  if (!known || url.username || url.password || url.hash || codes.length !== 1 ||
+      !/^[a-z0-9]{8}$/i.test(codes[0])) return '';
+  return cleanCode(codes[0]);
+}
+
+function inviteTerms(state) {
+  return 'New accounts can register one referral in their first 14 days. Become friends and play on 3 different days to earn matching portrait frames.' +
+    (state.testing?.countDays === false ? ' Play-day counting is off. Your days will not count unless you turn it on in More → Help improve the game.' : '');
+}
+
 // The wrappers in src/cloud/ already word their refusals; anything else is the cloud's fault.
 const errorText = error => error instanceof CloudError && error.message ? error.message : socialText(error);
 
@@ -207,8 +226,9 @@ export function visitMoment(shelf) {
 export function residentCard(r, { waves = true, reaction = null } = {}) {
   const name = esc(r.name), mood = MOOD_LINES[r.mood] ? r.mood : 'fine';
   const reacting = reaction && reaction.resId === r.id;
+  const furnished = r.look?.room || r.look?.furniture;
   return '<article class="fr-res' + (reacting ? ' is-reacting' : '') + '" data-res="' + esc(r.id) + '">' +
-    '<span class="fr-res-art' + (r.look?.room?' dressed':'') + (reacting ? ' fr-react-pop' : '') + '" data-res-art="' + esc(r.id) + '">' + (r.look?.room?roomScene(r.look):'') + '</span><h4>' + name + '</h4>' +
+    '<span class="fr-res-art' + (furnished ? ' dressed' : '') + (reacting ? ' fr-react-pop' : '') + '" data-res-art="' + esc(r.id) + '">' + (furnished ? roomScene(r.look) : '') + '</span><h4>' + name + '</h4>' +
     '<p class="fr-mood"><i class="fr-mood-dot" data-mood="' + esc(mood) + '" aria-hidden="true"></i>' + esc(MOOD_LINES[mood]) + '</p>' +
     (r.traits.length ? '<p class="fr-traits">' + esc(traitNames(r.traits)) + '</p>' : '') +
     (reacting ? '<p class="fr-reaction" role="status">' + esc(reaction.line) + '</p>' : '') +
@@ -247,11 +267,14 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   tab.hidden = false;
   const arrivalCode = covenState(state).invite.code;
   const pendingArrival = cloud.meta().inviteArrival;
-  if (arrivalCode && (!pendingArrival || pendingArrival.code !== arrivalCode)) {
+  // Older saves kept invite codes on the shelf itself. Only offer them for
+  // review, never replay a saved code as consent or overwrite a new link.
+  if (arrivalCode && !pendingArrival) {
     const user = cloud.userId();
     cloud.setMeta({ inviteArrival: user ? { code: arrivalCode, owner: user, needsConsent: true } : { code: arrivalCode } });
   }
 
+  let guestInvitation = '';
   let view = 'main', message = '', busy = false, confirm = null, gazetteUnread = 0;
   let me = { code: '', name: '' }, friends = [], loaded = false, showAll = false, friendFilter = '';
   let visiting = null, serving = null, profile = null, custom = null, title = ['Friends', ''], drafts = {};
@@ -277,12 +300,23 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   // Built once: the head stays a direct child of the sheet (it sticks on
   // phones) and the status line stays put, so screen readers hear each change.
   sheet.innerHTML = '<div class="sheet-head"><div><span class="eyebrow" data-fr-kicker></span><h2 data-fr-title tabindex="-1">Friends</h2></div><button class="btn btn-ghost btn-sm" type="button" data-fr="close">Close</button></div>' +
-    '<p class="fr-status" role="status" aria-live="polite"></p><div class="fr-guest" hidden><p data-fr-invite hidden>A friend invited you.</p><p>Visit shelves, sue each other in Shelf Court, trade curios and join covens. Sign in to save your shelf automatically. Guest accounts work only on this device.</p><div class="fr-signin"></div></div><div class="fr-body"></div>';
+    '<p class="fr-status" role="status" aria-live="polite"></p><div class="fr-guest" hidden><div class="fr-confirm" data-fr-invite hidden><h3>A friend invited you</h3><p data-fr-invite-info></p><div class="fr-actions"><button class="btn" type="button" data-fr="invite-skip">Decline and keep playing</button></div></div><p data-fr-general>Visit shelves, sue each other in Shelf Court, trade curios and join covens. Sign in to save your shelf automatically. Guest accounts work only on this device.</p><div class="fr-signin"></div></div><div class="fr-body"></div>';
   const guest = sheet.querySelector('.fr-guest');
   const signin = initSignIn({ root: sheet.querySelector('.fr-signin'), prefix: 'friends', cloud, sync, actionText,
     anonymousLabel: 'Start without email', onMessage: text => { status.textContent = text; },
+    beforeAction: guestReviewCurrent,
     onSuccess: async result => {
       if (!isOpen() || view !== 'guest') return;
+      // Only a sign-in completed in this invitation sheet accepts it. A
+      // separate account login must still review the pending invitation.
+      const arrival = cloud.meta().inviteArrival;
+      if (guestInvitation) {
+        if (arrival?.owner || arrival?.code !== guestInvitation || !cloud.userId()) {
+          reviewInvitation(true);
+          return;
+        }
+        cloud.setMeta({inviteArrival:{code:guestInvitation,owner:cloud.userId(),confirmedByUser:true}});
+      }
       if (result.info.status !== 'idle' || result.info.conflict || result.info.repairable) { close(); openCloud(); return; }
       await open();
       if (result.anonymous && isOpen() && !message) { message = 'Add an email later so you do not lose your friends.'; render(); }
@@ -513,6 +547,15 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       '<div class="fr-shortcuts">' + shortcuts + '</div>' +
       '<button class="btn btn-ghost" type="button" data-fr="their-mail" data-user="' + id + '">Post from ' + esc(friendName(friend)) + (unread ? ' · ' + unread + ' unread' : ' (' + letters.length + ')') + '</button></section>';
   }
+  function invitationMarkup() {
+    const arrival = cloud.meta().inviteArrival;
+    if (!arrival?.needsConsent || !arrival.owner || arrival.owner !== cloud.userId() || !formatCode(arrival.code)) return '';
+    // Bind both actions to the invitation actually shown. A different tab can
+    // replace either the invitation or the whole session before the click.
+    return '<section class="fr-confirm" aria-labelledby="frInviteTitle" data-invite-code="' + esc(arrival.code) + '" data-invite-owner="' + esc(arrival.owner) + '">' +
+      '<h3 id="frInviteTitle">A friend invited you</h3><p>Code ' + esc(formatCode(arrival.code)) + '. Accepting turns on Friends, shares your shelf with friends, sends or confirms a friend request and registers the referral if eligible. ' + esc(inviteTerms(state)) + '</p>' +
+      '<div class="fr-actions"><button class="btn btn-primary" type="button" data-fr="invite-accept">Accept invitation</button><button class="btn" type="button" data-fr="invite-dismiss">Decline</button></div></section>';
+  }
   function mainMarkup() {
     const incoming = friends.filter(f => f.status === 'pending');
     const list = roster();
@@ -522,9 +565,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     const filtered = query ? list.filter(f => friendName(f).toLowerCase().includes(query)) : list;
     const shown = query || showAll ? filtered : filtered.slice(0, HOME_FRIENDS);
     title = ['Friends', 'Your shelf is for friends.'];
-    const arrival = cloud.meta().inviteArrival;
-    const invite = arrival?.needsConsent && arrival.owner === cloud.userId() ?
-      '<section class="fr-confirm" aria-labelledby="frInviteTitle"><h3 id="frInviteTitle">A friend invited you</h3><p>Code ' + esc(formatCode(arrival.code)) + '. Accepting sends a friend request, or accepts their existing request.</p><div class="fr-actions"><button class="btn btn-primary" type="button" data-fr="invite-accept">Accept invitation</button><button class="btn" type="button" data-fr="invite-dismiss">Decline</button></div></section>' : '';
+    const invite = invitationMarkup();
     const jumpTargets = list.length ? [
       ['#frListTitle', 'Friends'],
       ['[data-fr-section="coven"]', 'Coven'],
@@ -554,7 +595,8 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       '<p class="fr-code" data-fr-code' + (me.code ? ' title="Tap to copy your friend code"' : '') + '>' + (me.code ? esc(formatCode(me.code)) : '<span class="fr-wait">Fetching</span>') + '</p>' +
       '<div class="fr-actions"><button class="btn" type="button" data-fr="invite-friend"' + (me.code ? '' : ' disabled') + '>Invite a friend</button><button class="btn" type="button" data-fr="copy"' + (me.code ? '' : ' disabled') + '>Copy code</button>' +
       (share ? '<button class="btn" type="button" data-fr="share"' + (me.code ? '' : ' disabled') + '>Share</button>' : '') + '</div>' +
-      '<form class="fr-form fr-add" data-fr-form="add"><label class="fr-label" for="frAdd">Add a friend by code or invitation link</label><div class="fr-row"><input class="fr-input fr-code-input" id="frAdd" maxlength="512" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH" value="' + esc(drafts.frAdd || '') + '"><button class="btn' + ((drafts.frAdd || '').trim() ? ' btn-primary' : ' fr-btn-add') + '" type="submit">Add</button></div></form>' +
+      sectionsMarkup('invite') +
+      '<form class="fr-form fr-add" data-fr-form="add"><label class="fr-label" for="frAdd">Add a friend by code or invitation link</label><div class="fr-row"><input class="fr-input fr-code-input" id="frAdd" aria-describedby="frAddHint" maxlength="512" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH" value="' + esc(drafts.frAdd || '') + '"><button class="btn' + ((drafts.frAdd || '').trim() ? ' btn-primary' : ' fr-btn-add') + '" type="submit">Add</button></div><p class="hint fr-small" id="frAddHint">A link also registers the referral if eligible. A code only adds a friend.</p></form>' +
       '<form class="fr-form" data-fr-form="name"><label class="fr-label" for="frName">Your name, as friends see it</label><div class="fr-row"><input class="fr-input" id="frName" maxlength="24" autocomplete="nickname" value="' + esc(drafts.frName ?? me.name) + '" placeholder="Leave blank to go by your code"><button class="btn" type="submit">Save name</button></div></form></section>' +
       sectionsMarkup('home') +
       sentMarkup() +
@@ -735,7 +777,8 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     const retained = view === 'custom' && custom === renderedCustom;
     if (busy && view === 'custom' && !customFocus && body.contains(active)) customFocus = active;
     guest.hidden = view !== 'guest'; body.hidden = view === 'guest';
-    if (!retained && view !== 'guest') body.innerHTML = view === 'shelf' && visiting ? shelfMarkup() : view === 'serve' ? serveMarkup() : view === 'friend' && profile ? profileMarkup()
+    if (!retained && view !== 'guest') body.innerHTML = view === 'invitation' ? invitationMarkup()
+      : view === 'shelf' && visiting ? shelfMarkup() : view === 'serve' ? serveMarkup() : view === 'friend' && profile ? profileMarkup()
       : view === 'postbox' ? mailMarkup() : view === 'custom' && custom ? customMarkup() : mainMarkup();
     if (!retained) { renderedCustom = view === 'custom' ? custom : null; customFocus = null; }
     sheet.querySelector('[data-fr-title]').textContent = title[0];
@@ -844,14 +887,49 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     render();
   }
 
+  // A URL is not consent to activate Friends, create a profile, count a
+  // play day or publish a shelf. Show only the invitation until a decision.
+  function reviewInvitation(changed = false) {
+    const pending = cloud.meta().inviteArrival;
+    if (!pending?.code) { close(); return; }
+    if (!pending.owner && !social.signedIn()) {
+      void open();
+    } else if (pending.needsConsent && pending.owner && pending.owner === cloud.userId()) {
+      scopeSent();
+      signin.suspend();
+      guestInvitation = '';
+      view = 'invitation'; title = ['Friend invitation', '']; message = '';
+      veil.classList.add('open');
+    } else { close(); return; }
+    if (changed) message = 'The invitation or account changed. Review it before continuing.';
+    render('[data-fr-title]');
+  }
+  function guestReviewCurrent() {
+    if (view !== 'guest' || !isOpen()) return false;
+    const pending = cloud.meta().inviteArrival;
+    if (!social.signedIn() && guestInvitation === (pending && !pending.owner ? pending.code : '')) return true;
+    reviewInvitation(true);
+    return false;
+  }
   async function open() {
     if (!social.signedIn()) {
       view = 'guest'; title = ['Friends', '']; message = ''; veil.classList.add('open');
-      guest.querySelector('[data-fr-invite]').hidden = !cloud.meta().inviteArrival;
-      signin.resume(); render(); return;
+      const pending = cloud.meta().inviteArrival;
+      guestInvitation = pending && !pending.owner ? cleanCode(pending.code) : '';
+      guest.querySelector('[data-fr-invite]').hidden = !guestInvitation;
+      guest.querySelector('[data-fr-general]').hidden = !!guestInvitation;
+      guest.querySelector('[data-fr-invite-info]').textContent = guestInvitation ?
+        'Signing in here turns on Friends, shares your shelf with friends, sends or confirms a friend request for ' + formatCode(guestInvitation) +
+        ' and registers the referral if eligible. ' + inviteTerms(state) : '';
+      signin.resume({invitation:!!guestInvitation}); render(); return;
     }
     if (sync.info().conflict || sync.info().repairable) { close(); openCloud(); return; }
     signin.suspend();
+    guestInvitation = '';
+    const pending = cloud.meta().inviteArrival;
+    if (pending?.code && !pending.owner) {
+      cloud.setMeta({inviteArrival:{code:pending.code,owner:cloud.userId(),needsConsent:true}});
+    }
     scopeSent();
     social.optIn();
     view = 'main'; message = ''; confirm = null; visiting = serving = profile = custom = null; showAll = false; mailSafety = '';
@@ -874,9 +952,13 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   }
   let arrivalTask = null;
   function finishArrival() {
-    if (arrivalTask) return arrivalTask;
-    arrivalTask = finishArrivalOnce().finally(() => { arrivalTask = null; });
-    return arrivalTask;
+    const owner = cloud.userId(), code = cloud.meta().inviteArrival?.code;
+    if (!owner || !code) return;
+    if (arrivalTask?.owner === owner && arrivalTask.epoch === accountEpoch && arrivalTask.code === code) return arrivalTask.promise;
+    const task = {owner,code,epoch:accountEpoch};
+    arrivalTask = task;
+    task.promise = finishArrivalOnce().finally(() => { if (arrivalTask === task) arrivalTask = null; });
+    return task.promise;
   }
   async function finishArrivalOnce() {
     let arrival = cloud.meta().inviteArrival;
@@ -884,10 +966,9 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     const sessionCurrent = () => cloud.userId() === user && accountEpoch === epoch;
     const current = () => {
       const active = cloud.meta().inviteArrival;
-      return sessionCurrent() && active?.code === arrival?.code && (!active.owner || active.owner === user);
+      return sessionCurrent() && active?.code === arrival.code && active.owner === user && !active.needsConsent;
     };
-    if (!coven || !arrival?.code || !user || arrival.needsConsent || (arrival.owner && arrival.owner !== user)) return;
-    if (!arrival.owner) { arrival = { ...arrival, owner: user }; cloud.setMeta({ inviteArrival: arrival }); }
+    if (!coven || !arrival?.code || !user || arrival.needsConsent || arrival.owner !== user) return;
     try {
       if (!arrival.requestDone) {
         let requestStatus = 'pending';
@@ -916,8 +997,10 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       if (current()) {
         cloud.setMeta({ inviteArrival: undefined });
         if (covenState(state).invite.code === arrival.code) { covenState(state).invite.code = ''; save(); }
-        await reload();
-        if (sessionCurrent()) { if (arrival.confirmedByUser) message = arrival.requestStatus === 'accepted' ? 'You are now friends.' : 'Friend request sent.'; render(); }
+        const result = arrival.requestStatus === 'accepted' ? 'You are now friends.' : 'Friend request sent.';
+        try { await reload(); }
+        catch { if (sessionCurrent()) { message = result + ' Refresh Friends to check progress.'; render(); } return; }
+        if (sessionCurrent() && !cloud.meta().inviteArrival) { if (arrival.confirmedByUser) message = result; render(); }
       }
     } catch (error) {
       if (current()) {
@@ -1016,8 +1099,18 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   // A tapped notification asks the open game to show the post (service-worker.js).
   navigator.serviceWorker?.addEventListener?.('message', event => { if (event.data?.type === 'shelflife-open-postbox') openPostbox(); });
   window.addEventListener('shelflife:gazette-unread', event => { gazetteUnread = Math.max(0, Math.floor(Number(event.detail) || 0)); syncTray(); });
+  // The form belongs to the account that opened it, even if a different
+  // tab replaces the session before our storage event is delivered.
+  function dismissStaleSheet() {
+    if (!isOpen() || view === 'guest' || view === 'invitation' || sentUser === cloud.userId()) return false;
+    scopeSent();
+    close();
+    return true;
+  }
+  window.addEventListener('storage', dismissStaleSheet);
   sheet.addEventListener('submit', e => {
     e.preventDefault();
+    if (dismissStaleSheet() || !isOpen()) return;
     const form = e.target.dataset.frForm;
     if (view === 'custom' && custom && e.target.closest('[data-fr-view]')) {
       const owner = socialView(custom.id);
@@ -1027,14 +1120,24 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     if (form === 'add') {
       const input = $('frAdd');
       act(async current => {
-        let code = input.value.trim();
-        // Accept links copied from the share sheet without following them.
-        try {
-          const link = new URL(code);
-          if (link.origin === new URL(PLAY_URL).origin && link.pathname === new URL(PLAY_URL).pathname) {
-            code = cleanCode(link.searchParams.get('invite'));
+        const value = input.value.trim(), linked = invitationCode(value);
+        if (linked === '') { message = 'Use a Shelf Life invitation link or an eight-character friend code.'; return; }
+        if (linked && coven) {
+          const owner = cloud.userId(), pending = cloud.meta().inviteArrival;
+          if (!owner || !current()) return;
+          if (pending?.owner === owner && pending.code !== linked) {
+            message = pending.needsConsent ? 'Accept or decline the waiting invitation first.' : 'Reopen Friends to finish the previous invitation first.';
+            return;
           }
-        } catch { /* a plain friend code */ }
+          const same = pending?.owner === owner && pending.code === linked;
+          // Submission is the consent gesture. Preserve completed steps on
+          // retry, but never inherit another account's progress.
+          drafts.frAdd = '';
+          cloud.setMeta({ inviteArrival: { ...(same ? pending : {}), code:linked, owner, needsConsent:false, confirmedByUser:true } });
+          await finishArrival();
+          return;
+        }
+        const code = linked || value;
         const r = await social.addFriend(code);
         if (!current()) return;
         drafts.frAdd = '';
@@ -1063,6 +1166,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     }
   });
   sheet.addEventListener('click', e => {
+    if (dismissStaleSheet() || !isOpen()) return;
     const codeEl = e.target.closest('[data-fr-code]');
     if (codeEl && me.code && !busy) { copy(); return; }
     const sx = e.target.closest('[data-sx]');
@@ -1091,20 +1195,32 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       case 'copy': copy(); break;
       case 'share': shareCode(); break;
       case 'invite-friend': shareInvite(); break;
-      case 'invite-accept': {
+      case 'invite-accept':
+      case 'invite-dismiss': {
+        const shown = b.closest('[data-invite-code]')?.dataset;
         const arrival = cloud.meta().inviteArrival;
-        if (arrival?.needsConsent && arrival.owner === cloud.userId()) {
+        if (!arrival?.needsConsent || !arrival.owner || arrival.owner !== cloud.userId() ||
+            arrival.owner !== shown?.inviteOwner || arrival.code !== shown.inviteCode) {
+          reviewInvitation(true);
+          break;
+        }
+        if (act_ === 'invite-accept') {
           cloud.setMeta({ inviteArrival: { ...arrival, needsConsent: false, confirmedByUser: true } });
-          message = ''; render(); void finishArrival();
+          if (view === 'invitation') void open();
+          else { message = ''; render(); void finishArrival(); }
+        } else {
+          cloud.setMeta({ inviteArrival: undefined });
+          if (covenState(state).invite.code === arrival.code) { covenState(state).invite.code = ''; save(); }
+          if (view === 'invitation') { body.replaceChildren(); close(); }
+          else { message = 'Invitation declined.'; render(); }
         }
         break;
       }
-      case 'invite-dismiss': {
-        const arrival = cloud.meta().inviteArrival;
-        if (arrival?.needsConsent && arrival.owner === cloud.userId()) {
+      case 'invite-skip': {
+        if (guestInvitation && guestReviewCurrent()) {
           cloud.setMeta({ inviteArrival: undefined });
-          if (covenState(state).invite.code === arrival.code) { covenState(state).invite.code = ''; save(); }
-          message = 'Invitation declined.'; render();
+          if (covenState(state).invite.code === guestInvitation) { covenState(state).invite.code = ''; save(); }
+          guestInvitation = ''; close();
         }
         break;
       }
@@ -1208,7 +1324,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       const source = postboxSources().find(s => s.id === row.dataset.frMail);
       if (source?.onClick) runExtension(local => source.onClick(action, el.dataset.sxId || row.dataset.frItem, local));
     } else if (section) {
-      const s = [...friendsSections('home'), ...friendsSections('friend')].find(x => x.id === section.dataset.frSection);
+      const s = [...friendsSections('home'), ...friendsSections('friend'), ...friendsSections('invite')].find(x => x.id === section.dataset.frSection);
       if (s?.onClick) runExtension(local => s.onClick(action, el, local, profile?.friend || null));
     } else if (owned && custom) {
       const owner = socialView(custom.id);
@@ -1225,7 +1341,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   async function shareInvite() {
     if (!me.code) return;
     const url = PLAY_URL + '?invite=' + encodeURIComponent(me.code);
-    const note = { title: 'Shelf Life', text: 'Join me on Shelf Life.', url };
+    const note = { title: 'Shelf Life', text: 'Join me on Shelf Life. Use my invite link within your first 14 days. Become friends and play on 3 different days to earn matching portrait frames.', url };
     try {
       if (isNative()) await shareText({ ...note, dialogTitle: 'Send an invitation' });
       else if (typeof navigator.share === 'function') await navigator.share(note);
@@ -1261,9 +1377,9 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     cloud.setMeta({ openPostbox: true });
   }
   const invitation = cloud.meta().inviteArrival;
-  if (invitation?.needsConsent && invitation.owner === cloud.userId()) setTimeout(open, 0);
+  if (invitation?.needsConsent && invitation.owner === cloud.userId()) setTimeout(reviewInvitation, 0);
   else if (cloud.meta().openPostbox) setTimeout(openPostbox, 0);
-  else if (invitation && !social.signedIn()) setTimeout(open, 0);
+  else if (invitation && !invitation.owner && !social.signedIn()) setTimeout(reviewInvitation, 0);
   return { open, close, refresh: render, openPostbox, get ctx() { return ctx; } };
 }
 

@@ -37,3 +37,33 @@ test('outfit previews leave the shelf alone until saved, and furniture has one d
   await expect(pet.locator('.wd-hat')).toHaveCount(0);
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('shelflife.v4')).pets[0].tailor.found)).toEqual(['scope']);
 });
+
+test('a complete room and an earned face marking can be previewed and undone independently',async({page})=>{
+  const fixture = householdFixture('established');
+  fixture.lastBackup=Date.now();
+  await page.addInitScript(save=>localStorage.setItem('shelflife.v4',JSON.stringify(save)),fixture);
+  await page.goto('/');
+  const pet=page.locator('#cabinet .pet[data-id="qa0"]');
+  await pet.click();
+  await page.locator('#wdSummary').click();
+  await page.locator('#wdTab-mark').click();
+  await page.locator('#wdPick-constellation').click();
+  await expect(page.locator('#wdSave')).toBeDisabled();
+  await expect(page.locator('.wd-status')).toContainText('18/36');
+  await page.locator('#wdPick-freckles').click();
+  await page.locator('#wdTab-sets').click();
+  await page.locator('#wdPick-cap').click();
+  await expect(page.locator('.wd-stage .wd-furniture')).toHaveCount(0);
+  await page.locator('#wdMatchRoom').click();
+  await expect(page.locator('.wd-stage .wd-furniture')).toHaveCount(1);
+  await expect(pet.locator('.wd-mark')).toHaveCount(0);
+  await page.locator('#wdSave').click();
+  await expect(pet.locator('.wd-mark')).toHaveCount(2);
+  await expect(page.locator('#wdUse')).toHaveText('Watch the sky');
+  await page.locator('#wdTab-mark').click();
+  await page.locator('#wdPick-').click();
+  await page.locator('#wdSave').click();
+  await expect(pet.locator('.wd-mark')).toHaveCount(0);
+  await expect(pet.locator('.wd-hat')).toHaveCount(1);
+  await expect(page.locator('#wdUse')).toHaveText('Watch the sky');
+});

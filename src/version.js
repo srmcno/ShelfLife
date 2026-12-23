@@ -22,8 +22,8 @@ export const CHANGES = [
   {
     version: '1.5.0', date: '2026-12-22',
     items: [
-      { title: 'Life on the shelf', text: 'Open a resident card to see what they remember, who they trust and what they want from you.' },
-      { title: 'A room of their own', text: 'Dress each resident and furnish their corner. Your neighbours can see the results on visits.' },
+      { title: 'Life on the shelf', text: 'See what each resident remembers and wants on their card. Watch how old friends and rivals greet each other.' },
+      { title: 'A room of their own', text: 'Pick an outfit at creation, earn new markings and match a room to their clothes. Friends can see their corner on visits.' },
       { title: 'Unfinished business', text: 'Open Stories for seasonal mysteries. Follow the clues over several days and choose how each case ends.' },
       { title: 'The family album', text: 'The museum keeps illustrated moments for you. Pin a favourite or turn it into a postcard.' }
     ]

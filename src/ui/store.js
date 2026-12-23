@@ -109,10 +109,22 @@ export function initStore({cloud,state,sync}) {
       render('Could not check your account. Reconnect and try Restore purchases.');
     }
   }
+  const previewKey = 'shelf.shop.preview';
+  function takePreview() {
+    try {
+      const raw = sessionStorage.getItem(previewKey);
+      sessionStorage.removeItem(previewKey);
+      if (!raw || raw.length > 1024) return null;
+      const draft = JSON.parse(raw);
+      const age = Date.now() - draft?.at;
+      if (Number.isFinite(draft?.at) && age >= 0 && age < 20 * 60 * 1000) return draft;
+    } catch { /* private browsing or invalid data */ }
+    return null;
+  }
   function changeOwner(initial = false) {
     const uid = cloud.userId();
     if (owner === uid) return;
-    if (owner) close();
+    if (owner) { takePreview(); close(); }
     clearTimeout(timer);
     owner = uid; generation++; quote = null; busy = false;
     apply('');
@@ -123,7 +135,8 @@ export function initStore({cloud,state,sync}) {
     if (document.querySelector('.veil.open')) return;
     veil.classList.add('open');
     veil.scrollTop = veil.querySelector('.sheet').scrollTop = 0;
-    studio.open(friend,first);
+    const draft = takePreview();
+    studio.open(friend,first,friend || returning || cancelled ? null : draft);
     refresh();
   }
   function close() {
@@ -161,7 +174,14 @@ export function initStore({cloud,state,sync}) {
   $('storeBtn').addEventListener('click', () => open());
   $('storeLink').addEventListener('click', () => { $('cloudClose').click(); open(); });
   $('storeClose').addEventListener('click', close);
-  $('storeSignIn').addEventListener('click', () => { close(); $('cloudBtn').click(); });
+  $('storeSignIn').addEventListener('click', () => {
+    if (!opened() || active() && !cloud.isAnonymous()) return;
+    try {
+      sessionStorage.setItem(previewKey, JSON.stringify({ ...studio.draft(), at: Date.now() }));
+    } catch { /* sign-in works without session storage */ }
+    close();
+    $('cloudBtn').click();
+  });
   $('storeRefresh').addEventListener('click', () => { returning = cancelled = false; refresh(); });
   $('storeUse').querySelector('[data-proxy]').addEventListener('click', close);
   $('storeFrames').addEventListener('click', () => { close(); openExchange('frames',state); });

@@ -14,6 +14,7 @@ export const labels = {
   bow:'Bow tie', shell:'Scallop', spoon:'Spoon pin', beetle:'Beetle', star:'Star clasp',
   attic:'Attic', pier:'Lighthouse', bakery:'Bakery', glade:'Forest', royal:'Ballroom',
   harp:'Harp', scope:'Telescope', stove:'Stove', basin:'Basin', cabinet:'Curios',
+  freckles:'Gilt freckles', vines:'Fern curls', constellation:'Star map',
   lunar:'Moon dust', fireflies:'Fireflies', monarch:'Moth wings',
 };
 export const activities = {
@@ -55,6 +56,9 @@ export function goal(state,pet,id) {
   const journal = safeTailor(pet.tailor);
   const care = Number.isFinite(pet.cared) ? Math.max(0,Math.floor(pet.cared)) : 0;
   const target = (have, total, task) => have < total ? task+' · '+have+'/'+total : '';
+  if (id === 'freckles') return target(care,3,'Useful care');
+  if (id === 'vines') return target(journal.days,3,'Use furniture on different days');
+  if (id === 'constellation') return target(care,36,'Useful care');
   if (id === 'monarch') return target(journal.found.length,5,'Find all room keepsakes');
   if (id === 'lunar') return target(journal.days,7,'Use furniture on different days');
   if (id === 'fireflies') return target(care,24,'Useful care');
@@ -65,6 +69,26 @@ export function goal(state,pet,id) {
 export function lockedGoal(state,pet,raw) {
   return Object.values(safeLook(raw)).map(id=>goal(state,pet,id)).find(Boolean) || '';
 }
+// The studio can only adopt a named, complete starter outfit. Recheck when
+// saving in case the account or tester status changed during the fitting.
+export function starterLook(state,outfitId) {
+  const set = sets.find(item=>item.hat===outfitId);
+  if (!set) return null;
+  const look = safeLook({hat:set.hat,wear:set.wear,charm:set.charm});
+  return lockedGoal(state,{},look) ? null : look;
+}
+
+// Applying an outfit normally keeps the player’s own furniture and room.
+// Matching the room is an explicit choice. Neither operation removes earned
+// markings or effects, and both share the ordinary equip check when saved.
+export function trySet(raw,outfitId,matchRoom=false) {
+  const current=safeLook(raw), set=sets.find(item=>item.hat===outfitId);
+  return safeLook({
+    ...current,hat:set?.hat,wear:set?.wear,charm:set?.charm,
+    ...(matchRoom && set ? {room:set.room,furniture:set.furniture} : {}),
+  });
+}
+
 export function equip(state,pet,raw) {
   if (!state.pets.includes(pet) || !raw || typeof raw!=='object') return false;
   const look = safeLook(raw);

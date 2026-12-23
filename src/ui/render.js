@@ -1,6 +1,6 @@
 import { householdAftermath } from '../household-echoes.js';
 import { renderLife } from './life.js';
-import { householdHint } from '../engine/household.js';
+import { householdHint, householdProfile, socialTie } from '../engine/household.js';
 import { renderMysteries } from './mysteries.js';
 import { renderPost } from './weekly-post.js';
 import { renderWelcome } from './welcome.js';
@@ -150,17 +150,23 @@ function petEl(state, pet, slotIndex, existing, feuds, feudIds) {
   btn.classList.add('pet', 'piece');
   for (const [name, on] of Object.entries({feuding, furious: mood === 'furious', asleep, scheming: plotting})) btn.classList.toggle(name, on);
   btn.dataset.id = pet.id;
-  if (plotting) btn.classList.add('scheming');
   btn.dataset.kind = 'pet';
   btn.dataset.slot = slotIndex;
   // The animation director reads these back to mutter a fragment of this
   // creature's own inner monologue instead of a generic mood bubble.
   btn.dataset.traits = (pet.traits || []).join(' ');
   btn.dataset.mood = mood;
+  // Reused buttons must lose old habits on restore or account switch.
+  const profile = state.household?.residents?.[pet.id] && householdProfile(state, pet);
+  const habit = profile?.learned ? profile.favorite : '';
+  const temperament = profile?.temperament || '';
+  if (btn.dataset.habit !== habit) btn.dataset.habit = habit;
+  if (btn.dataset.temperament !== temperament) btn.dataset.temperament = temperament;
   const packing = !!packingFor(state, pet.id); // offered in a trade: still here, bags by the door
   btn.classList.toggle('packing', packing);
   const needs = Object.keys(needWords).filter(k => pet.needs[k] < 42).map(k => needWords[k]);
-  btn.setAttribute('aria-label', 'Take care of ' + pet.name + ', currently ' + MOOD_WORD[mood] + (needs.length ? ', ' + needs.join(', ') : ''));
+  const flags = (packing ? ' packing' : '') + (asleep ? ' asleep' : plotting ? ' plotting' : '');
+  btn.setAttribute('aria-label', 'Take care of ' + pet.name + flags + ', currently ' + MOOD_WORD[mood] + (needs.length ? ', ' + needs.join(', ') : ''));
   const current = householdHint(state,pet);
   btn.title = pet.name + ' · ' + (current || needs.join(', ') || MOOD_WORD[mood]);
   if (current) btn.setAttribute('aria-label', btn.getAttribute('aria-label') + '. ' + current);
@@ -188,9 +194,9 @@ function petEl(state, pet, slotIndex, existing, feuds, feudIds) {
   if (nameplate.textContent !== pet.name) nameplate.textContent = pet.name;
   let pips = btn.querySelector('.pips');
   if (!pips) { pips = document.createElement('span'); pips.className = 'pips'; btn.appendChild(pips); }
-  const pipMarkup = (packing ? '<span class="pip packing">packing</span>' : '') + (plotting && !asleep ? '<span class="pip plotting">plotting</span>' : '') +
-    (asleep ? '<span class="pip zzz">asleep</span>' : '') +
-    ['food', 'fuss', 'clean'].filter(k => pet.needs[k] < 42).map(k => '<span class="pip ' + k + '" data-gloss="needs" role="img" aria-label="' + PIP_WORD[k] + '"><b aria-hidden="true">' + PIP_LETTER[k] + '</b></span>').join('');
+  const pipMarkup = (packing ? '<span class="pip packing"> packing</span>' : '') + (plotting && !asleep ? '<span class="pip plotting"> plotting</span>' : '') +
+    (asleep ? '<span class="pip zzz"> asleep</span>' : '') +
+    ['food', 'fuss', 'clean'].filter(k => pet.needs[k] < 42).map(k => '<span class="pip ' + k + '" data-gloss="needs" role="img" aria-label="' + PIP_WORD[k] + '"><b aria-hidden="true" data-letter="' + PIP_LETTER[k] + '"></b></span>').join('');
   if (pips.innerHTML !== pipMarkup) pips.innerHTML = pipMarkup;
 
   return btn;
@@ -258,6 +264,11 @@ export function renderShelf(state) {
       let piece = pieces.get(id);
       if (pet) {
         piece = petEl(state, pet, i, piece?.dataset.kind === 'pet' ? piece : null, feuds, feudIds);
+        // Store each shared tie once, on the left resident. Row ends and
+        // furniture break the chain, including when a player rearranges it.
+        const next = c < 5 && pets.get(state.slots[i + 1]);
+        const tie = (next && socialTie(state, pet, next)) || '';
+        if (piece.dataset.tieRight !== tie) piece.dataset.tieRight = tie;
         if (shelfSeen && !shelfSeen.has(pet.id)) piece.classList.add('pet-arrival');
       } else if (prop) {
         if (!piece || piece.dataset.prop !== prop.kind) piece = propEl(prop, i);

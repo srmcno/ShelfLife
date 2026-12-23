@@ -177,8 +177,8 @@ export function createCloud({ config = cloudConfig(), fetch = (...args) => globa
     return entry.promise;
   }
 
-  async function authed(path, options = {}) {
-    let s = session();
+  async function authed(path, options = {}, expectedOwner) {
+    let s = expectedOwner === undefined ? session() : requireAccount(expectedOwner);
     if (!s) throw new CloudError('Not signed in.', { status: 401, code: 'no_session' });
     const uid = s.user.id;
     if (!fresh(s)) s = await refresh();
@@ -369,8 +369,9 @@ export function createCloud({ config = cloudConfig(), fetch = (...args) => globa
     return authed('/functions/v1/shelf-store/' + (quote ? 'checkout' : 'quote'),
       { method:'POST', body:quote ? { sku:quote.sku, price:quote.price, cents:quote.cents } : {} });
   }
-  async function deleteAccount() {
-    await rpc('delete_my_account');
+  async function deleteAccount(owner = userId()) {
+    await authed('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {} }, owner);
+    requireAccount(owner);
     forget();
   }
 

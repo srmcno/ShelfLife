@@ -1,5 +1,5 @@
 import { test, expect } from 'playwright/test';
-import { createFakeSupabase } from '../support/fake-supabase.mjs';
+import { createFakeSupabase, FAKE_CODE } from '../support/fake-supabase.mjs';
 import { householdFixture } from '../household-fixtures.mjs';
 
 test.use({ serviceWorkers:'block' });
@@ -60,4 +60,37 @@ test('shop owner applies a founder ornament and restores on reload', async ({pag
   expect((await decor(page)).crown).toBe('moth');
   await page.reload();
   await expect(page.locator('#founderInlay')).toHaveAttribute('data-crown','moth');
+});
+
+test('a guest keeps one custom preview through sign-in without acquiring it', async ({ page }) => {
+  const fake = await boot(page,'free');
+  const initial = await decor(page);
+  await page.click('#storeBtn');
+  await page.click('[data-edition=founder]');
+  await page.click('#showNext');
+  await page.click('#showMaterials summary');
+  await page.locator('#showFields select').first().selectOption('bruise-violet');
+  await page.click('#storeSignIn');
+  const draft = await page.evaluate(()=>JSON.parse(sessionStorage.getItem('shelf.shop.preview')));
+  expect(Object.keys(draft).sort()).toEqual(['at','cursor','edition','friend','look','mixed','row']);
+  expect(Object.keys(draft.look).sort()).toEqual(['accent','room','wall','wood']);
+  await page.locator('#cloudEmail').fill('guest@example.com');
+  await page.click('#cloudSendCode');
+  await page.locator('#cloudCode').fill(FAKE_CODE);
+  await page.locator('#cloudCode').press('Enter');
+  await expect(page.locator('#cloudEmailShown')).toHaveText('guest@example.com');
+  await page.reload();
+  await expect(page.locator('#storeVeil')).toBeHidden();
+  await page.click('#tabMore');
+  await page.click('#storeBtn');
+  await expect(page.locator('#showWindow .so-clock')).toBeVisible();
+  await expect(page.locator('#showName')).toHaveText('Custom room');
+  await expect(page.locator('#showFields select').first()).toHaveValue('bruise-violet');
+  await expect(page.locator('#showApply')).toBeHidden();
+  await page.click('#storeClose');
+  await page.click('#tabMore');
+  await page.click('#storeBtn');
+  await expect(page.locator('#showWindow .so-ornament')).toHaveCount(0);
+  expect(await decor(page)).toEqual(initial);
+  expect(fake.calls('/functions/v1/shelf-store/checkout')).toHaveLength(0);
 });

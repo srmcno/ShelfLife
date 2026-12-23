@@ -21,6 +21,8 @@ import {
   SLOTS, SLOT_KEYS, PALETTES, PALETTE_IDS, BODY_IDS, BODIES
 } from './creatures.js';
 import { renderPetSprite } from './sprite.js';
+import { itemIcon } from './wardrobe.js';
+import { sets, starterLook } from '../engine/wardrobe.js';
 import { isTester } from '../access.js';
 import { state, save } from '../state.js';
 import { drawingBounds, measureStampInk } from './drawing.js';
@@ -125,7 +127,7 @@ export function initStudio({ onSave }) {
       drawPreview.innerHTML = '<span>Your drawing comes to life here.</span>';
       return;
     }
-    const sprite = renderPetSprite({ id: 'drawing-preview', art: drawingArt() });
+    const sprite = renderPetSprite({ id: 'drawing-preview', look: currentLook(), art: drawingArt() });
     sprite.classList.add('sl-mood-content');
     drawPreview.replaceChildren(sprite);
   }
@@ -142,6 +144,41 @@ export function initStudio({ onSave }) {
   let mode = 'generate';
   let editingId=null, openGeneration=0;
   let personalityDraft = null;
+  let outfitId = '';
+  function currentLook() {
+    if (editingId) return state.pets.find(p => p.id === editingId)?.look;
+    return starterLook(state,outfitId);
+  }
+  const outfits = document.createElement('section');
+  outfits.id = 'studioOutfits';
+  outfits.setAttribute('aria-label','First outfit');
+  function buildOutfits() {
+    outfits.hidden = !!editingId;
+    outfits.replaceChildren();
+    if (editingId) return;
+    const available = sets.filter(item => starterLook(state,item.hat));
+    const plain = '<svg viewBox="0 0 36 28" aria-hidden="true"><g stroke="#fee1ae" stroke-width="2" fill="none" stroke-linecap="round"><path d="M15 7a3 3 0 1 1 4 3v3l13 7H4l15-7"/><path d="M8 4l20 20" stroke="#d08487"/></g></svg>';
+    outfits.innerHTML = '<div class="studio-outfit-label">First outfit <small>Optional</small></div>'+
+      '<div role="group" aria-label="Choose an outfit">'+
+      [{hat:'',name:'No outfit'}, ...available].map(({hat,name}) =>
+        '<button type="button" data-starter="'+hat+'" aria-pressed="'+(hat===outfitId)+'">'+
+        (hat ? itemIcon('hat',hat) : plain)+'<span>'+name+'</span></button>'
+      ).join('')+'</div>';
+  }
+  outfits.addEventListener('click',event => {
+    const choice = event.target.closest('[data-starter]');
+    if (!choice || editingId) return;
+    const id = choice.dataset.starter;
+    if (id && !starterLook(state,id)) {
+      outfitId = '';
+      buildOutfits();
+      if (mode==='generate') renderPreview(); else previewDrawing();
+      return;
+    }
+    outfitId = id;
+    for (const button of outfits.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button===choice));
+    if (mode==='generate') renderPreview(); else previewDrawing();
+  });
   const personalityEditor = document.createElement('section');
   personalityEditor.className = 'personality-editor';
   personalityEditor.setAttribute('aria-labelledby', 'personalityTitle');
@@ -214,7 +251,7 @@ export function initStudio({ onSave }) {
     looksButton.toggleAttribute('aria-current', !identity); identityButton.toggleAttribute('aria-current', identity);
     (identity ? identityButton : looksButton).setAttribute('aria-current', 'step');
     savePet.textContent = editingId ? 'Save appearance' : identity ? 'Move it in' : 'Next: personality';
-    if (identity) identityPortrait.replaceChildren(renderPetSprite({ id: 'identity-preview', art: mode === 'generate' ? { creature } : drawingArt() }));
+    if (identity) identityPortrait.replaceChildren(renderPetSprite({ id: 'identity-preview', look: currentLook(), art: mode === 'generate' ? { creature } : drawingArt() }));
     else identityPortrait.replaceChildren();
     const sheet = studioVeil.querySelector('.sheet');
     sheet.scrollTop = 0; studioVeil.scrollTop = 0;
@@ -327,7 +364,7 @@ export function initStudio({ onSave }) {
     // A real sprite element, not a bare <svg>: the preview then inherits every
     // shelf behaviour (breathing, blinking, limb idles, gait) from the same
     // director, so what you approve here is what moves in.
-    const sprite = renderPetSprite({ id: PREVIEW_ID, art: { body: '', stamps: [], creature } });
+    const sprite = renderPetSprite({ id: PREVIEW_ID, look: currentLook(), art: { body: '', stamps: [], creature } });
     sprite.classList.add('sl-mood-content');
     genMount.appendChild(sprite);
     genDesc.textContent = describeCreature(creature);
@@ -454,7 +491,13 @@ export function initStudio({ onSave }) {
     genPanel.hidden = !gen;
     drawPanel.hidden = gen;
     studioBlurb.textContent = BLURB[mode];
-    if (!gen) previewDrawing();
+    if (gen) {
+      genDesc.before(outfits);
+      if (creature && isOpen()) renderPreview();
+    } else {
+      drawPreview.closest('.drawing-workbench').after(outfits);
+      previewDrawing();
+    }
   }
 
   tabGenerate.addEventListener('click', () => setMode('generate'));
@@ -664,6 +707,8 @@ export function initStudio({ onSave }) {
 
   function open(unlockedBond, existing=null, draft=null) {
     const generation=++openGeneration; editingId=existing?.id||null;
+    outfitId = '';
+    buildOutfits();
     studioVeil.querySelector('h2').textContent=existing?'Edit '+existing.name:'Make a pet';
     document.getElementById('petNameHint').textContent=existing?'Appearance changes keep their traits, needs and history. Rename them from their resident card.':'Leave it blank and one gets picked for you. You may regret that.';
     savePet.disabled=false; savePet.textContent=existing?"Save appearance":"Move it in";
@@ -735,13 +780,13 @@ export function initStudio({ onSave }) {
     const name = (petName.value || '').trim();
     if (mode === 'generate') {
       if (!creature) return;
-      onSave({ creature }, name, editingId, editingId ? null : normalizePersonalityDraft(personalityDraft));
+      onSave({ creature }, name, editingId, editingId ? null : normalizePersonalityDraft(personalityDraft), outfitId);
       close();
       return;
     }
     if (isEmpty() && !stamps.length) { setCreationStep('appearance', true); toast('Draw a body or place a stamp first. It needs something to inhabit.'); return; }
     const art = drawingArt();
-    onSave(art, name, editingId, editingId ? null : normalizePersonalityDraft(personalityDraft));
+    onSave(art, name, editingId, editingId ? null : normalizePersonalityDraft(personalityDraft), outfitId);
     close();
   });
 

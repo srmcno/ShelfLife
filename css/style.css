@@ -415,6 +415,7 @@ body.night .status .moon i{box-shadow:inset var(--ms,0px) 0 0 0 var(--night-3),0
 /* A need mark is a shape and a letter as well as a colour: round F food, diamond A attention, square W washing. */
 .pip{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 6px currentColor}
 .pip>b{font:800 11px/1 var(--body);color:#1a0a11;pointer-events:none}
+.pip b[data-letter]::before{content:attr(data-letter)}
 .pip.food{background:var(--amber);color:var(--amber)}
 .pip.fuss{background:var(--pink);color:var(--pink);border-radius:3px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:none}
 .pip.clean{background:var(--mint);color:var(--mint);border-radius:3px}

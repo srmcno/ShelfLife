@@ -8,11 +8,18 @@ Immortal. Unwashed. In arrears.
 
 ## 1.5 · Living residents
 
-Open a resident to choose **Wardrobe & room**, use furniture or read the household journal.
+Pick an outfit in the studio or open **Wardrobe & room** on a resident’s card to
+try a matching room, use furniture or equip markings earned through play. A resident’s
+habits and friendships change how they move and react to their neighbours.
 Choose sides in a disagreement, help neighbours make peace and mark anniversaries.
 In **Stories**, open **Mysteries, visitors & plots** for six cases. Each takes three days
 and has four endings. There is no deadline. **More → Memory museum** holds illustrated
 moments. Pin four favourites, make a postcard or show one event to Friends.
+
+Open **Weekly post** for shortcuts to today’s activities. Paste a friend’s invitation
+link in **Friends** or open it to review the request. A referral can earn matching
+portrait frames after the new player and the inviter become friends and the new
+player plays on three different days with play-day counting enabled.
 
 All these features are free. See [progression and seasons](docs/living-residents.md).
 The hosted shop remains in preview until the owner completes the [payment checks](docs/browser-store.md).
@@ -613,7 +620,7 @@ a real project (set `SHELF_REAL_CLOUD_CONFIG=1` to serve the real one).
 1. Create a project at [supabase.com](https://supabase.com).
 2. In the SQL editor, run `supabase/migrations/0001_accounts_and_saves.sql`, then
    `supabase/migrations/0002_social.sql` for Friends, then the later ones in order (`0003_postbox_visits.sql`
-   for the postbox, visits, treats, guestbooks and levels, through `0010_kin.sql`). Running any of them again is harmless.
+   for the postbox, visits, treats, guestbooks and levels, through `0019_referral_privacy.sql`). Follow [the hosting guide](docs/managed-hosting.md) for staging checks.
 3. Authentication → Sign In / Providers: enable **Anonymous sign-ins**, keep **Email** on, and enable
    **Confirm email**. Disabling confirmation automatically attaches email addresses to anonymous
    accounts without sending a code; the game refuses that configuration before changing the account.

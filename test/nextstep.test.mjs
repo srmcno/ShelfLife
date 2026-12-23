@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { blankState, normalizeState } from '../src/state.js';
 import { householdFixture } from './household-fixtures.mjs';
 import { mayhemState } from '../src/mayhem-state.js';
-import { lifeState } from '../src/engine/life.js';
+import { lifeState, dayKey } from '../src/engine/life.js';
 import { ensureChores, accrueMayhem, drawOmen, COFFIN_COST } from '../src/engine/mayhem.js';
 import { courtroomState } from '../src/court-state.js';
 import { arcadeState } from '../src/arcade-state.js';
@@ -234,4 +234,15 @@ test('every recommendation is a complete step with a verb and no banned punctuat
     assert.doesNotMatch(step.label + step.hint + step.verb, /[–—]/, step.id + ' avoids em and en dashes');
     assert.ok(step.label.length <= 80 && step.hint.length <= 170, step.id + ' fits a phone card');
   }
+});
+
+test('a stamp beats another coffin but an active emergency comes first',()=>{
+  const s=settled();
+  s.life.day=dayKey(noon);
+  s.life.daily=['care','play'];
+  s.mayhem.souls=COFFIN_COST;
+  assert.equal(nextStep(s,noon).id,'stamp');
+  s.mayhem.nextAt=0;
+  accrueMayhem(s,noon);
+  assert.equal(nextStep(s,noon).id,'emergency');
 });

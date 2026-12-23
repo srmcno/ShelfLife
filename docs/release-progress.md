@@ -90,6 +90,36 @@ URLs offline from the installed HTML files. No account changes are sent offline.
   the $5 upgrade, one pending order, restore and revocation with an isolated fake provider.
 - [Economy, album limits and future seasons](living-residents.md).
 
+### 1.5.0-r4 · Follow-up checks
+
+- [x] Choose an outfit in the studio and preview it while drawing or editing. Apply the matching
+  room separately. Three new markings can be earned in play. Confirmed the creation and
+  wardrobe paths in Chromium and WebKit. Checked learned gestures, gaze, turn-taking and
+  reduced motion in both engines.
+- [x] Link incomplete stamp activities to care, Play, the omen and outings. Direct ready players
+  to the claim button after urgent events. Checked the priority, focus, payout and reload.
+- [x] Keep a guest's shop selection for one return from sign-in, using only catalog choices.
+  Verified a simulated email login and reload kept the preview locked with no checkout.
+  Account deletion now warns that purchases cannot be restored afterwards.
+- [x] Independent review and fixes. Tie deletion to the confirmed account through asynchronous
+  cleanup. In Chromium and Firefox a sign-out from another tab invalidated the confirmation.
+  Synthetic session swaps also covered a delayed deletion response. On mobile Chromium and
+  WebKit, invitation review, decline, replacement links, pasted links after an account
+  switch and referral retry all used a simulated backend. A link alone cannot enable Friends.
+- [x] Applied Supabase migration 0019 after isolated PostgreSQL checks. Confirmed all three
+  updated functions restrict execution to signed-in accounts, with the original eight testers,
+  nine users and zero orders intact. Blocked pairs are hidden, other nonfriends see no
+  progress and friends see up to three days. Verified simultaneous registrations and
+  claims, repeated migrations and preservation of prior rewards locally.
+- [x] Android 16 ARM64 emulator. Installed the 10400 APK, adopted Mabel and chose Midnight.
+  Upgraded in place to 10500 in airplane mode. The same resident, room and five souls survived.
+  Used the wardrobe and telescope, pressed Back, rotated the screen and restarted the emulator
+  offline. Mabel retained the outfit and discovery. The first software renderer left stale tiles
+  after scrolling. The host renderer showed a clean card. Physical Android and iOS checks remain open.
+- [x] Focused automated accessibility checks at 360 px for creation, wardrobe, weekly post,
+  invitations, Friends and account deletion. Fixed the label for a plotting resident with
+  needs, then checked visible initials, glossary focus and phone layout on both mobile engines.
+
 ## Direction
 Keep the original illustrated cabinet at center. Gloock headings, Karla controls and Caveat
 notes, warm brass #f2c083, plum #33203d, dark ink #170f22, paper #f2e9dc, rose #fa908a.

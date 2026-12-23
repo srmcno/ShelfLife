@@ -535,3 +535,19 @@ test('an old safety copy is dropped after 30 days', async () => {
   browser.sync.start();
   assert.equal(browser.storage.getItem(SAFETY_KEY), null);
 });
+
+test('an account change while notification cleanup is pending cancels deletion', async () => {
+  const { fake, device: make } = world();
+  const d = make(), b = make();
+  await d.sync.enable();
+  await b.sync.enable();
+  const aId = d.cloud.userId(), bId = b.cloud.userId();
+  d.sync.setBeforeAccountExit(async () => {
+    d.cloud.setMeta({session:b.cloud.session(),syncUser:bId});
+  });
+  await assert.rejects(d.sync.deleteAccount(aId),{code:'session_changed'});
+  assert.equal(fake.calls('/rest/v1/rpc/delete_my_account').length,0);
+  assert.equal(d.cloud.userId(),bId);
+  assert.equal(d.meta().syncUser,bId);
+  assert.ok(fake.users.has(aId) && fake.users.has(bId));
+});
