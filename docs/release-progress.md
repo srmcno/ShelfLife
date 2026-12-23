@@ -45,7 +45,24 @@ recoverable. Supabase has nine accounts, eight testers, zero orders at baseline.
 - [x] Branching multi-day stories, seasonal mysteries, rewards, automatic album.
 - [x] Integrate Friends, visits, sharing, economy and privacy.
 - [x] Migration, absence, regression, browser and mobile checks. Review and resolve findings.
-- [ ] Build, checkpoint, push, verify deployment, record evidence, roadmap and limitations.
+- [x] Build, checkpoint, push, verify deployment, record evidence, roadmap and limitations.
+
+### Production
+
+Netlify deploy 6b2b3ea29fcff22b873754f1 served GitHub v1.5.0 at d803c3c.
+A running Chromium 1.4 install updated in place on the production site, preserving a
+guest's resident, portrait and room, and reopened offline. Mobile Chromium and WebKit
+verified new games and three-resident transfers from Vercel. Keep Vercel for migration.
+Two disposable anonymous Supabase players verified automatic saves, free entitlements,
+visits, wardrobe, publishing and removing one moment, gifting and blocking. Both were
+deleted. A final count confirmed nine accounts, eight testers and zero orders.
+The Android 10500 debug APK and unsigned bundle built and both native projects synced.
+Signing, device testing and Xcode archive remain open. The 1.5.0-r2 checkpoint addresses
+voice control matching for the wordmark, balance and first resident choices.
+Axe checks for WCAG 2 A and AA and 2.1 A and AA rules returned no violations on eleven
+sampled views with reduced motion. They covered arrivals, shelf, shop, wardrobe, album,
+account creation, household choice, More, a group picture, postcards and mysteries.
+This does not replace a manual screen reader or device accessibility review.
 
 ### Verification record
 

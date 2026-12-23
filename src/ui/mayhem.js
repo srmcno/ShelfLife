@@ -62,7 +62,7 @@ function renderHud(state) {
   hud.hidden = !state.pets.length && !m.lifetime;
   // Souls only. The household rank and its progress sit in the Cabinet's header.
   setHTML(hud, '<span class="souls-icon">' + glyph('soul') + '</span>' +
-    '<span class="souls-count"><b>' + m.souls + '</b><small>souls</small></span>');
+    '<span class="souls-count"><b>' + m.souls + '</b> <small>souls</small></span>');
   hud.setAttribute('aria-label', m.souls + ' souls. Open the Cabinet of Curiosities.');
 }
 

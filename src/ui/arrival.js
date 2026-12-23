@@ -14,14 +14,14 @@ export function createArrivalInvitation() {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'arrival-resident';
     button.dataset.arrival = arrival.id;
-    button.setAttribute('aria-label', 'Meet ' + arrival.name + '. ' + arrival.line + ' Customize before moving in.');
+    button.setAttribute('aria-description', 'Customize before moving in.');
     const portrait = document.createElement('span');
     portrait.className = 'arrival-portrait'; portrait.setAttribute('aria-hidden', 'true');
     portrait.append(renderPetSprite({ id: 'arrival-' + arrival.id, art: { creature: draft.creature } }));
     const name = document.createElement('b'); name.textContent = arrival.name;
     const line = document.createElement('span'); line.className = 'arrival-line'; line.textContent = arrival.line;
     const action = document.createElement('span'); action.className = 'arrival-action'; action.textContent = 'Meet ' + arrival.name;
-    button.append(portrait, name, line, action);
+    button.append(portrait, name, ' ', line, ' ', action);
     button.addEventListener('click', () => {
       // A small flourish for the one you picked, then on to the creator.
       window.shelfFx?.burst?.(portrait, 'sparkles');
