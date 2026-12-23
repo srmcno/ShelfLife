@@ -1,5 +1,5 @@
 // Bump for every release that changes the application shell.
-const CACHE_VERSION = 'shelflife-v80';
+const CACHE_VERSION = 'shelflife-v81';
 const CACHE_PREFIX = 'shelflife-';
 const SHELL = [
   "./css/album.css",
@@ -370,7 +370,12 @@ self.addEventListener('fetch', event => {
   if (!isCode && !SHELL_URLS.has(url.origin + url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_VERSION);
-    const cached = await cache.match(request, { ignoreSearch: true });
+    // Netlify can shorten links to these two documents in served HTML.
+    // Both forms must find the preinstalled file before the first online visit.
+    const relative = url.pathname.slice(new URL(self.registration.scope).pathname.length);
+    const page = request.mode === 'navigate' && (relative === 'privacy' || relative === 'delete-account');
+    const cached = await cache.match(request, { ignoreSearch: true }) ||
+      (page ? await cache.match('./' + relative + '.html') : undefined);
     if (!isCode && cached) return cached;
     // A stalled connection should not strand an installed offline game.
     const controller = new AbortController();

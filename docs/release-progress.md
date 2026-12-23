@@ -63,6 +63,8 @@ Axe checks for WCAG 2 A and AA and 2.1 A and AA rules returned no violations on 
 sampled views with reduced motion. They covered arrivals, shelf, shop, wardrobe, album,
 account creation, household choice, More, a group picture, postcards and mysteries.
 This does not replace a manual screen reader or device accessibility review.
+The 1.5.0-r3 checkpoint also resolves Netlify's shortened Privacy and Delete account
+URLs offline from the installed HTML files. No account changes are sent offline.
 
 ### Verification record
 

@@ -262,6 +262,13 @@ test('installed shell reloads offline with saved adventure progress and usable c
     await page.locator('#escapadeOpen').click();
     await expect(page.locator('#escapadeContent .escapade-steps .done')).toHaveCount(1);
     await noHorizontalOverflow(page);
+    for (const [path, heading] of [['privacy','Privacy'],['delete-account','Delete your account']]) {
+      const doc = await context.newPage();
+      try {
+        await doc.goto('/' + path, { waitUntil:'domcontentloaded' });
+        await expect(doc.locator('h1')).toHaveText(heading);
+      } finally { await doc.close(); }
+    }
   } finally {
     await context.setOffline(false);
   }
