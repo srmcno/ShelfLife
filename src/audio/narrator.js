@@ -493,6 +493,11 @@ export function stopSpeech() {
   if (deviceMode) deviceStop();
 }
 
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('shelflife:pause', stopSpeech);
+  window.addEventListener('pagehide', stopSpeech);
+}
+
 export function narratorDebug() {
   const voice = pickBestVoice();
   return {

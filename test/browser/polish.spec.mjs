@@ -82,11 +82,14 @@ test.describe('on a small phone', () => {
     await page.locator('#cabinet .piece[data-id="qa0"]').click();
     await expect(page.locator('#cardVeil')).toHaveClass(/open/);
     expect(await smallPrint(page, '#cardSheet')).toEqual([]);
-    // The card's fold-outs are one kind of fold-out.
-    const summaries = await page.locator('#cardSheet details > summary').evaluateAll(list => list.filter(el => el.getBoundingClientRect().height)
+    // The card's secondary fold-outs share one style; featured drawers still meet the 44px tap floor.
+    const summaries = await page.locator('#cardSheet details:not(#wdPanel):not(.household-page details) > summary').evaluateAll(list => list.filter(el => el.getBoundingClientRect().height)
       .map(el => { const s = getComputedStyle(el); return [s.fontSize, s.color, Math.round(el.getBoundingClientRect().height) >= 44]; }));
     expect(summaries.length).toBeGreaterThan(1);
     for (const summary of summaries) expect(summary).toEqual(summaries[0]);
+    const allHeights = await page.locator('#cardSheet details > summary').evaluateAll(list => list.filter(el => el.getBoundingClientRect().height)
+      .map(el => Math.round(el.getBoundingClientRect().height)));
+    for (const height of allHeights) expect(height).toBeGreaterThanOrEqual(44);
     await page.keyboard.press('Escape');
     await page.locator('.tab[data-tab="notes"]').click();
     // The laid-out height is the tap target; a press spring still settling would shave a hair off boundingBox.

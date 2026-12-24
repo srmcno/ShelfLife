@@ -118,16 +118,15 @@ body.wall-damask #wall { opacity:.41 }
 #paneShelf #actions #newPetBtn small {color:#dccbbd}
 #paneShelf #actions #newPetBtn:hover,.shelf-shortcuts .btn:hover { border-color:#ffde9d }
 #toast { border:1px solid #efbd84; background:#20172c; color:#fff0d2 }
-/* Leave rounds and resident creation reachable under returning-player notices. */
+/* Leave the top bar (wordmark, souls, help) and bottom shelf actions clear. */
 body[data-tab="shelf"]:not(.dialog-open) #toast {
-  top:calc(6px + var(--sat)); bottom:auto; padding:8px 12px;
-  font:600 14px/1.3 var(--body);
+  top:calc(var(--topbar-h, 52px) + 8px + var(--sat)); bottom:auto;
+  left:50%; right:auto; max-width:min(calc(100vw - 24px - var(--sal) - var(--sar)), 440px);
+  padding:8px 12px; font:600 14px/1.3 var(--body);
+  transform:translateX(-50%) translateY(-10px);
 }
-@media (max-width:720px) {
-  body[data-tab="shelf"]:not(.dialog-open) #toast {
-    left:calc(8px + var(--sal)); max-width:calc(100vw - 98px - var(--sal) - var(--sar));
-    transform:none;
-  }
+body[data-tab="shelf"]:not(.dialog-open) #toast.show {
+  transform:translateX(-50%) translateY(0);
 }
 @media (min-width:901px) and (max-height:780px) {
   .shelf-vacant .arrival-copy .empty-kicker { display:none }

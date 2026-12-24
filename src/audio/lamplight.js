@@ -106,6 +106,8 @@ export function initRoomAudio(preferences) {
   onMuteChange(sync);
   window.addEventListener('pagehide', () => active.forEach((_, key) => silence(key)));
   window.addEventListener('pageshow', sync);
+  window.addEventListener('shelflife:pause', () => active.forEach((_, key) => silence(key)));
+  window.addEventListener('shelflife:resume', sync);
   window.addEventListener('shelflife:state-replaced', sync);
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('click', sync, { once: true });

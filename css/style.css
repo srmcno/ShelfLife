@@ -1021,8 +1021,7 @@ input[type=text]:focus{border-color:var(--mint);outline:none}
 .on-file-empty{font-size:13px;color:var(--ink-3)}
 .position-control{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
 .position-control label{font-size:12px;color:var(--ink-2);flex:none}
-.position-control select,select.voice-select{flex:1;min-width:150px;max-width:100%;min-height:44px;background:var(--case-mid);color:var(--ink);border:1px solid var(--hair-lit);padding:10px 34px 10px 12px;border-radius:var(--r);appearance:none;
-  background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 17px) 51%,calc(100% - 12px) 51%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.position-control select,select.voice-select{flex:1;min-width:150px;max-width:100%;min-height:44px;background-color:var(--case-mid);color:var(--ink);border:1px solid var(--hair-lit);padding:10px 36px 10px 12px;border-radius:var(--r)}
 select option,select optgroup{background:#1A1424;color:#F2E9DC}
 select.voice-select{width:100%}
 .card-actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}

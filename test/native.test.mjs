@@ -253,8 +253,11 @@ test('nudges go to a channel that exists, scheduled inexactly', async () => {
 test('the Android project asks for notifications but never for exact alarms, and has the icon it names', () => {
   const manifest = readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
   assert.match(manifest, /android\.permission\.POST_NOTIFICATIONS"\s*\/>/);
-  for (const exact of ['SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM']) {
+  for (const exact of ['SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM', 'ACCESS_FINE_LOCATION', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']) {
     assert.match(manifest, new RegExp('android\\.permission\\.' + exact + '"\\s+tools:node="remove"'), exact + ' must be removed from the merged manifest');
+  }
+  for (const feature of ['android.hardware.location', 'android.hardware.location.gps', 'android.hardware.location.network']) {
+    assert.match(manifest, new RegExp('<uses-feature\\s+android:name="' + feature.replaceAll('.', '\\.') + '"\\s+android:required="false"'), feature + ' must stay optional');
   }
   assert.doesNotMatch(manifest, /screenOrientation/, 'orientation stays unlocked');
   const config = JSON.parse(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8'));

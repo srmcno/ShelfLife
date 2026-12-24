@@ -12,6 +12,12 @@ export function initStore({cloud,state,sync}) {
   const $ = id => document.getElementById(id);
   const veil = $('storeVeil'), buy = $('storeBuy'), status = $('storeStatus');
   const native = isNative();
+  if (native) {
+    $('storeTitle').textContent = 'Style showroom';
+    const btnLabel = $('storeBtn').querySelector('span');
+    if (btnLabel) btnLabel.textContent = 'Room styles';
+    $('storeRefresh').textContent = 'Check account styles';
+  }
   const sandbox = location.origin === 'http://localhost:4175' &&
     /^https:\/\/(?!wsddmmsddghqxymwsgwt\.)[a-z0-9]{20}\.supabase\.co$/.test(cloudConfig()?.url);
   const web = !native && (location.origin === 'https://shelflife-game.netlify.app' || sandbox);
@@ -35,7 +41,7 @@ export function initStore({cloud,state,sync}) {
       owned('style') ? 'Style Collection · Owned' : 'Preview room styles';
     $('storeSummary').textContent = label;
     $('storeLink').hidden = !active();
-    $('storeLink').textContent = owned('style') ? label : 'Shop';
+    $('storeLink').textContent = owned('style') ? label : native ? 'Room styles' : 'Shop';
     if (!opened()) return;
     const unlocked = owned(edition), sku = skuFor(edition);
     const needsAccount = !active() || cloud.isAnonymous();
@@ -106,7 +112,7 @@ export function initStore({cloud,state,sync}) {
     } catch {
       if (ticket !== generation || !active()) return;
       busy = false;
-      render('Could not check your account. Reconnect and try Restore purchases.');
+      render(native ? 'Could not check your account. Reconnect and try again.' : 'Could not check your account. Reconnect and try Restore purchases.');
     }
   }
   const previewKey = 'shelf.shop.preview';

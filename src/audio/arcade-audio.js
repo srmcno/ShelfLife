@@ -364,4 +364,7 @@ export function bedState() { return { playing: !!bed, kind: bed?.kind || null, w
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (document.hidden) silence(0.05); });
 }
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('shelflife:pause', () => silence(0.05));
+}
 onMuteChange(muted => { if (muted) silence(0.1); else if (wanted && !bed) build(wanted); });

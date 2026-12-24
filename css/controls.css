@@ -1,11 +1,15 @@
 /* Shared controls keep native keyboard and touch behaviour, with one visual language. */
 select:not([multiple]):not([size]) {
+  -webkit-appearance:none;
   appearance:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23C9BCAE' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 11px center;background-size:16px;
   padding-right:36px;min-height:44px;max-width:100%;min-width:0;font-size:16px;line-height:1.35;
   text-overflow:ellipsis;cursor:pointer;
 }
+/* Chromium 153+ / modern Android WebView render a native ::picker-icon triangle
+   even alongside our custom SVG chevron. Hide it so every select shows one arrow. */
+select:not([multiple]):not([size])::picker-icon { display:none; }
 select:disabled{cursor:default;opacity:.6}
 select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 input[type=text]:focus-visible{outline:2px solid var(--mint);outline-offset:3px}

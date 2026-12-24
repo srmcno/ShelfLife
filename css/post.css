@@ -20,6 +20,6 @@
 .post-types button{flex:auto;font-size:14px;min-height:44px;padding:6px 9px}
 .post-types button[aria-pressed=true]{background:#f2c083;color:#211928}
 #postChoice{width:100%;color:var(--bone);background:var(--panel-a);min-height:44px;border:1px solid var(--line);border-radius:8px;font-size:16px;margin-bottom:10px}
-#deviceCounts{padding:10px 4px;line-height:1.5;color:var(--bone)}
+#deviceCounts{grid-column:1/-1;padding:10px 4px;line-height:1.5;color:var(--bone)}
 #deviceCounts label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}
 #deviceCounts output{display:block;font-variant-numeric:tabular-nums}

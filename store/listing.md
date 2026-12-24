@@ -32,15 +32,15 @@ MAKE SOMEONE PECULIAR
 Grow a creature part by part, or draw one by hand and give it eyes that blink and legs that sneak. Name it. Move it in. Feed it, fuss over it and wash it: care builds trust, and trust unlocks furniture. Where everyone sits matters. Some neighbours feud.
 
 THE PLAYROOM
-Shelf Court is a daytime small-claims TV show, filmed live on your shelf. You are Judge Mortis, a skeleton in a powdered wig. Two residents sue each other over something petty, the rest of the shelf sits on the jury, and a ghost studio audience reacts to everything. Eighteen hand-written cases, and one of the three verdicts is always the truth.
+Shelf Court is a daytime small-claims TV show, filmed live on your shelf. You are Judge Mortis, a skeleton in a powdered wig. Two residents sue each other over something petty, the rest of the shelf sits on the jury, and a ghost studio audience reacts to everything. Twenty-four hand-written cases, and one of the three verdicts is always the truth.
 
 Solve 36 puzzles and take on a daily trio. Play four quick arcade games including Feeding Frenzy, Coffin Stack, The Séance and Grave Whack. And expeditions that bring home parts for household projects.
 
 COMING BACK TOMORROW
 A daily arcade challenge, a Shelf Court case on the docket every day and a season that returns each autumn. A missed night is forgiven once. Nothing is ever taken away.
 
-STORIES AND KEEPSAKES
-Little adventures, subplots between residents, a note board full of complaints and a museum of everything that has happened. The residents remember how you treat them.
+STORIES, ROOMS AND KEEPSAKES
+Pick outfits and personal rooms, follow six three-day mysteries with multiple endings, read a note board full of complaints and browse the Memory museum of illustrated moments. The residents remember how you treat them.
 
 NO FUSS
 Free. No ads and no in-app purchases. No account needed. Your household lives on your phone and plays offline. Optional nudges say when the next emergency is due, and stay quiet overnight. A narrator can read the notes aloud in the driest voice your phone has.
@@ -131,14 +131,14 @@ Check opt-in directory visibility, nearby distance bands and sharing with accept
 
 Not collected: precise location, financial info, health, messages, photos and videos, audio, files, calendar,
 contacts, web browsing, and device info beyond the made-up id and what a player's own problem report
-carries. There is no automatic crash reporting: errors stay on the device unless the player sends a report. Nudges are local notifications with no server. Data is not processed
+carries. `AndroidManifest.xml` explicitly removes `ACCESS_FINE_LOCATION`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `SCHEDULE_EXACT_ALARM`, and `USE_EXACT_ALARM`, and marks location hardware optional. There is no automatic crash reporting: errors stay on the device unless the player sends a report. Nudges are local notifications with no server. Data is not processed
 ephemerally; it is kept until the account is deleted.
 
 The default packaged build includes cloud settings. Verify all answers against the final binary, provider settings, directory, reports, social features and retention policy before submission.
 
 ## Release checklist
 
-1. **Before the first upload.** Bump `VERSION` in `src/version.js` (and `version` in `package.json` to match). Make the upload key and
+1. **Before the first upload.** Merge `release/1.5.0` into `main` so the GitHub Android workflow builds the current release. Bump `VERSION` in `src/version.js` (and `version` in `package.json` to match) before every upload. Make the upload key and
    `android/keystore.properties` (README, "Signing a release"). Run `npm test`, the browser suite and
    `npm run android:bundle`. Try the app on a real phone: Back on every sheet and on the shelf, Back up,
    Move to another device, Restore from a file in Downloads, postcard save and share, the narrator, turning

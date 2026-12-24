@@ -235,18 +235,22 @@ body.calm .earn-chip{opacity:1}
   .next-step:not([data-kind="guide"]):not([data-kind="guide-done"]) .ns-go{flex:none;min-width:96px;min-height:44px;padding-inline:12px}
   .next-step:not([data-kind="guide"]):not([data-kind="guide-done"]) .ns-title{font-size:17px}
 }
-/* Inside a sheet the result is at the bottom of the screen, so the toast goes to the top instead of covering it. */
-body.dialog-open[data-active-dialog] #toast{top:calc(10px + var(--sat));bottom:auto;transform:translateX(-50%) translateY(-16px)}
-body.dialog-open[data-active-dialog] #toast.show{transform:translateX(-50%) translateY(0)}
-
-/* Keep the Close control clear even when a long reward arrives on a phone. */
+/* Inside a sheet keep the title, Close button and sticky bottom actions clear. */
 body.dialog-open[data-active-dialog] #toast {
-  right:calc(50% - min(50vw - var(--sar), 300px) + 90px); left:auto;
-  max-width:min(calc(100vw - 108px - var(--sal) - var(--sar)),420px);
+  top:calc(14px + var(--sat)); bottom:auto;
+  left:50%; right:auto;
+  max-width:min(calc(100vw - 24px - var(--sal) - var(--sar)),420px);
   padding:8px 12px; font:600 15px/1.35 var(--body); overflow-wrap:anywhere;
-  transform:translateY(-12px);
+  transform:translateX(-50%) translateY(-10px);
 }
-body.dialog-open[data-active-dialog] #toast.show { transform:none }
+body.dialog-open[data-active-dialog] #toast.show { transform:translateX(-50%) translateY(0) }
+@media (max-width:720px) {
+  body.dialog-open[data-active-dialog] #toast {
+    top:auto; bottom:calc(82px + var(--sab));
+    transform:translateX(-50%) translateY(10px);
+  }
+  body.dialog-open[data-active-dialog] #toast.show { transform:translateX(-50%) translateY(0) }
+}
 @media (max-width:900px) { .topbar .status { display:none } }
 @media (max-width:360px) {
   .topbar { gap:5px; padding-inline:calc(7px + var(--sal)) calc(7px + var(--sar)) }

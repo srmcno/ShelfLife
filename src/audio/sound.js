@@ -27,6 +27,10 @@ const graphs = new WeakMap();
 
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
   window.addEventListener('pagehide', () => { pageEpoch++; });
+  // Release Android audio focus immediately when the native app is backgrounded or locked.
+  window.addEventListener('shelflife:pause', () => {
+    if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
+  });
 }
 
 // Browsers refuse to start audio before the player has touched the page, and

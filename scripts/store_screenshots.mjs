@@ -98,8 +98,9 @@ const playroom = page => page.locator('#playroomBtn:visible, #tabPlay:visible').
 try {
   await mkdir(OUT, { recursive: true });
 
-  // 1. The shelf, with two things already gone wrong.
+  // 1. The shelf, with two things already gone wrong (clear any transient toast for a clean hero shot).
   let { page, close } = await fresh();
+  await page.evaluate(() => document.getElementById('toast')?.classList.remove('show'));
   await shoot(page, '01-shelf');
   await close();
 

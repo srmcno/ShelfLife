@@ -182,3 +182,22 @@ test('pages outside the game open in the browser tab, not over the game', async 
   await expect.poll(async () => (await calls(page, 'Browser', 'open')).map(c => c.url)).toEqual(['https://github.com/srmcno/ShelfLife/issues/new/choose']);
   expect(page.url()).toMatch(/localhost:\d+\/$/);
 });
+
+test('the native app frames room styles as a showroom with no purchase prompts', async ({ page }) => {
+  await open(page);
+  await moreButton(page).click();
+  await expect(page.locator('#storeBtn > span')).toHaveText('Room styles');
+  await page.locator('#storeBtn').click();
+  await expect(page.locator('#storeVeil')).toHaveClass(/open/);
+  await expect(page.locator('#storeTitle')).toHaveText('Style showroom');
+  await expect(page.locator('#storeBuy')).toBeHidden();
+  await expect(page.locator('#storeTerms')).toBeHidden();
+  await expect(page.locator('#storeSignIn')).toBeHidden();
+  await expect(page.locator('#storeRefresh')).toHaveText('Check account styles');
+  const editionBadges = await page.locator('#storeVeil [data-edition] small').allTextContents();
+  expect(editionBadges.length).toBeGreaterThan(0);
+  for (const badge of editionBadges) expect(badge.trim()).toBe('Preview');
+  const visibleText = await page.locator('#storeVeil').innerText();
+  expect(visibleText).not.toContain('USD');
+  expect(visibleText).not.toContain('Restore purchases');
+});
