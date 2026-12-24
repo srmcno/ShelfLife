@@ -40,11 +40,7 @@ export function articulateLimb(markup, kind, variant, colors) {
   // remain deterministic. Every occurrence of an ID has identical clip data.
   const id = `sl-hinge-${kind}-${variant}`;
   const planes = jointPlanes(x, y).map(points => points.map(p => p.map(n => Number(n.toFixed(3))).join(',')).join(' '));
-  const seal = radius <= 2.2
-    ? `<circle cx="${x}" cy="${y}" r="${Number((radius + 0.75).toFixed(3))}" fill="${colors.ink}"/>`
-    : '';
   return `<defs><clipPath id="${id}-upper" clipPathUnits="userSpaceOnUse"><polygon points="${planes[0]}"/></clipPath><clipPath id="${id}-lower" clipPathUnits="userSpaceOnUse"><polygon points="${planes[1]}"/></clipPath></defs>`
-    + seal
     + `<g clip-path="url(#${id}-upper)">${markup}</g>`
     + `<g transform="translate(${x} ${y})"><g class="cr-joint" data-joint="${kind === 'leg' ? 'knee' : 'elbow'}"><g transform="translate(${-x} ${-y})"><g clip-path="url(#${id}-lower)">${markup}</g></g></g></g>`
     + `<circle cx="${x}" cy="${y}" r="${radius}" fill="${colors[color]}"/>`;
