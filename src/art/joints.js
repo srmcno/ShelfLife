@@ -15,7 +15,7 @@ export const LIMB_JOINTS = {
   arm: {
     stubby: [-5, 1, 3.4, 'bodyDark'], noodle: [-8, 5, 1.35, 'accent'],
     claw: [-7, 1, 1.25, 'accent'], paddle: [-5, 4, 3.4, 'bodyDark'],
-    bones: [-6.6, 7.4, 1.7, 'bone'], mitts: [-6.8, 1.25, 1.35, 'accent'],
+    bones: [-6.6, 7.4, 1.7, 'bone'], mitts: [-6.0, 2.4, 1.35, 'accent'],
     pincer: [-6, 1.4, 1.5, 'accent'], tendril: [-8, 5.4, 1.3, 'accent'],
     lopsided: [-7.4, .4, 1.6, 'accent'], sleeves: [-7, 2, 3, 'bodyDark']
   }
@@ -32,14 +32,13 @@ export function jointPlanes(x, y) {
     [a[0] + side * nx * reach, a[1] + side * ny * reach]]);
 }
 
-export function articulateLimb(markup, kind, variant, colors, suffix = '') {
+export function articulateLimb(markup, kind, variant, colors) {
   const joint = LIMB_JOINTS[kind]?.[variant];
   if (!joint) return markup;
   const [x, y, radius, color] = joint;
   // IDs describe geometry, not a render counter: saves and postcard renders
-  // remain deterministic. Passing a deterministic limb index keeps left/right
-  // clips unique inside one SVG while sprite.js scopes mounted DOM copies.
-  const id = suffix !== '' ? `sl-hinge-${kind}-${variant}-${suffix}` : `sl-hinge-${kind}-${variant}`;
+  // remain deterministic. Every occurrence of an ID has identical clip data.
+  const id = `sl-hinge-${kind}-${variant}`;
   const planes = jointPlanes(x, y).map(points => points.map(p => p.map(n => Number(n.toFixed(3))).join(',')).join(' '));
   const seal = radius <= 2.2
     ? `<circle cx="${x}" cy="${y}" r="${Number((radius + 0.75).toFixed(3))}" fill="${colors.ink}"/>`

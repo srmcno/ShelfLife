@@ -92,16 +92,9 @@ export function creatureFootDrop(creature) {
 // layers. Everything else about the sprite — the nested boxes, the personality
 // constants, the classes the director reads — is identical to the raster path,
 // which is what lets one animation director drive both.
-// Unique per-mount prefix for sl-hinge-* clipPaths so #cabinet,
-// #cardPortraitHost, and .wd-stage never share clipPath IDs on Android WebView.
-let hingeMountSeq = 0;
-
 function appendCreature(figure, creature) {
   const c = normalizeCreature(creature);
-  const uid = ++hingeMountSeq;
-  const svgMarkup = renderCreatureSVG(c, { className: 'sprite-creature' })
-    .replace(/\bsl-hinge-([a-z0-9-]+)-(upper|lower)\b/g, (_, name, half) => `sl-hinge-m${uid}-${name}-${half}`);
-  figure.insertAdjacentHTML('beforeend', svgMarkup);
+  figure.insertAdjacentHTML('beforeend', renderCreatureSVG(c, { className: 'sprite-creature' }));
   const svg = figure.lastElementChild;
   if (svg) {
     svg.setAttribute('aria-hidden', 'true');

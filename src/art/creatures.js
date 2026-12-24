@@ -1127,12 +1127,12 @@ export const ARMS = {
     { k:'circle', cx:-11, cy:15, r:1.2, fill:'bone', stroke:'ink', sw:.65 }
   ]},
   mitts: { id:'mitts', name:'Mitts', mirror:true, tags:['short','grab'], count:2, reach:15, shapes:[
-    { k:'path', d:'M 0 -2 C -5 -1 -9 2 -10.4 7', fill:'none', stroke:'ink', sw:4.0, cap:'round' },
-    { k:'path', d:'M 0 -2 C -5 -1 -9 2 -10.4 7', fill:'none', stroke:'accent', sw:2.5, cap:'round' },
-    { k:'path', d:'M -9.8 4.4 L -6.2 5.4 M -10.6 5.8 L -7.0 6.8', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.55 },
-    { k:'path', d:'M -7.4 5.6 C -12.4 5 -14.4 9.4 -12 12.4 C -10 14.6 -6.6 13.4 -6.2 10 C -4.4 9.4 -5 6.4 -7.4 5.6 Z', fill:'body', stroke:'ink', sw:1.15, join:'round' },
-    { k:'path', d:'M -7.6 8.6 C -6.8 9.2 -6.2 9.8 -6.2 10.6 M -10.6 10.2 L -8.6 10.6', fill:'none', stroke:'ink', sw:.8, cap:'round', op:.55 },
-    { k:'path', d:'M -11.4 7.8 C -10.4 6.6 -9.0 6.4 -8.0 6.8', fill:'none', stroke:'bodyLight', sw:.85, cap:'round', op:.42 }
+    { k:'path', d:'M 0 -2 C -4.2 0 -7.4 3.2 -9.8 7.2', fill:'none', stroke:'ink', sw:4.0, cap:'round' },
+    { k:'path', d:'M 0 -2 C -4.2 0 -7.4 3.2 -9.8 7.2', fill:'none', stroke:'accent', sw:2.5, cap:'round' },
+    { k:'path', d:'M -9.2 4.8 L -6.0 6.2 M -10.0 6.2 L -6.8 7.6', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.55 },
+    { k:'path', d:'M -8.6 6.0 C -13.6 5.4 -15.4 9.8 -13.0 12.8 C -11.0 15.0 -7.6 13.8 -7.2 10.4 C -5.6 9.8 -6.2 6.8 -8.6 6.0 Z', fill:'body', stroke:'ink', sw:1.15, join:'round' },
+    { k:'path', d:'M -8.8 9.0 C -8.0 9.6 -7.4 10.2 -7.4 11.0 M -11.8 10.6 L -9.8 11.0', fill:'none', stroke:'ink', sw:.8, cap:'round', op:.55 },
+    { k:'path', d:'M -12.6 8.2 C -11.6 7.0 -10.2 6.8 -9.2 7.2', fill:'none', stroke:'bodyLight', sw:.85, cap:'round', op:.42 }
   ]},
   pincer: { id:'pincer', name:'Pincers', mirror:true, tags:['short','grab'], count:2, reach:17, shapes:[
     { k:'path', d:'M 0 -2 C -5 -1.4 -9 1 -11 5', fill:'none', stroke:'ink', sw:4.0, cap:'round' },
@@ -2037,9 +2037,8 @@ export function renderCreatureSVG(creature, opts = {}) {
   const legDef = LEGS[P.legs];
   if (P.legs !== 'none') {
     const anchors = legAnchorsFor(body, P.legs);
-    const baseInner = shapesMarkup(legDef.shapes, colors, limbOpts);
+    const inner = articulateLimb(shapesMarkup(legDef.shapes, colors, limbOpts), 'leg', P.legs, colors);
     anchors.forEach((an, i) => {
-      const inner = articulateLimb(baseInner, 'leg', P.legs, colors, String(i));
       legMarkup += mount({ part:'leg', index:i, side: an.x < 0 ? 'left' : 'right', variant:P.legs,
         x:an.x, y:an.y, angle:an.angle || 0, flipX: an.x > 0 && legDef.mirror }, inner);
     });
@@ -2068,9 +2067,8 @@ export function renderCreatureSVG(creature, opts = {}) {
   let armMarkup = '';
   if (P.arms !== 'none') {
     const def = ARMS[P.arms];
-    const baseInner = shapesMarkup(def.shapes, colors, limbOpts);
+    const inner = articulateLimb(shapesMarkup(def.shapes, colors, limbOpts), 'arm', P.arms, colors);
     (a.arms || []).forEach((an, i) => {
-      const inner = articulateLimb(baseInner, 'arm', P.arms, colors, String(i));
       armMarkup += mount({ part:'arm', index:i, side: an.x < 0 ? 'left' : 'right', variant:P.arms,
         x:an.x, y:an.y, angle:an.angle || 0, flipX: an.x > 0 }, inner);
     });

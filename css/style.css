@@ -1554,6 +1554,7 @@ html.native-app .tray,
 html.native-app .veil.open .sheet{animation:none!important;transition:none!important;transform:none!important}
 html.native-app .sl2 .sprite-figure{filter:drop-shadow(1px 3px 3px rgba(0,0,0,.45))}
 html.native-app :is(.wd-stage,#cardPortraitHost) .sl2 .sprite-figure{filter:none}
+html.native-app .sl2 .cr-joint{animation:none!important}
 
 .effects-setting{grid-column:1/-1;padding:14px;border:1px solid var(--hair-lit);border-radius:12px;display:grid;gap:8px;font-size:13px}
 .effects-setting select{min-height:44px;background:var(--night-3);color:var(--ink);border:1px solid var(--hair-lit);border-radius:8px;padding:8px;font-size:16px}
