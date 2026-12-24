@@ -1424,7 +1424,7 @@ select.voice-select{width:100%}
   46%{translate:0 -1.6px;scale:1.038 1.065;rotate:2.1deg}
   78%{translate:0 .7px;scale:1.028 .97;rotate:.6deg}
 }
-@keyframes elbow-rest{0%,100%{rotate:calc(4deg * var(--sl-pose,1))}26%{rotate:calc(28deg * var(--sl-pose,1))}52%{rotate:calc(12deg * var(--sl-pose,1))}68%{rotate:calc(24deg * var(--sl-pose,1))}84%{rotate:calc(7deg * var(--sl-pose,1))}}
+@keyframes elbow-rest{0%,100%{rotate:calc(4deg * var(--sl-pose,1))}26%{rotate:calc(18deg * var(--sl-pose,1))}52%{rotate:calc(10deg * var(--sl-pose,1))}68%{rotate:calc(15deg * var(--sl-pose,1))}84%{rotate:calc(6deg * var(--sl-pose,1))}}
 @keyframes armswing{0%,100%{rotate:calc(-12deg * var(--sl-mirror,1))}32%{rotate:calc(14deg * var(--sl-mirror,1))}58%{rotate:calc(-4deg * var(--sl-mirror,1))}78%{rotate:calc(8deg * var(--sl-mirror,1))}}
 .sl2.sl-sauntering{--sl-gait-dur:560ms}
 .sl2.sl-vector:is(.sl-gait-walk,.sl-gait-scuttle,.sl-sauntering,.sl-sneaking) .sprite-figure{animation:none}
