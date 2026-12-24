@@ -14,17 +14,18 @@ import { glyph as baseGlyph, GLYPH_NAMES } from './mayhem-glyphs.js';
 
 const S = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
 const F = 'fill="currentColor" fill-opacity=".16"';
+const E = 'fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".64"';
 
 /* Line glyphs drawn for the arcade, in the same 48 unit style as the curios.
    They replace the stand-ins the games used before (soap was a sun, the trap
    was a nail, the coffin was a flat hexagon). */
 const GLYPHS = {
-  casket: `<path ${S} ${F} d="M17 4h14l9 12-6 28H14L8 16z"/><path ${S} d="M20 11h8l5 7-3 20H18l-3-20z"/><path ${S} d="M24 17v14M19 22h10"/><circle cx="10.5" cy="17" r="1.3" fill="currentColor"/><circle cx="37.5" cy="17" r="1.3" fill="currentColor"/>`,
-  soap: `<rect ${S} ${F} x="6" y="19" width="30" height="18" rx="8" transform="rotate(-12 21 28)"/><path ${S} d="M13 27c3-3 7-4 11-4"/><circle ${S} cx="36" cy="14" r="4"/><circle ${S} cx="30" cy="8" r="2.4"/><circle ${S} cx="41" cy="22" r="2.2"/><path ${S} d="M8 41c4 2 8 2 12 0s8-2 12 0"/>`,
-  trap: `<rect ${S} ${F} x="5" y="28" width="36" height="13" rx="2.5"/><path ${S} d="M34 28C34 10 13 9 11 26"/><path ${S} d="M37 29c4-5 4-9 0-13"/><path ${S} d="M11 26v2M16 36h14"/><path ${S} ${F} d="M7 39l9-1.5L13.5 33z"/>`,
-  glove: `<path ${S} ${F} d="M13 43V33C9 30 8 25 9 20c1-3 5-2 6 1l1 4V9a3 3 0 0 1 6 0v11-13a3 3 0 0 1 6 0v13-11a3 3 0 0 1 6 0v13l1-4c1-2 5-2 5 1 0 8-2 14-5 19v5z"/><path ${S} stroke-dasharray="2.4 3" d="M16 37h16"/><path ${S} d="M18 43v-5M30 43v-5"/>`,
-  goldtooth: `<path ${S} ${F} d="M12 12c3-4 8-3 11-1 3-2 8-3 11 1 3 5 1 11-1 15-1 4-1 14-5 14-3 0-2-10-5-10s-2 10-5 10c-4 0-4-10-5-14-2-4-4-10-1-15z"/><path ${S} d="M38 6v8M34 10h8M10 40l3 3M14 37l-4 1"/>`,
-  cross: `<path ${S} ${F} d="M20 5h8v13h13v8H28v18h-8V26H7v-8h13z"/>`
+  casket: `<path ${S} ${F} d="M17 4h14l9 12-6 28H14L8 16z"/><path ${S} d="M20 11h8l5 7-3 20H18l-3-20z"/><path ${S} d="M24 17v14M19 22h10"/><path ${E} d="M19 7h10M11 16l4 2M37 16l-4 2M18 33l3 3M30 33l-3 3"/><circle cx="10.5" cy="17" r="1.3" fill="currentColor"/><circle cx="37.5" cy="17" r="1.3" fill="currentColor"/>`,
+  soap: `<rect ${S} ${F} x="6" y="19" width="30" height="18" rx="8" transform="rotate(-12 21 28)"/><path ${S} d="M13 27c3-3 7-4 11-4"/><path ${E} d="M12 31c4 1 9 0 14-2M14 34c3 0 6-.5 9-1.5M34 12.5a1.6 1.6 0 0 1 1.6-1.2"/><circle ${S} cx="36" cy="14" r="4"/><circle ${S} cx="30" cy="8" r="2.4"/><circle ${S} cx="41" cy="22" r="2.2"/><path ${S} d="M8 41c4 2 8 2 12 0s8-2 12 0"/>`,
+  trap: `<rect ${S} ${F} x="5" y="28" width="36" height="13" rx="2.5"/><path ${S} d="M34 28C34 10 13 9 11 26"/><path ${S} d="M37 29c4-5 4-9 0-13"/><path ${S} d="M11 26v2M16 36h14"/><path ${S} ${F} d="M7 39l9-1.5L13.5 33z"/><path ${E} d="M9 31h28M23 28v8M35 33h3M11 33h2"/>`,
+  glove: `<path ${S} ${F} d="M13 43V33C9 30 8 25 9 20c1-3 5-2 6 1l1 4V9a3 3 0 0 1 6 0v11-13a3 3 0 0 1 6 0v13-11a3 3 0 0 1 6 0v13l1-4c1-2 5-2 5 1 0 8-2 14-5 19v5z"/><path ${S} stroke-dasharray="2.4 3" d="M16 37h16"/><path ${S} d="M18 43v-5M30 43v-5"/><path ${E} d="M16 30c5-2 11-2 16 0M19 13v2M25 11v2M31 13v2"/>`,
+  goldtooth: `<path ${S} ${F} d="M12 12c3-4 8-3 11-1 3-2 8-3 11 1 3 5 1 11-1 15-1 4-1 14-5 14-3 0-2-10-5-10s-2 10-5 10c-4 0-4-10-5-14-2-4-4-10-1-15z"/><path ${S} d="M38 6v8M34 10h8M10 40l3 3M14 37l-4 1"/><path ${E} d="M15 16l5 3 3-2 3 2 5-3M16 22v6M29 22l-2 4"/>`,
+  cross: `<path ${S} ${F} d="M20 5h8v13h13v8H28v18h-8V26H7v-8h13z"/><path ${E} d="M24 9v31M11 22h26M21 8h6M21 41h6M10 19v6M38 19v6"/>`
 };
 export const ARCADE_GLYPH_NAMES = Object.keys(GLYPHS);
 export function allGlyphNames() { return [...GLYPH_NAMES, ...ARCADE_GLYPH_NAMES]; }
@@ -127,19 +128,20 @@ export function bossMarkup() {
   return '<svg class="ar-boss-art" viewBox="0 0 80 96" aria-hidden="true" focusable="false">' +
     '<path d="M40 8c-10 0-17 8-17 18 0 6 2 10 4 13l-9 49h44l-9-49c2-3 4-7 4-13 0-10-7-18-17-18z" class="b-robe"/>' +
     '<path d="M31 24c2-6 16-6 18 0 1 6-2 14-9 14s-10-8-9-14z" class="b-face"/><circle cx="35.5" cy="28" r="1.5" class="b-eye"/><circle cx="44.5" cy="28" r="1.5" class="b-eye"/>' +
-    '<path d="M36 34c3 2 5 2 8 0" class="b-mouth"/><path d="M40 40l-4 46M40 40l4 46" class="b-fold"/>' +
-    '<g class="b-arm"><path d="M23 44c-8 4-12 10-13 18" class="b-sleeve"/><path d="M6 60h10v10c0 3-2 5-5 5s-5-2-5-5z" class="b-bucket"/><path d="M6 62h10" class="b-rim"/></g>' +
+    '<path d="M33 25l4 1.4M47 25l-4 1.4" class="b-fold"/><path d="M36 34c3 2 5 2 8 0" class="b-mouth"/><path d="M40 40l-4 46M40 40l4 46M29 52l-3 26M51 52l3 26" class="b-fold"/>' +
+    '<path d="M34 45h12M25 81h30" class="b-fold" stroke-dasharray="2.4 2"/>' +
+    '<g class="b-arm"><path d="M23 44c-8 4-12 10-13 18" class="b-sleeve"/><path d="M6 60h10v10c0 3-2 5-5 5s-5-2-5-5z" class="b-bucket"/><path d="M6 62h10M8 66h6" class="b-rim"/></g>' +
     '<g class="b-arm2"><path d="M57 44c8 4 12 10 13 18" class="b-sleeve"/><path d="M70 62v-14" class="b-wand"/><circle cx="70" cy="45" r="4" class="b-ball"/></g></svg>';
 }
 
 /* ---------- animated cards for the arcade hub ---------- */
 export function hubArt(gameId) {
   const wrap = inner => '<svg class="hub-art hub-' + gameId + '" viewBox="0 0 96 64" aria-hidden="true" focusable="false">' + inner + '</svg>';
-  if (gameId === 'frenzy') return wrap('<rect width="96" height="64" rx="8" class="h-bg"/><path d="M22 60h52" class="h-floor"/><g class="h-fall f1"><circle cx="26" cy="8" r="4.5" class="h-good"/></g><g class="h-fall f2"><rect x="46" y="4" width="8" height="12" rx="3" class="h-bad"/></g><g class="h-fall f3"><circle cx="70" cy="8" r="3.4" class="h-good"/></g>' +
+  if (gameId === 'frenzy') return wrap('<rect width="96" height="64" rx="8" class="h-bg"/><path d="M22 60h52M14 58h6M76 58h6" class="h-floor"/><path d="M0 0l12 0-10 10zM96 0H84l10 10z" class="h-floor" opacity=".35"/><g class="h-fall f1"><circle cx="26" cy="8" r="4.5" class="h-good"/></g><g class="h-fall f2"><rect x="46" y="4" width="8" height="12" rx="3" class="h-bad"/></g><g class="h-fall f3"><circle cx="70" cy="8" r="3.4" class="h-good"/></g>' +
     '<g class="h-mouth"><path d="M28 52c4-8 36-8 40 0-2 10-8 8-20 8s-18 2-20-8z" class="h-teeth"/><path d="M36 53l3 4 3-4 3 4 3-4 3 4 3-4" class="h-gum"/></g>');
-  if (gameId === 'stack') return wrap('<rect width="96" height="64" rx="8" class="h-bg"/><circle cx="76" cy="14" r="6" class="h-moon"/><g class="h-cof c1"><path d="M22 52h52l4 5-4 5H22l-4-5z" class="h-block"/></g><g class="h-cof c2"><path d="M30 40h40l4 5-4 5H30l-4-5z" class="h-block"/></g><g class="h-top"><path d="M34 28h34l4 5-4 5H34l-4-5z" class="h-mover"/></g>');
-  if (gameId === 'seance') return wrap('<rect width="96" height="64" rx="8" class="h-bg"/><ellipse cx="48" cy="54" rx="40" ry="7" class="h-table"/>' +
-    [[22, 0], [48, 1], [74, 2]].map(([x, i]) => '<g class="h-candle k' + i + '"><rect x="' + (x - 4) + '" y="34" width="8" height="18" rx="1.6" class="h-wax"/><path d="M' + x + ' 20c4 5 5 7 5 10a5 5 0 0 1-10 0c0-3 1-5 5-10z" class="h-flame"/></g>').join(''));
-  return wrap('<rect width="96" height="64" rx="8" class="h-bg"/><circle cx="76" cy="12" r="6" class="h-moon"/><path d="M0 52c14-3 28-3 48 0s34 2 48-1v13H0z" class="h-ground"/><g class="h-stones"><path d="M14 50v-10a7 7 0 0 1 14 0v10z" class="h-stone"/><path d="M68 50v-10a7 7 0 0 1 14 0v10z" class="h-stone"/></g>' +
+  if (gameId === 'stack') return wrap('<rect width="96" height="64" rx="8" class="h-bg"/><circle cx="76" cy="14" r="6" class="h-moon"/><g class="h-cof c1"><path d="M22 52h52l4 5-4 5H22l-4-5z" class="h-block"/><path d="M28 57h40" class="h-moon" opacity=".2"/></g><g class="h-cof c2"><path d="M30 40h40l4 5-4 5H30l-4-5z" class="h-block"/><path d="M36 45h28" class="h-moon" opacity=".2"/></g><g class="h-top"><path d="M34 28h34l4 5-4 5H34l-4-5z" class="h-mover"/><path d="M40 33h22" class="h-moon" opacity=".25"/></g>');
+  if (gameId === 'seance') return wrap('<rect width="96" height="64" rx="8" class="h-bg"/><ellipse cx="48" cy="54" rx="40" ry="7" class="h-table"/><ellipse cx="48" cy="54" rx="31" ry="4.5" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="2.5 2.5" opacity=".32"/>' +
+    [[22, 0], [48, 1], [74, 2]].map(([x, i]) => '<g class="h-candle k' + i + '"><rect x="' + (x - 4) + '" y="34" width="8" height="18" rx="1.6" class="h-wax"/><path d="M' + (x - 2) + ' 36v12" stroke="currentColor" stroke-width=".7" opacity=".25"/><path d="M' + x + ' 20c4 5 5 7 5 10a5 5 0 0 1-10 0c0-3 1-5 5-10z" class="h-flame"/></g>').join(''));
+  return wrap('<rect width="96" height="64" rx="8" class="h-bg"/><circle cx="76" cy="12" r="6" class="h-moon"/><path d="M0 52c14-3 28-3 48 0s34 2 48-1v13H0z" class="h-ground"/><g class="h-stones"><path d="M14 50v-10a7 7 0 0 1 14 0v10z" class="h-stone"/><path d="M18 44h6M19 47h4" stroke="currentColor" stroke-width=".8" opacity=".35"/><path d="M68 50v-10a7 7 0 0 1 14 0v10z" class="h-stone"/><path d="M72 44h6M76 38l-2 4" stroke="currentColor" stroke-width=".8" opacity=".35"/></g>' +
     '<g class="h-hand"><path d="M40 52c-3-3-4-6-4-10v-4a2 2 0 0 1 4 0v3-10a2.2 2.2 0 0 1 4.4 0v10-12a2.2 2.2 0 0 1 4.4 0v12-9a2.2 2.2 0 0 1 4.4 0v14c0 4-2 6-3 7z" class="h-rise"/></g><path d="M34 52h28v6H34z" class="h-mound"/>');
 }

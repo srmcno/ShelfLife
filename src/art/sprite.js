@@ -94,7 +94,8 @@ export function creatureFootDrop(creature) {
 // which is what lets one animation director drive both.
 function appendCreature(figure, creature) {
   const c = normalizeCreature(creature);
-  figure.insertAdjacentHTML('beforeend', renderCreatureSVG(c, { className: 'sprite-creature' }));
+  const flatJoints = typeof document !== 'undefined' && document.documentElement.classList.contains('native-app');
+  figure.insertAdjacentHTML('beforeend', renderCreatureSVG(c, { className: 'sprite-creature', flatJoints }));
   const svg = figure.lastElementChild;
   if (svg) {
     svg.setAttribute('aria-hidden', 'true');

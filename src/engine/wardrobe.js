@@ -7,11 +7,17 @@ export const sets = [
   { name:'Night baker', hat:'toque', wear:'apron', charm:'spoon', room:'bakery', furniture:'stove' },
   { name:'Hedge keeper', hat:'petals', wear:'leaves', charm:'beetle', room:'glade', furniture:'basin' },
   { name:'Moth royalty', hat:'coronet', wear:'ermine', charm:'star', room:'royal', furniture:'cabinet' },
+  { name:'Plague doctor', hat:'beakmask', wear:'greatcoat', charm:'vial', room:'bakery', furniture:'stove' },
+  { name:'Bound specimen', hat:'hoodwrap', wear:'straitwrap', charm:'tag', room:'attic', furniture:'harp' },
+  { name:'Mourning veil', hat:'veilhat', wear:'mourning', charm:'locket', room:'royal', furniture:'cabinet' },
 ];
 export const labels = {
   stovepipe:'Top hat', cap:'Sea cap', toque:'Chef’s hat', petals:'Wild rose', coronet:'Coronet',
+  beakmask:'Plague hood', hoodwrap:'Gauze wrap', veilhat:'Mourning veil',
   tails:'Tailcoat', sailor:'Sailor suit', apron:'Apron', leaves:'Leaf cape', ermine:'Royal cape',
+  greatcoat:'Apothecary coat', straitwrap:'Canvas wraps', mourning:'Lace capelet',
   bow:'Bow tie', shell:'Scallop', spoon:'Spoon pin', beetle:'Beetle', star:'Star clasp',
+  vial:'Specimen vial', tag:'Specimen tag', locket:'Cameo locket',
   attic:'Attic', pier:'Lighthouse', bakery:'Bakery', glade:'Forest', royal:'Ballroom',
   harp:'Harp', scope:'Telescope', stove:'Stove', basin:'Basin', cabinet:'Curios',
   freckles:'Gilt freckles', vines:'Fern curls', constellation:'Star map',
@@ -63,6 +69,9 @@ export function goal(state,pet,id) {
   if (id === 'lunar') return target(journal.days,7,'Use furniture on different days');
   if (id === 'fireflies') return target(care,24,'Useful care');
   if (['petals','leaves','beetle','glade'].includes(id)) return target(care,6,'Useful care');
+  if (['beakmask','greatcoat','vial'].includes(id)) return target(care,10,'Useful care');
+  if (['hoodwrap','straitwrap','tag'].includes(id)) return target(care,16,'Useful care');
+  if (['veilhat','mourning','locket'].includes(id)) return target(journal.days,2,'Use furniture on different days');
   if (['coronet','ermine','star','royal'].includes(id)) return target(journal.found.length,3,'Find room keepsakes');
   return '';
 }

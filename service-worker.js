@@ -147,6 +147,7 @@ const SHELL = [
   "./src/engine/daily.js",
   "./src/notify.js",
   "./src/native.js",
+  "./src/native-billing.js",
   "./src/engine/seasons.js",
   "./src/content/seasons.js",
   "./src/content/daily.js",

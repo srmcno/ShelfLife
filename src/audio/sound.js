@@ -751,3 +751,204 @@ export function playTone(freq = 440, { duration = 0.22, type = 'triangle', gain:
   voices.push(t0 + duration);
   return { freq, at: t0 };
 }
+
+// ---------- procedural creature voices & material foley ----------
+
+const VOICE_COOLDOWN_MS = 220;
+const DEEP_BODIES = new Set(['urn', 'carapace', 'tower', 'lump']);
+const HIGH_BODIES = new Set(['tuft', 'owlet', 'sprout', 'shard']);
+const BELL_BODIES = new Set(['urn', 'shard']);
+const SQUELCH_BODIES = new Set(['slug', 'grub']);
+const CLICK_BODIES = new Set(['carapace', 'spindle']);
+const CLICK_MOUTHS = new Set(['chatter', 'grin']);
+const PLUSH_BODIES = new Set(['pear', 'tuft', 'lump', 'bean', 'stack']);
+
+const lastVoiceAt = new Map();
+
+function hashId(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function voiceProfile(pet) {
+  const id = String(pet?.id ?? pet?.name ?? 'creature');
+  const h = hashId(id);
+  const body = String(pet?.art?.creature?.body || '').toLowerCase();
+  const mouth = String(pet?.art?.creature?.parts?.mouth || '').toLowerCase();
+  let f0 = 175 + (h % 115);
+  if (DEEP_BODIES.has(body)) f0 *= 0.8;
+  else if (HIGH_BODIES.has(body)) f0 *= 1.18;
+  f0 = Math.max(140, Math.min(340, f0));
+  const wave = (h & 1) ? 'sawtooth' : 'triangle';
+  const f1 = 350 + ((h >>> 4) % 401);   // 350-750 Hz
+  const f2 = 900 + ((h >>> 12) % 1001); // 900-1900 Hz
+  const count = 2 + ((h >>> 20) % 3);   // 2-4 syllables
+  return { id, h, body, mouth, f0, wave, f1, f2, count };
+}
+
+function addSyllable(c, G, t, dur, fStart, fEnd, f1Freq, f2Freq, wave, peak, rough) {
+  const o = osc(c, wave, fStart, t);
+  sweep(o.frequency, t, fStart, fEnd, dur);
+  const bp1 = filter(c, 'bandpass', f1Freq, t, rough ? 2.4 : 4.2);
+  const bp2 = filter(c, 'bandpass', f2Freq, t, rough ? 2.8 : 5.0);
+  const g1 = gain(c, 0.72);
+  const g2 = gain(c, 0.42);
+  const mix = gain(c, 1);
+  env(mix.gain, t, { peak, a: 0.008, d: Math.max(0.03, dur - 0.008) });
+  if (rough) {
+    const grit = shaper(c, 3.5);
+    o.connect(grit);
+    grit.connect(bp1);
+    grit.connect(bp2);
+  } else {
+    o.connect(bp1);
+    o.connect(bp2);
+  }
+  bp1.connect(g1); g1.connect(mix);
+  bp2.connect(g2); g2.connect(mix);
+  route(c, G, mix, 0.85, 0.14, 0.04);
+  o.start(t);
+  o.stop(t + dur + 0.03);
+}
+
+function addMaterialFoley(c, G, t0, profile) {
+  const { body, mouth, h } = profile;
+  if (BELL_BODIES.has(body)) {
+    const bellFreq = 1100 + (h % 551); // 1100-1650 Hz
+    const ping = osc(c, 'sine', vary(bellFreq, 18), t0);
+    const pg = gain(c, 1);
+    env(pg.gain, t0, { peak: 0.045, a: 0.002, d: 0.14 });
+    route(c, G, chain([ping, pg]), 0.55, 0.25, 0);
+    ping.start(t0); ping.stop(t0 + 0.18);
+  } else if (SQUELCH_BODIES.has(body)) {
+    const sq = noise(c, G, t0, 0.12, 0.65);
+    const sf = filter(c, 'lowpass', 1200, t0, 8.5);
+    sweep(sf.frequency, t0, 1200, 260, 0.1);
+    const sg = gain(c, 1);
+    env(sg.gain, t0, { peak: 0.08, a: 0.01, d: 0.095 });
+    route(c, G, chain([sq, sf, sg]), 0.65, 0.08, 0);
+  } else if (CLICK_BODIES.has(body) || CLICK_MOUTHS.has(mouth)) {
+    const click = noise(c, G, t0, 0.028, rnd(1.0, 1.3));
+    const cf = filter(c, 'bandpass', vary(2100, 120), t0, 4.5);
+    const cg = gain(c, 1);
+    env(cg.gain, t0, { peak: 0.09, a: 0.001, d: 0.022 });
+    route(c, G, chain([click, cf, cg]), 0.7, 0.06, 0);
+  } else if (PLUSH_BODIES.has(body)) {
+    const brush = noise(c, G, t0, 0.11, rnd(0.85, 1.1));
+    const bf = filter(c, 'bandpass', 1400, t0, 1.2);
+    sweep(bf.frequency, t0, 1100, 2200, 0.09);
+    const bg = gain(c, 1);
+    env(bg.gain, t0, { peak: 0.045, a: 0.018, d: 0.08 });
+    route(c, G, chain([brush, bf, bg]), 0.55, 0.12, 0);
+  }
+}
+
+export function playCreatureVoice(pet, kind = 'tap') {
+  if (!pet || state?.settings?.muted || !audioAllowed()) return null;
+  const profile = voiceProfile(pet);
+  const now = Date.now();
+  if (now - (lastVoiceAt.get(profile.id) || 0) < VOICE_COOLDOWN_MS) return null;
+  const c = getCtx();
+  if (!c || !voiceFree(c)) return null;
+  lastVoiceAt.set(profile.id, now);
+  if (lastVoiceAt.size > 128) {
+    for (const [k, t] of lastVoiceAt) if (now - t > 10000) lastVoiceAt.delete(k);
+  }
+
+  const G = graphFor(c);
+  const t0 = c.currentTime + 0.004;
+  const k = String(kind || 'tap').toLowerCase();
+  trace = { name: 'voice:' + k, nodes: [] };
+  let totalDur = 0;
+
+  try {
+    const { f0, f1, f2, wave, count } = profile;
+    if (k === 'food') {
+      const chomp = noise(c, G, t0, 0.1, rnd(0.9, 1.15));
+      const cf = filter(c, 'bandpass', 2200, t0, 1.3);
+      sweep(cf.frequency, t0, 2200, 560, 0.08);
+      const cg = gain(c, 1);
+      env(cg.gain, t0, { peak: 0.16, a: 0.003, d: 0.08 });
+      route(c, G, chain([chomp, cf, shaper(c, 3), cg]), 0.8, 0.06, 0);
+      addSyllable(c, G, t0 + 0.07, 0.085, f0 * 0.92, f0 * 0.78, Math.max(350, f1 * 0.82), Math.max(900, f2 * 0.78), 'triangle', 0.11, false);
+      addSyllable(c, G, t0 + 0.17, 0.075, f0 * 0.86, f0 * 0.95, Math.max(350, f1 * 0.88), Math.max(900, f2 * 0.85), wave, 0.09, false);
+      totalDur = 0.28;
+    } else if (k === 'clean') {
+      const scrub = noise(c, G, t0, 0.16, 1.05);
+      const sf = filter(c, 'bandpass', 1500, t0, 2.2);
+      sweep(sf.frequency, t0, 1500, 4800, 0.14);
+      const sg = gain(c, 1);
+      env(sg.gain, t0, { peak: 0.07, a: 0.012, d: 0.13 });
+      route(c, G, chain([scrub, sf, sg]), 0.65, 0.18, 0.06);
+      addSyllable(c, G, t0 + 0.05, 0.065, f0 * 1.25, f0 * 1.62, Math.min(750, f1 * 1.18), Math.min(1900, f2 * 1.2), 'triangle', 0.1, false);
+      addSyllable(c, G, t0 + 0.135, 0.075, f0 * 1.48, f0 * 1.12, Math.min(750, f1 * 1.08), Math.min(1900, f2 * 1.1), wave, 0.09, false);
+      totalDur = 0.26;
+    } else if (k === 'fuss') {
+      for (let i = 0; i < Math.min(3, count); i++) {
+        const t = t0 + i * 0.08;
+        const dur = 0.07 + (i === 1 ? 0.015 : 0);
+        const start = f0 * (1.06 - i * 0.09);
+        const end = start * (i === 0 ? 1.08 : 0.84);
+        addSyllable(c, G, t, dur, start, end, f1, f2, 'triangle', 0.085 - i * 0.01, false);
+      }
+      const sigh = noise(c, G, t0 + 0.03, 0.2, 0.8);
+      const bf = filter(c, 'bandpass', 920, t0 + 0.03, 1.4);
+      sweep(bf.frequency, t0 + 0.03, 1100, 560, 0.18);
+      const bg = gain(c, 1);
+      env(bg.gain, t0 + 0.03, { peak: 0.04, a: 0.025, d: 0.16 });
+      route(c, G, chain([sigh, bf, bg]), 0.55, 0.18, 0);
+      totalDur = 0.28;
+    } else if (k === 'annoyed' || k === 'furious') {
+      const n = k === 'furious' ? Math.max(3, count) : Math.min(3, count);
+      const mult = k === 'furious' ? 0.72 : 0.82;
+      for (let i = 0; i < n; i++) {
+        const t = t0 + i * 0.082;
+        const dur = 0.07 + (i % 2) * 0.015;
+        const start = f0 * mult * (i % 2 ? 0.94 : 1.02);
+        const end = start * (k === 'furious' ? 0.76 : 0.84);
+        addSyllable(c, G, t, dur, start, end, Math.max(350, f1 * 0.78), Math.max(900, f2 * 0.75), 'sawtooth', k === 'furious' ? 0.115 : 0.095, true);
+      }
+      totalDur = n * 0.085 + 0.06;
+    } else if (k === 'asleep') {
+      const breath = noise(c, G, t0, 0.22, 0.55);
+      const bf = filter(c, 'bandpass', 760, t0, 3.0);
+      sweep(bf.frequency, t0, 620, 960, 0.18);
+      const bg = gain(c, 1);
+      env(bg.gain, t0, { peak: 0.04, a: 0.04, d: 0.16 });
+      route(c, G, chain([breath, bf, bg]), 0.6, 0.2, 0);
+      addSyllable(c, G, t0 + 0.02, 0.09, f0 * 0.66, f0 * 0.74, Math.max(350, f1 * 0.72), Math.max(900, f2 * 0.72), 'triangle', 0.048, false);
+      addSyllable(c, G, t0 + 0.13, 0.085, f0 * 0.72, f0 * 0.6, Math.max(350, f1 * 0.68), Math.max(900, f2 * 0.68), 'triangle', 0.036, false);
+      totalDur = 0.26;
+    } else {
+      // 'tap' | 'fine' | 'happy' | 'content' | 'purr'
+      const purr = k === 'purr' || k === 'happy' || k === 'content';
+      const n = k === 'purr' ? Math.max(3, count) : count;
+      for (let i = 0; i < n; i++) {
+        const t = t0 + i * (k === 'purr' ? 0.062 : 0.074);
+        const dur = k === 'purr' ? 0.056 : 0.062 + (i === n - 1 ? 0.022 : 0);
+        let start = f0, end = f0;
+        if (i === 0) { start = f0 * 0.94; end = f0 * (purr ? 1.18 : 1.14); }
+        else if (i === n - 1) { start = f0 * 1.12; end = f0 * (purr ? 1.02 : 0.96); }
+        else { start = f0 * (1.02 + (i % 2) * 0.08); end = f0 * (purr ? 1.1 : 1.0); }
+        addSyllable(c, G, t, dur, start, end, f1, f2, k === 'purr' ? 'triangle' : wave, k === 'purr' ? 0.085 : 0.1, false);
+      }
+      totalDur = n * 0.076 + 0.05;
+    }
+
+    addMaterialFoley(c, G, t0, profile);
+  } finally {
+    lastSound = { name: 'voice:' + k, at: t0, duration: totalDur, nodes: trace.nodes, nodeCount: trace.nodes.length, ctxState: c.state };
+    trace = null;
+  }
+
+  voices.push(t0 + totalDur);
+  return lastSound;
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('shelflife:voice', e => playCreatureVoice(e?.detail?.pet, e?.detail?.kind));
+}

@@ -631,17 +631,20 @@
     <div class="post-types" role="group" aria-label="Picture type">
       <button class="btn" type="button" data-post-mode="shelf">Shelf</button>
       <button class="btn" type="button" data-post-mode="portrait">Portrait</button>
+      <button class="btn" type="button" data-post-mode="mugshot">Mugshot</button>
       <button class="btn" type="button" data-post-mode="memory">Memory</button>
       <button class="btn" type="button" data-post-mode="room">Room</button>
     </div>
     <select id="postChoice" aria-label="Subject of postcard" hidden></select>
     <figure class="postcard-frame busy" id="postcardFrame">
       <img id="postcardImg" alt="A postcard of your shelf: the residents on their planks, a note, and a caption">
+      <video id="postcardVideo" playsinline loop muted hidden></video>
       <figcaption>Developing…</figcaption>
     </figure>
     <div class="postcard-actions">
       <button class="btn btn-primary" id="postcardShare" hidden>Share</button>
       <button class="btn" id="postcardSave">Save picture</button>
+      <button class="btn" id="postcardClip" hidden>Record 5s clip</button>
       <button class="btn" id="postcardKeep">Keep in museum</button>
       <button class="btn btn-ghost" id="postcardAgain">Another</button>
     </div>

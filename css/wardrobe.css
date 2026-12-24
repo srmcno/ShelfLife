@@ -19,6 +19,7 @@ body.calm .sl2.sl-vector .sprite-figure > .wd-overlay { transform:translateY(cal
 #wdPanel[open] #wdSummary::after { content:'−' }
 #wdBody { padding:0 10px 12px }
 .wd-stage { position:relative; isolation:isolate; border-radius:10px; margin:0 auto; height:clamp(138px,22dvh,210px); max-width:445px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:9px; border:1px solid #daab71 }
+html.native-app .wd-stage { isolation:auto; overflow:hidden; border-radius:10px }
 .wd-stage .sprite.sl2 { --pet-h:clamp(105px,17dvh,166px); height:var(--pet-h); width:var(--pet-h) }
 .wd-scene { position:absolute; inset:0; overflow:hidden; border-radius:inherit; pointer-events:none }
 .wd-scene > svg:first-child { display:block; width:100%; height:100% }

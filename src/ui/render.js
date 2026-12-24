@@ -189,6 +189,9 @@ function petEl(state, pet, slotIndex, existing, feuds, feudIds) {
   motion.forEach(c => sprite.classList.add(c));
   sprite.dataset.moodClasses = motion.join(' ');
   sprite.classList.toggle('sl-plotting', plotting);
+  sprite.classList.toggle('sl-unkempt', (pet.needs?.clean ?? 100) < 35);
+  sprite.classList.toggle('sl-hungry', (pet.needs?.food ?? 100) < 35);
+  sprite.classList.toggle('sl-pampered', (pet.needs?.food ?? 0) >= 85 && (pet.needs?.fuss ?? 0) >= 85 && (pet.needs?.clean ?? 0) >= 85);
   let nameplate = btn.querySelector('.nameplate');
   if (!nameplate) { nameplate = document.createElement('span'); nameplate.className = 'nameplate'; btn.appendChild(nameplate); }
   if (nameplate.textContent !== pet.name) nameplate.textContent = pet.name;

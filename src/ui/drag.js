@@ -18,6 +18,9 @@
 // the hold completes is a scroll, and the candidate drag is dropped on the spot.
 import { petById, save } from '../state.js';
 import { notePlayerMove } from '../engine/behavior.js';
+import { moodOf, isAsleep } from '../engine/tick.js';
+import { emote } from '../art/animator.js';
+import { playCreatureVoice } from '../audio/sound.js';
 import { renderAll } from './render.js';
 import { openCard, openPropCard } from './card.js';
 
@@ -39,11 +42,16 @@ export function initDrag(state) {
     if (swallowClick && e.detail !== 0) { swallowClick = false; e.preventDefault(); return; }
     const piece = e.target.closest('.piece');
     if (!piece) return;
-    if (piece.dataset.kind === 'pet') openCard(state, piece.dataset.id);
-    else openPropCard(state, piece.dataset.id);
+    if (piece.dataset.kind === 'pet') {
+      const pet = petById(state, piece.dataset.id);
+      if (pet) playCreatureVoice(pet, isAsleep(pet) ? 'asleep' : moodOf(pet));
+      openCard(state, piece.dataset.id);
+    } else openPropCard(state, piece.dataset.id);
   });
   let drag = null;
   let raf = 0, vy = 0;
+  let rub = { id: null, lastX: 0, dir: 0, flips: 0, startAt: 0 };
+  const rubCooldown = new Map();
 
   // ---- auto-scroll ---------------------------------------------------------
   // Carrying a creature to a row that is off the bottom of the screen would
@@ -94,6 +102,13 @@ export function initDrag(state) {
     }
     g.style.left = d.x + 'px';
     g.style.top = d.y + 'px';
+    d.lastX = d.x;
+    d.tilt = 0;
+    d.settleRaf = 0;
+    if (d.kind === 'pet') {
+      g.classList.add('ghost-dangling');
+      playCreatureVoice(petById(state, d.id), 'tap');
+    }
     document.body.appendChild(g);
     d.ghost = g;
     // "Did it move" is measured from the lift, not from the press, so a finger
@@ -101,8 +116,26 @@ export function initDrag(state) {
     d.startX = d.x; d.startY = d.y;
   }
 
+  function scheduleSettle(d) {
+    if (d.settleRaf) cancelAnimationFrame(d.settleRaf);
+    const settle = () => {
+      d.settleRaf = 0;
+      if (drag !== d || !d.engaged || !d.ghost) return;
+      d.tilt *= 0.82;
+      if (Math.abs(d.tilt) < 0.2) {
+        d.tilt = 0;
+        d.ghost.style.setProperty('--drag-tilt', '0deg');
+        return;
+      }
+      d.ghost.style.setProperty('--drag-tilt', d.tilt.toFixed(1) + 'deg');
+      d.settleRaf = requestAnimationFrame(settle);
+    };
+    d.settleRaf = requestAnimationFrame(settle);
+  }
+
   function clear(d) {
     if (d.hold) clearTimeout(d.hold);
+    if (d.settleRaf) { cancelAnimationFrame(d.settleRaf); d.settleRaf = 0; }
     if (d.ghost) d.ghost.remove();
     d.el.classList.remove('dragging');
     dragEngaged = false;
@@ -128,7 +161,43 @@ export function initDrag(state) {
   });
 
   cabinet.addEventListener('pointermove', e => {
-    if (!drag) return;
+    if (!drag) {
+      if (e.pointerType !== 'mouse' || e.buttons !== 0) return;
+      const piece = e.target.closest?.('.piece.pet');
+      if (!piece) { rub.id = null; rub.dir = 0; rub.flips = 0; return; }
+      const id = piece.dataset.id;
+      const now = Date.now();
+      if (rub.id !== id || now - rub.startAt > 900) {
+        rub = { id, lastX: e.clientX, dir: 0, flips: 0, startAt: now };
+        return;
+      }
+      const dx = e.clientX - rub.lastX;
+      if (Math.abs(dx) < 4) return;
+      rub.lastX = e.clientX;
+      const dir = dx > 0 ? 1 : -1;
+      if (rub.dir !== 0 && dir !== rub.dir) {
+        rub.flips++;
+        if (rub.flips >= 3) {
+          if (now - (rubCooldown.get(id) || 0) >= 3500) {
+            rubCooldown.set(id, now);
+            const pet = petById(state, id);
+            if (pet) {
+              if (isAsleep(pet)) {
+                playCreatureVoice(pet, 'asleep');
+                emote(id, 'startled', { burst: false });
+              } else {
+                emote(id, 'happy', { burst: true });
+                playCreatureVoice(pet, 'purr');
+              }
+            }
+          }
+          rub.flips = 0;
+          rub.startAt = now;
+        }
+      }
+      rub.dir = dir;
+      return;
+    }
     drag.x = e.clientX; drag.y = e.clientY;
     if (!drag.engaged) {
       const travel = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
@@ -146,6 +215,14 @@ export function initDrag(state) {
     if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) >= MOVE_MIN) drag.movedFar = true;
     drag.ghost.style.left = e.clientX + 'px';
     drag.ghost.style.top = e.clientY + 'px';
+    if (drag.kind === 'pet') {
+      const vx = e.clientX - (drag.lastX ?? e.clientX);
+      drag.lastX = e.clientX;
+      const deg = Math.max(-22, Math.min(22, vx * 1.35));
+      drag.tilt = drag.tilt * 0.55 + deg * 0.45;
+      drag.ghost.style.setProperty('--drag-tilt', drag.tilt.toFixed(1) + 'deg');
+      scheduleSettle(drag);
+    }
     document.querySelectorAll('.slot.drop-target').forEach(s => s.classList.remove('drop-target'));
     const under = document.elementFromPoint(e.clientX, e.clientY);
     const slot = under && under.closest ? under.closest('.slot') : null;

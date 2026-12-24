@@ -2037,7 +2037,9 @@ export function renderCreatureSVG(creature, opts = {}) {
   const legDef = LEGS[P.legs];
   if (P.legs !== 'none') {
     const anchors = legAnchorsFor(body, P.legs);
-    const inner = articulateLimb(shapesMarkup(legDef.shapes, colors, limbOpts), 'leg', P.legs, colors);
+    const inner = opts.flatJoints === true
+      ? shapesMarkup(legDef.shapes, colors, limbOpts) + '<g class="cr-joint" data-joint="knee"></g>'
+      : articulateLimb(shapesMarkup(legDef.shapes, colors, limbOpts), 'leg', P.legs, colors);
     anchors.forEach((an, i) => {
       legMarkup += mount({ part:'leg', index:i, side: an.x < 0 ? 'left' : 'right', variant:P.legs,
         x:an.x, y:an.y, angle:an.angle || 0, flipX: an.x > 0 && legDef.mirror }, inner);
@@ -2067,7 +2069,9 @@ export function renderCreatureSVG(creature, opts = {}) {
   let armMarkup = '';
   if (P.arms !== 'none') {
     const def = ARMS[P.arms];
-    const inner = articulateLimb(shapesMarkup(def.shapes, colors, limbOpts), 'arm', P.arms, colors);
+    const inner = opts.flatJoints === true
+      ? shapesMarkup(def.shapes, colors, limbOpts) + '<g class="cr-joint" data-joint="elbow"></g>'
+      : articulateLimb(shapesMarkup(def.shapes, colors, limbOpts), 'arm', P.arms, colors);
     (a.arms || []).forEach((an, i) => {
       armMarkup += mount({ part:'arm', index:i, side: an.x < 0 ? 'left' : 'right', variant:P.arms,
         x:an.x, y:an.y, angle:an.angle || 0, flipX: an.x > 0 }, inner);

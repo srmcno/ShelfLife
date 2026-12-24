@@ -12,7 +12,8 @@ import { state, save } from '../state.js';
 import { PROPS, PROP_ART } from '../content/props.js';
 import { POSTCARD_CAPTIONS } from '../content/postcards.js';
 import { MOOD_BUBBLES } from '../content/bubbles.js';
-import { renderCreatureSVG, normalizeCreature } from '../art/creatures.js';
+import { renderCreatureSVG, normalizeCreature, PALETTES, BODIES } from '../art/creatures.js';
+import { TRAIT_BY_ID } from '../content/traits.js';
 import { footY } from '../art/sprite.js';
 import { drawingFrame } from '../art/drawing.js';
 import { STAMP_SVG, CANVAS_SIZE, STAMP_SCALE } from '../art/stamps.js';
@@ -26,18 +27,77 @@ const COLS = 6;
 
 const veil = document.getElementById('postcardVeil');
 const img = document.getElementById('postcardImg');
+const video = document.getElementById('postcardVideo');
 const frame = document.getElementById('postcardFrame');
 const meta = document.getElementById('postcardMeta');
 const shareBtn = document.getElementById('postcardShare');
 const saveBtn = document.getElementById('postcardSave');
+const clipBtn = document.getElementById('postcardClip');
 const againBtn = document.getElementById('postcardAgain');
 const closeBtn = document.getElementById('postcardClose');
 const hint = document.getElementById('postcardHint');
 
 let lastBlob = null;
 let lastUrl = null;
+let lastMime = 'image/png';
 let lastCaption = '';
 let lastThumb = null;
+let videoUrl = null;
+let clipRecorder = null;
+let clipRaf = 0;
+let clipTimer = 0;
+let clipStream = null;
+let clipActive = false;
+let clipToken = 0;
+
+const CLIP_MS = 4200;
+const CLIP_FPS = 24;
+
+function canRecordClips() {
+  return typeof MediaRecorder !== 'undefined'
+    && typeof HTMLCanvasElement !== 'undefined'
+    && typeof HTMLCanvasElement.prototype.captureStream === 'function';
+}
+
+function pickClipMime() {
+  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return 'video/webm';
+  for (const type of ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4']) {
+    try { if (MediaRecorder.isTypeSupported(type)) return type; } catch {}
+  }
+  return 'video/webm';
+}
+
+function cancelClip(restoreImg = true) {
+  clipToken++;
+  if (clipRaf) { cancelAnimationFrame(clipRaf); clipRaf = 0; }
+  if (clipTimer) { clearTimeout(clipTimer); clipTimer = 0; }
+  const rec = clipRecorder;
+  clipRecorder = null;
+  if (rec) {
+    rec.ondataavailable = null;
+    rec.onstop = null;
+    rec.onerror = null;
+    try { if (rec.state !== 'inactive') rec.stop(); } catch {}
+  }
+  if (clipStream) {
+    clipStream.getTracks().forEach(t => { try { t.stop(); } catch {} });
+    clipStream = null;
+  }
+  clipActive = false;
+  if (videoUrl) { URL.revokeObjectURL(videoUrl); videoUrl = null; }
+  if (video) {
+    try { video.pause(); } catch {}
+    video.removeAttribute('src');
+    video.load?.();
+    video.hidden = true;
+  }
+  if (restoreImg && img) img.hidden = false;
+  if (clipBtn) {
+    clipBtn.disabled = false;
+    clipBtn.textContent = 'Record 5s clip';
+  }
+  lastMime = 'image/png';
+}
 
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -342,7 +402,7 @@ function memories() {
 }
 function options() {
   return mode==='memory' ? memories()
-    : mode==='portrait' ? state.pets : [];
+    : (mode==='portrait' || mode==='mugshot') ? state.pets : [];
 }
 function setMode(next, index=0) {
   mode=next;
@@ -358,8 +418,249 @@ function setMode(next, index=0) {
   present();
 }
 
+function caseNumberFor(pet) {
+  const s = String(pet?.id || pet?.name || '0');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return String(1000 + ((h >>> 0) % 9000));
+}
+
+function petSpeciesLine(pet) {
+  const cr = pet?.art?.creature;
+  if (cr) {
+    const pal = PALETTES[cr.palette]?.name || 'Specimen';
+    const body = BODIES[cr.body]?.name || 'Resident';
+    return pal + '  ·  ' + body;
+  }
+  return 'Freehand Specimen  ·  Household Resident';
+}
+
+function mugshotLayout(pet) {
+  return { cx: W / 2, plankY: 778, size: 510 };
+}
+
+async function mugshotCard(pet, decor, opts = {}) {
+  const room = ROOMS[decor?.room] || ROOMS.aubergine;
+  const accent = ACCENTS[decor?.accent]?.c || '#F2C083';
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const c = canvas.getContext('2d');
+  const gold = '#E6BD83', parchment = '#EFE2C9', parchmentDim = '#C9B89D', ink = '#231722';
+
+  // Deep aubergine chiaroscuro backdrop tinted lightly by the room
+  const bg = c.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#1B1124');
+  bg.addColorStop(0.52, room.vars['--room-a'] || '#2E1C38');
+  bg.addColorStop(1, '#0F0916');
+  c.fillStyle = bg;
+  c.fillRect(0, 0, W, H);
+
+  // Subtle vertical wood/plaster ribbing
+  c.fillStyle = 'rgba(255,240,215,.025)';
+  for (let x = 0; x < W; x += 38) c.fillRect(x, 0, 2, H);
+
+  // Overhead chiaroscuro spotlight cone
+  const cone = c.createRadialGradient(W / 2, 120, 40, W / 2, 500, 620);
+  cone.addColorStop(0, 'rgba(242,202,138,.30)');
+  cone.addColorStop(0.45, 'rgba(242,192,131,.11)');
+  cone.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = cone;
+  c.fillRect(0, 0, W, H);
+
+  // Heavy vignette
+  const vig = c.createRadialGradient(W / 2, H * 0.44, 240, W / 2, H * 0.48, 860);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(4,2,8,.74)');
+  c.fillStyle = vig;
+  c.fillRect(0, 0, W, H);
+
+  // Outer brass-ruled dossier border
+  c.strokeStyle = 'rgba(230,189,131,.55)';
+  c.lineWidth = 3;
+  roundRect(c, 34, 34, W - 68, H - 68, 22);
+  c.stroke();
+  c.strokeStyle = 'rgba(230,189,131,.24)';
+  c.lineWidth = 1.5;
+  roundRect(c, 48, 48, W - 96, H - 96, 16);
+  c.stroke();
+
+  // Aged parchment header banner
+  const headX = 82, headY = 74, headW = W - 164, headH = 108;
+  c.save();
+  c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 22; c.shadowOffsetY = 8;
+  c.fillStyle = parchment;
+  roundRect(c, headX, headY, headW, headH, 8);
+  c.fill();
+  c.restore();
+  c.strokeStyle = '#8C6B42'; c.lineWidth = 2;
+  roundRect(c, headX + 7, headY + 7, headW - 14, headH - 14, 5);
+  c.stroke();
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillStyle = ink;
+  c.font = '700 22px Karla';
+  if (c.letterSpacing !== undefined) c.letterSpacing = '4px';
+  c.fillText('HOUSEHOLD DOSSIER  ·  CASE FILE', W / 2, headY + 50);
+  if (c.letterSpacing !== undefined) c.letterSpacing = '2px';
+  c.fillStyle = '#6E4638';
+  c.font = '700 17px Karla';
+  c.fillText('NO. ' + caseNumberFor(pet) + '   ·   UNDER OBSERVATION', W / 2, headY + 82);
+  if (c.letterSpacing !== undefined) c.letterSpacing = '0px';
+
+  // Calibrated lineup height-chart horizontal lines (2", 4", 6", 8", 10")
+  const chartX = 96, chartRight = W - 96, chartBottom = 772, stepY = 108;
+  const marks = ['2"', '4"', '6"', '8"', '10"'];
+  c.textBaseline = 'middle';
+  marks.forEach((label, idx) => {
+    const y = chartBottom - (idx + 1) * stepY;
+    c.strokeStyle = 'rgba(239,226,201,.26)';
+    c.lineWidth = idx % 2 === 1 ? 2 : 1.5;
+    c.beginPath(); c.moveTo(chartX + 46, y); c.lineTo(chartRight - 46, y); c.stroke();
+
+    // Intermediate half-inch hairline tick
+    if (idx < marks.length - 1) {
+      const hy = y - stepY / 2;
+      c.strokeStyle = 'rgba(239,226,201,.11)';
+      c.lineWidth = 1;
+      c.beginPath(); c.moveTo(chartX + 60, hy); c.lineTo(chartRight - 60, hy); c.stroke();
+    }
+
+    // Labels on left & right margins
+    c.fillStyle = parchmentDim;
+    c.font = '700 20px Karla';
+    c.textAlign = 'left';
+    c.fillText(label, chartX, y);
+    c.textAlign = 'right';
+    c.fillText(label, chartRight, y);
+  });
+
+  // Subtle vertical framing lines for the lineup booth
+  c.strokeStyle = 'rgba(230,189,131,.16)';
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.moveTo(chartX + 46, 206); c.lineTo(chartX + 46, chartBottom + 12);
+  c.moveTo(chartRight - 46, 206); c.lineTo(chartRight - 46, chartBottom + 12);
+  c.stroke();
+
+  // Slate lineup plinth & contact shadow
+  const { cx, plankY, size } = mugshotLayout(pet);
+  const plinthGrad = c.createLinearGradient(0, chartBottom, 0, chartBottom + 36);
+  plinthGrad.addColorStop(0, '#4E3947');
+  plinthGrad.addColorStop(0.35, '#2A1D2B');
+  plinthGrad.addColorStop(1, '#100A14');
+  c.fillStyle = plinthGrad;
+  c.fillRect(chartX + 36, chartBottom, chartRight - chartX - 72, 34);
+  c.fillStyle = accent;
+  c.globalAlpha = 0.45;
+  c.fillRect(chartX + 36, chartBottom, chartRight - chartX - 72, 3);
+  c.globalAlpha = 1;
+
+  const shadow = c.createRadialGradient(cx + 12, plankY - 2, 16, cx + 12, plankY - 2, 220);
+  shadow.addColorStop(0, 'rgba(0,0,0,.68)');
+  shadow.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = shadow;
+  c.fillRect(cx - 240, plankY - 36, 480, 56);
+
+  if (!opts.omitPets && pet) {
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,.58)';
+    c.shadowBlur = 32;
+    c.shadowOffsetY = 18;
+    await drawPet(c, pet, cx, plankY, size);
+    c.restore();
+  }
+
+  // Tarnished brass / aged parchment placard held below
+  const px = 88, py = 834, pw = W - 176, ph = 382;
+  c.save();
+  c.shadowColor = 'rgba(0,0,0,.68)'; c.shadowBlur = 30; c.shadowOffsetY = 14;
+  c.fillStyle = '#2A1E24';
+  roundRect(c, px - 8, py - 8, pw + 16, ph + 16, 14);
+  c.fill();
+  c.restore();
+
+  const cardGrad = c.createLinearGradient(0, py, 0, py + ph);
+  cardGrad.addColorStop(0, '#F3E7D2');
+  cardGrad.addColorStop(1, '#E0CFAF');
+  c.fillStyle = cardGrad;
+  roundRect(c, px, py, pw, ph, 9);
+  c.fill();
+
+  c.strokeStyle = '#9D7946'; c.lineWidth = 3;
+  roundRect(c, px + 8, py + 8, pw - 16, ph - 16, 6);
+  c.stroke();
+
+  // Four brass rivets
+  for (const [rx, ry] of [[px + 24, py + 24], [px + pw - 24, py + 24], [px + 24, py + ph - 24], [px + pw - 24, py + ph - 24]]) {
+    c.fillStyle = '#9E7742'; c.beginPath(); c.arc(rx, ry, 6, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#F5DCA8'; c.beginPath(); c.arc(rx - 1.5, ry - 1.5, 2, 0, Math.PI * 2); c.fill();
+  }
+
+  // Resident name
+  c.textBaseline = 'alphabetic';
+  c.textAlign = 'center';
+  c.fillStyle = '#1E141E';
+  c.font = '400 62px Gloock';
+  c.fillText(pet?.name || 'Unknown Resident', W / 2, py + 80, pw - 80);
+
+  // Species line (Palette · Body)
+  c.font = '700 18px Karla';
+  c.fillStyle = '#6D4738';
+  if (c.letterSpacing !== undefined) c.letterSpacing = '2.5px';
+  c.fillText(petSpeciesLine(pet).toUpperCase(), W / 2, py + 114, pw - 80);
+  if (c.letterSpacing !== undefined) c.letterSpacing = '0px';
+
+  // Trait chips (up to 3)
+  const traitNames = (pet?.traits || []).map(id => TRAIT_BY_ID[id]?.name).filter(Boolean).slice(0, 3);
+  if (traitNames.length) {
+    c.font = '700 18px Karla';
+    const padX = 18, chipGap = 12, chipH = 34;
+    const widths = traitNames.map(n => c.measureText(n.toUpperCase()).width + padX * 2);
+    const totalW = widths.reduce((a, b) => a + b, 0) + chipGap * (widths.length - 1);
+    let tx = W / 2 - totalW / 2;
+    const ty = py + 136;
+    traitNames.forEach((name, i) => {
+      c.fillStyle = '#31212B';
+      roundRect(c, tx, ty, widths[i], chipH, 17);
+      c.fill();
+      c.strokeStyle = '#9D7946'; c.lineWidth = 1.2;
+      c.stroke();
+      c.fillStyle = '#F5E5C6';
+      c.textAlign = 'center';
+      c.fillText(name.toUpperCase(), tx + widths[i] / 2, ty + 23);
+      tx += widths[i] + chipGap;
+    });
+  }
+
+  // Darkly funny bio quote
+  const quote = pet?.bio ? '“' + pet.bio + '”' : '“No comment provided for the record.”';
+  c.font = '600 31px Caveat';
+  c.fillStyle = '#2B2028';
+  c.textAlign = 'center';
+  const bioLines = wrap(c, quote, pw - 104, 3);
+  const bioStartY = py + (traitNames.length ? 222 : 196);
+  bioLines.forEach((line, i) => c.fillText(line, W / 2, bioStartY + i * 36));
+
+  // Dossier stats footer on placard
+  const days = Math.max(1, Math.floor((Date.now() - (pet?.born || Date.now())) / 86400000) + 1);
+  c.strokeStyle = 'rgba(70,48,40,.22)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(px + 48, py + ph - 52); c.lineTo(px + pw - 48, py + ph - 52); c.stroke();
+  c.font = '700 16px Karla'; c.fillStyle = '#5D443C';
+  if (c.letterSpacing !== undefined) c.letterSpacing = '2px';
+  c.fillText(('DAY ' + days + '   ·   BOND ' + (pet?.bond || 0) + '/25   ·   GRIEVANCES ' + (pet?.grudges || 0)).toUpperCase(), W / 2, py + ph - 26);
+  if (c.letterSpacing !== undefined) c.letterSpacing = '0px';
+
+  // Site footer
+  c.font = '700 26px Karla';
+  c.fillStyle = gold;
+  c.textAlign = 'center';
+  if (c.letterSpacing !== undefined) c.letterSpacing = '2px';
+  c.fillText(PLAY_URL.replace(/^https?:\/\//, '').toUpperCase(), W / 2, 1284);
+  if (c.letterSpacing !== undefined) c.letterSpacing = '0px';
+  return canvas;
+}
+
 // An illuminated miniature printed entirely on device. Never include friend codes or account names.
-async function miniature(kind, item, decor) {
+async function miniature(kind, item, decor, opts = {}) {
   const pet=kind==='portrait'?item:state.pets.find(p=>item?.cast?.includes(p.id))||state.pets[0];
   const cast=kind==='room'?state.pets.slice(0,4):kind==='memory' && item.portraits ?
     albumCast(state,item).filter(p=>p.art) : [pet].filter(Boolean);
@@ -391,8 +692,10 @@ async function miniature(kind, item, decor) {
   }
   c.fillStyle=wood.wood;c.fillRect(0,793,W,58);
   c.fillStyle=wood.lip;c.fillRect(0,793,W,12);
-  c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=24;c.shadowOffsetY=14;
-  for(const [i,resident] of cast.entries())await drawPet(c,resident,540+(i-(cast.length-1)/2)*(810/cast.length),793,Math.min(505,913/cast.length));
+  if (!opts.omitPets) {
+    c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=24;c.shadowOffsetY=14;
+    for(const [i,resident] of cast.entries())await drawPet(c,resident,540+(i-(cast.length-1)/2)*(810/cast.length),793,Math.min(505,913/cast.length));
+  }
   c.restore();
   c.strokeStyle=gold;c.lineWidth=5;c.stroke();
   const words=kind==='memory'?(item.portraits?item.text:momentCaption(item)):kind==='room'?[wood.name,WALLS[decor.wall],ACCENTS[decor.accent]?.name].filter(Boolean).join('  ·  '):
@@ -410,14 +713,19 @@ async function miniature(kind, item, decor) {
 }
 
 async function present() {
+  cancelClip(true);
   const ticket=++generation;
-  lastThumb = null; lastBlob = null;
+  lastThumb = null; lastBlob = null; lastMime = 'image/png';
   saveBtn.disabled = true;
+  if (clipBtn) clipBtn.hidden = !canRecordClips();
+  if (clipBtn) clipBtn.disabled = true;
   document.getElementById('postcardKeep').disabled = true;
   const item=options()[subject];
   const decor=mode==='room' && preview ? preview : effectiveDecor(state);
   const setting=mode==='memory' && item?.room ? {...decor,room:item.room} : decor;
-  lastCaption=mode==='room' ? (ROOMS[decor.room]?.name || 'Room') + (preview?' · Design preview':' · My room') : item?.title || item?.name || pick(POSTCARD_CAPTIONS);
+  lastCaption=mode==='room' ? (ROOMS[decor.room]?.name || 'Room') + (preview?' · Design preview':' · My room')
+    : mode==='mugshot' ? (item?.name || 'Resident') + ' · Household Dossier'
+    : item?.title || item?.name || pick(POSTCARD_CAPTIONS);
   img.alt=mode==='shelf'?'Shelf postcard with residents and a note':lastCaption;
   shareBtn.disabled=true;
   meta.textContent = lastCaption;
@@ -426,7 +734,9 @@ async function present() {
   try {
     await loadFonts();
     if(ticket!==generation)return;
-    const canvas = mode==='shelf' ? await renderPostcard(lastCaption) : await miniature(mode,item,setting);
+    const canvas = mode==='shelf' ? await renderPostcard(lastCaption)
+      : mode==='mugshot' ? await mugshotCard(item, setting)
+      : await miniature(mode,item,setting);
     if(ticket!==generation)return;
     const thumbnail = document.createElement('canvas');
     thumbnail.width = 324; thumbnail.height = 405;
@@ -445,13 +755,264 @@ async function present() {
     shareBtn.disabled=!lastBlob;
     frame.classList.remove('busy');
     saveBtn.disabled = !lastBlob;
+    if (clipBtn) clipBtn.disabled = !lastBlob;
     document.getElementById('postcardKeep').disabled = !lastThumb;
+  }
+}
+
+async function bakePetSprite(pet, size) {
+  const off = document.createElement('canvas');
+  const pad = Math.ceil(size * 0.2);
+  off.width = Math.ceil(size + pad * 2);
+  off.height = Math.ceil(size + pad * 2);
+  const ctx = off.getContext('2d');
+  await drawPet(ctx, pet, off.width / 2, off.height - pad, size);
+  return { canvas: off, pad, size };
+}
+
+function makeEmbers(count) {
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    out.push({
+      x: (i * 197.3) % W,
+      y0: (i * 149.7) % H,
+      speed: 45 + (i % 5) * 18,
+      drift: 16 + (i % 4) * 10,
+      phase: i * 1.13,
+      r: 2 + (i % 3) * 1.4,
+      warm: i % 3 !== 0
+    });
+  }
+  return out;
+}
+
+function drawEmbers(ctx, embers, t) {
+  for (const e of embers) {
+    const y = (e.y0 - t * e.speed) % H;
+    const yy = y < 0 ? y + H : y;
+    const x = e.x + Math.sin(t * 1.4 + e.phase) * e.drift;
+    const alpha = 0.25 + 0.35 * Math.sin(t * 2.6 + e.phase);
+    const g = ctx.createRadialGradient(x, yy, 0.5, x, yy, e.r * 3.4);
+    g.addColorStop(0, e.warm ? `rgba(255,222,158,${alpha.toFixed(3)})` : `rgba(255,168,204,${(alpha * 0.8).toFixed(3)})`);
+    g.addColorStop(1, 'rgba(255,222,158,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, yy, e.r * 3.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+async function recordClip() {
+  if (!canRecordClips() || !clipBtn) return;
+  if (clipActive) { cancelClip(true); return; }
+  const ticket = ++clipToken;
+  const item = options()[subject];
+  const decor = mode === 'room' && preview ? preview : effectiveDecor(state);
+  const setting = mode === 'memory' && item?.room ? { ...decor, room: item.room } : decor;
+  const caption = lastCaption;
+
+  clipActive = true;
+  clipBtn.textContent = 'Preparing…';
+  clipBtn.disabled = true;
+  shareBtn.disabled = true;
+  saveBtn.disabled = true;
+
+  try {
+    await loadFonts();
+    if (ticket !== clipToken) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    let bgCanvas;
+    let actors = [];
+    let speaker = null;
+
+    if (mode === 'shelf') {
+      bgCanvas = await renderPostcard(caption);
+      speaker = state.pets.find(p => !isAsleep(p)) || state.pets[0] || null;
+    } else if (mode === 'mugshot') {
+      bgCanvas = await mugshotCard(item, setting, { omitPets: true });
+      const { cx, plankY, size } = mugshotLayout(item);
+      if (item) {
+        actors.push({ baked: await bakePetSprite(item, size), cx, plankY, size, idx: 0 });
+        speaker = item;
+      }
+    } else {
+      bgCanvas = await miniature(mode, item, setting, { omitPets: true });
+      const pet = mode === 'portrait' ? item : state.pets.find(p => item?.cast?.includes(p.id)) || state.pets[0];
+      const cast = mode === 'room' ? state.pets.slice(0, 4)
+        : mode === 'memory' && item?.portraits ? albumCast(state, item).filter(p => p.art)
+        : [pet].filter(Boolean);
+      const sz = Math.min(505, 913 / Math.max(1, cast.length));
+      for (const [i, resident] of cast.entries()) {
+        const cx = 540 + (i - (cast.length - 1) / 2) * (810 / Math.max(1, cast.length));
+        actors.push({ baked: await bakePetSprite(resident, sz), cx, plankY: 793, size: sz, idx: i });
+      }
+      speaker = cast[0] || pet || null;
+    }
+    if (ticket !== clipToken) return;
+
+    const embers = makeEmbers(28);
+    const bubblePool = speaker ? (MOOD_BUBBLES[moodOf(speaker)] || MOOD_BUBBLES.fine) : MOOD_BUBBLES.fine;
+    const line = pick(bubblePool);
+
+    const drawFrame = elapsedMs => {
+      const t = elapsedMs / 1000;
+      ctx.drawImage(bgCanvas, 0, 0);
+
+      // Soft warm lamplight breathing glow
+      const flicker = 0.06 + 0.03 * Math.sin(t * 5.2) + 0.02 * Math.cos(t * 8.7);
+      const lamp = ctx.createRadialGradient(W * 0.5, 190, 30, W * 0.5, 420, 680);
+      lamp.addColorStop(0, `rgba(255,216,148,${flicker.toFixed(3)})`);
+      lamp.addColorStop(1, 'rgba(255,216,148,0)');
+      ctx.fillStyle = lamp;
+      ctx.fillRect(0, 0, W, H);
+
+      // Animate actors with organic breathing, sway & a jaunty hop around t=0.5s
+      for (const a of actors) {
+        const phase = t * 2.8 + a.idx * 0.9;
+        let sx = 1 + Math.sin(phase) * 0.024;
+        let sy = 1 - Math.sin(phase) * 0.032;
+        let sway = Math.sin(t * 1.9 + a.idx * 1.3) * 0.032;
+        let hopY = 0;
+
+        // Jaunty hop near t = 0.5s
+        const hStart = 0.34 + a.idx * 0.14;
+        const hDur = 0.52;
+        if (t >= hStart && t <= hStart + hDur) {
+          const u = (t - hStart) / hDur;
+          hopY = -Math.sin(u * Math.PI) * 56;
+          if (u < 0.18) { sx *= 1.07; sy *= 0.92; }
+          else if (u < 0.72) { sx *= 0.94; sy *= 1.07; sway += 0.04; }
+          else { sx *= 1.08; sy *= 0.91; }
+        }
+
+        ctx.save();
+        ctx.translate(a.cx, a.plankY + hopY);
+        ctx.rotate(sway);
+        ctx.scale(sx, sy);
+        if (mode === 'mugshot') {
+          ctx.shadowColor = 'rgba(0,0,0,.55)';
+          ctx.shadowBlur = 28;
+          ctx.shadowOffsetY = 16;
+        }
+        ctx.drawImage(a.baked.canvas, -a.baked.canvas.width / 2, -(a.baked.canvas.height - a.baked.pad));
+        ctx.restore();
+      }
+
+      drawEmbers(ctx, embers, t);
+
+      // Floating speech bubble pops in around t = 0.8s
+      if (t >= 0.78 && line) {
+        const u = Math.min(1, (t - 0.78) / 0.28);
+        const pop = u < 1 ? (1 - Math.pow(1 - u, 3)) * 1.08 - Math.max(0, u - 0.72) * 0.28 : 1;
+        const bCx = mode === 'shelf' ? W * 0.56 : (actors[0]?.cx ?? W * 0.5) + (actors.length > 1 ? 0 : 120);
+        const bTop = mode === 'mugshot' ? 350 : mode === 'shelf' ? 330 : 355;
+        ctx.save();
+        ctx.translate(bCx, bTop);
+        ctx.scale(pop, pop);
+        bubbleAt(ctx, line, 0, 0, { left: -W, right: W });
+        ctx.restore();
+      }
+    };
+
+    drawFrame(0);
+
+    const mime = pickClipMime();
+    const stream = canvas.captureStream(CLIP_FPS);
+    clipStream = stream;
+    const chunks = [];
+    let recorder;
+    try {
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 });
+    } catch {
+      recorder = new MediaRecorder(stream);
+    }
+    clipRecorder = recorder;
+    const chosenMime = recorder.mimeType || mime;
+
+    recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    recorder.onerror = () => {
+      if (ticket !== clipToken) return;
+      cancelClip(true);
+      shareBtn.disabled = !lastBlob;
+      saveBtn.disabled = !lastBlob;
+      toast('Could not record the clip on this device.');
+    };
+    recorder.onstop = () => {
+      if (ticket !== clipToken) return;
+      if (clipRaf) { cancelAnimationFrame(clipRaf); clipRaf = 0; }
+      if (clipTimer) { clearTimeout(clipTimer); clipTimer = 0; }
+      if (clipStream) { clipStream.getTracks().forEach(t => { try { t.stop(); } catch {} }); clipStream = null; }
+      clipRecorder = null;
+      clipActive = false;
+      const blob = new Blob(chunks, { type: chosenMime });
+      if (!blob.size) {
+        cancelClip(true);
+        shareBtn.disabled = !lastBlob;
+        saveBtn.disabled = !lastBlob;
+        toast('The clip came out empty. Try again.');
+        return;
+      }
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      videoUrl = URL.createObjectURL(blob);
+      lastBlob = blob;
+      lastMime = chosenMime;
+      if (video) {
+        video.src = videoUrl;
+        video.hidden = false;
+        img.hidden = true;
+        video.play?.().catch(() => {});
+      }
+      clipBtn.textContent = 'Record again';
+      clipBtn.disabled = false;
+      shareBtn.disabled = false;
+      saveBtn.disabled = false;
+      meta.textContent = lastCaption + ' · 5s clip';
+      toast('Clip developed. Ready to save or share.');
+    };
+
+    const startAt = performance.now();
+    clipBtn.textContent = 'Recording… 4s';
+    clipBtn.disabled = false;
+    recorder.start(250);
+
+    let lastSec = 4;
+    const step = now => {
+      if (ticket !== clipToken || !clipActive) return;
+      const elapsed = now - startAt;
+      drawFrame(elapsed);
+      const left = Math.max(1, Math.ceil((CLIP_MS - elapsed) / 1000));
+      if (left !== lastSec && clipBtn) {
+        lastSec = left;
+        clipBtn.textContent = 'Recording… ' + left + 's';
+      }
+      if (elapsed < CLIP_MS) {
+        clipRaf = requestAnimationFrame(step);
+      } else {
+        try { if (recorder.state !== 'inactive') recorder.stop(); } catch {}
+      }
+    };
+    clipRaf = requestAnimationFrame(step);
+    clipTimer = setTimeout(() => {
+      if (ticket !== clipToken || !clipActive) return;
+      try { if (recorder.state !== 'inactive') recorder.stop(); } catch {}
+    }, CLIP_MS + 600);
+  } catch (e) {
+    if (ticket !== clipToken) return;
+    cancelClip(true);
+    shareBtn.disabled = !lastBlob;
+    saveBtn.disabled = !lastBlob;
+    toast('Could not record the clip on this device.');
   }
 }
 
 function fileName() {
   const days = Math.max(1, Math.floor((Date.now() - state.started) / 86400000) + 1);
-  return 'shelf-life-day-' + days + '.png';
+  const ext = lastMime.startsWith('video/mp4') ? '.mp4' : lastMime.startsWith('video/') ? '.webm' : '.png';
+  return 'shelf-life-day-' + days + ext;
 }
 
 export function canShareFiles() {
@@ -477,6 +1038,7 @@ export function openPostcard(view='shelf', decor=null, index=0) {
 
 export function closePostcard() {
   if (!veil) return;
+  cancelClip(true);
   generation++;
   lastThumb=lastBlob=preview=null;
   if(lastUrl){URL.revokeObjectURL(lastUrl);lastUrl=null;}
@@ -501,6 +1063,7 @@ export function initPostcard() {
   againBtn.addEventListener('click',()=>setMode(mode,(subject+1)%Math.max(1,options().length)));
   choice.addEventListener('change',()=>setMode(mode,choice.selectedIndex));
   for(const b of modes)b.addEventListener('click',()=>setMode(b.dataset.postMode));
+  clipBtn?.addEventListener('click', recordClip);
   window.addEventListener('shelflife:state-replacing',closePostcard);
   window.addEventListener('shelflife:memory',e=>{
     const index=memories().findIndex(m=>m.id===e.detail?.id);
@@ -520,7 +1083,8 @@ export function initPostcard() {
       return;
     }
     const a = document.createElement('a');
-    a.href = lastUrl; a.download = fileName();
+    a.href = lastMime.startsWith('video/') && videoUrl ? videoUrl : lastUrl;
+    a.download = fileName();
     document.body.appendChild(a); a.click(); a.remove();
     toast('Saved. They will want to see it.');
   });
@@ -531,7 +1095,7 @@ export function initPostcard() {
       return;
     }
     try {
-      const file = new File([lastBlob], fileName(), { type: 'image/png' });
+      const file = new File([lastBlob], fileName(), { type: lastMime || 'image/png' });
       await navigator.share({ files: [file], title: 'Shelf Life', text: lastCaption+' '+PLAY_URL });
     } catch (e) {
       if (!e || e.name !== 'AbortError') toast('Sharing did not go through. Save it instead.');

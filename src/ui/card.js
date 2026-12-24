@@ -20,6 +20,7 @@ import { toast } from './toast.js';
 import { tradeCardNote, rehomeBlock } from './trades.js';
 import { buildDecor } from './decorUI.js';
 import { playFeed, playFuss, playClean } from '../audio/sound.js';
+import { openPostcard } from './postcard.js';
 import { petById, propById, pick, addNote, save, clamp } from '../state.js';
 import { SHELF_SCENES } from '../content/shelf-theatre.js';
 import { lampIsOn, toggleLamp, sceneAvailability, availableShelfScenes } from '../engine/shelf-theatre.js';
@@ -30,6 +31,7 @@ const cardVeil = document.getElementById('cardVeil');
 const cardSheet = document.getElementById('cardSheet');
 
 let openPetId = null;
+let lastPurrAt = 0;
 
 function slotName(i) {
   return String.fromCharCode(65 + Math.floor(i / 6)) + (i % 6 + 1);
@@ -191,7 +193,8 @@ export function openCard(state, id, keepScroll) {
   });
   html += '</ul>';
   html += personalityDetails(pet);
-  html += '<button class="btn" id="residentScene">Make a scene together</button>';
+  html += '<div class="resident-stage-actions"><button class="btn" id="residentScene">Make a scene together</button>' +
+    '<button class="btn" id="residentMugshot">Mugshot &amp; clip</button></div>';
   html += '<div class="card-actions"><button class="btn btn-danger btn-sm" id="rehomeBtn">Rehome</button>' +
     '<button class="btn btn-sm" id="renameBtn">Rename</button><button class="btn btn-sm" id="appearanceBtn">Edit appearance</button></div>';
 
@@ -210,7 +213,73 @@ export function openCard(state, id, keepScroll) {
   // the empty host the string left behind.
   const portrait = renderPetSprite(pet);
   portrait.classList.add(...moodMotionClasses(pet, { mood, asleep }));
-  document.getElementById('cardPortraitHost').appendChild(portrait);
+  const portraitHost = document.getElementById('cardPortraitHost');
+  portraitHost.appendChild(portrait);
+
+  // Tactile petting rub: dragging back-and-forth over the portrait elicits a
+  // brief purr, heart motes, and care-fuss wiggle without interfering with taps.
+  let rubActive = false, rubLastX = 0, rubDir = 0, rubReversals = 0, rubDist = 0, rubStart = 0;
+  function triggerPetPurr() {
+    const now = Date.now();
+    if (now - lastPurrAt < 2200) return;
+    lastPurrAt = now;
+    rubActive = false;
+    rubReversals = 0;
+    rubDist = 0;
+    if (navigator.vibrate) navigator.vibrate(8);
+    const liveSprite = portraitHost.querySelector('.sprite');
+    if (liveSprite) {
+      liveSprite.classList.add('sl-care-fuss');
+      setTimeout(() => liveSprite.classList.remove('sl-care-fuss'), 900);
+      liveSprite.querySelectorAll('.care-motes').forEach(node => node.remove());
+      const motes = document.createElement('span');
+      motes.className = 'care-motes care-motes-fuss';
+      motes.setAttribute('aria-hidden', 'true');
+      for (let j = 0; j < 5; j++) {
+        const mote = document.createElement('i');
+        mote.style.setProperty('--mote-x', ((j - 2) * 18) + 'px');
+        mote.style.setProperty('--mote-delay', (j * 55) + 'ms');
+        mote.style.setProperty('--mote-rise', (-46 - (j % 3) * 14) + 'px');
+        mote.style.setProperty('--mote-size', (.72 + (j % 3) * .24));
+        motes.appendChild(mote);
+      }
+      liveSprite.appendChild(motes);
+      setTimeout(() => motes.remove(), 1300);
+    }
+    window.dispatchEvent(new CustomEvent('shelflife:voice', { detail: { pet, kind: 'purr' } }));
+  }
+  portraitHost.addEventListener('pointerdown', e => {
+    rubActive = true;
+    rubLastX = e.clientX;
+    rubDir = 0;
+    rubReversals = 0;
+    rubDist = 0;
+    rubStart = Date.now();
+  });
+  portraitHost.addEventListener('pointermove', e => {
+    if (!rubActive) return;
+    const now = Date.now();
+    if (now - rubStart > 1000) {
+      rubStart = now;
+      rubReversals = 0;
+      rubDist = 0;
+      rubDir = 0;
+      rubLastX = e.clientX;
+      return;
+    }
+    const dx = e.clientX - rubLastX;
+    if (Math.abs(dx) < 4) return;
+    rubDist += Math.abs(dx);
+    const dir = dx > 0 ? 1 : -1;
+    if (rubDir && dir !== rubDir) rubReversals++;
+    rubDir = dir;
+    rubLastX = e.clientX;
+    if (rubReversals >= 3 || rubDist > 70) triggerPetPurr();
+  });
+  const stopRub = () => { rubActive = false; };
+  portraitHost.addEventListener('pointerup', stopRub);
+  portraitHost.addEventListener('pointercancel', stopRub);
+  portraitHost.addEventListener('pointerleave', stopRub);
 
   cardVeil.classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -232,6 +301,11 @@ export function openCard(state, id, keepScroll) {
   });
   document.getElementById('petMotion').disabled = asleep;
   document.getElementById('residentScene').addEventListener('click',()=>{closeCard();window.dispatchEvent(new CustomEvent('shelflife:scene',{detail:{petId:pet.id}}));});
+  document.getElementById('residentMugshot')?.addEventListener('click', () => {
+    closeCard();
+    const petIdx = Math.max(0, state.pets.findIndex(p => p.id === pet.id));
+    openPostcard('mugshot', null, petIdx);
+  });
   cardSheet.querySelectorAll('[data-pair-scene]').forEach(button => button.addEventListener('click', () => {
     const otherId = button.dataset.pairScene;
     const pair = availableShelfScenes(state, Date.now(), { petId: pet.id })
@@ -262,6 +336,7 @@ export function openCard(state, id, keepScroll) {
       if (need === 'food') playFeed();
       else if (need === 'fuss') playFuss();
       else if (need === 'clean') playClean();
+      window.dispatchEvent(new CustomEvent('shelflife:voice', { detail: { pet, kind: need } }));
       checkUnlocks(state);
       checkAchievements(state);
       renderAll(state);
