@@ -1505,6 +1505,15 @@ body[data-effects="light"] .sprite-figure,
 body[data-effects="light"] .prop svg,
 body[data-effects="light"] .guest-portrait .sprite{filter:none!important}
 body[data-effects="light"] :is(.veil,.tray,.bottom-nav){backdrop-filter:none;-webkit-backdrop-filter:none}
+/* Android WebView can exhaust GPU tile memory when stacking backdrop-filter blurs
+   over animated sticky sheets. Use clean translucent/solid scrims instead. */
+html.native-app :is(.topbar,.veil,.tray,.tray-scrim,.bottom-nav,.tabbar.room-nav,#escapadeVeil){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#fxLayer:empty{display:none}
+html.native-app .veil{background:rgba(4,3,8,.88)}
+html.native-app .tray-scrim{background:rgba(0,0,0,.72)}
+html.native-app .tray:not(.open){display:none}
+html.native-app .tray,
+html.native-app .veil.open .sheet{animation:none!important;transition:none!important;transform:none!important}
 body[data-effects="light"] .sl2:not(.sl-controlled):not(.sl-travel):not(.sl-sauntering):not(.sl-sneaking):not(.sl-flapping) :is(.sl-part[data-part="arm"],.sl-part[data-part="ear"],.sl-part[data-part="horn"],.sl-part[data-part="crest"],.cr-joint){animation:none}
 
 .effects-setting{grid-column:1/-1;padding:14px;border:1px solid var(--hair-lit);border-radius:12px;display:grid;gap:8px;font-size:13px}

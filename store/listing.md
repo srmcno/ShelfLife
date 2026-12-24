@@ -90,7 +90,7 @@ Category: **Game**. Answer from what is in the build:
 - **Fear:** mild. Skeletons, ghosts, coffins, séances and curses, all played for laughs.
 - **Blood and gore:** none.
 - **Sexuality, nudity:** none.
-- **Language:** none. The worst of it is a judge calling both parties idiots.
+- **Language:** mild. Occasional dry mild profanity such as "bastard", plus a judge calling both parties idiots.
 - **Controlled substances:** none. Rat poison appears as a hazard, not a drug.
 - **Crude humour:** mild, if the form asks: death and curse jokes, funerals for raisins.
 - **Gambling:** no real-money gambling and no simulated casino games. Coffins and the nightly omen give

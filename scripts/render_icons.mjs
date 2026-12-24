@@ -1,84 +1,125 @@
-// Renders every app icon from the three layered sources in icons/src.
+// Renders every app icon and splash screen from the bespoke master artwork
+// in store/art/icon-master.png, keeping icons/src/monochrome.svg for Android
+// Material You themed launcher icons.
 //
 //   node scripts/render_icons.mjs
 //
-// The sources are Android adaptive-icon layers on a 108dp canvas (432 units,
-// 4 per dp). Launchers show the middle 72dp (units 72 to 360) through their
-// own mask; the resident and candle stay inside the 66dp safe circle. Web,
-// store and legacy icons are crops of the same two layers, so they cannot
-// drift apart. When a Capacitor android/ project exists, its launcher
-// resources are written too. Set CHROMIUM_PATH to use a specific browser.
+// Android adaptive-icon layers use a 108dp canvas (432 units). Launchers show
+// the middle 72dp (66.7%) through their own mask; the illustrated centerpiece
+// is scaled inside the 66dp safe circle with a soft radial fade into #0B0812
+// so both adaptive launcher masks and Android 12's circular splash look clean.
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'icons', 'src');
 const RES = path.join(ROOT, 'android', 'app', 'src', 'main', 'res');
-const VIEWPORT = { x: 72, y: 72, size: 288 };       // what a launcher shows
-const MASKABLE = { x: 41, y: 41, size: 350 };       // ears stay inside the 80% maskable circle
-const CANVAS = { x: 0, y: 0, size: 432 };
+const MASTER = path.join(ROOT, 'store', 'art', 'icon-master.png');
+const BG_HEX = '#0B0812';
 const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 
 const inner = svg => svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-const layers = Object.fromEntries(await Promise.all(['background', 'foreground', 'monochrome']
-  .map(async name => [name, inner(await readFile(path.join(SRC, name + '.svg'), 'utf8'))])));
+const monoInner = inner(await readFile(path.join(SRC, 'monochrome.svg'), 'utf8'));
+const masterDataUri = 'data:image/png;base64,' + (await readFile(MASTER)).toString('base64');
 
-// shape: 'square' (full bleed), 'rounded' (transparent corners), 'circle'
-function compose({ x, y, size }, shape = 'square', parts = ['background', 'foreground']) {
-  const radius = shape === 'circle' ? size / 2 : shape === 'rounded' ? size * 0.22 : 0;
-  const clip = radius ? `<defs><clipPath id="icon-shape"><rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${radius}"/></clipPath></defs>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${size} ${size}">${clip}` +
-    `<g${radius ? ' clip-path="url(#icon-shape)"' : ''}>${parts.map(part => layers[part]).join('')}</g></svg>`;
-}
+// Tightly framed square icon (slightly zoomed to fill launcher tiles generously).
+const fullIconHtml = (pixels, { shape = 'square', scale = 1.18, offsetY = 0 } = {}) => {
+  const radius = shape === 'circle' ? '50%' : shape === 'rounded' ? '22%' : '0';
+  return `<!doctype html><html><body style="margin:0;background:transparent;overflow:hidden">` +
+    `<div style="position:relative;width:${pixels}px;height:${pixels}px;border-radius:${radius};overflow:hidden;background:${BG_HEX}">` +
+    `<img src="${masterDataUri}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translateY(${offsetY}%) scale(${scale});transform-origin:center">` +
+    `</div></body></html>`;
+};
+
+// Adaptive background: deep midnight plum radial glow fading to #0B0812.
+const adaptiveBgHtml = pixels =>
+  `<!doctype html><html><body style="margin:0;background:${BG_HEX}">` +
+  `<div style="width:${pixels}px;height:${pixels}px;background:radial-gradient(circle at 50% 48%, #261630 0%, #140d1d 48%, ${BG_HEX} 78%)"></div></body></html>`;
+
+// Adaptive / splash foreground: artwork centered inside the 66dp safe zone
+// with a circular closest-side alpha fade so zero square edges ever show on
+// adaptive launcher masks or Android 12's circular launch splash screen.
+const adaptiveFgHtml = pixels =>
+  `<!doctype html><html><body style="margin:0;background:transparent;overflow:hidden">` +
+  `<div style="position:relative;width:${pixels}px;height:${pixels}px;display:flex;align-items:center;justify-content:center;overflow:hidden">` +
+  `<img src="${masterDataUri}" style="width:84%;height:84%;object-fit:cover;transform:translateY(1%);-webkit-mask-image:radial-gradient(circle closest-side at 50% 50%, #000 64%, rgba(0,0,0,.8) 78%, transparent 100%);mask-image:radial-gradient(circle closest-side at 50% 50%, #000 64%, rgba(0,0,0,.8) 78%, transparent 100%)">` +
+  `</div></body></html>`;
+
+// iOS splash: centered artwork on solid #0B0812 with smooth closest-side blend.
+const iosSplashHtml = pixels =>
+  `<!doctype html><html><body style="margin:0;background:${BG_HEX};overflow:hidden">` +
+  `<div style="position:relative;width:${pixels}px;height:${pixels}px;display:flex;align-items:center;justify-content:center;background:${BG_HEX}">` +
+  `<img src="${masterDataUri}" style="width:44%;height:44%;object-fit:cover;-webkit-mask-image:radial-gradient(circle closest-side at 50% 50%, #000 62%, rgba(0,0,0,.78) 78%, transparent 100%);mask-image:radial-gradient(circle closest-side at 50% 50%, #000 62%, rgba(0,0,0,.78) 78%, transparent 100%)">` +
+  `</div></body></html>`;
+
+// Monochrome Material You layer from vector silhouette.
+const monoHtml = pixels =>
+  `<!doctype html><html><body style="margin:0;background:transparent">` +
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 432" width="${pixels}" height="${pixels}" style="display:block">${monoInner}</svg></body></html>`;
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const page = await browser.newPage();
-async function png(file, svg, pixels) {
+async function png(file, html, pixels, { opaque = false } = {}) {
   await page.setViewportSize({ width: pixels, height: pixels });
-  await page.setContent(`<!doctype html><html><body style="margin:0;background:transparent">` +
-    svg.replace('<svg ', `<svg width="${pixels}" height="${pixels}" style="display:block" `) + '</body></html>');
+  await page.setContent(html);
+  await page.waitForTimeout(40);
   await mkdir(path.dirname(file), { recursive: true });
-  await page.screenshot({ path: file, omitBackground: true, clip: { x: 0, y: 0, width: pixels, height: pixels } });
+  await page.screenshot({ path: file, omitBackground: !opaque, clip: { x: 0, y: 0, width: pixels, height: pixels } });
   console.log(path.relative(ROOT, file) + '  ' + pixels + 'px');
 }
 
 try {
   const assets = path.join(ROOT, 'ios/App/App/Assets.xcassets');
   if (existsSync(assets)) {
-    // The Apple icon must be fully opaque, with no pre-rounded corners.
-    await png(path.join(assets, 'AppIcon.appiconset/AppIcon-512@2x.png'), compose(VIEWPORT), 1024);
-    const splash = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1728 1728">' +
-      '<rect width="1728" height="1728" fill="#0B0812"/><g transform="translate(648 648)">' +
-      layers.foreground + '</g></svg>';
+    // Apple icon must be fully opaque, no pre-rounded corners.
+    await png(path.join(assets, 'AppIcon.appiconset/AppIcon-512@2x.png'), fullIconHtml(1024, { scale: 1.24, offsetY: 1 }), 1024, { opaque: true });
     for (const [index, pixels] of [910, 1820, 2730].entries()) {
-      await png(path.join(assets, 'Splash.imageset/splash-' + (index + 1) + 'x.png'), splash, pixels);
+      await png(path.join(assets, 'Splash.imageset/splash-' + (index + 1) + 'x.png'), iosSplashHtml(pixels), pixels, { opaque: true });
     }
   }
   if (process.argv.includes('--ios-only')) {
     await browser.close();
     process.exit(0);
   }
-  // The web favicon and "any" icons: rounded square with transparent corners.
-  await writeFile(path.join(ROOT, 'icons', 'icon.svg'), compose(VIEWPORT, 'rounded') + '\n');
-  for (const pixels of [192, 512]) await png(path.join(ROOT, 'icons', `icon-${pixels}.png`), compose(VIEWPORT, 'rounded'), pixels);
-  // PWA maskable: full bleed, with the resident inside the 80% safe circle.
-  for (const pixels of [192, 512]) await png(path.join(ROOT, 'icons', `icon-maskable-${pixels}.png`), compose(MASKABLE), pixels);
+
+  // Compact JPEG data URI inside icons/icon.svg so browser SVG favicons match the new artwork.
+  const favTmp = path.join(ROOT, 'store', 'art', '.favicon-tmp.jpg');
+  execFileSync('magick', [MASTER, '-gravity', 'Center', '-crop', '82%x82%+0+0', '+repage', '-resize', '256x256', '-strip', '-quality', '84', favTmp]);
+  const favDataUri = 'data:image/jpeg;base64,' + (await readFile(favTmp)).toString('base64');
+  execFileSync('rm', ['-f', favTmp]);
+  const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">` +
+    `<defs><clipPath id="r"><rect width="256" height="256" rx="56"/></clipPath></defs>` +
+    `<image href="${favDataUri}" width="256" height="256" clip-path="url(#r)"/></svg>\n`;
+  await writeFile(path.join(ROOT, 'icons', 'icon.svg'), iconSvg);
+  console.log('icons/icon.svg  256px (embedded)');
+
+  // Web "any" icons: rounded square with transparent corners.
+  for (const pixels of [192, 512]) {
+    await png(path.join(ROOT, 'icons', `icon-${pixels}.png`), fullIconHtml(pixels, { shape: 'rounded', scale: 1.24, offsetY: 1 }), pixels);
+  }
+  // PWA maskable: full bleed, subject kept inside the 80% safe circle.
+  for (const pixels of [192, 512]) {
+    await png(path.join(ROOT, 'icons', `icon-maskable-${pixels}.png`), fullIconHtml(pixels, { shape: 'square', scale: 1.04, offsetY: 1 }), pixels, { opaque: true });
+  }
   // Apple touch icon: iOS rounds the corners itself.
-  await png(path.join(ROOT, 'icons', 'icon-180.png'), compose(VIEWPORT), 180);
-  // Google Play listing icon: 512 square, Play applies its own mask.
-  await png(path.join(ROOT, 'store', 'play-icon-512.png'), compose(VIEWPORT), 512);
+  await png(path.join(ROOT, 'icons', 'icon-180.png'), fullIconHtml(180, { shape: 'square', scale: 1.24, offsetY: 1 }), 180, { opaque: true });
+  // Google Play listing icon: 512 opaque square, Play applies its own mask.
+  await png(path.join(ROOT, 'store', 'play-icon-512.png'), fullIconHtml(512, { shape: 'square', scale: 1.24, offsetY: 1 }), 512, { opaque: true });
 
   if (existsSync(RES)) {
     for (const [density, scale] of Object.entries(DENSITIES)) {
-      const dir = path.join(RES, 'mipmap-' + density), layer = Math.round(108 * scale), legacy = Math.round(48 * scale);
-      await png(path.join(dir, 'ic_launcher_background.png'), compose(CANVAS, 'square', ['background']), layer);
-      await png(path.join(dir, 'ic_launcher_foreground.png'), compose(CANVAS, 'square', ['foreground']), layer);
-      await png(path.join(dir, 'ic_launcher_monochrome.png'), compose(CANVAS, 'square', ['monochrome']), layer);
-      await png(path.join(dir, 'ic_launcher.png'), compose(VIEWPORT, 'rounded'), legacy);
-      await png(path.join(dir, 'ic_launcher_round.png'), compose(VIEWPORT, 'circle'), legacy);
+      const dir = path.join(RES, 'mipmap-' + density);
+      const layer = Math.round(108 * scale);
+      const legacy = Math.round(48 * scale);
+      await png(path.join(dir, 'ic_launcher_background.png'), adaptiveBgHtml(layer), layer, { opaque: true });
+      await png(path.join(dir, 'ic_launcher_foreground.png'), adaptiveFgHtml(layer), layer);
+      await png(path.join(dir, 'ic_launcher_monochrome.png'), monoHtml(layer), layer);
+      await png(path.join(dir, 'ic_launcher.png'), fullIconHtml(legacy, { shape: 'rounded', scale: 1.24, offsetY: 1 }), legacy);
+      await png(path.join(dir, 'ic_launcher_round.png'), fullIconHtml(legacy, { shape: 'circle', scale: 1.24, offsetY: 1 }), legacy);
     }
     const adaptive = '<?xml version="1.0" encoding="utf-8"?>\n' +
       '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n' +
