@@ -20,22 +20,22 @@ export function householdAftermath(state,petId=null) {
  const event=journal.events.filter(e=>!petId||e.petId===petId).at(-1);
  if(!event)return null;
  const pet=state.pets.find(p=>p.id===event.petId);if(!pet)return null;
- const lines={opening:['Crumb funeral','spat one crumb into a matchbox coffin. A visiting woodlouse measured it, then tried to measure the mourner.'],
- miss:['Premature arrangements','is disputing a coffin invoice. The woodlouse says standing up is an optional extra.'],
- fumble:['Loose wrist','has tied a thread around the loose wrist. It tests the knot with its teeth before putting any weight on it.'],
- recover:['Funeral cancelled','rescued the ball. The woodlouse is eating the condolence sandwiches anyway.'],
- catch:['Something rattles','keeps turning the ball over. It is looking for the end the noise came from.'],
- bath:['Uninvited bathwater','has put a cup over the bathwater. The cup is moving towards the door.'],
- chase:['After the chase','is picking dust out of a seam. The woodlouse has put a saucer underneath to catch any useful bits.'],
- court:['Back from court','is practising the judge’s voice into an empty cup. Something at the bottom says “Objection.”'],
- market:['The market bag','has turned the shopping bag inside out. It is checking the seams before putting a hand back in.'],
- expedition:['Back through the crack','is shaking dirt out of its soles. The woodlouse is checking whether anything brought its own feet.']};
+ const lines={opening:['Crumb funeral','buried one crumb in a matchbox coffin. A woodlouse has already taped a quote for the next size up to the lid.'],
+ miss:['Premature arrangements','is disputing a coffin invoice. The woodlouse insists being alive is only a temporary setback.'],
+ fumble:['Loose wrist','reattached its loose wrist with sewing thread and tested the knot with its teeth. It trusts the stitches more than the arm.'],
+ recover:['Funeral cancelled','rescued the ball before the burial. The woodlouse is eating the condolence sandwiches anyway, citing catering fees.'],
+ catch:['Something rattles','keeps turning the ball over, listening to the rattle. It suspects a rival tooth has escaped.'],
+ bath:['Uninvited bathwater','trapped the bathwater under an upturned teacup. It checks the rim every ten minutes to make sure the water has not escaped.'],
+ chase:['After the chase','is picking lint out of a burst seam. The woodlouse left a thimble underneath to collect anything worth reselling.'],
+ court:['Back from court','is practising the judge’s voice into an empty teacup. So far, it has found the teacup guilty of looking suspicious.'],
+ market:['The market bag','turned the shopping bag inside out to count the pockets. It still suspects the bag kept the best crumb for itself.'],
+ expedition:['Back through the crack','is knocking dust from its soles and counting its toes. It will not let the crack keep a souvenir.']};
  const welcomeLines={
-  share:['No mourners left','is looking for the crumb’s mourners. Madam Moth ate them first. She offers to conduct the search from inside the bowl.'],
-  keep:['A bowl-sized coffin','has kept the serving. Madam Moth’s coffin quote is still beside the bowl, doubled after the spat crumb.'],
-  'sleep-share':['A sleepy funeral','slept through Madam Moth’s funeral march for the spoonful. The spoon is empty; she is still humming.'],
-  'sleep-keep':['One sleeve shorter','slept through Madam Moth eating her own loose sleeve-thread. She has left the other sleeve beside the bowl, looking expectant.']
+  share:['No mourners left','is looking for the crumb’s mourners. Madam Moth ate them first, then offered a discount on the eulogy.'],
+  keep:['A bowl-sized coffin','kept the serving for itself. Madam Moth doubled her coffin quote and taped it straight to the rim of the bowl.'],
+  'sleep-share':['A sleepy funeral','slept through Madam Moth’s funeral march for the spoonful. The spoon is clean; she left a bill for the humming.'],
+  'sleep-keep':['One sleeve shorter','slept while Madam Moth chewed off her own sleeve-thread in protest. She left the bare sleeve beside the bowl, daring anyone to comment.']
  };
- const courtLines={convicted:['The mourning hat','has put on a mourning hat after the conviction. It pulls the brim down when the woodlouse points at it.'],witness:['A witness comes home','has kept its court seat warm with a borrowed hat. The woodlouse is checking the hat for an owner.']};
- const [title,line]=event.kind==='welcome'?(welcomeLines[event.variant]||['Madam Moth was here','still has the visitor’s empty spoon beside the bowl.']):event.kind==='court'?(courtLines[event.variant]||lines.court):lines[event.kind];return {...event,title,text:pet.name+' '+line};
+ const courtLines={convicted:['The mourning hat','wore a tiny mourning hat home after the conviction. It pulls the brim over its eyes whenever anyone clears a throat.'],witness:['A witness comes home','kept its borrowed court hat on the walk home. It now answers every question with “I was looking at the ceiling.”']};
+ const [title,line]=event.kind==='welcome'?(welcomeLines[event.variant]||['Madam Moth was here','still has Madam Moth’s polished spoon beside the bowl, billed as a rental.']):event.kind==='court'?(courtLines[event.variant]||lines.court):lines[event.kind];return {...event,title,text:pet.name+' '+line};
 }

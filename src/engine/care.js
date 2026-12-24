@@ -51,7 +51,7 @@ export function careFor(state, pet, need, now = Date.now()) {
   recordEscapadeEvent(state, { kind: 'care', petIds: [pet.id], need }, now);
   const learning = learnCare(state,pet,need,before,now);
   if (learning?.line && !isAsleep(pet,new Date(now))) line = learning.line;
-  if (gain > 0 && need === 'food' && !state.householdEchoes?.openingDone && rememberEcho(state,'opening',pet.id,'opening:'+pet.id,now)) line += ' It spits one crumb into a matchbox coffin. A visiting woodlouse measures the crumb, then starts measuring it. “I am still eating, you little bastard.”';
+  if (gain > 0 && need === 'food' && !state.householdEchoes?.openingDone && rememberEcho(state,'opening',pet.id,'opening:'+pet.id,now)) line += ' It buries one crumb in a matchbox. A woodlouse immediately begins taking measurements for the next coffin. “I am still chewing, you little optimist.”';
   else if (gain > 0 && need === 'clean') rememberEcho(state,'bath',pet.id,'bath:'+pet.id+':'+now,now);
   if(gain>0 && dailyActivity(state,'care',now)) recordScene(state,'care','A small kindness',pet.name+': '+line,[pet.id],now);
   let bondGained = false;

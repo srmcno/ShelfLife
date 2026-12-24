@@ -7,6 +7,11 @@
 .sprite.sl2.sl-vector .sprite-figure > .wd-overlay {
   inset:-22%; width:144%; height:144%; transform:translateY(calc(var(--sl-foot,8%) / 1.44)) scaleX(var(--sl-face,1));
 }
+.sl-controlled .wd-overlay { transition:none }
+body.calm .sl2.sl-vector .sprite-figure > .wd-overlay { transform:translateY(calc(var(--sl-foot,8%) / 1.44))!important }
+@media (prefers-reduced-motion:reduce) {
+  .sl2.sl-vector .sprite-figure > .wd-overlay { transform:translateY(calc(var(--sl-foot,8%) / 1.44))!important }
+}
 #wdPanel { color:var(--ink); margin:10px 0; border:1px solid #b7836166; border-radius:13px; background:linear-gradient(145deg,#302135,#141327) }
 #wdSummary { display:flex; align-items:center; gap:10px; min-height:48px; cursor:pointer; padding:9px 13px; font:400 19px/1.15 var(--display); color:#ffe1ad }
 #wdSummary small { margin-left:auto; font:600 13px/1.2 var(--body); color:var(--mint) }

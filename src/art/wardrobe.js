@@ -1,28 +1,29 @@
 // SVG catalogue. The only information received from visiting shelves is an
 // allowlisted item name. No SVG, styling or external URLs are imported.
-import { BASELINE, BODIES, LEGS, normalizeCreature } from './creatures.js';
+import { BASELINE, BODIES, normalizeCreature, torsoScaleFor } from './creatures.js';
 import { drawingFrame } from './drawing.js';
+import { CANVAS_SIZE } from './stamps.js';
 
 const hats = {
-  stovepipe: '<path d="M-10 0l-3-17q12-4 25 0L10 0Z" fill="#352744"/><path d="M-11-6h22v5h-22Z" fill="#a7475b"/><ellipse rx="17" ry="3" fill="#4e3752"/><path d="M-8-15l1 7" stroke="#897198"/><path d="M4-8l3 4-3 4-3-4Z" fill="#ffd978"/>',
-  cap: '<path d="M-13-4q1-14 15-11 10 2 11 13" fill="#337778"/><circle cy="-16" r="2" fill="#f5c57c"/><path d="M-13-3l2-7q12 4 23 0l2 7Z" fill="#fff3d5"/><path d="M-15-4q11 4 30 0L14 2Q0 5-15 2Z" fill="#325b65"/><path d="M0-9v9m-4-4q4 7 8 0M-2-7h4" stroke="#f5cf77" fill="none"/>',
-  toque: '<path d="M-11 0l-1-8q-10-7-3-12 4-3 8-1 6-9 14 0 9-4 11 4 2 6-6 9L11 0Z" fill="#fff0d7"/><path stroke="#cf987e" d="M-7-13l2 7m12-7-2 7"/><path d="M-12-5h24v6h-24Z" fill="#d9654d"/>',
-  petals: '<path d="M-14-2Q-2-20 12-1" fill="#49856a"/><path d="M4-5q4-18 13-10-2 9-13 10" fill="#9ac26c"/><path d="M-4-12C-2-24 12-18 5-9 16-8 12 2 2-2 0 8-10 4-8-3-20 1-22-11-12-10-18-19-6-20-4-12Z" fill="#ec9189"/><circle cx="-4" cy="-8" r="4" fill="#ffe07b"/>',
-  coronet: '<path d="M-13 0l-3-16 9 7 7-12 7 12 9-7-3 16Z" fill="#f5be5b"/><path d="M-13-4H13v5h-26Z" fill="#fff4ab"/><path d="M0-12l4 5-4 5-4-5Z" fill="#de5774"/><path d="M-12-10l1 4m22 0 1-4" stroke="#fff7bf"/>',
+  stovepipe: '<ellipse cy="1" rx="16.5" ry="3.4" fill="#2A1D35"/><path d="M-10.5 0.5l-2.6-17.5q13.1-3.8 26.2 0L10.5 0.5Q0 3.2-10.5 0.5Z" fill="#22172E"/><path d="M-11.2-5.5Q0-2.6 11.2-5.5l.6 4.8Q0 2.2-11.8-.7Z" fill="#7D2B44"/><path d="M-8.2-15.2l1.1 7.8" stroke="#6E5B80" stroke-width="1.3" fill="none"/><path d="M2.6-4.4l3 3.4-3 3.4-3-3.4Z" fill="#E5BE68"/>',
+  cap: '<path d="M-13.5-5.5q1.5-13.5 13.5-12.5 12-1 13.5 12.5Q0-2-13.5-5.5Z" fill="#1F565E"/><circle cy="-18" r="2.2" fill="#D9AE66"/><path d="M-13.2-4.8l1.6-6.2q11.6 3.8 23.2 0l1.6 6.2Q0-1.2-13.2-4.8Z" fill="#EDE0C2"/><path d="M-15-4.8q15 4.2 30 0l-.8 4.2Q0 3-14.2-.6Z" fill="#1E3A44"/><path d="M0-10.8v7.6m-3.6-2.8q3.6 5.2 7.2 0M-2-8.8h4" stroke="#E0B866" stroke-width="1.2" fill="none"/>',
+  toque: '<path d="M-11.2 0.2l-1.2-7.8q-9.6-6.2-3.4-12.2 3.8-3.4 8.2-1.2 7.6-9.2 15.2 0 7.6-3.4 9.8 3.6 2.4 5.8-6 9.4l-1.2 8Q0 3-11.2 0.2Z" fill="#EFE2C7"/><path stroke="#B68B74" stroke-width="1.2" fill="none" d="M-6.8-13.2l1.8 6.8m12-6.8-1.8 6.8m-5.2-8.2v8.2"/><path d="M-12.2-5.4Q0-2.6 12.2-5.4l-.6 6Q0 3.4-11.6.6Z" fill="#A84436"/>',
+  petals: '<path d="M-15-1.5Q-3-18 11-1" fill="#356550"/><path d="M3.5-4.5q4.5-17.5 13.5-9.5-2.5 8.5-13.5 9.5Z" fill="#789D56"/><path d="M-3.5-11.5C-1.5-23.5 12-17.5 5.2-8.8 16-7.6 12 2.2 2-1.6 0 7.8-9.5 4.2-7.8-2.8-19.5 1.2-21.5-10.5-11.8-9.6-17.5-18.8-5.5-19.5-3.5-11.5Z" fill="#C46B6D"/><circle cx="-3.5" cy="-7.6" r="4.1" fill="#E3BE62"/><circle cx="-4.6" cy="-8.7" r="1.1" fill="#F2E2B1" stroke="none"/>',
+  coronet: '<path d="M-13.5 0.5l-2.6-15.5 8.4 6.8 7.7-12.2 7.7 12.2 8.4-6.8-2.6 15.5Q0 3.4-13.5 0.5Z" fill="#D59D42"/><path d="M-13.2-4Q0-1.2 13.2-4l.6 4.8Q0 3.6-13.8.8Z" fill="#E8CE82"/><path d="M0-11.2l3.8 4.8-3.8 4.8-3.8-4.8Z" fill="#9E314D"/><circle cx="-12.5" cy="-14.5" r="1.7" fill="#EFE0B7"/><circle cx="12.5" cy="-14.5" r="1.7" fill="#EFE0B7"/><circle cx="0" cy="-20.2" r="1.9" fill="#EFE0B7"/><path d="M-10.8-9.6l1.2 3.8m20.4 0 1.2-3.8" stroke="#F0DFAC" stroke-width="1.1" fill="none"/>',
 };
 const coats = {
-  tails: '<path d="M-21 1L0 4l21-3-2 14-15 4-4-5-4 5-15-4Z" fill="#40304a"/><path d="M-10 1L0 15 11 1 0 4Z" fill="#ffe5bd"/><path d="M-18 2l8 1L0 16l-12-6 2-2Zm36 0-8 1L0 16l12-6-2-2Z" fill="#9f435f"/>',
-  sailor: '<path d="M-21 1H21L18 13Q0 20-18 13Z" fill="#246777"/><path d="M-20 2L0 13 20 2M-20 8l12 6M20 8 8 14" stroke="#fff2d3" stroke-width="2.5" fill="none"/>',
-  apron: '<path d="M-22 5H22v6h-44Z" fill="#ce634d"/><path d="M-11 0q11 4 22 0l5 16q-16 6-32 0Z" fill="#fff0cf"/><path d="M-8 10H8Q0 23-8 10Z" fill="#eba479"/>',
-  leaves: '<path d="M0 5q-18-9-23 7 8 3 13 0l-4 5q8 3 14-5 5 8 14 5l-4-5q7 4 13 0Q18-4 0 5Z" fill="#508669"/><path d="M-17 9q17-9 34 0" fill="none" stroke="#a8d379"/>',
-  ermine: '<path d="M-18 2q18 4 36 0l4 14q-21 6-44 0Z" fill="#843c77"/><path d="M-21 1C-28 7-16 11-11 9Q-6 15 0 10Q6 15 11 9C17 11 28 6 21 1Q0 8-21 1Z" fill="#fff0cd"/><path d="M-16 5l2 2m5 0 2 2m23-4-2 2m-5 0-2 2"/>',
+  tails: '<path d="M-25 0Q0 4 25 0L24 23l-15 3-9-6-9 6-15-3Z" fill="#2B1C34"/><path d="M-10.5 0L0 15.5 10.5 0Q0 4-10.5 0Z" fill="#EED8B4"/><path d="M-19 0.8l8.5-.4L0 16.2l-13.5-5.6 2.8-2.6Zm38 0-8.5-.4L0 16.2l13.5-5.6-2.8-2.6Z" fill="#7D2B44"/><circle cx="0" cy="18.2" r="1.4" fill="#E5BE68" stroke="none"/><circle cx="0" cy="22.4" r="1.4" fill="#E5BE68" stroke="none"/>',
+  sailor: '<path d="M-25 0Q0 3 25 0L24 22Q0 26-24 22Z" fill="#1A4B5B"/><path d="M-22 1L0 14.2 22 1Q0 4.5-22 1Z" fill="#236172"/><path d="M-20.5 3.4L0 15.6 20.5 3.4M-21.5 9.2L-7 17.5M21.5 9.2L7 17.5" stroke="#EDE0C2" stroke-width="2.1" fill="none"/><path d="M-2.4 13.8h4.8l1.6 6.8L0 18.6l-4 2Z" fill="#9E3545"/>',
+  apron: '<path d="M-26 4.8Q0 8 26 4.8v6.2Q0 14-26 11Z" fill="#A84436"/><path d="M-13 0q13 4.2 26 0l8 22Q0 26.5-21 22Z" fill="#EFE0BE"/><path d="M-8.5 11.5H8.5Q6 22 0 22T-8.5 11.5Z" fill="#C88560"/><path d="M-6 14.2H6" stroke="#8F4C3B" stroke-width="1.1" fill="none"/>',
+  leaves: '<path d="M0 3Q-17-6-26 8l11 3-6 9q11 4 21-4 10 8 21 4l-6-9 11-3Q17-3 0 3Z" fill="#2D5742"/><path d="M0 5q-15-6-22 7 7 3 12 0l-4 6q8 3 14-4 6 7 14 4l-4-6q5 3 12 0Q15-1 0 5Z" fill="#467659"/><path d="M-18 10q18-9 36 0M0 5v10" fill="none" stroke="#90B56B" stroke-width="1.3"/>',
+  ermine: '<path d="M-25 1q25 4 50 0l2 22Q0 27.5-27 23Z" fill="#5E2357"/><path d="M-25 0C-30 6.5-18 10.5-12 8.2Q-6 14.2 0 9.6Q6 14.2 12 8.2C18 10.5 30 6.5 25 0Q0 6.5-25 0Z" fill="#EDE0BE"/><path d="M-16 4.4l1.6 2.1m5.4-.4 1.6 2.1m22.8-3.8-1.6 2.1m-5.4-.4-1.6 2.1M0 3.2v2.4" stroke="#241421" stroke-width="1.35"/>',
 };
 const charms = {
-  bow: '<path d="M0 0Q-15-12-11 0q-4 12 11 2 15 10 11-2Q15-12 0 0Z" fill="#dc5367"/><circle r="3" fill="#ffcf7c"/>',
-  shell: '<path d="M-9 0Q-5-12 0-6 6-12 9 0L1 7H-1Z" fill="#ffbc8b"/><path d="M-5-2l4 6 1-9 2 9 3-6" stroke="#bd6d5e" fill="none"/>',
-  spoon: '<path d="M-5 8l7-11" stroke="#3c2431" stroke-width="5"/><path d="M-5 8l7-11" stroke="#f6d798" stroke-width="2.5"/><ellipse fill="#fff1d1" rx="4" ry="5" cy="-6" transform="rotate(32)"/>',
-  beetle: '<ellipse rx="6" ry="8" fill="#ae3e62"/><path d="M0-6V7M-6-6l12 1"/><circle cx="-3" r="1"/><circle cx="3" cy="2" r="1"/>',
-  star: '<path d="M0-11l3 7 7 3-6 3-4 8-4-8-6-3 7-3Z" fill="#ffdd72"/><circle r="2.4" fill="#9e4075"/>',
+  bow: '<path d="M0 0Q-14-11-11 0q-3 11 11 2 14 9 11-2Q14-11 0 0Z" fill="#A8354C"/><path d="M-7.5-2.5q3 1.5 5 2m10-2q-3 1.5-5 2" stroke="#5E1A2A" stroke-width="1.1" fill="none"/><circle r="3.2" fill="#E0B663"/>',
+  shell: '<path d="M-9.5 0Q-5-11.5 0-6 5.5-11.5 9.5 0L1.5 7H-1.5Z" fill="#DC9D73"/><path d="M-5.5-1.8l4.2 6.2 1.3-8.6 1.5 8.6 4-6.2" stroke="#995246" stroke-width="1.1" fill="none"/>',
+  spoon: '<path d="M-5.5 8.5l7.5-11.5" stroke="#241421" stroke-width="5.2"/><path d="M-5.5 8.5l7.5-11.5" stroke="#D8B675" stroke-width="2.5"/><ellipse fill="#EDE0C2" rx="4.2" ry="5.2" cy="-6" transform="rotate(32)"/>',
+  beetle: '<ellipse rx="6.2" ry="8.2" fill="#8C2C4D"/><path d="M0-6.2V7.2M-6.2-4.8l12.4.8" stroke="#241421" stroke-width="1.2"/><circle cx="-2.8" cy="-0.4" r="1.1" fill="#E0B96B" stroke="none"/><circle cx="2.8" cy="2" r="1.1" fill="#E0B96B" stroke="none"/>',
+  star: '<path d="M0-11l3 6.8 7 3.2-6 3.2L0 10l-4-7.8-6-3.2 7-3.2Z" fill="#E3BE62"/><circle r="2.6" fill="#722854"/>',
 };
 const auras = {
   fireflies: '<g class="wd-motes" fill="#e1ff8a" stroke="#fffada" stroke-width="1"><path d="M-32-8l2 5 4 2-4 1-2 6-2-6-4-1 4-2ZM34 7l2 5 4 2-4 1-2 6-2-6-4-1 4-2Z"/><circle cx="-28" cy="16" r="2"/><circle cx="30" cy="-15" r="2.2"/></g>',
@@ -86,49 +87,104 @@ export function itemIcon(slot, id) {
   return '<svg aria-hidden="true" viewBox="'+views[slot]+'" stroke="#361e33" stroke-width="1.5" stroke-linejoin="round">'+pieces[slot][id]+'</svg>';
 }
 
-function fittedParts(look, body, bounds) {
-  const frame = drawingFrame(bounds);
-  const height = frame ? bounds.height * frame.scale * 100 : 84;
-  const width = frame ? bounds.width * frame.scale * 100 : 70;
-  const top = body?.anchors.top || { x: 0, y: 47-height, scale: Math.min(1.2,width/45) };
-  const bottom = body ? body.base : 47;
-  // Sprouts have almost no belly beneath their mouth. Fasten their
-  // clothes around the stem instead of flattening them at the feet.
-  const stem = body?.id === 'sprout';
-  const y = stem ? -23 : body ? Math.max(body.anchors.mouth.y + 5, body.base - 23) : bottom - height * .27;
-  const w = stem ? .51 : body ? body.anchors.detail.w / 31 : Math.min(1.7,width/46);
-  const h = stem ? .82 : Math.min(1.23, (bottom-y)/18);
-  const group = (name, x, y, sx, sy, part) => '<g class="wd-'+name+'" transform="translate('+x+' '+y+') scale('+sx+' '+sy+')">'+part+'</g>';
-  let markingsLayer = '';
-  if (look.mark) {
-    const eyes = body?.anchors.eyes;
-    const small = body?.tags.includes('smallFace');
-    const size = eyes ? eyes.scale * (small ? .78 : 1) : Math.min(1.45, width/43, height/36);
-    const edge = eyes ? eyes.spread * (small ? 1 : 1.31) : width * .27;
-    const middle = eyes ? eyes.x : 0;
-    const cheekY = eyes ? eyes.y + (small ? 7 : 8.4) * eyes.scale : bottom - height * .44;
-    markingsLayer = [-1,1].map(side=>group('mark',middle+side*edge,cheekY,side*size,size,markings[look.mark])).join('');
+// Explicit per-body tailoring table so every hat, coat, and charm conforms to
+// the exact silhouette of each of the 16 creature body plans.
+export const BODY_FIT = {
+  pear:     { hat:{x:0,y:-30,s:.88},   wear:{x:0,y:13.5,w:1.22,h:1.08},   charm:{x:0,y:17.5,s:.68} },
+  tower:    { hat:{x:1,y:-40,s:.74},   wear:{x:.5,y:-8,w:.88,h:1.45},     charm:{x:.5,y:-3,s:.62} },
+  lump:     { hat:{x:3,y:-31,s:.86,r:5}, wear:{x:-2,y:14.5,w:1.30,h:1.02}, charm:{x:-1,y:18.5,s:.66} },
+  bulb:     { hat:{x:0,y:-38,s:.94},   wear:{x:0,y:11,w:.62,h:1.18},      charm:{x:0,y:15.5,s:.54} },
+  bean:     { hat:{x:4,y:-35,s:.82,r:8}, wear:{x:-7,y:2,w:1.15,h:1.45,r:8}, charm:{x:-5,y:8.5,s:.62} },
+  slug:     { hat:{x:-6,y:-6.5,s:.82,r:-6}, wear:{x:-6,y:25,w:1.25,h:.82}, charm:{x:-8,y:28.5,s:.58} },
+  spindle:  { hat:{x:0,y:-39.5,s:.62}, wear:{x:0,y:-13,w:.84,h:1.55},     charm:{x:0,y:-8,s:.56} },
+  gown:     { hat:{x:0,y:-33.5,s:.86}, wear:{x:0,y:1,w:1.24,h:1.62},      charm:{x:0,y:6.5,s:.68} },
+  tuft:     { hat:{x:0,y:-27.5,s:.90}, wear:{x:0,y:17.8,w:1.32,h:.98},   charm:{x:0,y:21.5,s:.64} },
+  stack:    { hat:{x:0,y:-36.5,s:.82}, wear:{x:0,y:-10,w:1.32,h:1.82},    charm:{x:0,y:-4.5,s:.68} },
+  carapace: { hat:{x:0,y:-25,s:.78},   wear:{x:0,y:22.5,w:1.38,h:.66},    charm:{x:0,y:26,s:.52} },
+  grub:     { hat:{x:0,y:-38.5,s:.66}, wear:{x:0,y:-12,w:.96,h:1.52},     charm:{x:0,y:-7,s:.58} },
+  shard:    { hat:{x:0,y:-34,s:.76},   wear:{x:0,y:-9,w:1.12,h:1.62},     charm:{x:0,y:-3.5,s:.62} },
+  urn:      { hat:{x:0,y:-38.5,s:.84}, wear:{x:0,y:23,w:1.20,h:.94},      charm:{x:0,y:27.5,s:.60} },
+  sprout:   { hat:{x:0,y:-40,s:.56},   wear:{x:0,y:-13,w:.96,h:.78},      charm:{x:0,y:-7.5,s:.54} },
+  owlet:    { hat:{x:0,y:-23.5,s:.76}, wear:{x:0,y:14,w:1.32,h:1.04},     charm:{x:0,y:18,s:.66} },
+};
+
+let clipSeq = 0;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const group = (name, x, y, sx, sy, part, rot = 0) =>
+  '<g class="wd-' + name + '" transform="translate(' + x + ' ' + y + ')' + (rot ? ' rotate(' + rot + ')' : '') + ' scale(' + sx + ' ' + sy + ')">' + part + '</g>';
+
+function handDrawnFit(art) {
+  const frame = drawingFrame(art?.bounds);
+  const height = frame ? art.bounds.height * frame.scale * 100 : 84;
+  const width = frame ? art.bounds.width * frame.scale * 100 : 70;
+  const hatS = clamp(width / 58, 0.55, 0.95);
+  const wearY = 47 - height * 0.34;
+  const wearW = clamp(width / 48, 0.55, 1.15);
+  const wearH = clamp(height / 76, 0.65, 1.15);
+  let markX = 0;
+  let cheekY = 47 - height * 0.52;
+  let markEdge = width * 0.22;
+  const eyeStamp = frame && Array.isArray(art?.stamps)
+    ? art.stamps.find(s => s && (s.kind === 'eyes' || s.kind === 'bigeye' || s.kind === 'deadeyes') && Number.isFinite(s.x) && Number.isFinite(s.y))
+    : null;
+  if (eyeStamp) {
+    const sx = (frame.left + (eyeStamp.x / CANVAS_SIZE) * frame.scale) * 100 - 50;
+    const sy = (frame.top + (eyeStamp.y / CANVAS_SIZE) * frame.scale) * 100 - 50;
+    markX = clamp(sx, -22, 22);
+    cheekY = clamp(sy + Math.max(5, (eyeStamp.size || 24) * frame.scale * 0.22), 47 - height + 10, 40);
+    markEdge = clamp((eyeStamp.size || 24) * frame.scale * 0.26, 7, width * 0.3);
   }
-  return '<g class="wd-attire" stroke="#361e33" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">' +
-    (look.aura ? auras[look.aura] : '') + markingsLayer +
-    (look.hat ? group('hat',top.x,top.y+4,top.scale,top.scale,hats[look.hat]) : '') +
-    (look.wear ? group('wear',0,y,w,h,coats[look.wear]) : '') +
-    (look.charm ? group('charm',0,y+6*h,stem ? .78 : Math.min(w,h),stem ? .78 : Math.min(w,h),charms[look.charm]) : '') +
-    '</g>';
+  return {
+    hat: { x: 0, y: 47 - height + 4, s: hatS },
+    wear: { x: 0, y: wearY, w: wearW, h: wearH },
+    charm: { x: 0, y: wearY + 5.5 * wearH, s: Math.min(wearW, wearH) * 0.78 },
+    mark: { x: markX, y: cheekY, edge: markEdge, size: clamp(Math.min(width / 46, height / 40), 0.7, 1.35) },
+  };
 }
 
-// Match the creature renderer's hip and lean transforms. Drawings use the
-// measured visible ink box, never the original canvas's transparent border.
+// Match the creature renderer's hip, torso, and lean transforms so clothes
+// breathe and walk in lockstep with .cr-torso. Hand drawings use the measured
+// visible ink box (and placed eye stamps when present).
 export function wardrobeSVG(raw, art) {
   const look = safeLook(raw);
   if (!look.hat && !look.wear && !look.charm && !look.aura && !look.mark) return '';
   const c = art?.creature && normalizeCreature(art.creature);
   const body = c && BODIES[c.body];
-  const size = body ? 144 : 100;
-  const legs = c && LEGS[c.parts.legs];
-  const stretch = legs && c.parts.legs !== 'none' ? Math.min(1,(BASELINE - legs.length + 43)/(body.base + 40)) : 1;
-  const tilt = c ? 'translate(0 -40) scale(1 '+stretch+') translate(0 40) rotate('+c.tune.lean+' 0 '+BASELINE+')' : 'translate(0 0)';
-  return '<svg xmlns="http://www.w3.org/2000/svg" class="wd-overlay" aria-hidden="true" viewBox="'+
-    (-size/2)+' '+(-size/2)+' '+size+' '+size+'" width="480" height="480"><g transform="'+tilt+'">'+
-    fittedParts(look,body,body ? null : art?.bounds)+'</g></svg>';
+  const auraLayer = look.aura ? auras[look.aura] : '';
+  if (body) {
+    const fit = BODY_FIT[body.id] || BODY_FIT.pear;
+    const eyes = body.anchors.eyes;
+    const small = body.tags.includes('smallFace');
+    const markSize = eyes.scale * (small ? 0.76 : 0.96);
+    const markEdge = eyes.spread * c.tune.eyeSpread * (small ? 1.02 : 1.28);
+    const markY = eyes.y + (small ? 6.4 : 7.0) * eyes.scale;
+    const markingsLayer = look.mark
+      ? [-1, 1].map(side => group('mark', eyes.x + side * markEdge, markY, side * markSize, markSize, markings[look.mark])).join('')
+      : '';
+    const wearLayer = look.wear ? group('wear', fit.wear.x, fit.wear.y, fit.wear.w, fit.wear.h, coats[look.wear], fit.wear.r || 0) : '';
+    const hatLayer = look.hat ? group('hat', fit.hat.x, fit.hat.y, fit.hat.s, fit.hat.s, hats[look.hat], fit.hat.r || 0) : '';
+    const charmLayer = look.charm ? group('charm', fit.charm.x, fit.charm.y, fit.charm.s, fit.charm.s, charms[look.charm]) : '';
+    const stretch = torsoScaleFor(c);
+    const clipId = 'wdc' + (++clipSeq);
+    return '<svg xmlns="http://www.w3.org/2000/svg" class="wd-overlay" aria-hidden="true" viewBox="-72 -72 144 144" width="480" height="480">' +
+      '<defs><clipPath id="' + clipId + '"><path d="' + body.path + '"/></clipPath></defs>' +
+      '<g transform="translate(0 -40) scale(1 ' + stretch + ') translate(0 40)">' +
+      auraLayer +
+      '<g class="cr-torso" transform="rotate(' + c.tune.lean + ' 0 ' + BASELINE + ')">' +
+      '<g class="wd-attire" stroke="#241421" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">' +
+      (markingsLayer || wearLayer ? '<g clip-path="url(#' + clipId + ')">' + markingsLayer + wearLayer + '</g>' : '') +
+      hatLayer + charmLayer +
+      '</g></g></g></svg>';
+  }
+  const fit = handDrawnFit(art);
+  const markingsLayer = look.mark
+    ? [-1, 1].map(side => group('mark', fit.mark.x + side * fit.mark.edge, fit.mark.y, side * fit.mark.size, fit.mark.size, markings[look.mark])).join('')
+    : '';
+  return '<svg xmlns="http://www.w3.org/2000/svg" class="wd-overlay" aria-hidden="true" viewBox="-50 -50 100 100" width="480" height="480">' +
+    '<g class="wd-attire" stroke="#241421" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">' +
+    auraLayer + markingsLayer +
+    (look.hat ? group('hat', fit.hat.x, fit.hat.y, fit.hat.s, fit.hat.s, hats[look.hat]) : '') +
+    (look.wear ? group('wear', fit.wear.x, fit.wear.y, fit.wear.w, fit.wear.h, coats[look.wear]) : '') +
+    (look.charm ? group('charm', fit.charm.x, fit.charm.y, fit.charm.s, fit.charm.s, charms[look.charm]) : '') +
+    '</g></svg>';
 }

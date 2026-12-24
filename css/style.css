@@ -1514,6 +1514,8 @@ html.native-app .tray-scrim{background:rgba(0,0,0,.72)}
 html.native-app .tray:not(.open){display:none}
 html.native-app .tray,
 html.native-app .veil.open .sheet{animation:none!important;transition:none!important;transform:none!important}
+html.native-app .sl2 .sprite-figure{filter:drop-shadow(1px 3px 3px rgba(0,0,0,.45))}
+html.native-app :is(.wd-stage,#cardPortraitHost) .sl2 .sprite-figure{filter:none}
 body[data-effects="light"] .sl2:not(.sl-controlled):not(.sl-travel):not(.sl-sauntering):not(.sl-sneaking):not(.sl-flapping) :is(.sl-part[data-part="arm"],.sl-part[data-part="ear"],.sl-part[data-part="horn"],.sl-part[data-part="crest"],.cr-joint){animation:none}
 
 .effects-setting{grid-column:1/-1;padding:14px;border:1px solid var(--hair-lit);border-radius:12px;display:grid;gap:8px;font-size:13px}

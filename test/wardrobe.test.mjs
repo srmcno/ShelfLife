@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { safeTailor, equip, sets, useFurniture, goal, trySet, starterLook } from '../src/engine/wardrobe.js';
-import { safeLook, roomScene, wardrobeSVG } from '../src/art/wardrobe.js';
-import { BODIES, generateCreature } from '../src/art/creatures.js';
+import { safeLook, roomScene, wardrobeSVG, BODY_FIT } from '../src/art/wardrobe.js';
+import { BODIES, generateCreature, torsoScaleFor } from '../src/art/creatures.js';
 import { setAccess } from '../src/access.js';
 import { normalizeState } from '../src/state.js';
 import { householdFixture } from './household-fixtures.mjs';
@@ -15,13 +15,25 @@ test('looks and progress contain only supported catalogue entries, never markup'
 });
 
 test('tailoring works on all body plans and freehand drawings, including missing ink bounds',()=>{
+  const seenClips = new Set();
   for(const body of Object.keys(BODIES)) {
+    assert.ok(BODY_FIT[body], `BODY_FIT is missing ${body}`);
     const creature = generateCreature({seed:'tailor-'+body}); creature.body = body;
     const svg = wardrobeSVG({...sets[0],mark:'vines'},{creature});
     assert.equal(svg.match(/wd-mark/g)?.length,2);
     assert.match(svg,/wd-hat/);
+    assert.match(svg,/wd-wear/);
+    assert.match(svg,/wd-charm/);
+    assert.match(svg,/class="cr-torso"/);
+    const clip = svg.match(/<clipPath id="(wdc\d+)">/);
+    assert.ok(clip, `${body} overlay must declare a clipPath`);
+    assert.ok(!seenClips.has(clip[1]), `clipPath id ${clip[1]} must be unique across calls`);
+    seenClips.add(clip[1]);
     assert.doesNotMatch(svg,/NaN|undefined|Infinity/);
   }
+  const slug = generateCreature({seed:'slug-stubby', body:'slug', parts:{legs:'stubby'}});
+  assert.equal(torsoScaleFor(slug), 1);
+  assert.match(wardrobeSVG(sets[0], {creature: slug}), /scale\(1 1\)/);
   for(const bounds of [null,{ x:.3,y:.2,width:.35,height:.7 }]) {
     assert.match(wardrobeSVG({...sets[2],mark:'constellation'},{bounds}),/wd-charm/);
     assert.match(wardrobeSVG({mark:'freckles'},{bounds}),/wd-mark/);

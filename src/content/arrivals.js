@@ -4,13 +4,13 @@ import { normalizePersonalityDraft } from '../engine/creation.js';
 // These are creator drafts, never residents or rewards. The same draft supplies
 // the invitation and studio, so choosing a face does not secretly reroll it.
 export const ARRIVALS = [
-  { id: 'mabel', name: 'Mabel', line: 'Keeps lying down in coffins that are not for her. Yet.',
+  { id: 'mabel', name: 'Mabel', line: 'Tests coffins for legroom. She cannot die, so it counts as loitering.',
     traits: ['theatrical', 'undertaker'], seed: 1203, body: 'pear', palette: 'bone',
     parts: { eyes: 'lashes', mouth: 'smirk', top: 'none', ears: 'round', legs: 'stubby', arms: 'mitts', wings: 'none', tail: 'none', detail: 'stitches' } },
-  { id: 'pip', name: 'Pip', line: 'Eats the mourning clothes. Then attends the funeral naked.',
+  { id: 'pip', name: 'Pip', line: 'Eats the mourning clothes. Shows up naked to judge everyone else’s outfit.',
     traits: ['nocturnal', 'magpie'], seed: 7201, body: 'tuft', palette: 'mould',
     parts: { eyes: 'pair', mouth: 'oh', top: 'antennae', ears: 'none', legs: 'bird', arms: 'stubby', wings: 'moth', tail: 'none', detail: 'none' } },
-  { id: 'oswald', name: 'Oswald', line: 'Hollow inside. Something knocks. Oswald says it is his uncle.',
+  { id: 'oswald', name: 'Oswald', line: 'Hollow urn. Something knocks inside. Oswald says his uncle will not move out.',
     traits: ['spiteful', 'porcelain'], seed: 9034, body: 'urn', palette: 'amber',
     parts: { eyes: 'sleepy', mouth: 'frown', top: 'crown', ears: 'none', legs: 'boots', arms: 'noodle', wings: 'none', tail: 'none', detail: 'cracks' } }
 ];

@@ -475,124 +475,154 @@ export const BODY_IDS = Object.keys(BODIES);
 --------------------------------------------------------------------------- */
 export const EYES = {
   pair: { id:'pair', name:'Pair', mirror:true, flip:false, tags:['plain'], shapes:[
-    { k:'ellipse', cx:0, cy:0, rx:5.2, ry:6, fill:'bone' },
-    { k:'ellipse', cx:0, cy:0, rx:5.2, ry:6, fill:'none', stroke:'ink', sw:.7, op:.35 },
-    { k:'circle', cx:0.7, cy:1, r:2.7, fill:'ink', cls:'pupil' },
-    { k:'circle', cx:1.6, cy:0.1, r:0.95, fill:'bone' }
+    { k:'ellipse', cx:0, cy:0.6, rx:6.6, ry:7.2, fill:'detail', op:.24 },
+    { k:'path', d:'M -5.4 4.2 Q 0 8.6 5.4 4.2', fill:'none', stroke:'ink', sw:1.05, cap:'round', op:.42 },
+    { k:'ellipse', cx:0, cy:0, rx:5.2, ry:6.0, fill:'bone', stroke:'ink', sw:1.3 },
+    { k:'path', d:'M -5.1 -2.4 Q 0 -5.6 5.1 -2.4', fill:'none', stroke:'ink', sw:1.15, cap:'round', op:.55 },
+    { k:'circle', cx:0.4, cy:0.6, r:1.95, fill:'ink', cls:'pupil' },
+    { k:'circle', cx:-0.4, cy:-0.3, r:0.58, fill:'bone', op:.9 }
   ]},
   beady: { id:'beady', name:'Beady', mirror:true, flip:false, tags:['small'], shapes:[
-    { k:'path', d:'M -4.6 -5.8 Q 0 -8.2 4.4 -5.4', fill:'none', stroke:'line', sw:1.6, cap:'round' },
-    { k:'circle', cx:0, cy:0, r:3.3, fill:'ink', cls:'pupil' },
-    { k:'circle', cx:1.1, cy:-1.1, r:1.05, fill:'bone' }
+    { k:'circle', cx:0, cy:0.4, r:5.6, fill:'detail', op:.24 },
+    { k:'path', d:'M -4.8 -6.2 Q 0 -7.6 4.4 -5.4', fill:'none', stroke:'line', sw:1.4, cap:'round' },
+    { k:'circle', cx:0, cy:0, r:4.1, fill:'ink', stroke:'detail', sw:.9, cls:'pupil' },
+    { k:'circle', cx:0, cy:0, r:2.8, fill:'none', stroke:'bodyDark', sw:.65, op:.45 },
+    { k:'path', d:'M -1.5 -1.4 L 1.5 1.4 M 1.5 -1.4 L -1.5 1.4', fill:'none', stroke:'bone', sw:.85, cap:'round', op:.72 }
   ]},
   sleepy: { id:'sleepy', name:'Sleepy', mirror:true, flip:false, tags:['calm'], shapes:[
-    { k:'ellipse', cx:0, cy:0, rx:5.2, ry:5.8, fill:'bone' },
-    { k:'circle', cx:0.4, cy:2.4, r:2.4, fill:'ink', cls:'pupil' },
-    { k:'path', d:'M -5.4 0.4 A 5.3 5.9 0 0 1 5.4 0.4 Z', fill:'bodyDark' },
-    { k:'path', d:'M -5.9 0.4 L 5.9 0.4', fill:'none', stroke:'ink', sw:1.3, cap:'round' }
+    { k:'ellipse', cx:0, cy:0.8, rx:6.6, ry:7.0, fill:'detail', op:.26 },
+    { k:'path', d:'M -5.4 4.2 Q 0 8.5 5.4 4.2', fill:'none', stroke:'ink', sw:1.05, cap:'round', op:.45 },
+    { k:'ellipse', cx:0, cy:0, rx:5.3, ry:5.9, fill:'bone', stroke:'ink', sw:1.3 },
+    { k:'circle', cx:0.3, cy:2.2, r:2.15, fill:'ink', cls:'pupil' },
+    { k:'circle', cx:-0.4, cy:1.5, r:0.6, fill:'bone', op:.85 },
+    { k:'path', d:'M -5.4 0.3 A 5.4 5.9 0 0 1 5.4 0.3 Z', fill:'bodyDark', stroke:'ink', sw:1.25, join:'round' },
+    { k:'path', d:'M -6.1 0.3 Q 0 -0.5 6.1 0.3', fill:'none', stroke:'ink', sw:1.5, cap:'round' },
+    { k:'path', d:'M -5.8 -5.8 L 5.4 -4.2', fill:'none', stroke:'line', sw:1.5, cap:'round', op:.88 }
   ]},
   slit: { id:'slit', name:'Slit', mirror:true, flip:false, tags:['sinister'], shapes:[
-    { k:'path', d:'M -6 0 C -4.4 -5.6 4.4 -5.6 6 0 C 4.4 5.2 -4.4 5.2 -6 0 Z', fill:'bone' },
-    { k:'ellipse', cx:0.3, cy:0, rx:1.5, ry:4.4, fill:'ink', cls:'pupil' },
-    { k:'circle', cx:1.6, cy:-1.8, r:0.8, fill:'bone' }
+    { k:'ellipse', cx:0, cy:0.5, rx:6.8, ry:6.4, fill:'detail', op:.22 },
+    { k:'path', d:'M -6.2 0 C -4.4 -5.8 4.4 -5.8 6.2 0 C 4.4 5.4 -4.4 5.4 -6.2 0 Z', fill:'bone', stroke:'ink', sw:1.3, join:'round' },
+    { k:'ellipse', cx:0.2, cy:0, rx:2.1, ry:4.5, fill:'accent', op:.3 },
+    { k:'ellipse', cx:0.3, cy:0, rx:1.25, ry:4.4, fill:'ink', cls:'pupil' },
+    { k:'circle', cx:-0.5, cy:-1.4, r:0.65, fill:'bone', op:.85 }
   ]},
   shut: { id:'shut', name:'Shut', mirror:true, flip:true, tags:['calm','blind'], shapes:[
     { k:'path', d:'M -5.2 1.6 Q 0 -5.2 5.2 1.6', fill:'none', stroke:'line', sw:2, cap:'round' },
     { k:'path', d:'M -3.4 4 L -4.8 6 M 0 4.6 L 0 6.8 M 3.4 4 L 4.8 6', fill:'none', stroke:'line', sw:1.2, cap:'round', op:.65 }
   ]},
   dead: { id:'dead', name:'Dead', mirror:true, flip:true, tags:['sinister','blind'], shapes:[
-    { k:'path', d:'M -5 -5 L 5 5 M 5 -5 L -5 5', fill:'none', stroke:'line', sw:2.2, cap:'round' }
+    { k:'path', d:'M -5 -5 L 5 5 M 5 -5 L -5 5', fill:'none', stroke:'line', sw:2.3, cap:'round' }
   ]},
   stalks: { id:'stalks', name:'Stalks', mirror:true, flip:true, tags:['odd'], shapes:[
-    { k:'path', d:'M 0.6 4.4 C 0 1 -1.2 -1.6 -2.4 -4.6', fill:'none', stroke:'bodyDark', sw:2.4, cap:'round' },
-    { k:'circle', cx:-3.2, cy:-7.4, r:4.8, fill:'bone' },
-    { k:'circle', cx:-2.7, cy:-6.8, r:2.3, fill:'ink', cls:'pupil' },
-    { k:'circle', cx:-1.9, cy:-7.8, r:0.9, fill:'bone' }
+    { k:'path', d:'M 0.6 4.4 C 0 1 -1.2 -1.6 -2.4 -4.6', fill:'none', stroke:'ink', sw:3.4, cap:'round' },
+    { k:'path', d:'M 0.6 4.4 C 0 1 -1.2 -1.6 -2.4 -4.6', fill:'none', stroke:'bodyDark', sw:2.1, cap:'round' },
+    { k:'circle', cx:-3.2, cy:-7.4, r:4.9, fill:'bone', stroke:'ink', sw:1.3 },
+    { k:'circle', cx:-2.7, cy:-6.8, r:1.75, fill:'ink', cls:'pupil' },
+    { k:'circle', cx:-2.1, cy:-7.5, r:0.55, fill:'bone', op:.85 }
   ]},
   manic: { id:'manic', name:'Manic', mirror:false, tags:['manic'], groups:[
     { id:'eye-left', shapes:[
-      { k:'ellipse', cx:-9, cy:-0.4, rx:7.2, ry:7.6, fill:'bone' },
-      { k:'circle', cx:-8, cy:0.4, r:2.1, fill:'ink', cls:'pupil' },
-      { k:'path', d:'M -16 -8.6 Q -9 -11.8 -3 -9.2', fill:'none', stroke:'line', sw:1.7, cap:'round' }
+      { k:'ellipse', cx:-9, cy:-0.4, rx:7.2, ry:7.6, fill:'bone', stroke:'ink', sw:1.35 },
+      { k:'path', d:'M -15.6 3.8 Q -9 9.4 -2.4 3.8', fill:'none', stroke:'ink', sw:1.0, cap:'round', op:.42 },
+      { k:'circle', cx:-8.2, cy:0.4, r:1.75, fill:'ink', cls:'pupil' },
+      { k:'circle', cx:-8.9, cy:-0.3, r:0.55, fill:'bone', op:.88 },
+      { k:'path', d:'M -16 -9.0 Q -9 -11.4 -3 -8.6', fill:'none', stroke:'line', sw:1.55, cap:'round' }
     ]},
     { id:'eye-right', shapes:[
-      { k:'ellipse', cx:8.4, cy:1.2, rx:5.2, ry:5.6, fill:'bone' },
-      { k:'circle', cx:9, cy:1.8, r:2.6, fill:'ink', cls:'pupil' },
-      { k:'path', d:'M 3.4 -5.4 Q 9 -8 14 -5', fill:'none', stroke:'line', sw:1.6, cap:'round' }
+      { k:'ellipse', cx:8.4, cy:1.2, rx:5.2, ry:5.6, fill:'bone', stroke:'ink', sw:1.35 },
+      { k:'path', d:'M 3.6 4.8 Q 8.4 8.8 13.2 4.8', fill:'none', stroke:'ink', sw:1.0, cap:'round', op:.42 },
+      { k:'circle', cx:8.8, cy:1.6, r:1.95, fill:'ink', cls:'pupil' },
+      { k:'circle', cx:8.1, cy:0.8, r:0.55, fill:'bone', op:.88 },
+      { k:'path', d:'M 3.4 -5.4 Q 9 -7.4 14 -4.6', fill:'none', stroke:'line', sw:1.5, cap:'round' }
     ]}
   ]},
   cyclops: { id:'cyclops', name:'Cyclops', mirror:false, tags:['single','odd'], groups:[
     { id:'eye', shapes:[
-      { k:'ellipse', cx:0, cy:0, rx:11, ry:10.2, fill:'bone' },
-      { k:'ellipse', cx:0, cy:0, rx:11, ry:10.2, fill:'none', stroke:'ink', sw:.8, op:.35 },
-      { k:'circle', cx:0.6, cy:0.9, r:4.8, fill:'ink', cls:'pupil' },
-      { k:'circle', cx:2.4, cy:-1.6, r:1.7, fill:'bone' },
-      { k:'path', d:'M -11.6 -4.6 Q 0 -13.6 11.6 -4.6', fill:'none', stroke:'line', sw:1.9, cap:'round' }
+      { k:'ellipse', cx:0, cy:0, rx:11, ry:10.2, fill:'bone', stroke:'ink', sw:1.45 },
+      { k:'path', d:'M -10.2 6.0 Q 0 13.6 10.2 6.0', fill:'none', stroke:'ink', sw:1.15, cap:'round', op:.42 },
+      { k:'circle', cx:0.5, cy:0.7, r:4.2, fill:'detail', op:.24 },
+      { k:'circle', cx:0.5, cy:0.8, r:3.3, fill:'ink', cls:'pupil' },
+      { k:'circle', cx:-0.9, cy:-0.7, r:1.0, fill:'bone', op:.88 },
+      { k:'path', d:'M -11.8 -4.8 Q 0 -13.0 11.8 -4.8', fill:'none', stroke:'line', sw:1.75, cap:'round' }
     ]}
   ]},
   cluster: { id:'cluster', name:'Cluster', mirror:false, tags:['odd','many'], groups:[
-    { id:'eye-0', shapes:[{ k:'ellipse', cx:-9.4, cy:0.8, rx:4.4, ry:4.8, fill:'bone' }, { k:'circle', cx:-8.8, cy:1.4, r:2.1, fill:'ink', cls:'pupil' }] },
-    { id:'eye-1', shapes:[{ k:'ellipse', cx:0.4, cy:-1.6, rx:4.8, ry:5.2, fill:'bone' }, { k:'circle', cx:1, cy:-1, r:2.3, fill:'ink', cls:'pupil' }] },
-    { id:'eye-2', shapes:[{ k:'ellipse', cx:9.6, cy:1.4, rx:4, ry:4.4, fill:'bone' }, { k:'circle', cx:10.2, cy:2, r:1.9, fill:'ink', cls:'pupil' }] },
-    { id:'eye-3', shapes:[{ k:'ellipse', cx:-4.4, cy:8, rx:3.2, ry:3.4, fill:'bone' }, { k:'circle', cx:-4, cy:8.4, r:1.5, fill:'ink', cls:'pupil' }] },
-    { id:'eye-4', shapes:[{ k:'ellipse', cx:5.2, cy:8.6, rx:2.8, ry:3, fill:'bone' }, { k:'circle', cx:5.6, cy:9, r:1.3, fill:'ink', cls:'pupil' }] }
+    { id:'eye-0', shapes:[{ k:'ellipse', cx:-9.4, cy:0.8, rx:4.4, ry:4.8, fill:'bone', stroke:'ink', sw:1.15 }, { k:'circle', cx:-8.9, cy:1.2, r:1.6, fill:'ink', cls:'pupil' }, { k:'circle', cx:-9.5, cy:0.6, r:0.48, fill:'bone', op:.85 }] },
+    { id:'eye-1', shapes:[{ k:'ellipse', cx:0.4, cy:-1.6, rx:4.8, ry:5.2, fill:'bone', stroke:'ink', sw:1.2 }, { k:'circle', cx:0.9, cy:-1.1, r:1.75, fill:'ink', cls:'pupil' }, { k:'circle', cx:0.2, cy:-1.7, r:0.52, fill:'bone', op:.85 }] },
+    { id:'eye-2', shapes:[{ k:'ellipse', cx:9.6, cy:1.4, rx:4, ry:4.4, fill:'bone', stroke:'ink', sw:1.15 }, { k:'circle', cx:10.1, cy:1.8, r:1.45, fill:'ink', cls:'pupil' }, { k:'circle', cx:9.5, cy:1.2, r:0.45, fill:'bone', op:.85 }] },
+    { id:'eye-3', shapes:[{ k:'ellipse', cx:-4.4, cy:8, rx:3.2, ry:3.4, fill:'bone', stroke:'ink', sw:1.05 }, { k:'circle', cx:-4.1, cy:8.2, r:1.15, fill:'ink', cls:'pupil' }] },
+    { id:'eye-4', shapes:[{ k:'ellipse', cx:5.2, cy:8.6, rx:2.8, ry:3, fill:'bone', stroke:'ink', sw:1.05 }, { k:'circle', cx:5.5, cy:8.8, r:1.0, fill:'ink', cls:'pupil' }] }
   ]},
   triple: { id:'triple', name:'Triple', mirror:false, tags:['odd','many'], groups:[
-    { id:'eye-left', shapes:[{ k:'ellipse', cx:-8.6, cy:2.4, rx:4.8, ry:5.2, fill:'bone' }, { k:'circle', cx:-8, cy:3, r:2.3, fill:'ink', cls:'pupil' }] },
-    { id:'eye-right', shapes:[{ k:'ellipse', cx:8.6, cy:2.4, rx:4.8, ry:5.2, fill:'bone' }, { k:'circle', cx:9.2, cy:3, r:2.3, fill:'ink', cls:'pupil' }] },
+    { id:'eye-left', shapes:[{ k:'ellipse', cx:-8.6, cy:2.4, rx:4.8, ry:5.2, fill:'bone', stroke:'ink', sw:1.25 }, { k:'circle', cx:-8.1, cy:2.8, r:1.7, fill:'ink', cls:'pupil' }, { k:'circle', cx:-8.7, cy:2.2, r:0.5, fill:'bone', op:.85 }] },
+    { id:'eye-right', shapes:[{ k:'ellipse', cx:8.6, cy:2.4, rx:4.8, ry:5.2, fill:'bone', stroke:'ink', sw:1.25 }, { k:'circle', cx:9.1, cy:2.8, r:1.7, fill:'ink', cls:'pupil' }, { k:'circle', cx:8.5, cy:2.2, r:0.5, fill:'bone', op:.85 }] },
     { id:'eye-third', shapes:[
-      { k:'ellipse', cx:0, cy:-7.2, rx:4.6, ry:6, fill:'bone' },
-      { k:'ellipse', cx:0, cy:-7.2, rx:1.8, ry:4, fill:'ink', cls:'pupil' },
-      { k:'path', d:'M -7.4 -13.6 L -9.6 -17 M 0 -14.6 L 0 -18.6 M 7.4 -13.6 L 9.6 -17', fill:'none', stroke:'accent', sw:1.2, cap:'round' }
+      { k:'ellipse', cx:0, cy:-7.2, rx:4.6, ry:6, fill:'bone', stroke:'ink', sw:1.25 },
+      { k:'ellipse', cx:0, cy:-7.2, rx:1.5, ry:4.0, fill:'ink', cls:'pupil' },
+      { k:'circle', cx:-0.5, cy:-8.5, r:0.55, fill:'bone', op:.82 },
+      { k:'path', d:'M -7.4 -13.6 L -9.6 -17 M 0 -14.6 L 0 -18.6 M 7.4 -13.6 L 9.6 -17', fill:'none', stroke:'accent', sw:1.15, cap:'round' }
     ]}
   ]},
   lashes: { id:'lashes', name:'Lashes', mirror:true, flip:true, tags:['plain','vain'], shapes:[
-    { k:'ellipse', cx:0, cy:0, rx:5.4, ry:6.2, fill:'bone' },
-    { k:'circle', cx:-0.6, cy:1, r:2.8, fill:'ink', cls:'pupil' },
-    { k:'circle', cx:-1.6, cy:0, r:1, fill:'bone' },
-    { k:'path', d:'M -4.6 -4.4 L -7.2 -7.2 M -2.2 -5.8 L -3.6 -9 M 0.6 -6 L 0.8 -9.4', fill:'none', stroke:'line', sw:1.4, cap:'round' }
+    { k:'ellipse', cx:-0.2, cy:0.6, rx:6.8, ry:7.4, fill:'detail', op:.26 },
+    { k:'path', d:'M -5.4 4.4 Q 0 8.8 5.4 4.4', fill:'none', stroke:'ink', sw:1.05, cap:'round', op:.42 },
+    { k:'ellipse', cx:0, cy:0, rx:5.4, ry:6.1, fill:'bone', stroke:'ink', sw:1.35 },
+    { k:'path', d:'M -5.4 -1.4 A 5.4 6.1 0 0 1 5.4 -1.4 Q 0 -3.2 -5.4 -1.4 Z', fill:'bodyDark', stroke:'ink', sw:1.15, join:'round' },
+    { k:'circle', cx:-0.2, cy:1.0, r:2.75, fill:'ink', cls:'pupil' },
+    { k:'circle', cx:0.8, cy:0.0, r:0.65, fill:'bone', op:.85 },
+    { k:'path', d:'M -5.2 -1.6 L -8.6 -3.8 M -3.6 -3.6 L -6.6 -7.4 M -1.2 -4.8 L -2.6 -8.8', fill:'none', stroke:'line', sw:1.05, cap:'round' },
+    { k:'path', d:'M -4.6 -7.8 Q -1.2 -7.2 3.8 -9.2', fill:'none', stroke:'line', sw:1.2, cap:'round', op:.78 }
   ]},
   goggle: { id:'goggle', name:'Goggle', mirror:true, flip:false, tags:['odd','big'], shapes:[
-    { k:'circle', cx:0, cy:0, r:7.2, fill:'accent' },
-    { k:'circle', cx:0, cy:0, r:5.6, fill:'bone' },
-    { k:'circle', cx:0.8, cy:0.6, r:3.4, fill:'ink', cls:'pupil' },
-    { k:'circle', cx:2, cy:-0.9, r:1.2, fill:'bone' }
+    { k:'circle', cx:0, cy:0.5, r:8.2, fill:'detail', op:.22 },
+    { k:'circle', cx:0, cy:0, r:7.3, fill:'accent', stroke:'ink', sw:1.35 },
+    { k:'circle', cx:0, cy:0, r:5.6, fill:'bone', stroke:'ink', sw:1.15 },
+    { k:'circle', cx:0.4, cy:0.6, r:2.35, fill:'ink', cls:'pupil' },
+    { k:'circle', cx:-0.5, cy:-0.3, r:0.68, fill:'bone', op:.88 }
   ]},
   weepy: { id:'weepy', name:'Weepy', mirror:true, flip:false, tags:['sad'], shapes:[
-    { k:'ellipse', cx:0, cy:0, rx:5, ry:5.8, fill:'bone' },
-    { k:'circle', cx:0.4, cy:1.6, r:2.6, fill:'ink', cls:'pupil' },
-    { k:'path', d:'M -5.4 -2.2 Q 0 -6.2 5.4 -2.2', fill:'none', stroke:'line', sw:1.6, cap:'round' },
-    { k:'path', d:'M -2.2 5.6 C -2.6 8.2 -3.4 10.4 -3.8 12.6 C -4 14.2 -1.6 14.2 -1.8 12.6 C -2 10.4 -2.4 8.2 -2.2 5.6 Z', fill:'bodyLight', op:.9 }
+    { k:'ellipse', cx:0, cy:0.6, rx:6.5, ry:7.1, fill:'detail', op:.26 },
+    { k:'ellipse', cx:0, cy:0, rx:5.1, ry:5.9, fill:'bone', stroke:'ink', sw:1.3 },
+    { k:'circle', cx:0.3, cy:1.5, r:2.05, fill:'ink', cls:'pupil' },
+    { k:'circle', cx:-0.4, cy:0.7, r:0.62, fill:'bone', op:.85 },
+    { k:'path', d:'M -5.4 -2.2 Q 0 -6.4 5.4 -2.2', fill:'none', stroke:'line', sw:1.55, cap:'round' },
+    { k:'path', d:'M -5.0 4.0 Q 0 8.2 5.0 4.0', fill:'none', stroke:'ink', sw:.95, cap:'round', op:.38 },
+    { k:'path', d:'M -2.2 5.6 C -2.6 8.2 -3.4 10.4 -3.8 12.6 C -4 14.2 -1.6 14.2 -1.8 12.6 C -2 10.4 -2.4 8.2 -2.2 5.6 Z', fill:'bodyLight', stroke:'detail', sw:.65, op:.85 }
   ]},
   wink: { id:'wink', name:'Wink', mirror:false, tags:['smug'], groups:[
     { id:'eye-left', shapes:[
-      { k:'ellipse', cx:-8.6, cy:0, rx:5.2, ry:6, fill:'bone' },
-      { k:'circle', cx:-7.9, cy:1, r:2.7, fill:'ink', cls:'pupil' },
-      { k:'circle', cx:-7, cy:0, r:0.9, fill:'bone' }
+      { k:'ellipse', cx:-8.6, cy:0, rx:5.3, ry:6.1, fill:'bone', stroke:'ink', sw:1.35 },
+      { k:'path', d:'M -13.8 4.2 Q -8.6 8.6 -3.4 4.2', fill:'none', stroke:'ink', sw:1.0, cap:'round', op:.4 },
+      { k:'circle', cx:-8.1, cy:0.8, r:2.1, fill:'ink', cls:'pupil' },
+      { k:'circle', cx:-8.8, cy:-0.1, r:0.62, fill:'bone', op:.86 }
     ]},
     { id:'eye-right', shapes:[
       { k:'ellipse', cx:8.6, cy:0.8, rx:5.2, ry:2, fill:'none' },
-      { k:'path', d:'M 3.6 1.4 Q 8.6 -3 13.6 1.4', fill:'none', stroke:'line', sw:2, cap:'round' },
-      { k:'path', d:'M 6.6 3.6 L 6 5.4 M 8.8 4.2 L 8.8 6 M 11 3.6 L 11.6 5.4', fill:'none', stroke:'line', sw:1.2, cap:'round', op:.6 }
+      { k:'path', d:'M 3.6 1.4 Q 8.6 -3.2 13.6 1.4', fill:'none', stroke:'line', sw:1.9, cap:'round' },
+      { k:'path', d:'M 6.6 3.6 L 5.8 5.6 M 8.8 4.2 L 8.8 6.4 M 11 3.6 L 11.8 5.6', fill:'none', stroke:'line', sw:1.05, cap:'round', op:.7 }
     ]}
   ]},
   hollow: { id:'hollow', name:'Hollow', mirror:true, flip:false, tags:['sinister','blind'], shapes:[
-    { k:'ellipse', cx:0, cy:0, rx:5, ry:6, fill:'ink' },
-    { k:'ellipse', cx:0.6, cy:-1.2, rx:1.4, ry:1.8, fill:'accent', op:.85, cls:'pupil' }
+    { k:'ellipse', cx:0, cy:0.6, rx:6.4, ry:7.2, fill:'detail', op:.28 },
+    { k:'ellipse', cx:0, cy:0, rx:5.1, ry:6.1, fill:'ink', stroke:'detail', sw:.9 },
+    { k:'ellipse', cx:0.5, cy:-0.9, rx:1.35, ry:1.7, fill:'accent', op:.92, cls:'pupil' },
+    { k:'circle', cx:0.1, cy:-1.5, r:0.5, fill:'bone', op:.7 }
   ]}
 };
 
 /* ---- MOUTHS ---- authored around the origin, roughly +-9 wide -------------- */
 export const MOUTHS = {
   grin: { id:'grin', name:'Toothy Grin', tags:['happy'], shapes:[
-    { k:'path', d:'M -9.4 -1.6 A 9.6 9.6 0 0 0 9.4 -1.6', fill:'none', stroke:'line', sw:1.7, cap:'round' },
-    { k:'path', d:'M -7.6 1.6 L -4.6 1.6 L -6.1 5.4 Z', fill:'bone' },
-    { k:'path', d:'M -3.7 2.4 L -0.7 2.4 L -2.2 6.4 Z', fill:'bone' },
-    { k:'path', d:'M 0.7 2.4 L 3.7 2.4 L 2.2 6.4 Z', fill:'bone' },
-    { k:'path', d:'M 4.6 1.6 L 7.6 1.6 L 6.1 5.4 Z', fill:'bone' }
+    { k:'path', d:'M -9.2 -1.2 Q 0 6.2 9.2 -1.6 Q 4.5 7.4 -0.4 7.4 Q -5.8 7.2 -9.2 -1.2 Z', fill:'ink', stroke:'line', sw:1.3, join:'round' },
+    { k:'path', d:'M -7.6 0.2 L -4.8 1.2 L -5.2 4.8 L -7.0 3.8 Z', fill:'bone', stroke:'ink', sw:.8, join:'round' },
+    { k:'path', d:'M -4.2 1.2 L -1.2 1.6 L -1.4 5.8 L -4.0 5.4 Z', fill:'bone', stroke:'ink', sw:.8, join:'round' },
+    { k:'path', d:'M -0.8 1.6 L 2.2 1.4 L 2.0 5.8 L -0.9 5.6 Z', fill:'bone', stroke:'ink', sw:.8, join:'round' },
+    { k:'path', d:'M 2.6 1.2 L 5.4 0.6 L 5.0 4.8 L 2.6 5.2 Z', fill:'bone', stroke:'ink', sw:.8, join:'round' },
+    { k:'path', d:'M 5.8 0.4 L 8.0 -0.6 L 7.4 3.0 L 5.6 3.8 Z', fill:'bone', stroke:'ink', sw:.8, join:'round' }
   ]},
   frown: { id:'frown', name:'Small Frown', tags:['sad'], shapes:[
-    { k:'path', d:'M -4.6 3 Q 0 -1.4 4.6 3', fill:'none', stroke:'line', sw:1.9, cap:'round' }
+    { k:'path', d:'M -5.8 3.4 Q 0 -1.8 5.8 3.4', fill:'none', stroke:'line', sw:1.95, cap:'round' },
+    { k:'path', d:'M -6.6 2.2 Q -5.9 3.9 -4.5 4.6 M 6.6 2.2 Q 5.9 3.9 4.5 4.6', fill:'none', stroke:'line', sw:1.1, cap:'round', op:.55 }
   ]},
   gape: { id:'gape', name:'Gape', tags:['loud'], shapes:[
     { k:'path', d:'M -8.6 -2.6 C -6 -6.4 6 -6.4 8.6 -2.6 C 9.6 4.4 5 10.4 0 10.4 C -5 10.4 -9.6 4.4 -8.6 -2.6 Z', fill:'ink' },
@@ -602,25 +632,27 @@ export const MOUTHS = {
     { k:'path', d:'M -3.6 10 C -3.6 6.4 3.6 6.4 3.6 10 C 2.4 10.4 -2.4 10.4 -3.6 10 Z', fill:'accent' }
   ]},
   stitched: { id:'stitched', name:'Stitched Shut', tags:['sinister'], shapes:[
-    { k:'path', d:'M -9 1 Q 0 4.4 9 1', fill:'none', stroke:'line', sw:1.5, cap:'round' },
-    { k:'path', d:'M -6.2 -1.4 L -5.4 4.4 M -2.2 -0.4 L -1.8 5.6 M 1.8 -0.4 L 2.2 5.6 M 5.4 -1.4 L 6.2 4.4', fill:'none', stroke:'line', sw:1.2, cap:'round' }
+    { k:'path', d:'M -9.2 1 Q 0 4.6 9.2 1', fill:'none', stroke:'line', sw:1.7, cap:'round' },
+    { k:'path', d:'M -6.2 -1.4 L -5.4 4.4 M -2.2 -0.4 L -1.8 5.6 M 1.8 -0.4 L 2.2 5.6 M 5.4 -1.4 L 6.2 4.4', fill:'none', stroke:'line', sw:1.25, cap:'round' }
   ]},
   beak: { id:'beak', name:'Beak', tags:['bird'], shapes:[
-    { k:'path', d:'M -6.6 -2.4 C -2.4 -4.4 2.4 -4.4 6.6 -2.4 C 4.4 4 2 8.4 0 8.4 C -2 8.4 -4.4 4 -6.6 -2.4 Z', fill:'accent' },
-    { k:'path', d:'M -6 -1.4 C -2 0.4 2 0.4 6 -1.4', fill:'none', stroke:'ink', sw:1, op:.55 }
+    { k:'path', d:'M -6.8 -2.4 C -2.4 -4.6 2.4 -4.6 6.8 -2.4 C 4.5 4.1 2 8.5 0 8.5 C -2 8.5 -4.5 4.1 -6.8 -2.4 Z', fill:'accent', stroke:'ink', sw:1.15, join:'round' },
+    { k:'path', d:'M -6 -1.4 C -2 0.4 2 0.4 6 -1.4', fill:'none', stroke:'ink', sw:1.05, op:.65 }
   ]},
   smirk: { id:'smirk', name:'Smirk', tags:['smug'], shapes:[
-    { k:'path', d:'M -6.4 0.4 Q 0 4 7 -1.6', fill:'none', stroke:'line', sw:1.9, cap:'round' },
-    { k:'path', d:'M 6.4 -1.4 L 8.6 -3.4', fill:'none', stroke:'line', sw:1.4, cap:'round' }
+    { k:'path', d:'M -7.4 1.2 Q -0.6 4.0 7.6 -1.8', fill:'none', stroke:'line', sw:1.75, cap:'round' },
+    { k:'path', d:'M 2.4 0.8 L 2.8 3.6 L 5.0 2.6 L 4.6 -0.2 Z', fill:'bone', stroke:'ink', sw:.85, join:'round' },
+    { k:'path', d:'M -6.2 -0.6 L -5.6 2.8 M -2.4 1.0 L -2.2 3.8 M 7.2 -3.2 L 8.6 -0.8', fill:'none', stroke:'line', sw:1.05, cap:'round', op:.68 }
   ]},
   fangs: { id:'fangs', name:'Fangs', tags:['sinister'], shapes:[
-    { k:'path', d:'M -7.4 0 Q 0 3.4 7.4 0', fill:'none', stroke:'line', sw:1.7, cap:'round' },
-    { k:'path', d:'M -4.6 2 L -2.2 2 L -3.4 6.6 Z', fill:'bone' },
-    { k:'path', d:'M 2.2 2 L 4.6 2 L 3.4 6.6 Z', fill:'bone' }
+    { k:'path', d:'M -7.6 0 Q 0 3.6 7.6 0', fill:'none', stroke:'line', sw:1.85, cap:'round' },
+    { k:'path', d:'M -4.7 1.9 L -2.1 1.9 L -3.4 6.8 Z', fill:'bone', stroke:'ink', sw:.8, join:'round' },
+    { k:'path', d:'M 2.1 1.9 L 4.7 1.9 L 3.4 6.8 Z', fill:'bone', stroke:'ink', sw:.8, join:'round' }
   ]},
   oh: { id:'oh', name:'Small O', tags:['surprised'], shapes:[
-    { k:'ellipse', cx:0, cy:1, rx:3.2, ry:3.8, fill:'ink' },
-    { k:'ellipse', cx:0, cy:3.2, rx:1.8, ry:1.4, fill:'accent' }
+    { k:'ellipse', cx:0, cy:1.0, rx:3.4, ry:4.0, fill:'ink', stroke:'line', sw:.95 },
+    { k:'path', d:'M -1.8 -2.1 L -0.2 -2.1 L -0.3 -0.2 L -1.7 -0.3 Z M 0.3 -2.2 L 1.9 -2.0 L 1.7 -0.1 L 0.2 -0.3 Z', fill:'bone', stroke:'ink', sw:.55, join:'round' },
+    { k:'ellipse', cx:0, cy:3.4, rx:1.7, ry:1.1, fill:'accent', op:.75 }
   ]},
   wavy: { id:'wavy', name:'Worried', tags:['sad'], shapes:[
     { k:'path', d:'M -7.4 1.4 Q -5 -1.6 -2.6 1.4 Q 0 4.4 2.6 1.4 Q 5 -1.6 7.4 1.4', fill:'none', stroke:'line', sw:1.6, cap:'round' }
@@ -646,7 +678,7 @@ export const MOUTHS = {
     { k:'path', d:'M 3.2 5.4 C 3.8 8.6 4.6 11 4.4 13.4 C 4.2 15.4 1.6 15.4 1.8 13.4 C 2 11 2.6 8.6 3.2 5.4 Z', fill:'bodyLight', op:.92 }
   ]},
   pout: { id:'pout', name:'Pout', tags:['sad','small'], shapes:[
-    { k:'ellipse', cx:0, cy:1.2, rx:3, ry:2.2, fill:'accent' },
+    { k:'ellipse', cx:0, cy:1.2, rx:3.1, ry:2.3, fill:'accent', stroke:'ink', sw:.8 },
     { k:'path', d:'M -3 1 Q 0 -1 3 1', fill:'none', stroke:'line', sw:1.3, cap:'round' }
   ]},
   chatter: { id:'chatter', name:'Chattering', tags:['loud','teeth'], shapes:[
@@ -686,11 +718,12 @@ export const TOPS = {
     { k:'path', d:'M -8.4 5 C -9.4 -2.4 -4.4 -6.4 0.4 4 Z', fill:'accent' }
   ]},
   crown: { id:'crown', name:'Crown', mirror:false, tags:['hat'], shapes:[
-    { k:'path', d:'M -13 6 L -13 -8 L -6.5 0.4 L 0 -12.4 L 6.5 0.4 L 13 -8 L 13 6 Z', fill:'accent' },
-    { k:'circle', cx:0, cy:-13.4, r:1.9, fill:'detail' },
-    { k:'circle', cx:-13, cy:-9, r:1.6, fill:'detail' },
-    { k:'circle', cx:13, cy:-9, r:1.6, fill:'detail' },
-    { k:'path', d:'M -13 1.4 L 13 1.4', fill:'none', stroke:'ink', sw:1.2, op:.3 }
+    { k:'path', d:'M -13 6 L -13 -8 L -6.5 0.4 L 0 -12.4 L 6.5 0.4 L 13 -8 L 13 6 Z', fill:'accent', stroke:'ink', sw:1.25, join:'round' },
+    { k:'circle', cx:0, cy:-13.4, r:2.0, fill:'detail', stroke:'ink', sw:.9 },
+    { k:'circle', cx:-13, cy:-9, r:1.7, fill:'detail', stroke:'ink', sw:.9 },
+    { k:'circle', cx:13, cy:-9, r:1.7, fill:'detail', sw:.9 },
+    { k:'path', d:'M -12.6 1.4 L 12.6 1.4', fill:'none', stroke:'ink', sw:1.2, op:.4 },
+    { k:'path', d:'M -9.5 -2.5 L -9 0.5 M -1 0.5 L 0 -6 L 1 0.5 M 9.5 -2.5 L 9 0.5', fill:'none', stroke:'bone', sw:.85, cap:'round', op:.45 }
   ]},
   tuft: { id:'tuft', name:'Hair Tuft', mirror:false, tags:['hair','light'], shapes:[
     { k:'path', d:'M -1 7 C -6.4 1.4 -10 -3.4 -12.4 -9.4 C -8 -6.4 -4 -1.4 -1 4 Z', fill:'bodyDark' },
@@ -739,8 +772,9 @@ export const EARS = {
     { k:'path', d:'M -1.4 4.6 C -4 -0.4 -8 -5 -10.4 -7.4 C -10.6 -2.4 -8 1.6 -4.4 4.6 Z', fill:'accent', op:.85 }
   ]},
   round: { id:'round', name:'Round', mirror:true, tags:['soft'], shapes:[
-    { k:'circle', cx:-6.4, cy:-3.4, r:7.4, fill:'body' },
-    { k:'circle', cx:-6.4, cy:-3, r:4, fill:'accent', op:.8 }
+    { k:'circle', cx:-6.4, cy:-3.4, r:7.6, fill:'body' },
+    { k:'circle', cx:-6.2, cy:-2.9, r:4.5, fill:'accent', op:.72 },
+    { k:'path', d:'M -9.5 -4.2 A 4.2 4.2 0 0 1 -3.4 -6.0', fill:'none', stroke:'bodyLight', sw:1.1, cap:'round', op:.42 }
   ]},
   droopy: { id:'droopy', name:'Droopy', mirror:true, tags:['soft','long'], shapes:[
     { k:'path', d:'M -1 -5 C -8.6 -7.4 -15 -1.4 -15 8 C -15 16.4 -9.4 21.4 -4.4 19.4 C -1 18 0 11.4 0 3.4 Z', fill:'body' },
@@ -1016,8 +1050,8 @@ export const DETAILS = {
     { k:'circle', cx:-2.4, cy:9.4, r:2.6, fill:'detail', op:.75 }
   ]},
   stitches: { id:'stitches', name:'Seam', tags:['sewn'], shapes:[
-    { k:'path', d:'M -14 0 Q 0 4.4 14 0', fill:'none', stroke:'detail', sw:1.5, cap:'round' },
-    { k:'path', d:'M -10.4 -3.4 L -9.4 4.4 M -5 -2.4 L -4.4 5.4 M 0.4 -1.6 L 0.4 6 M 5.6 -2.4 L 5 5.4 M 10.6 -3.4 L 9.6 4.4', fill:'none', stroke:'detail', sw:1.3, cap:'round' }
+    { k:'path', d:'M -14 0.4 Q -5 3.8 3 2.4 Q 9 1.4 14 -0.8', fill:'none', stroke:'detail', sw:1.4, cap:'round', op:.85 },
+    { k:'path', d:'M -10.6 -2.4 L -9.0 4.4 M -5.6 -0.8 L -3.8 5.6 M -0.2 -0.6 L 0.6 5.8 M 4.8 -1.8 L 6.0 4.8 M 9.8 -3.4 L 11.2 2.8', fill:'none', stroke:'ink', sw:1.2, cap:'round', op:.78 }
   ]},
   patch: { id:'patch', name:'Patch', tags:['sewn'], shapes:[
     { k:'path', d:'M -11 -8.4 L 9.4 -10.4 L 12 8.4 L -8.4 10.4 Z', fill:'detail', op:.42 },
@@ -1048,7 +1082,8 @@ export const DETAILS = {
     { k:'path', d:'M -5 -1.4 L -2.4 -4 M 3.4 2.4 L 6 -0.4', fill:'none', stroke:'detail', sw:1.2, cap:'round', op:.7 }
   ]},
   cracks: { id:'cracks', name:'Cracks', tags:['grime','fragile'], shapes:[
-    { k:'path', d:'M -12 -10 L -6 -3 L -8 3 L -2 8 M -6 -3 L 0 -6 L 4 -1 M 4 -1 L 10 2 M 4 -1 L 6 6', fill:'none', stroke:'detail', sw:1.3, cap:'round', join:'round' }
+    { k:'path', d:'M -12 -10 L -6 -3 L -8 3 L -2 8 M -6 -3 L 0 -6 L 4 -1 M 4 -1 L 10 2 M 4 -1 L 6 6', fill:'none', stroke:'bodyLight', sw:1.9, cap:'round', join:'round', op:.45 },
+    { k:'path', d:'M -12 -10 L -6 -3 L -8 3 L -2 8 M -6 -3 L 0 -6 L 4 -1 M 4 -1 L 10 2 M 4 -1 L 6 6', fill:'none', stroke:'ink', sw:1.25, cap:'round', join:'round', op:.78 }
   ]},
   moss: { id:'moss', name:'Moss', tags:['grime','soft'], shapes:[
     { k:'path', d:'M -12 4 C -12 -2 -6 -4 -2 0 C 2 -4 8 -2 8 4 C 8 8 2 9 -2 6 C -6 9 -12 8 -12 4 Z', fill:'detail', op:.6 },
@@ -1436,6 +1471,14 @@ function legAnchorsFor(body, legStyle) {
   return list.map(anchor => ({ ...anchor, y: BASELINE - def.length }));
 }
 
+export function torsoScaleFor(creature) {
+  const c = creature && creature.parts ? creature : normalizeCreature(creature);
+  const body = BODIES[c.body];
+  if (!body) return 1;
+  const hips = legAnchorsFor(body, c.parts.legs);
+  return hips.length ? Math.min(1, (hips[0].y + 3 + 40) / (body.base + 40)) : 1;
+}
+
 /**
  * Capability flags derived from the rolled parts. This is the contract the
  * behaviour/animation systems read — never re-derive it from part names.
@@ -1585,33 +1628,44 @@ const XML_ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&
 const esc = s => String(s).replace(/[&<>"']/g, ch => XML_ESC[ch]);
 const num = n => (Math.round(n * 1000) / 1000);
 
-/* The ink line. Every shape filled with the body colour and carrying no stroke
-   of its own gets a thin outline in the body's shadow colour, which is what
-   turns a flat cut-out into something drawn. Parts that are strokes already
-   (spindly legs, whips, antlers) are left alone. */
-const OUTLINE_SW = 1.2;
+/* The ink line. Warm hand-inked storybook outline slightly tinted by each
+   creature's own shadow colour so linework never feels harsh or sterile. */
+const OUTLINE_SW = 1.55;
 
-/* Shading. Every shape filled with the body colour is painted with a radial
-   gradient instead of a flat fill: lit toward the key light at the top left,
-   the plain body colour through the middle, and the shadow colour at the far
-   rim. The gradient is declared once per creature in <defs>; its id is derived
-   from the two colours, so two creatures that share a palette share an id and
-   the definitions are interchangeable wherever the browser resolves them. */
+/* Shading. Multi-stop velvety radial gradient + underside ambient occlusion +
+   warm lamplight top-left highlight + soft rosy blush + subtle sclera volume.
+   Every colour emitted stays a strict 6-digit hex or url(#id). */
 function mixHex(a, b, t) {
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
   const ch = sh => Math.round(((pa >> sh) & 255) * (1 - t) + ((pb >> sh) & 255) * t);
   return '#' + [16, 8, 0].map(sh => ch(sh).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function inkColor(colors) {
+  return mixHex(colors.ink, colors.bodyDark, 0.24);
 }
 function shadingId(colors) {
   return 'crg' + colors.body.slice(1) + colors.bodyDark.slice(1);
 }
 function shadingDefs(colors) {
   const id = shadingId(colors);
-  return `<defs><radialGradient id="${id}" cx="0.38" cy="0.3" r="0.82" fx="0.34" fy="0.26">`
-    + `<stop offset="0" stop-color="${mixHex(colors.body, colors.bodyLight, 0.5)}"/>`
-    + `<stop offset="0.42" stop-color="${colors.body}"/>`
-    + `<stop offset="1" stop-color="${mixHex(colors.body, colors.bodyDark, 0.62)}"/>`
-    + `</radialGradient>${RIM_DEF}</defs>`;
+  const ink = inkColor(colors);
+  return `<defs><radialGradient id="${id}" cx="0.35" cy="0.28" r="0.86" fx="0.3" fy="0.22">`
+    + `<stop offset="0" stop-color="${mixHex(colors.bodyLight, '#EDE0C8', 0.18)}"/>`
+    + `<stop offset="0.28" stop-color="${mixHex(colors.body, colors.bodyLight, 0.14)}"/>`
+    + `<stop offset="0.66" stop-color="${colors.body}"/>`
+    + `<stop offset="1" stop-color="${mixHex(colors.body, colors.bodyDark, 0.82)}"/>`
+    + `</radialGradient>`
+    + `<linearGradient id="${id}ao" x1="0" y1="0" x2="0" y2="1">`
+    + `<stop offset="0" stop-color="${colors.bodyDark}" stop-opacity="0"/>`
+    + `<stop offset="0.52" stop-color="${colors.bodyDark}" stop-opacity="0.1"/>`
+    + `<stop offset="1" stop-color="${ink}" stop-opacity="0.48"/>`
+    + `</linearGradient>`
+    + `<linearGradient id="${id}sc" x1="0" y1="0" x2="0" y2="1">`
+    + `<stop offset="0" stop-color="${mixHex(colors.bone, colors.bodyDark, 0.38)}"/>`
+    + `<stop offset="0.42" stop-color="${colors.bone}"/>`
+    + `<stop offset="1" stop-color="${colors.bone}"/>`
+    + `</linearGradient>`
+    + `${RIM_DEF}</defs>`;
 }
 /* The rim light. One warm edge on the side the key light is on, drawn as a
    gradient stroke over the ink line, fading out across the form. It replaces
@@ -1625,14 +1679,20 @@ const RIM_DEF = `<linearGradient id="cr-rim" gradientUnits="userSpaceOnUse" x1="
 // Set for the duration of one renderCreatureSVG call; paint() reads it.
 let SHADE_ID = null;
 
-function paint(shape, colors) {
+function paint(shape, colors, opts = null) {
   let out = '';
+  const structural = !!(opts && opts.structural);
+  const eye = !!(opts && opts.eye);
+  const isSclera = eye && shape.fill === 'bone' && (shape.k === 'ellipse' || shape.k === 'circle') && ((shape.rx || shape.r || 0) >= 3.2);
   if (shape.fill !== undefined) {
-    const shaded = shape.fill === 'body' && SHADE_ID && shape.k !== 'line';
-    out += ` fill="${shape.fill === 'none' ? 'none' : shaded ? `url(#${SHADE_ID})` : colors[shape.fill] || shape.fill}"`;
+    const shadedBody = shape.fill === 'body' && SHADE_ID && shape.k !== 'line';
+    const shadedSclera = isSclera && SHADE_ID;
+    out += ` fill="${shape.fill === 'none' ? 'none' : shadedBody ? `url(#${SHADE_ID})` : shadedSclera ? `url(#${SHADE_ID}sc)` : colors[shape.fill] || shape.fill}"`;
   }
   if (shape.stroke !== undefined) out += ` stroke="${shape.stroke === 'none' ? 'none' : colors[shape.stroke] || shape.stroke}"`;
-  else if (shape.fill === 'body' && shape.k === 'path') out += ` stroke="${colors.bodyDark}" stroke-width="${OUTLINE_SW}" stroke-linejoin="round"`;
+  else if (structural && shape.k !== 'line' && shape.op === undefined && (shape.fill === 'body' || shape.fill === 'bodyLight' || shape.fill === 'bodyDark' || shape.fill === 'accent')) {
+    out += ` stroke="${inkColor(colors)}" stroke-width="${num(OUTLINE_SW * 0.9)}" stroke-linejoin="round" stroke-linecap="round"`;
+  } else if (shape.fill === 'body' && shape.k === 'path') out += ` stroke="${inkColor(colors)}" stroke-width="${num(OUTLINE_SW * 0.9)}" stroke-linejoin="round"`;
   if (shape.sw !== undefined) out += ` stroke-width="${num(shape.sw)}"`;
   if (shape.cap) out += ` stroke-linecap="${shape.cap}"`;
   if (shape.join) out += ` stroke-linejoin="${shape.join}"`;
@@ -1641,8 +1701,8 @@ function paint(shape, colors) {
   return out;
 }
 
-function shapeMarkup(shape, colors) {
-  const p = paint(shape, colors);
+function shapeMarkup(shape, colors, opts = null) {
+  const p = paint(shape, colors, opts);
   switch (shape.k) {
     case 'path': return `<path d="${shape.d}"${p}/>`;
     case 'circle': return `<circle cx="${num(shape.cx)}" cy="${num(shape.cy)}" r="${num(shape.r)}"${p}/>`;
@@ -1652,9 +1712,9 @@ function shapeMarkup(shape, colors) {
   }
 }
 
-function shapesMarkup(shapes, colors) {
+function shapesMarkup(shapes, colors, opts = null) {
   let out = '';
-  for (const s of shapes) out += shapeMarkup(s, colors);
+  for (const s of shapes) out += shapeMarkup(s, colors, opts);
   return out;
 }
 
@@ -1702,13 +1762,16 @@ export function renderCreatureSVG(creature, opts = {}) {
   const body = BODIES[c.body];
   const a = body.anchors;
   const P = c.parts;
+  const ink = inkColor(colors);
+  const limbOpts = { structural: true };
+  const eyeOpts = { eye: true };
 
   /* --- legs (behind everything; NOT leaned, so feet stay planted) --------- */
   let legMarkup = '';
   const legDef = LEGS[P.legs];
   if (P.legs !== 'none') {
     const anchors = legAnchorsFor(body, P.legs);
-    const inner = articulateLimb(shapesMarkup(legDef.shapes, colors), 'leg', P.legs, colors);
+    const inner = articulateLimb(shapesMarkup(legDef.shapes, colors, limbOpts), 'leg', P.legs, colors);
     anchors.forEach((an, i) => {
       legMarkup += mount({ part:'leg', index:i, side: an.x < 0 ? 'left' : 'right', variant:P.legs,
         x:an.x, y:an.y, angle:an.angle || 0, flipX: an.x > 0 && legDef.mirror }, inner);
@@ -1719,7 +1782,7 @@ export function renderCreatureSVG(creature, opts = {}) {
   let wingMarkup = '';
   if (P.wings !== 'none') {
     const def = WINGS[P.wings];
-    const inner = shapesMarkup(def.shapes, colors);
+    const inner = shapesMarkup(def.shapes, colors, limbOpts);
     [-1, 1].forEach((side, i) => {
       wingMarkup += mount({ part:'wing', index:i, side: side < 0 ? 'left' : 'right', variant:P.wings,
         x: a.wings.x + side * a.wings.spread, y: a.wings.y, angle: a.wings.angle || 0,
@@ -1731,14 +1794,14 @@ export function renderCreatureSVG(creature, opts = {}) {
   let tailMarkup = '';
   if (P.tail !== 'none') {
     tailMarkup = mount({ part:'tail', variant:P.tail, x:a.tail.x, y:a.tail.y,
-      angle:a.tail.angle || 0, scale:a.tail.scale }, shapesMarkup(TAILS[P.tail].shapes, colors));
+      angle:a.tail.angle || 0, scale:a.tail.scale }, shapesMarkup(TAILS[P.tail].shapes, colors, limbOpts));
   }
 
   /* --- arms ---------------------------------------------------------------- */
   let armMarkup = '';
   if (P.arms !== 'none') {
     const def = ARMS[P.arms];
-    const inner = articulateLimb(shapesMarkup(def.shapes, colors), 'arm', P.arms, colors);
+    const inner = articulateLimb(shapesMarkup(def.shapes, colors, limbOpts), 'arm', P.arms, colors);
     (a.arms || []).forEach((an, i) => {
       armMarkup += mount({ part:'arm', index:i, side: an.x < 0 ? 'left' : 'right', variant:P.arms,
         x:an.x, y:an.y, angle:an.angle || 0, flipX: an.x > 0 }, inner);
@@ -1749,7 +1812,7 @@ export function renderCreatureSVG(creature, opts = {}) {
   let topMarkup = '';
   if (P.top !== 'none') {
     const def = TOPS[P.top];
-    const inner = shapesMarkup(def.shapes, colors);
+    const inner = shapesMarkup(def.shapes, colors, limbOpts);
     if (def.mirror) {
       const hs = a.top.scale * Math.max(0.55, Math.min(1.15, a.top.spread / SPAN));
       [-1, 1].forEach((side, i) => {
@@ -1766,7 +1829,7 @@ export function renderCreatureSVG(creature, opts = {}) {
   let earMarkup = '';
   if (P.ears !== 'none') {
     const def = EARS[P.ears];
-    const inner = shapesMarkup(def.shapes, colors);
+    const inner = shapesMarkup(def.shapes, colors, limbOpts);
     [-1, 1].forEach((side, i) => {
       earMarkup += mount({ part:'ear', index:i, side: side < 0 ? 'left' : 'right', variant:P.ears,
         x: a.ears.x + side * a.ears.spread, y: a.ears.y, scale: a.ears.scale, flipX: side > 0 }, inner);
@@ -1774,26 +1837,33 @@ export function renderCreatureSVG(creature, opts = {}) {
   }
 
   /* --- body ---------------------------------------------------------------- */
-  /* Fill, shade, then a soft highlight where the key light lands (above and to
-     the left of the face), a blush under the eyes, and the ink line last so it
-     sits over everything. */
+  /* Rich storybook layering: plush back fur (if any), multi-stop volumetric
+     fill, clipped underside AO + warm top-left sheen + soft belly glow, warm
+     hand-inked outer contour, and lamplight rim stroke last. */
   const head = a.head;
   let bodyInner = '';
-  if (body.back) bodyInner += `<path d="${body.back}" fill="${colors.bodyDark}"/>`;
-  bodyInner += `<path d="${body.path}" fill="${colors.body}"/>`;
+  if (body.back) bodyInner += `<path d="${body.back}" fill="url(#${SHADE_ID})" stroke="${ink}" stroke-width="${num(OUTLINE_SW * 1.18)}" stroke-linejoin="round"/>`;
+  bodyInner += `<path d="${body.path}" fill="url(#${SHADE_ID})"/>`;
   if (body.shade) bodyInner += shapesMarkup(body.shade, colors);
-  bodyInner += `<ellipse cx="${num(head.x - head.r * 0.34)}" cy="${num(head.y - head.r * 0.46)}" rx="${num(head.r * 0.4)}" ry="${num(head.r * 0.24)}" fill="${colors.bodyLight}" opacity="0.38"/>`;
-  bodyInner += `<path d="${body.path}" fill="none" stroke="${colors.bodyDark}" stroke-width="${num(OUTLINE_SW * 1.25)}" stroke-linejoin="round"/>`;
-  bodyInner += `<path class="cr-rim" d="${body.path}" fill="none" stroke="url(#cr-rim)" stroke-width="${num(OUTLINE_SW * 1.25)}" stroke-linejoin="round"/>`;
+  bodyInner += `<path d="${body.path}" fill="url(#${SHADE_ID}ao)"/>`;
+  bodyInner += `<ellipse cx="${num(head.x - head.r * 0.34)}" cy="${num(head.y - head.r * 0.44)}" rx="${num(head.r * 0.34)}" ry="${num(head.r * 0.18)}" fill="${colors.bodyLight}" opacity="0.16"/>`;
+  const hx = num(head.x + Math.min(13, head.r * 0.56)), hy = num(body.base - 14);
+  bodyInner += `<path d="M ${hx} ${hy} L ${num(Number(hx) + 3.2)} ${num(Number(hy) - 2.6)} M ${num(Number(hx) - 1.2)} ${num(Number(hy) + 3.2)} L ${num(Number(hx) + 2.6)} ${num(Number(hy) + 0.1)} M ${num(Number(hx) - 2.8)} ${num(Number(hy) + 6.4)} L ${num(Number(hx) + 1.2)} ${num(Number(hy) + 3.1)} M ${num(Number(hx) - 4.4)} ${num(Number(hy) + 9.2)} L ${num(Number(hx) - 0.8)} ${num(Number(hy) + 6.2)}" stroke="${ink}" stroke-width="0.85" stroke-linecap="round" opacity="0.22"/>`;
+  if (body.back) {
+    bodyInner += `<path d="${body.path}" fill="none" stroke="${ink}" stroke-width="${num(OUTLINE_SW * 0.7)}" opacity="0.16" stroke-linejoin="round"/>`;
+    bodyInner += `<path class="cr-rim" d="${body.back}" fill="none" stroke="url(#cr-rim)" stroke-width="${num(OUTLINE_SW * 1.05)}" stroke-linejoin="round"/>`;
+  } else {
+    bodyInner += `<path d="${body.path}" fill="none" stroke="${ink}" stroke-width="${num(OUTLINE_SW * 1.25)}" stroke-linejoin="round"/>`;
+    bodyInner += `<path class="cr-rim" d="${body.path}" fill="none" stroke="url(#cr-rim)" stroke-width="${num(OUTLINE_SW * 1.15)}" stroke-linejoin="round"/>`;
+  }
   const bodyMarkup = mount({ part:'body', x:0, y:0 }, bodyInner);
 
-  /* --- blush (only faces that have the room, and never on a blind stare) ----- */
+  /* --- blush (subtle shadowed Victorian cheekbone hollows) ----------------- */
   let blushMarkup = '';
   if (!has(body, 'smallFace') && EYES[P.eyes].tags.indexOf('blind') === -1) {
     const bx = a.eyes.spread * c.tune.eyeSpread * 1.28, by = a.eyes.y + 7.4 * a.eyes.scale, br = 2.4 * a.eyes.scale;
-    blushMarkup = mount({ part:'blush', x:a.eyes.x, y:by },
-      `<ellipse cx="${num(-bx)}" cy="0" rx="${num(br * 1.3)}" ry="${num(br * .8)}" fill="${colors.accent}" opacity="0.26"/>` +
-      `<ellipse cx="${num(bx)}" cy="0" rx="${num(br * 1.3)}" ry="${num(br * .8)}" fill="${colors.accent}" opacity="0.26"/>`);
+    const cheek = sx => `<ellipse cx="${num(sx * bx)}" cy="0" rx="${num(br * 1.3)}" ry="${num(br * 0.72)}" fill="${colors.detail}" opacity="0.14"/>`;
+    blushMarkup = mount({ part:'blush', x:a.eyes.x, y:by }, cheek(-1) + cheek(1));
   }
 
   /* --- markings ------------------------------------------------------------ */
@@ -1810,7 +1880,7 @@ export function renderCreatureSVG(creature, opts = {}) {
   const eScale = a.eyes.scale * c.tune.eyeScale;
   let eyeMarkup = '';
   if (eyeDef.mirror) {
-    const inner = shapesMarkup(eyeDef.shapes, colors);
+    const inner = shapesMarkup(eyeDef.shapes, colors, eyeOpts);
     [-1, 1].forEach((side, i) => {
       eyeMarkup += mount({ part:'eye', index:i, side: side < 0 ? 'left' : 'right', variant:P.eyes,
         x: a.eyes.x + side * eSpread, y: a.eyes.y, scale: eScale,
@@ -1820,7 +1890,7 @@ export function renderCreatureSVG(creature, opts = {}) {
     const s = (eSpread / SPAN) * eScale;
     (eyeDef.groups || []).forEach((g, i) => {
       eyeMarkup += mount({ part:'eye', index:i, side: g.id.indexOf('right') !== -1 ? 'right' : (g.id.indexOf('left') !== -1 ? 'left' : ''),
-        variant:P.eyes, x:a.eyes.x, y:a.eyes.y, scale:s }, shapesMarkup(g.shapes, colors));
+        variant:P.eyes, x:a.eyes.x, y:a.eyes.y, scale:s }, shapesMarkup(g.shapes, colors, eyeOpts));
     });
   }
 
@@ -1832,8 +1902,7 @@ export function renderCreatureSVG(creature, opts = {}) {
     + wingMarkup + tailMarkup + armMarkup + topMarkup + earMarkup
     + bodyMarkup + detailMarkup + blushMarkup + eyeMarkup + mouthMarkup
     + `</g>`;
-  const hips = legAnchorsFor(body, P.legs);
-  const torsoScale = hips.length ? Math.min(1, (hips[0].y + 3 + 40) / (body.base + 40)) : 1;
+  const torsoScale = torsoScaleFor(c);
   // Make room for the full stride below the belly, keeping the head in frame.
   const standingTorso = `<g transform="translate(0 -40) scale(1 ${num(torsoScale)}) translate(0 40)">${torso}</g>`;
   const figure = `<g class="cr-figure">${shadingDefs(colors)}${legMarkup}${standingTorso}</g>`;
@@ -1861,14 +1930,15 @@ export function renderPartSVG(slot, variantId, opts = {}) {
     line: pal.line || pal.ink, bone: pal.bone || BONE };
   const def = s.lib[variantId];
   const scale = opts.scale === undefined ? 2 : opts.scale;
+  const partOpts = slot === 'eyes' ? { eye: true } : ['leg','legs','wing','wings','tail','arm','arms','top','ears'].includes(slot) ? { structural: true } : null;
   let inner = '';
   if (def.groups) {
-    inner = def.groups.map(g => `<g data-part="${esc(slot)}" data-variant="${esc(variantId)}">${shapesMarkup(g.shapes, colors)}</g>`).join('');
+    inner = def.groups.map(g => `<g data-part="${esc(slot)}" data-variant="${esc(variantId)}">${shapesMarkup(g.shapes, colors, partOpts)}</g>`).join('');
   } else if (def.mirror) {
-    const one = shapesMarkup(def.shapes, colors);
+    const one = shapesMarkup(def.shapes, colors, partOpts);
     inner = `<g transform="translate(-10 0)">${one}</g><g transform="translate(10 0) scale(-1 1)">${one}</g>`;
   } else {
-    inner = `<g data-part="${esc(slot)}" data-variant="${esc(variantId)}">${shapesMarkup(def.shapes, colors)}</g>`;
+    inner = `<g data-part="${esc(slot)}" data-variant="${esc(variantId)}">${shapesMarkup(def.shapes, colors, partOpts)}</g>`;
   }
   const attrs = [`viewBox="${VIEWBOX}"`, 'xmlns="http://www.w3.org/2000/svg"', `class="${esc(opts.className || 'creature-part')}"`, 'overflow="visible"'];
   if (opts.size) attrs.push(`width="${num(opts.size)}"`, `height="${num(opts.size)}"`);
