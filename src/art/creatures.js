@@ -144,17 +144,33 @@ function hem(x0, x1, y, bumps, amp) {
   return d;
 }
 
-/** A ring of soft fur spikes around an ellipse — drawn behind a body. */
-function furRing(cx, cy, rx, ry, spikes, len) {
+/** A ring of organic asymmetric shaggy fur locks around an ellipse — drawn behind a body. */
+function shaggyFurRing(cx, cy, rx, ry, spikes, minLen, maxLen) {
   let d = '';
   for (let i = 0; i < spikes; i++) {
     const a0 = (i / spikes) * Math.PI * 2 - Math.PI / 2;
-    const a1 = ((i + 0.5) / spikes) * Math.PI * 2 - Math.PI / 2;
+    const jitterA = Math.sin(i * 2.7 + 0.4) * 0.1 + Math.cos(i * 4.3) * 0.05;
+    const a1 = ((i + 0.5) / spikes) * Math.PI * 2 - Math.PI / 2 + jitterA;
     const a2 = ((i + 1) / spikes) * Math.PI * 2 - Math.PI / 2;
-    const px = cx + Math.cos(a1) * (rx + len), py = cy + Math.sin(a1) * (ry + len);
-    const nx = cx + Math.cos(a2) * rx, ny = cy + Math.sin(a2) * ry;
-    if (i === 0) d += `M ${r2(cx + Math.cos(a0) * rx)} ${r2(cy + Math.sin(a0) * ry)}`;
-    d += ` Q ${r2(px)} ${r2(py)} ${r2(nx)} ${r2(ny)}`;
+    const wave = 0.5 + 0.5 * (Math.sin(i * 2.3 + 0.8) * 0.58 + Math.cos(i * 5.1 + 1.4) * 0.42);
+    // Taper lower belly locks so feet stay grounded and total bounds stay inside [-44, 44].
+    const botTaper = Math.sin(a1) > 0.25 ? 1 - (Math.sin(a1) - 0.25) * 0.62 : 1;
+    const len = (minLen + (maxLen - minLen) * wave) * botTaper;
+    const valley = (i % 3 === 0 ? -1.2 : i % 2 === 0 ? 0.5 : -0.35) * botTaper;
+    const droop = Math.abs(Math.cos(a1)) * 1.4;
+    const rix = rx + valley, riy = ry + valley;
+    const px = cx + Math.cos(a1) * (rx + len);
+    const py = cy + Math.sin(a1) * (ry + len) + droop;
+    const nx = cx + Math.cos(a2) * rix;
+    const ny = cy + Math.sin(a2) * riy;
+    if (i === 0) {
+      d += `M ${r2(cx + Math.cos(a0) * (rx - 0.6))} ${r2(cy + Math.sin(a0) * (ry - 0.6))}`;
+    }
+    const c1x = cx + Math.cos(a0 + 0.09) * (rx + len * 0.58);
+    const c1y = cy + Math.sin(a0 + 0.09) * (ry + len * 0.58) + droop * 0.35;
+    const c2x = cx + Math.cos(a2 - 0.09) * (rx + len * 0.42);
+    const c2y = cy + Math.sin(a2 - 0.09) * (ry + len * 0.42) + droop * 0.4;
+    d += ` Q ${r2(c1x)} ${r2(c1y)} ${r2(px)} ${r2(py)} Q ${r2(c2x)} ${r2(c2y)} ${r2(nx)} ${r2(ny)}`;
   }
   return d + ' Z';
 }
@@ -197,7 +213,16 @@ export const BODIES = {
   pear: {
     id: 'pear', name: 'Pear', tags: ['medium','round','bigFace'], base: 35,
     path: 'M 0 -33 C 10 -33 15 -26 14 -18 C 13 -10 25 -6 27 8 C 29 25 17 35 0 35 C -17 35 -29 25 -27 8 C -25 -6 -13 -10 -14 -18 C -15 -26 -10 -33 0 -33 Z',
-    shade: [{ k:'path', d:'M -20 22 C -12 32 12 32 20 22 C 14 34 -14 34 -20 22 Z', fill:'bodyDark', op:.5 }],
+    shade: [
+      { k:'path', d:'M -20 22 C -12 32 12 32 20 22 C 14 34 -14 34 -20 22 Z', fill:'bodyDark', op:.48 },
+      { k:'path', d:'M -10 -9 C -4 -12 4 -12 10 -9 C 13 -3 11 5 6 7 C 1 9 -1 9 -6 7 C -11 5 -13 -3 -10 -9 Z', fill:'bodyDark', op:.12 },
+      { k:'path', d:'M -16 14 C -15 3 15 3 16 14 C 17 25 9 32 0 32 C -9 32 -17 25 -16 14 Z', fill:'bodyLight', op:.24 },
+      { k:'path', d:'M -15.2 13.6 L -14.2 11.4 M -11.4 8.2 L -9.6 7.0 M -5.6 5.6 L -3.2 5.2 M 3.2 5.2 L 5.6 5.6 M 9.6 7.0 L 11.4 8.2 M 14.2 11.4 L 15.2 13.6 M -14.8 19.6 L -13.6 22.0 M -10.0 27.0 L -8.0 28.4 M -3.0 30.8 L -0.8 31.2 M 3.0 30.8 L 0.8 31.2 M 8.0 28.4 L 10.0 27.0 M 13.6 22.0 L 14.8 19.6', fill:'none', stroke:'detail', sw:.8, cap:'round', op:.46 },
+      { k:'path', d:'M 0 -32 C -1.2 -24 0.8 -16 -0.4 -9 M -0.2 14 C 0.8 20 -0.6 27 0.2 34', fill:'none', stroke:'detail', sw:.95, cap:'round', op:.52 },
+      { k:'path', d:'M -2.2 -27 L 2.0 -26.2 M -2.4 -21 L 2.2 -20.2 M -2.2 -15 L 2.2 -14.4 M -2.2 19 L 2.2 19.6 M -2.0 25 L 2.4 25.4 M -2.0 30.2 L 2.0 30.6', fill:'none', stroke:'ink', sw:.8, cap:'round', op:.56 },
+      { k:'path', d:'M -13.4 -13.4 C -7 -9.2 7 -9.2 13.4 -13.4 C 6 -7.4 -6 -7.4 -13.4 -13.4 Z', fill:'bodyDark', op:.28 },
+      { k:'path', d:'M 18 11 L 22.6 7.4 M 18.8 15.6 L 23.6 11.8 M 17.6 20.6 L 22.4 16.8 M 15.4 25 L 19.8 21.6', fill:'none', stroke:'ink', sw:.7, cap:'round', op:.26 }
+    ],
     anchors: {
       eyes:{x:0,y:-6,spread:9.5,scale:1}, mouth:{x:0,y:9,scale:1},
       top:{x:0,y:-32,spread:8,scale:1}, ears:{x:0,y:-25,spread:12.5,scale:.95},
@@ -213,7 +238,14 @@ export const BODIES = {
   tower: {
     id: 'tower', name: 'Tower', tags: ['tall','thin','smallFace'], base: 36,
     path: 'M -10 -35 C -10 -44 12 -45 12 -35 C 12 -29 13 -24 15 -19 C 19 -10 19 2 16 12 C 14 20 15 29 13 35 C 5 36 -5 36 -13 35 C -15 29 -14 20 -16 12 C -19 2 -19 -10 -15 -19 C -13 -24 -11 -29 -10 -35 Z',
-    shade: [{ k:'path', d:'M 0 -12 C 7 -12 11 -4 11 8 C 11 21 10 30 8 33 C 3 34 -3 34 -8 33 C -10 30 -11 21 -11 8 C -11 -4 -7 -12 0 -12 Z', fill:'bodyLight', op:.28 }],
+    shade: [
+      { k:'path', d:'M -13 24 C -6 32 6 32 13 24 L 13 35 C 5 36 -5 36 -13 35 Z', fill:'bodyDark', op:.42 },
+      { k:'path', d:'M 0 -10 C 7 -10 11 -3 11 9 C 11 21 10 29 8 33 C 3 34 -3 34 -8 33 C -10 29 -11 21 -11 9 C -11 -3 -7 -10 0 -10 Z', fill:'bodyLight', op:.24 },
+      { k:'path', d:'M -11 -11 L -1 1 L 11 -11 M -14 -7 L -3 6 M 14 -7 L 3 6', fill:'none', stroke:'detail', sw:1.05, cap:'round', join:'round', op:.54 },
+      { k:'path', d:'M 0 2 L 0 34 M -1.6 8 L 1.6 8.4 M -1.6 15 L 1.6 15.4 M -1.6 22 L 1.6 22.4 M -1.6 29 L 1.6 29.4', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.52 },
+      { k:'path', d:'M -15 10 C -7 12.5 7 12.5 15 10', fill:'none', stroke:'detail', sw:.9, cap:'round', op:.4 },
+      { k:'path', d:'M 10 16 L 14.5 12.6 M 9.5 21 L 14 17.6 M 9 26 L 13.6 22.6', fill:'none', stroke:'ink', sw:.7, cap:'round', op:.28 }
+    ],
     anchors: {
       eyes:{x:1,y:-26,spread:6.6,scale:.8}, mouth:{x:1,y:-15,scale:.75},
       top:{x:1,y:-42,spread:6,scale:.9}, ears:{x:1,y:-37,spread:10.5,scale:.85},
@@ -229,7 +261,14 @@ export const BODIES = {
   lump: {
     id: 'lump', name: 'Lump', tags: ['medium','lumpy','bigFace'], base: 34,
     path: 'M -5 -32 C 8 -37 20 -30 20 -19 C 20 -13 31 -14 32 -2 C 33 8 25 12 24 19 C 23 28 12 36 1 34 C -9 32 -13 25 -20 26 C -31 27 -34 13 -28 5 C -24 -1 -27 -7 -24 -14 C -21 -23 -15 -29 -5 -32 Z',
-    shade: [{ k:'path', d:'M -25 14 C -20 25 -8 31 3 30 C 13 29 19 24 22 18 C 21 27 12 35 1 34 C -9 32 -13 26 -20 26 C -25 26 -27 20 -25 14 Z', fill:'bodyDark', op:.4 }],
+    shade: [
+      { k:'path', d:'M -25 14 C -20 25 -8 31 3 30 C 13 29 19 24 22 18 C 21 27 12 35 1 34 C -9 32 -13 26 -20 26 C -25 26 -27 20 -25 14 Z', fill:'bodyDark', op:.44 },
+      { k:'path', d:'M -22 10 L -5 12 L -3 27 L -18 24 Z', fill:'bodyLight', op:.18 },
+      { k:'path', d:'M 14 -16 C 21 -14 27 -9 27 0 C 27 7 22 11 16 11 C 13 4 12 -6 14 -16 Z', fill:'detail', op:.15 },
+      { k:'path', d:'M -22 10 L -5 12 L -3 27 M -14 8 L -14.6 13 M -8 10 L -7.6 15 M -6.4 18 L -2 18.4 M -5.8 23.4 L -1.6 24', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.52 },
+      { k:'path', d:'M -16 -22 C -11 -18 -5 -16 2 -17 M 12 -14 C 14 -6 15 3 13 12', fill:'none', stroke:'bodyDark', sw:1.15, cap:'round', op:.5 },
+      { k:'path', d:'M 12.6 -9 L 17.2 -8.4 M 12.8 -3 L 17.6 -2.4 M 12.4 3.4 L 17.4 4 M 11.4 9.6 L 16.4 10.6', fill:'none', stroke:'ink', sw:.82, cap:'round', op:.5 }
+    ],
     anchors: {
       eyes:{x:-1,y:-6,spread:10,scale:1.05}, mouth:{x:-1,y:10,scale:1},
       top:{x:3,y:-33,spread:9,scale:1}, ears:{x:1,y:-24,spread:16,scale:1},
@@ -245,7 +284,13 @@ export const BODIES = {
   bulb: {
     id: 'bulb', name: 'Bulb', tags: ['medium','round','topHeavy','bigFace'], base: 36,
     path: 'M 0 -41 C 17 -41 27 -28 26 -13 C 25 1 17 9 10 12 C 11 22 12 31 12 35 C 4 37 -4 37 -12 35 C -12 31 -11 22 -10 12 C -17 9 -25 1 -26 -13 C -27 -28 -17 -41 0 -41 Z',
-    shade: [{ k:'path', d:'M -22 -6 C -14 4 14 4 22 -6 C 20 6 12 11 8 12 C 2 14 -2 14 -8 12 C -12 11 -20 6 -22 -6 Z', fill:'bodyDark', op:.35 }],
+    shade: [
+      { k:'path', d:'M -22 -6 C -14 4 14 4 22 -6 C 20 6 12 11 8 12 C 2 14 -2 14 -8 12 C -12 11 -20 6 -22 -6 Z', fill:'bodyDark', op:.38 },
+      { k:'path', d:'M -16 -26 C -8 -22 8 -22 16 -26 C 12 -20 -12 -20 -16 -26 Z', fill:'bodyDark', op:.18 },
+      { k:'path', d:'M -12 -36 C -10 -31 -12 -27 -8 -24 M 11 -35 C 9 -30 12 -26 9 -22 M 4 -39 C 3 -35 5 -32 2 -29', fill:'none', stroke:'detail', sw:.75, cap:'round', op:.36 },
+      { k:'path', d:'M -8.5 16 C -3 18.4 3 18.4 8.5 16 M -9 23 C -3 25.4 3 25.4 9 23 M -9.5 30 C -3 32 3 32 9.5 30', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.36 },
+      { k:'path', d:'M -18 -27 C -16 -34 -9 -38 -2 -38.4', fill:'none', stroke:'bodyLight', sw:1.5, cap:'round', op:.3 }
+    ],
     anchors: {
       eyes:{x:0,y:-18,spread:10.5,scale:1.15}, mouth:{x:0,y:-3,scale:1.05},
       top:{x:0,y:-40,spread:9,scale:1}, ears:{x:0,y:-31,spread:23,scale:1.05},
@@ -261,7 +306,13 @@ export const BODIES = {
   bean: {
     id: 'bean', name: 'Bean', tags: ['medium','lumpy','bigFace'], base: 36,
     path: 'M 5 -38 C 19 -36 25 -23 21 -11 C 18 -2 11 3 7 11 C 3 20 7 30 -4 35 C -16 40 -27 32 -27 19 C -27 8 -21 1 -17 -8 C -21 -23 -11 -40 5 -38 Z',
-    shade: [{ k:'path', d:'M -24 18 C -23 28 -15 34 -6 33 C 1 32 5 28 6 23 C 6 30 3 34 -4 35 C -16 39 -26 31 -24 18 Z', fill:'bodyDark', op:.4 }],
+    shade: [
+      { k:'path', d:'M -24 18 C -23 28 -15 34 -6 33 C 1 32 5 28 6 23 C 6 30 3 34 -4 35 C -16 39 -26 31 -24 18 Z', fill:'bodyDark', op:.42 },
+      { k:'path', d:'M -18 10 C -11 5 -2 8 2 15 C 3 24 -4 31 -13 30 C -20 29 -23 20 -18 10 Z', fill:'bodyLight', op:.2 },
+      { k:'path', d:'M -16 4 C -9 1 0 3 5 9 M -14 1 L -12 5.4 M -7 0.2 L -6.2 4.8 M -1 1.6 L -2.2 6 M 3.4 4.8 L 0.8 8', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.52 },
+      { k:'path', d:'M -15 -14 C -8 -10 2 -8 10 -10', fill:'none', stroke:'detail', sw:1.0, cap:'round', op:.4 },
+      { k:'path', d:'M -18 22 L -14 20 M -17 26 L -12.6 24 M -14.5 29.6 L -10 27.6', fill:'none', stroke:'ink', sw:.7, cap:'round', op:.28 }
+    ],
     anchors: {
       eyes:{x:3,y:-21,spread:8.5,scale:.95}, mouth:{x:2,y:-7,scale:.9},
       top:{x:4,y:-37,spread:7.5,scale:.95}, ears:{x:3,y:-30,spread:14,scale:.95},
@@ -277,7 +328,14 @@ export const BODIES = {
   slug: {
     id: 'slug', name: 'Slug', tags: ['squat','wide','sits','bigFace','noWings'], base: 41,
     path: 'M -30 26 C -32 8 -22 -9 -5 -9 C 9 -9 19 -1 24 9 C 28 17 35 23 41 25 C 46 27 45 34 39 35 C 32 36 25 32 21 27 C 21 35 19 41 13 41 L -24 41 C -29 41 -30 34 -30 26 Z',
-    shade: [{ k:'path', d:'M -28 32 C -14 38 16 38 34 33 C 38 36 36 41 30 41 L -24 41 C -28 41 -29 37 -28 32 Z', fill:'bodyDark', op:.45 }],
+    shade: [
+      { k:'path', d:'M -28 32 C -14 38 16 38 34 33 C 38 36 36 41 30 41 L -24 41 C -28 41 -29 37 -28 32 Z', fill:'bodyDark', op:.48 },
+      { k:'path', d:'M 8 1 C 14 4 19 10 21 17 C 16 14 10 10 8 1 Z', fill:'bodyDark', op:.2 },
+      { k:'path', d:'M 19 20 C 24 23 30 25 34 26 C 28 29 22 28 19 20 Z', fill:'bodyDark', op:.22 },
+      { k:'path', d:'M -22 6 C -19 -2 -12 -6 -4 -6.4 M 10 2 C 15 6 19 11 22 17', fill:'none', stroke:'bodyLight', sw:1.6, cap:'round', op:.36 },
+      { k:'path', d:'M -23 37 C -18 39 -12 37 -7 39 C -2 41 4 37 10 39 C 15 41 18 38 20 35', fill:'none', stroke:'ink', sw:.95, cap:'round', op:.42 },
+      { k:'path', d:'M 28 27 L 31 31 M 34 28.5 L 36 32', fill:'none', stroke:'ink', sw:.75, cap:'round', op:.32 }
+    ],
     anchors: {
       eyes:{x:-10,y:6,spread:9,scale:1}, mouth:{x:-10,y:21,scale:.95},
       top:{x:-8,y:-7,spread:7,scale:.95}, ears:{x:-8,y:0,spread:16,scale:.85},
@@ -293,7 +351,13 @@ export const BODIES = {
   spindle: {
     id: 'spindle', name: 'Spindle', tags: ['tall','thin','smallFace'], base: 34,
     path: 'M 0 -42 C 8 -42 12 -36 11 -30 C 10 -25 8 -22 7 -18 C 7 -12 12 -8 14 0 C 17 9 18 24 14 32 C 11 35 -11 35 -14 32 C -18 24 -17 9 -14 0 C -12 -8 -7 -12 -7 -18 C -8 -22 -10 -25 -11 -30 C -12 -36 -8 -42 0 -42 Z',
-    shade: [{ k:'path', d:'M -11 4 C -6 8 6 8 11 4 C 14 14 14 26 11 32 C 5 34 -5 34 -11 32 C -14 26 -14 14 -11 4 Z', fill:'bodyLight', op:.3 }],
+    shade: [
+      { k:'path', d:'M -11 4 C -6 8 6 8 11 4 C 14 14 14 26 11 32 C 5 34 -5 34 -11 32 C -14 26 -14 14 -11 4 Z', fill:'bodyLight', op:.26 },
+      { k:'path', d:'M -6 -21 C -2 -18 2 -18 6 -21 C 2 -16 -2 -16 -6 -21 Z', fill:'bodyDark', op:.36 },
+      { k:'path', d:'M -6 -10 C -4 -4 -4 3 -6 10 M 6 -10 C 4 -4 4 3 6 10', fill:'none', stroke:'detail', sw:.9, cap:'round', op:.52 },
+      { k:'path', d:'M -4.6 -8 L 4.6 -3.4 M 4.6 -8 L -4.6 -3.4 M -4.2 -2 L 4.2 2.4 M 4.2 -2 L -4.2 2.4 M -4.6 4 L 4.6 8 M 4.6 4 L -4.6 8', fill:'none', stroke:'ink', sw:.8, cap:'round', op:.58 },
+      { k:'path', d:'M -10 20 C -9 26 -8 30 -7 33 M 0 18 L 0 34 M 10 20 C 9 26 8 30 7 33', fill:'none', stroke:'ink', sw:.75, cap:'round', op:.34 }
+    ],
     anchors: {
       eyes:{x:0,y:-33,spread:5.5,scale:.62}, mouth:{x:0,y:-26,scale:.52},
       top:{x:0,y:-41,spread:5.5,scale:.75}, ears:{x:0,y:-36,spread:9,scale:.7},
@@ -311,7 +375,13 @@ export const BODIES = {
     path: 'M 0 -36 C 13 -36 20 -26 19 -14 C 18 -4 22 4 26 16 C 29 26 31 37 28 40'
       + hem(28, -28, 40, 6, 4)
       + ' C -31 37 -29 26 -26 16 C -22 4 -18 -4 -19 -14 C -20 -26 -13 -36 0 -36 Z',
-    shade: [{ k:'path', d:'M -12 4 C -6 8 6 8 12 4 C 16 16 20 30 20 39 C 10 41 -10 41 -20 39 C -20 30 -16 16 -12 4 Z', fill:'bodyLight', op:.28 }],
+    shade: [
+      { k:'path', d:'M -26 33 C -18 39 18 39 26 33 L 28 40 C 18 43 -18 43 -28 40 Z', fill:'bodyDark', op:.36 },
+      { k:'path', d:'M -12 4 C -6 8 6 8 12 4 C 16 16 20 30 20 39 C 10 41 -10 41 -20 39 C -20 30 -16 16 -12 4 Z', fill:'bodyLight', op:.24 },
+      { k:'path', d:'M -16 -3 C -12 1 -8 1 -5 -3 C -2 1 2 1 5 -3 C 8 1 12 1 16 -3', fill:'none', stroke:'detail', sw:.95, cap:'round', join:'round', op:.52 },
+      { k:'path', d:'M -11 6 C -14 16 -17 28 -18 38 M -4 7 C -5 18 -6 29 -7 39 M 4 7 C 5 18 6 29 7 39 M 11 6 C 14 16 17 28 18 38', fill:'none', stroke:'bodyDark', sw:1.35, cap:'round', op:.45 },
+      { k:'path', d:'M -18 35 C -17 24 -14 14 -11 6 M 18 35 C 17 24 14 14 11 6', fill:'none', stroke:'ink', sw:.7, cap:'round', op:.32 }
+    ],
     anchors: {
       eyes:{x:0,y:-20,spread:8.5,scale:.95}, mouth:{x:0,y:-7,scale:.9},
       top:{x:0,y:-35,spread:8,scale:.95}, ears:{x:0,y:-28,spread:14,scale:.95},
@@ -327,8 +397,15 @@ export const BODIES = {
   tuft: {
     id: 'tuft', name: 'Tuft', tags: ['medium','round','bigFace'], base: 36,
     path: 'M 0 -28 C 17 -28 30 -15 30 3 C 30 21 18 36 0 36 C -18 36 -30 21 -30 3 C -30 -15 -17 -28 0 -28 Z',
-    back: furRing(0, 4, 30, 32, 16, 5),
-    shade: [{ k:'path', d:'M -22 20 C -14 30 14 30 22 20 C 18 32 6 36 0 36 C -6 36 -18 32 -22 20 Z', fill:'bodyDark', op:.4 }],
+    back: shaggyFurRing(0, 4, 29.5, 31, 22, 3.2, 10.5),
+    shade: [
+      { k:'path', d:'M -22 20 C -14 30 14 30 22 20 C 18 32 6 36 0 36 C -6 36 -18 32 -22 20 Z', fill:'bodyDark', op:.44 },
+      { k:'path', d:'M -16 -22 C -11 -25 -5 -22 -2 -18 C -7 -17 -12 -18 -16 -22 Z M 6 -23 C 12 -25 18 -20 20 -15 C 14 -15 9 -18 6 -23 Z', fill:'bodyDark', op:.34 },
+      { k:'path', d:'M -24 -4 C -21 -8 -18 -6 -16 -1 C -20 0 -23 -1 -24 -4 Z M 19 -1 C 23 -5 27 -1 25 5 C 22 5 19 3 19 -1 Z', fill:'bodyDark', op:.28 },
+      { k:'path', d:'M -20 12 C -16 9 -11 10 -8 15 C -12 19 -18 18 -20 12 Z M 10 14 C 14 10 20 12 22 18 C 17 21 12 19 10 14 Z', fill:'detail', op:.15 },
+      { k:'path', d:'M -13 18 C -7 14 0 15 4 19 C -2 23 -9 22 -13 18 Z M -10 -15 C -4 -20 3 -19 8 -14 C 1 -15 -5 -14 -10 -15 Z', fill:'bodyLight', op:.24 },
+      { k:'path', d:'M -18 -14 L -22 -19 M -8 -20 L -9 -26 M 5 -21 L 7 -26 M 17 -14 L 22 -18 M -23 2 L -27 0 M -22 13 L -26 16 M 22 5 L 27 4 M 21 16 L 25 19 M -11 26 L -13 31 M 0 28 L 0 33 M 10 26 L 12 31', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.46 }
+    ],
     anchors: {
       eyes:{x:0,y:-4,spread:11,scale:1.15}, mouth:{x:0,y:12,scale:1.05},
       top:{x:0,y:-27,spread:9,scale:1}, ears:{x:0,y:-19,spread:20,scale:1},
@@ -344,8 +421,13 @@ export const BODIES = {
   stack: {
     id: 'stack', name: 'Stack', tags: ['tall','round','smallFace'], base: 36,
     path: 'M 0 -40 C 13 -40 21 -31 20 -22 C 19 -16 15 -12 12 -10 C 20 -7 28 2 28 13 C 28 27 16 36 0 36 C -16 36 -28 27 -28 13 C -28 2 -20 -7 -12 -10 C -15 -12 -19 -16 -20 -22 C -21 -31 -13 -40 0 -40 Z',
-    shade: [{ k:'path', d:'M -12 -10 C -6 -7 6 -7 12 -10 C 8 -6 -8 -6 -12 -10 Z', fill:'bodyDark', op:.5 },
-            { k:'path', d:'M -22 20 C -14 30 14 30 22 20 C 18 33 -18 33 -22 20 Z', fill:'bodyDark', op:.4 }],
+    shade: [
+      { k:'path', d:'M -12 -10 C -6 -7 6 -7 12 -10 C 8 -5 -8 -5 -12 -10 Z', fill:'bodyDark', op:.54 },
+      { k:'path', d:'M -22 20 C -14 30 14 30 22 20 C 18 33 -18 33 -22 20 Z', fill:'bodyDark', op:.42 },
+      { k:'path', d:'M -16 6 C -12 -1 2 -2 9 4 C 11 14 4 24 -7 24 C -16 23 -20 15 -16 6 Z', fill:'bodyLight', op:.22 },
+      { k:'path', d:'M -9 -8 C -3 -6 3 -6 9 -8 M -6 -9.5 L -5.6 -5.5 M -1 -8.6 L -0.8 -4.8 M 4 -9 L 4.4 -5.2', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.56 },
+      { k:'path', d:'M 0 2 L 0 32 M -2.4 10 L 2.2 10.6 M -2.4 18 L 2.2 18.6 M -2.2 26 L 2.2 26.4', fill:'none', stroke:'detail', sw:.82, cap:'round', op:.44 }
+    ],
     anchors: {
       eyes:{x:0,y:-27,spread:7,scale:.8}, mouth:{x:0,y:-18,scale:.68},
       top:{x:0,y:-39,spread:7,scale:.9}, ears:{x:0,y:-33,spread:13,scale:.85},
@@ -361,9 +443,14 @@ export const BODIES = {
   carapace: {
     id: 'carapace', name: 'Carapace', tags: ['squat','wide','crawler','bigFace'], base: 33,
     path: 'M -34 18 C -36 2 -28 -11 -15 -15 C -13 -22 -7 -27 0 -27 C 7 -27 13 -22 15 -15 C 28 -11 36 2 34 18 C 33 28 26 33 16 33 L -16 33 C -26 33 -33 28 -34 18 Z',
-    shade: [{ k:'path', d:'M -14 -14 C -6 -17 6 -17 14 -14 C 6 -11 -6 -11 -14 -14 Z', fill:'bodyDark', op:.45 },
-            { k:'path', d:'M 0 -11 C 2 -2 2 8 1 16 L -1 16 C -2 8 -2 -2 0 -11 Z', fill:'bodyDark', op:.4 },
-            { k:'path', d:'M -29 14 C -21 24 21 24 29 14 C 28 28 21 33 14 33 L -14 33 C -21 33 -28 28 -29 14 Z', fill:'bodyDark', op:.22 }],
+    shade: [
+      { k:'path', d:'M -14 -14 C -6 -17 6 -17 14 -14 C 6 -10 -6 -10 -14 -14 Z', fill:'bodyDark', op:.48 },
+      { k:'path', d:'M 0 -11 C 2 -2 2 8 1 16 L -1 16 C -2 8 -2 -2 0 -11 Z', fill:'bodyDark', op:.44 },
+      { k:'path', d:'M -29 14 C -21 24 21 24 29 14 C 28 28 21 33 14 33 L -14 33 C -21 33 -28 28 -29 14 Z', fill:'bodyDark', op:.28 },
+      { k:'path', d:'M 0 -11 L 0 21 M -28 20 C -18 25 18 25 28 20 M -25 27 C -15 30 15 30 25 27', fill:'none', stroke:'ink', sw:.9, cap:'round', op:.48 },
+      { k:'path', d:'M -26 2 C -24 -7 -17 -12 -10 -12.6 M -19 -2 C -17 -6 -13 -8 -9 -8.6 M 10 -12.4 C 17 -11.4 23 -6 25 2', fill:'none', stroke:'bodyLight', sw:1.35, cap:'round', op:.34 },
+      { k:'path', d:'M -10 -19 L -9.8 -19.2 M 0 -22 L 0.2 -22.2 M 10 -19 L 10.2 -19.2 M -28 12 L -27.8 12.2 M 28 12 L 28.2 12.2', fill:'none', stroke:'accent', sw:2.0, cap:'round', op:.56 }
+    ],
     anchors: {
       eyes:{x:0,y:2,spread:11,scale:1.05}, mouth:{x:0,y:19,scale:1},
       top:{x:0,y:-26,spread:8,scale:.95}, ears:{x:0,y:-14,spread:22,scale:.9},
@@ -380,9 +467,14 @@ export const BODIES = {
   grub: {
     id: 'grub', name: 'Grub', tags: ['tall','round','crawler','smallFace','noWings'], base: 39,
     path: 'M 0 -40 C 11 -40 16 -33 15 -27 C 20 -22 20 -14 15 -10 C 21 -5 21 4 15 8 C 21 13 21 22 15 26 C 21 31 20 37 13 39 C 5 40 -5 40 -13 39 C -20 37 -21 31 -15 26 C -21 22 -21 13 -15 8 C -21 4 -21 -5 -15 -10 C -20 -14 -20 -22 -15 -27 C -16 -33 -11 -40 0 -40 Z',
-    shade: [{ k:'path', d:'M -16 -9 C -8 -6 8 -6 16 -9 C 8 -3 -8 -3 -16 -9 Z', fill:'bodyDark', op:.35 },
-            { k:'path', d:'M -16 9 C -8 12 8 12 16 9 C 8 15 -8 15 -16 9 Z', fill:'bodyDark', op:.35 },
-            { k:'path', d:'M -16 27 C -8 30 8 30 16 27 C 8 33 -8 33 -16 27 Z', fill:'bodyDark', op:.35 }],
+    shade: [
+      { k:'path', d:'M -16 -9 C -8 -6 8 -6 16 -9 C 8 -2.5 -8 -2.5 -16 -9 Z', fill:'bodyDark', op:.4 },
+      { k:'path', d:'M -16 9 C -8 12 8 12 16 9 C 8 15.5 -8 15.5 -16 9 Z', fill:'bodyDark', op:.4 },
+      { k:'path', d:'M -16 27 C -8 30 8 30 16 27 C 8 33.5 -8 33.5 -16 27 Z', fill:'bodyDark', op:.4 },
+      { k:'path', d:'M -12 -16 C -6 -19 6 -19 11 -16 M -13 1 C -6 -2 6 -2 12 1 M -13 19 C -6 16 6 16 12 19', fill:'none', stroke:'bodyLight', sw:1.25, cap:'round', op:.34 },
+      { k:'path', d:'M -14 -9 C -6 -6.5 6 -6.5 14 -9 M -14 9 C -6 11.5 6 11.5 14 9 M -14 27 C -6 29.5 6 29.5 14 27', fill:'none', stroke:'ink', sw:.8, cap:'round', op:.38 },
+      { k:'path', d:'M -15 -18 L -18 -20 M 15 -18 L 18 -20 M -16 -1 L -19 -3 M 16 -1 L 19 -3 M -16 17 L -19 15 M 16 17 L 19 15 M -15 33 L -18 32 M 15 33 L 18 32', fill:'none', stroke:'ink', sw:.75, cap:'round', op:.44 }
+    ],
     anchors: {
       eyes:{x:0,y:-31,spread:6,scale:.68}, mouth:{x:0,y:-23,scale:.58},
       top:{x:0,y:-39,spread:6,scale:.8}, ears:{x:0,y:-34,spread:10,scale:.7},
@@ -398,7 +490,13 @@ export const BODIES = {
   shard: {
     id: 'shard', name: 'Shard', tags: ['medium','thin','smallFace'], base: 34,
     path: 'M 0 -36 C 10 -36 16 -29 15 -21 C 15 -18 14 -16 13 -14 C 20 -13 26 -10 30 -5 C 24 -6 19 -5 16 -3 C 22 6 24 20 19 31 C 15 36 -15 36 -19 31 C -24 20 -22 6 -16 -3 C -19 -5 -24 -6 -30 -5 C -26 -10 -20 -13 -13 -14 C -14 -16 -15 -18 -15 -21 C -16 -29 -10 -36 0 -36 Z',
-    shade: [{ k:'path', d:'M -15 6 C -7 10 7 10 15 6 C 18 17 17 28 13 34 C 4 35 -4 35 -13 34 C -17 28 -18 17 -15 6 Z', fill:'bodyDark', op:.28 }],
+    shade: [
+      { k:'path', d:'M -16 -3 L -2 -10 L -3 33 L -19 31 C -24 20 -22 6 -16 -3 Z', fill:'bodyLight', op:.3 },
+      { k:'path', d:'M 16 -3 L 3 -10 L 4 34 L 19 31 C 24 20 22 6 16 -3 Z', fill:'bodyDark', op:.38 },
+      { k:'path', d:'M -15 6 C -7 10 7 10 15 6 C 18 17 17 28 13 34 C 4 35 -4 35 -13 34 C -17 28 -18 17 -15 6 Z', fill:'bodyDark', op:.22 },
+      { k:'path', d:'M -13 -14 L 0 -8 L 13 -14 M 0 -8 L 0 34 M -16 -3 L 0 11 L 16 -3 M -19 20 L 0 11 L 19 20', fill:'none', stroke:'ink', sw:.9, cap:'round', join:'round', op:.46 },
+      { k:'path', d:'M -10 -31 L -2 -13 M -22 -7 L -10 -7 M -14 2 L -4 11', fill:'none', stroke:'bone', sw:.8, cap:'round', op:.3 }
+    ],
     anchors: {
       eyes:{x:0,y:-25,spread:6.6,scale:.74}, mouth:{x:0,y:-17.5,scale:.62},
       top:{x:0,y:-35,spread:6.5,scale:.85}, ears:{x:0,y:-29,spread:11.5,scale:.8},
@@ -414,8 +512,26 @@ export const BODIES = {
   urn: {
     id: 'urn', name: 'Urn', tags: ['tall','round','sits','bigFace','noWings'], base: 41,
     path: 'M -15 -38 C -6 -41 6 -41 15 -38 C 16 -33 11 -31 9 -29 C 8 -24 9 -21 12 -18 C 22 -10 27 2 26 14 C 25 27 17 34 12 36 L 15 41 L -15 41 L -12 36 C -17 34 -25 27 -26 14 C -27 2 -22 -10 -12 -18 C -9 -21 -8 -24 -9 -29 C -11 -31 -16 -33 -15 -38 Z',
-    shade: [{ k:'path', d:'M -13 -34 C -5 -31 5 -31 13 -34 C 5 -30 -5 -30 -13 -34 Z', fill:'bodyDark', op:.5 },
-            { k:'path', d:'M -22 20 C -14 30 14 30 22 20 C 20 30 15 35 12 36 L 15 41 L -15 41 L -12 36 C -15 35 -20 30 -22 20 Z', fill:'bodyDark', op:.4 }],
+    back: 'M -7 -27 C -21 -31 -34 -22 -34 -8 C -34 4 -29 13 -20 15 L -18 10 C -25 8 -29 1 -29 -8 C -29 -18 -20 -24 -7 -22 Z M 7 -27 C 21 -31 34 -22 34 -8 C 34 4 29 13 20 15 L 18 10 C 25 8 29 1 29 -8 C 29 -18 20 -24 7 -22 Z',
+    backRim: false,
+    backShapes: [
+      { k:'path', d:'M -16 -27 C -25 -27 -32 -19 -32 -8 M 16 -27 C 25 -27 32 -19 32 -8', fill:'none', stroke:'bodyLight', sw:1.05, cap:'round', op:.42 },
+      { k:'path', d:'M -31 6 C -28 9 -24 11 -21 11 M 31 6 C 28 9 24 11 21 11', fill:'none', stroke:'detail', sw:1.3, cap:'round', op:.65 },
+      { k:'circle', cx:-31.5, cy:-10, r:1.4, fill:'accent', stroke:'ink', sw:.6 },
+      { k:'circle', cx:31.5, cy:-10, r:1.4, fill:'accent', stroke:'ink', sw:.6 }
+    ],
+    shade: [
+      { k:'path', d:'M -11.5 -37.2 C -5 -39.4 5 -39.4 11.5 -37.2 C 5 -34.6 -5 -34.6 -11.5 -37.2 Z', fill:'ink', op:.78 },
+      { k:'path', d:'M -13.8 -36.8 C -6 -34.2 6 -34.2 13.8 -36.8', fill:'none', stroke:'bodyLight', sw:1.15, cap:'round', op:.48 },
+      { k:'path', d:'M -13 -34 C -5 -31 5 -31 13 -34 C 5 -29.8 -5 -29.8 -13 -34 Z', fill:'bodyDark', op:.54 },
+      { k:'path', d:'M -9.4 -24.6 C -4 -22.8 4 -22.8 9.4 -24.6 M -10.4 -20.6 C -4 -18.4 4 -18.4 10.4 -20.6', fill:'none', stroke:'detail', sw:1.45, cap:'round', op:.58 },
+      { k:'path', d:'M -7 -22.2 L -6.8 -22.0 M 0 -21.2 L 0.2 -21.0 M 7 -22.2 L 7.2 -22.0', fill:'none', stroke:'accent', sw:1.9, cap:'round', op:.72 },
+      { k:'path', d:'M -19 -11 C -15 -14 -11 -16 -9 -15 C -14 -3 -15 11 -12 24 C -17 17 -21 4 -19 -11 Z', fill:'bodyLight', op:.28 },
+      { k:'path', d:'M -22 20 C -14 30 14 30 22 20 C 20 30 15 35 12 36 L 15 41 L -15 41 L -12 36 C -15 35 -20 30 -22 20 Z', fill:'bodyDark', op:.46 },
+      { k:'path', d:'M 9 -18 L 12 -11 L 8 -4 L 13 3 M 12 -11 L 18 -7 M 8 -4 L 3 1', fill:'none', stroke:'bodyLight', sw:1.5, cap:'round', join:'round', op:.42 },
+      { k:'path', d:'M 9 -18 L 12 -11 L 8 -4 L 13 3 M 12 -11 L 18 -7 M 8 -4 L 3 1', fill:'none', stroke:'ink', sw:.9, cap:'round', join:'round', op:.72 },
+      { k:'path', d:'M -11 36.2 C -4 37.8 4 37.8 11 36.2 M -8 37 L -9 40.6 M -2 37.4 L -2.2 40.6 M 4 37.4 L 4.4 40.6 M 9 36.8 L 10 40.6', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.46 }
+    ],
     anchors: {
       eyes:{x:0,y:4,spread:9.5,scale:1}, mouth:{x:0,y:19,scale:.95},
       top:{x:0,y:-39,spread:8,scale:.85}, ears:{x:0,y:-2,spread:20,scale:.9},
@@ -431,7 +547,13 @@ export const BODIES = {
   sprout: {
     id: 'sprout', name: 'Sprout', tags: ['tall','round','bigFace'], base: 36,
     path: 'M 0 -42 C 6 -42 8 -36 7 -31 C 6 -25 5 -18 6 -12 C 16 -6 24 5 24 17 C 24 30 13 36 0 36 C -13 36 -24 30 -24 17 C -24 5 -16 -6 -6 -12 C -5 -18 -6 -25 -7 -31 C -8 -36 -6 -42 0 -42 Z',
-    shade: [{ k:'path', d:'M -18 22 C -12 30 12 30 18 22 C 14 33 -14 33 -18 22 Z', fill:'bodyDark', op:.4 }],
+    shade: [
+      { k:'path', d:'M -18 22 C -12 30 12 30 18 22 C 14 33 -14 33 -18 22 Z', fill:'bodyDark', op:.44 },
+      { k:'path', d:'M -2 -38 C -3 -28 -2 -18 -3 -9 M 2 -36 C 3 -26 2 -16 3 -8', fill:'none', stroke:'ink', sw:.75, cap:'round', op:.4 },
+      { k:'path', d:'M -7 -10 C -13 -3 -16 5 -16 14 M 7 -10 C 13 -3 16 5 16 14 M 0 -10 L 0 1', fill:'none', stroke:'detail', sw:.95, cap:'round', op:.42 },
+      { k:'path', d:'M -16 25 L -14 31 M -9 29 L -8 34 M 10 29 L 11 33 M 16 25 L 15 30', fill:'none', stroke:'ink', sw:.8, cap:'round', op:.42 },
+      { k:'path', d:'M -18 6 C -16 -2 -10 -7 -5 -9', fill:'none', stroke:'bodyLight', sw:1.25, cap:'round', op:.3 }
+    ],
     anchors: {
       eyes:{x:0,y:12,spread:9,scale:1}, mouth:{x:0,y:26,scale:.9},
       top:{x:0,y:-41,spread:5,scale:.8}, ears:{x:0,y:6,spread:19,scale:.9},
@@ -447,7 +569,13 @@ export const BODIES = {
   owlet: {
     id: 'owlet', name: 'Owlet', tags: ['medium','round','bigFace'], base: 34,
     path: 'M -27 -33 L -19 -20 C -10 -25 10 -25 19 -20 L 27 -33 C 31 -22 32 -5 30 9 C 28 24 16 34 0 34 C -16 34 -28 24 -30 9 C -32 -5 -31 -22 -27 -33 Z',
-    shade: [{ k:'path', d:'M 0 -10 C 9 -10 15 -2 15 8 C 15 20 8 30 0 32 C -8 30 -15 20 -15 8 C -15 -2 -9 -10 0 -10 Z', fill:'bodyLight', op:.32 }],
+    shade: [
+      { k:'path', d:'M 0 -10 C 9 -10 15 -2 15 8 C 15 20 8 30 0 32 C -8 30 -15 20 -15 8 C -15 -2 -9 -10 0 -10 Z', fill:'bodyLight', op:.28 },
+      { k:'path', d:'M -22 -14 C -20 -19 -11 -21 -2 -16 C 6 -21 20 -19 22 -14', fill:'none', stroke:'bodyDark', sw:1.35, cap:'round', op:.42 },
+      { k:'path', d:'M -28 -4 C -23 -2 -19 4 -19 14 C -23 11 -27 5 -28 -4 Z M 28 -4 C 23 -2 19 4 19 14 C 23 11 27 5 28 -4 Z', fill:'bodyDark', op:.24 },
+      { k:'path', d:'M -9 16 C -7 19 -4 19 -2 16 M 2 16 C 4 19 7 19 9 16 M -11 22 C -8 25 -5 25 -3 22 M -2 22 C 0 25 2 25 4 22 M 5 22 C 7 25 10 25 12 22 M -6 28 C -3 31 0 31 3 28 M 3 28 C 5 30 7 30 9 28', fill:'none', stroke:'detail', sw:.95, cap:'round', op:.48 },
+      { k:'path', d:'M -23 -27 L -20 -22 M 23 -27 L 20 -22 M 18 19 L 22 23 M -18 19 L -22 23', fill:'none', stroke:'ink', sw:.75, cap:'round', op:.36 }
+    ],
     anchors: {
       eyes:{x:0,y:-8,spread:11.5,scale:1.2}, mouth:{x:0,y:9,scale:.95},
       top:{x:0,y:-23,spread:10,scale:.95}, ears:{x:0,y:-24,spread:20,scale:.95},
@@ -507,16 +635,23 @@ export const EYES = {
     { k:'circle', cx:-0.5, cy:-1.4, r:0.65, fill:'bone', op:.85 }
   ]},
   shut: { id:'shut', name:'Shut', mirror:true, flip:true, tags:['calm','blind'], shapes:[
+    { k:'ellipse', cx:0, cy:1.0, rx:6.0, ry:4.6, fill:'detail', op:.18 },
     { k:'path', d:'M -5.2 1.6 Q 0 -5.2 5.2 1.6', fill:'none', stroke:'line', sw:2, cap:'round' },
+    { k:'path', d:'M -5.2 -3.4 Q 0 -6.4 4.8 -4.0', fill:'none', stroke:'ink', sw:.9, cap:'round', op:.42 },
     { k:'path', d:'M -3.4 4 L -4.8 6 M 0 4.6 L 0 6.8 M 3.4 4 L 4.8 6', fill:'none', stroke:'line', sw:1.2, cap:'round', op:.65 }
   ]},
   dead: { id:'dead', name:'Dead', mirror:true, flip:true, tags:['sinister','blind'], shapes:[
-    { k:'path', d:'M -5 -5 L 5 5 M 5 -5 L -5 5', fill:'none', stroke:'line', sw:2.3, cap:'round' }
+    { k:'ellipse', cx:0, cy:0.4, rx:6.2, ry:5.8, fill:'detail', op:.2 },
+    { k:'path', d:'M -5.4 -6.4 Q 0 -8.2 5.2 -5.8', fill:'none', stroke:'ink', sw:.95, cap:'round', op:.4 },
+    { k:'path', d:'M -5 -5 L 5 5 M 5 -5 L -5 5', fill:'none', stroke:'line', sw:2.3, cap:'round' },
+    { k:'path', d:'M -3.8 5.2 Q 0 7.4 3.8 5.2', fill:'none', stroke:'ink', sw:.9, cap:'round', op:.36 }
   ]},
   stalks: { id:'stalks', name:'Stalks', mirror:true, flip:true, tags:['odd'], shapes:[
+    { k:'ellipse', cx:0.6, cy:4.4, rx:2.8, ry:1.5, fill:'detail', op:.3 },
     { k:'path', d:'M 0.6 4.4 C 0 1 -1.2 -1.6 -2.4 -4.6', fill:'none', stroke:'ink', sw:3.4, cap:'round' },
     { k:'path', d:'M 0.6 4.4 C 0 1 -1.2 -1.6 -2.4 -4.6', fill:'none', stroke:'bodyDark', sw:2.1, cap:'round' },
     { k:'circle', cx:-3.2, cy:-7.4, r:4.9, fill:'bone', stroke:'ink', sw:1.3 },
+    { k:'path', d:'M -7.4 -9.8 Q -3.2 -12.8 1.0 -9.8', fill:'none', stroke:'ink', sw:1.0, cap:'round', op:.5 },
     { k:'circle', cx:-2.7, cy:-6.8, r:1.75, fill:'ink', cls:'pupil' },
     { k:'circle', cx:-2.1, cy:-7.5, r:0.55, fill:'bone', op:.85 }
   ]},
@@ -547,17 +682,18 @@ export const EYES = {
     ]}
   ]},
   cluster: { id:'cluster', name:'Cluster', mirror:false, tags:['odd','many'], groups:[
-    { id:'eye-0', shapes:[{ k:'ellipse', cx:-9.4, cy:0.8, rx:4.4, ry:4.8, fill:'bone', stroke:'ink', sw:1.15 }, { k:'circle', cx:-8.9, cy:1.2, r:1.6, fill:'ink', cls:'pupil' }, { k:'circle', cx:-9.5, cy:0.6, r:0.48, fill:'bone', op:.85 }] },
-    { id:'eye-1', shapes:[{ k:'ellipse', cx:0.4, cy:-1.6, rx:4.8, ry:5.2, fill:'bone', stroke:'ink', sw:1.2 }, { k:'circle', cx:0.9, cy:-1.1, r:1.75, fill:'ink', cls:'pupil' }, { k:'circle', cx:0.2, cy:-1.7, r:0.52, fill:'bone', op:.85 }] },
-    { id:'eye-2', shapes:[{ k:'ellipse', cx:9.6, cy:1.4, rx:4, ry:4.4, fill:'bone', stroke:'ink', sw:1.15 }, { k:'circle', cx:10.1, cy:1.8, r:1.45, fill:'ink', cls:'pupil' }, { k:'circle', cx:9.5, cy:1.2, r:0.45, fill:'bone', op:.85 }] },
+    { id:'eye-0', shapes:[{ k:'ellipse', cx:-9.4, cy:0.8, rx:4.4, ry:4.8, fill:'bone', stroke:'ink', sw:1.15 }, { k:'path', d:'M -13.2 3.8 Q -9.4 7.0 -5.6 3.8', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.42 }, { k:'circle', cx:-8.9, cy:1.2, r:1.6, fill:'ink', cls:'pupil' }, { k:'circle', cx:-9.5, cy:0.6, r:0.48, fill:'bone', op:.85 }] },
+    { id:'eye-1', shapes:[{ k:'ellipse', cx:0.4, cy:-1.6, rx:4.8, ry:5.2, fill:'bone', stroke:'ink', sw:1.2 }, { k:'path', d:'M -3.8 -4.8 Q 0.4 -7.8 4.6 -4.8', fill:'none', stroke:'ink', sw:.9, cap:'round', op:.44 }, { k:'circle', cx:0.9, cy:-1.1, r:1.75, fill:'ink', cls:'pupil' }, { k:'circle', cx:0.2, cy:-1.7, r:0.52, fill:'bone', op:.85 }] },
+    { id:'eye-2', shapes:[{ k:'ellipse', cx:9.6, cy:1.4, rx:4, ry:4.4, fill:'bone', stroke:'ink', sw:1.15 }, { k:'path', d:'M 6.0 4.2 Q 9.6 7.0 13.2 4.2', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.42 }, { k:'circle', cx:10.1, cy:1.8, r:1.45, fill:'ink', cls:'pupil' }, { k:'circle', cx:9.5, cy:1.2, r:0.45, fill:'bone', op:.85 }] },
     { id:'eye-3', shapes:[{ k:'ellipse', cx:-4.4, cy:8, rx:3.2, ry:3.4, fill:'bone', stroke:'ink', sw:1.05 }, { k:'circle', cx:-4.1, cy:8.2, r:1.15, fill:'ink', cls:'pupil' }] },
     { id:'eye-4', shapes:[{ k:'ellipse', cx:5.2, cy:8.6, rx:2.8, ry:3, fill:'bone', stroke:'ink', sw:1.05 }, { k:'circle', cx:5.5, cy:8.8, r:1.0, fill:'ink', cls:'pupil' }] }
   ]},
   triple: { id:'triple', name:'Triple', mirror:false, tags:['odd','many'], groups:[
-    { id:'eye-left', shapes:[{ k:'ellipse', cx:-8.6, cy:2.4, rx:4.8, ry:5.2, fill:'bone', stroke:'ink', sw:1.25 }, { k:'circle', cx:-8.1, cy:2.8, r:1.7, fill:'ink', cls:'pupil' }, { k:'circle', cx:-8.7, cy:2.2, r:0.5, fill:'bone', op:.85 }] },
-    { id:'eye-right', shapes:[{ k:'ellipse', cx:8.6, cy:2.4, rx:4.8, ry:5.2, fill:'bone', stroke:'ink', sw:1.25 }, { k:'circle', cx:9.1, cy:2.8, r:1.7, fill:'ink', cls:'pupil' }, { k:'circle', cx:8.5, cy:2.2, r:0.5, fill:'bone', op:.85 }] },
+    { id:'eye-left', shapes:[{ k:'ellipse', cx:-8.6, cy:2.4, rx:4.8, ry:5.2, fill:'bone', stroke:'ink', sw:1.25 }, { k:'path', d:'M -12.8 5.6 Q -8.6 8.8 -4.4 5.6', fill:'none', stroke:'ink', sw:.9, cap:'round', op:.42 }, { k:'circle', cx:-8.1, cy:2.8, r:1.7, fill:'ink', cls:'pupil' }, { k:'circle', cx:-8.7, cy:2.2, r:0.5, fill:'bone', op:.85 }] },
+    { id:'eye-right', shapes:[{ k:'ellipse', cx:8.6, cy:2.4, rx:4.8, ry:5.2, fill:'bone', stroke:'ink', sw:1.25 }, { k:'path', d:'M 4.4 5.6 Q 8.6 8.8 12.8 5.6', fill:'none', stroke:'ink', sw:.9, cap:'round', op:.42 }, { k:'circle', cx:9.1, cy:2.8, r:1.7, fill:'ink', cls:'pupil' }, { k:'circle', cx:8.5, cy:2.2, r:0.5, fill:'bone', op:.85 }] },
     { id:'eye-third', shapes:[
       { k:'ellipse', cx:0, cy:-7.2, rx:4.6, ry:6, fill:'bone', stroke:'ink', sw:1.25 },
+      { k:'path', d:'M -4.2 -10.8 Q 0 -14.2 4.2 -10.8', fill:'none', stroke:'ink', sw:.95, cap:'round', op:.46 },
       { k:'ellipse', cx:0, cy:-7.2, rx:1.5, ry:4.0, fill:'ink', cls:'pupil' },
       { k:'circle', cx:-0.5, cy:-8.5, r:0.55, fill:'bone', op:.82 },
       { k:'path', d:'M -7.4 -13.6 L -9.6 -17 M 0 -14.6 L 0 -18.6 M 7.4 -13.6 L 9.6 -17', fill:'none', stroke:'accent', sw:1.15, cap:'round' }
@@ -625,19 +761,27 @@ export const MOUTHS = {
     { k:'path', d:'M -6.6 2.2 Q -5.9 3.9 -4.5 4.6 M 6.6 2.2 Q 5.9 3.9 4.5 4.6', fill:'none', stroke:'line', sw:1.1, cap:'round', op:.55 }
   ]},
   gape: { id:'gape', name:'Gape', tags:['loud'], shapes:[
-    { k:'path', d:'M -8.6 -2.6 C -6 -6.4 6 -6.4 8.6 -2.6 C 9.6 4.4 5 10.4 0 10.4 C -5 10.4 -9.6 4.4 -8.6 -2.6 Z', fill:'ink' },
-    { k:'path', d:'M -7.4 -2.6 L -4.6 -2.6 L -6 1 Z', fill:'bone' },
-    { k:'path', d:'M -2.2 -3 L 0.8 -3 L -0.7 0.8 Z', fill:'bone' },
-    { k:'path', d:'M 3.4 -2.6 L 6.4 -2.6 L 5 1 Z', fill:'bone' },
-    { k:'path', d:'M -3.6 10 C -3.6 6.4 3.6 6.4 3.6 10 C 2.4 10.4 -2.4 10.4 -3.6 10 Z', fill:'accent' }
+    { k:'path', d:'M -8.6 -2.6 C -6 -6.4 6 -6.4 8.6 -2.6 C 9.6 4.4 5 10.4 0 10.4 C -5 10.4 -9.6 4.4 -8.6 -2.6 Z', fill:'ink', stroke:'line', sw:1.2, join:'round' },
+    { k:'path', d:'M -7.4 -2.6 L -4.4 -2.6 L -5.6 1.4 Z', fill:'bone', stroke:'ink', sw:.7, join:'round' },
+    { k:'path', d:'M -2.2 -3.2 L 1.0 -3.2 L -0.4 1.2 Z', fill:'bone', stroke:'ink', sw:.7, join:'round' },
+    { k:'path', d:'M 3.2 -2.6 L 6.6 -2.6 L 4.8 1.2 Z', fill:'bone', stroke:'ink', sw:.7, join:'round' },
+    { k:'path', d:'M -4.2 8.2 L -2.4 5.8 L -0.8 8.6 Z M 1.4 8.6 L 3.0 6.0 L 4.4 8.0 Z', fill:'bone', stroke:'ink', sw:.65, join:'round' },
+    { k:'path', d:'M -3.6 10 C -3.6 6.4 3.6 6.4 3.6 10 C 2.4 10.4 -2.4 10.4 -3.6 10 Z', fill:'accent', stroke:'ink', sw:.7, join:'round' },
+    { k:'path', d:'M -9.8 -3.4 Q -9.4 -1.2 -8.8 0.2 M 9.8 -3.4 Q 9.4 -1.2 8.8 0.2', fill:'none', stroke:'line', sw:1.0, cap:'round', op:.55 }
   ]},
   stitched: { id:'stitched', name:'Stitched Shut', tags:['sinister'], shapes:[
-    { k:'path', d:'M -9.2 1 Q 0 4.6 9.2 1', fill:'none', stroke:'line', sw:1.7, cap:'round' },
-    { k:'path', d:'M -6.2 -1.4 L -5.4 4.4 M -2.2 -0.4 L -1.8 5.6 M 1.8 -0.4 L 2.2 5.6 M 5.4 -1.4 L 6.2 4.4', fill:'none', stroke:'line', sw:1.25, cap:'round' }
+    { k:'path', d:'M -9.8 -0.2 Q -9.4 1.4 -8.8 2.4 M 9.8 -0.2 Q 9.4 1.4 8.8 2.4', fill:'none', stroke:'line', sw:1.15, cap:'round', op:.62 },
+    { k:'path', d:'M -9.2 1 Q 0 4.6 9.2 1', fill:'none', stroke:'line', sw:1.75, cap:'round' },
+    { k:'path', d:'M -6.4 -1.6 L -5.2 4.6 M -2.4 -0.6 L -1.6 5.8 M 1.6 -0.6 L 2.4 5.8 M 5.2 -1.6 L 6.4 4.6', fill:'none', stroke:'ink', sw:1.3, cap:'round' },
+    { k:'circle', cx:-6.4, cy:-1.8, r:.7, fill:'detail', op:.6 },
+    { k:'circle', cx:6.4, cy:-1.8, r:.7, fill:'detail', op:.6 }
   ]},
   beak: { id:'beak', name:'Beak', tags:['bird'], shapes:[
-    { k:'path', d:'M -6.8 -2.4 C -2.4 -4.6 2.4 -4.6 6.8 -2.4 C 4.5 4.1 2 8.5 0 8.5 C -2 8.5 -4.5 4.1 -6.8 -2.4 Z', fill:'accent', stroke:'ink', sw:1.15, join:'round' },
-    { k:'path', d:'M -6 -1.4 C -2 0.4 2 0.4 6 -1.4', fill:'none', stroke:'ink', sw:1.05, op:.65 }
+    { k:'path', d:'M -6.8 -2.4 C -2.4 -4.6 2.4 -4.6 6.8 -2.4 C 4.5 4.1 2 8.5 0 8.5 C -2 8.5 -4.5 4.1 -6.8 -2.4 Z', fill:'accent', stroke:'ink', sw:1.25, join:'round' },
+    { k:'path', d:'M -4.8 -2.2 C -1.8 -3.4 0.8 -3.4 2.8 -2.6', fill:'none', stroke:'bodyLight', sw:.85, cap:'round', op:.45 },
+    { k:'path', d:'M -6 -1.4 C -2 0.4 2 0.4 6 -1.4', fill:'none', stroke:'ink', sw:1.1, op:.72 },
+    { k:'circle', cx:-1.9, cy:-1.9, r:.55, fill:'ink', op:.68 },
+    { k:'circle', cx:1.9, cy:-1.9, r:.55, fill:'ink', op:.68 }
   ]},
   smirk: { id:'smirk', name:'Smirk', tags:['smug'], shapes:[
     { k:'path', d:'M -7.4 1.2 Q -0.6 4.0 7.6 -1.8', fill:'none', stroke:'line', sw:1.75, cap:'round' },
@@ -645,9 +789,11 @@ export const MOUTHS = {
     { k:'path', d:'M -6.2 -0.6 L -5.6 2.8 M -2.4 1.0 L -2.2 3.8 M 7.2 -3.2 L 8.6 -0.8', fill:'none', stroke:'line', sw:1.05, cap:'round', op:.68 }
   ]},
   fangs: { id:'fangs', name:'Fangs', tags:['sinister'], shapes:[
+    { k:'path', d:'M -8.4 -1.0 Q -7.8 0.4 -7.0 1.2 M 8.4 -1.0 Q 7.8 0.4 7.0 1.2', fill:'none', stroke:'line', sw:1.05, cap:'round', op:.55 },
     { k:'path', d:'M -7.6 0 Q 0 3.6 7.6 0', fill:'none', stroke:'line', sw:1.85, cap:'round' },
-    { k:'path', d:'M -4.7 1.9 L -2.1 1.9 L -3.4 6.8 Z', fill:'bone', stroke:'ink', sw:.8, join:'round' },
-    { k:'path', d:'M 2.1 1.9 L 4.7 1.9 L 3.4 6.8 Z', fill:'bone', stroke:'ink', sw:.8, join:'round' }
+    { k:'path', d:'M -4.9 1.6 L -1.9 1.8 L -3.5 7.2 Z', fill:'bone', stroke:'ink', sw:.85, join:'round' },
+    { k:'path', d:'M 1.9 1.8 L 4.9 1.6 L 3.3 7.0 Z', fill:'bone', stroke:'ink', sw:.85, join:'round' },
+    { k:'path', d:'M -0.8 2.1 L 0.9 2.1 L 0.1 4.4 Z', fill:'bone', stroke:'ink', sw:.6, join:'round' }
   ]},
   oh: { id:'oh', name:'Small O', tags:['surprised'], shapes:[
     { k:'ellipse', cx:0, cy:1.0, rx:3.4, ry:4.0, fill:'ink', stroke:'line', sw:.95 },
@@ -655,36 +801,43 @@ export const MOUTHS = {
     { k:'ellipse', cx:0, cy:3.4, rx:1.7, ry:1.1, fill:'accent', op:.75 }
   ]},
   wavy: { id:'wavy', name:'Worried', tags:['sad'], shapes:[
-    { k:'path', d:'M -7.4 1.4 Q -5 -1.6 -2.6 1.4 Q 0 4.4 2.6 1.4 Q 5 -1.6 7.4 1.4', fill:'none', stroke:'line', sw:1.6, cap:'round' }
+    { k:'path', d:'M -7.4 1.4 Q -5 -1.6 -2.6 1.4 Q 0 4.4 2.6 1.4 Q 5 -1.6 7.4 1.4', fill:'none', stroke:'line', sw:1.65, cap:'round' },
+    { k:'path', d:'M -8.4 0.6 L -7.6 2.6 M 8.4 0.6 L 7.6 2.6 M -3.6 3.8 Q 0 5.4 3.6 3.8', fill:'none', stroke:'line', sw:.9, cap:'round', op:.45 }
   ]},
   tusks: { id:'tusks', name:'Tusks', tags:['brute'], shapes:[
-    { k:'path', d:'M -8 0.4 Q 0 3.4 8 0.4', fill:'none', stroke:'line', sw:1.7, cap:'round' },
-    { k:'path', d:'M -6.6 1.4 C -8.6 -0.6 -8.4 -4.4 -6.4 -6.4 C -6.4 -3.4 -5.4 -0.6 -4.2 1.4 Z', fill:'bone' },
-    { k:'path', d:'M 6.6 1.4 C 8.6 -0.6 8.4 -4.4 6.4 -6.4 C 6.4 -3.4 5.4 -0.6 4.2 1.4 Z', fill:'bone' }
+    { k:'path', d:'M -8.4 0.4 Q 0 3.6 8.4 0.4', fill:'none', stroke:'line', sw:1.75, cap:'round' },
+    { k:'path', d:'M -6.6 1.4 C -8.8 -0.8 -8.5 -4.6 -6.4 -6.6 C -6.3 -3.4 -5.3 -0.6 -4.0 1.6 Z', fill:'bone', stroke:'ink', sw:.85, join:'round' },
+    { k:'path', d:'M 6.6 1.4 C 8.8 -0.8 8.5 -4.6 6.4 -6.6 C 6.3 -3.4 5.3 -0.6 4.0 1.6 Z', fill:'bone', stroke:'ink', sw:.85, join:'round' },
+    { k:'path', d:'M -2.2 2.2 L -0.4 2.3 L -0.5 4.2 L -2.0 4.0 Z M 0.8 2.3 L 2.6 2.1 L 2.4 4.0 L 0.9 4.2 Z', fill:'bone', stroke:'ink', sw:.65, join:'round' }
   ]},
   zip: { id:'zip', name:'Zipped', tags:['sinister'], shapes:[
-    { k:'path', d:'M -9 0.6 L 9 0.6', fill:'none', stroke:'line', sw:2.2, cap:'round' },
-    { k:'path', d:'M -7 -1 L -7 2.2 M -4.6 -1 L -4.6 2.2 M -2.2 -1 L -2.2 2.2 M 0.2 -1 L 0.2 2.2 M 2.6 -1 L 2.6 2.2 M 5 -1 L 5 2.2', fill:'none', stroke:'bone', sw:1, cap:'round' },
-    { k:'path', d:'M 7.4 0.6 L 9.6 -2.4', fill:'none', stroke:'accent', sw:1.6, cap:'round' },
-    { k:'circle', cx:9.8, cy:-2.8, r:1.1, fill:'accent' }
+    { k:'path', d:'M -9.2 0.6 L 9.2 0.6', fill:'none', stroke:'ink', sw:3.1, cap:'round' },
+    { k:'path', d:'M -9 0.6 L 9 0.6', fill:'none', stroke:'line', sw:1.6, cap:'round' },
+    { k:'path', d:'M -7.4 -1.4 L -7.4 2.6 M -5.0 -1.2 L -5.0 2.4 M -2.6 -1.4 L -2.6 2.6 M -0.2 -1.2 L -0.2 2.4 M 2.2 -1.4 L 2.2 2.6 M 4.6 -1.2 L 4.6 2.4', fill:'none', stroke:'bone', sw:1.1, cap:'round' },
+    { k:'path', d:'M -6.2 -0.6 L -6.2 1.8 M -1.4 -0.6 L -1.4 1.8 M 3.4 -0.6 L 3.4 1.8', fill:'none', stroke:'detail', sw:.65, cap:'round', op:.7 },
+    { k:'path', d:'M 7.2 0.6 L 9.8 -2.6', fill:'none', stroke:'accent', sw:1.8, cap:'round' },
+    { k:'circle', cx:10, cy:-3.0, r:1.4, fill:'accent', stroke:'ink', sw:.7 }
   ]},
   moustache: { id:'moustache', name:'Moustache', tags:['smug','hair'], shapes:[
-    { k:'path', d:'M 0 1 C -3 -2.4 -7.6 -2.4 -10.4 0.4 C -8.4 2.4 -4 3 0 1 C 4 3 8.4 2.4 10.4 0.4 C 7.6 -2.4 3 -2.4 0 1 Z', fill:'bodyDark' },
+    { k:'path', d:'M 0 1 C -3 -2.4 -7.6 -2.4 -10.4 0.4 C -8.4 2.4 -4 3 0 1 C 4 3 8.4 2.4 10.4 0.4 C 7.6 -2.4 3 -2.4 0 1 Z', fill:'bodyDark', stroke:'ink', sw:.95, join:'round' },
+    { k:'path', d:'M -4.4 -0.4 L -5.8 1.4 M -1.8 -0.2 L -2.2 1.8 M 1.8 -0.2 L 2.2 1.8 M 4.4 -0.4 L 5.8 1.4', fill:'none', stroke:'ink', sw:.7, cap:'round', op:.45 },
     { k:'path', d:'M -3.4 4.2 Q 0 6.4 3.4 4.2', fill:'none', stroke:'line', sw:1.5, cap:'round' }
   ]},
   drool: { id:'drool', name:'Drooling', tags:['loud','damp'], shapes:[
-    { k:'path', d:'M -6 -1.6 C -3 -3.4 3 -3.4 6 -1.6 C 6.4 3 3.6 6.6 0 6.6 C -3.6 6.6 -6.4 3 -6 -1.6 Z', fill:'ink' },
+    { k:'path', d:'M -6 -1.6 C -3 -3.4 3 -3.4 6 -1.6 C 6.4 3 3.6 6.6 0 6.6 C -3.6 6.6 -6.4 3 -6 -1.6 Z', fill:'ink', stroke:'line', sw:1.1, join:'round' },
+    { k:'path', d:'M -4.0 -1.6 L -1.8 -1.8 L -2.2 1.2 L -3.8 0.8 Z M 1.4 -1.8 L 3.8 -1.6 L 3.4 1.0 L 1.6 1.2 Z', fill:'bone', stroke:'ink', sw:.6, join:'round' },
     { k:'path', d:'M -3.4 6 C -3.4 4 3.4 4 3.4 6 C 2.4 6.6 -2.4 6.6 -3.4 6 Z', fill:'accent' },
-    { k:'path', d:'M 3.2 5.4 C 3.8 8.6 4.6 11 4.4 13.4 C 4.2 15.4 1.6 15.4 1.8 13.4 C 2 11 2.6 8.6 3.2 5.4 Z', fill:'bodyLight', op:.92 }
+    { k:'path', d:'M 3.2 5.4 C 3.8 8.6 4.6 11 4.4 13.4 C 4.2 15.4 1.6 15.4 1.8 13.4 C 2 11 2.6 8.6 3.2 5.4 Z', fill:'bodyLight', stroke:'detail', sw:.65, op:.92 }
   ]},
   pout: { id:'pout', name:'Pout', tags:['sad','small'], shapes:[
-    { k:'ellipse', cx:0, cy:1.2, rx:3.1, ry:2.3, fill:'accent', stroke:'ink', sw:.8 },
-    { k:'path', d:'M -3 1 Q 0 -1 3 1', fill:'none', stroke:'line', sw:1.3, cap:'round' }
+    { k:'ellipse', cx:0, cy:1.2, rx:3.2, ry:2.4, fill:'accent', stroke:'ink', sw:.9 },
+    { k:'path', d:'M -3.2 1.0 Q 0 -1.0 3.2 1.0', fill:'none', stroke:'line', sw:1.3, cap:'round' },
+    { k:'path', d:'M -1.8 2.8 Q 0 3.8 1.8 2.8', fill:'none', stroke:'ink', sw:.75, cap:'round', op:.55 }
   ]},
   chatter: { id:'chatter', name:'Chattering', tags:['loud','teeth'], shapes:[
-    { k:'path', d:'M -8.4 -2 L 8.4 -2 L 8.4 5.4 L -8.4 5.4 Z', fill:'ink' },
-    { k:'path', d:'M -7.4 -2 L -7.4 0.6 L -4.6 0.6 L -4.6 -2 M -3.4 -2 L -3.4 0.6 L -0.6 0.6 L -0.6 -2 M 0.6 -2 L 0.6 0.6 L 3.4 0.6 L 3.4 -2 M 4.6 -2 L 4.6 0.6 L 7.4 0.6 L 7.4 -2', fill:'bone' },
-    { k:'path', d:'M -7.4 5.4 L -7.4 3 L -4.6 3 L -4.6 5.4 M -3.4 5.4 L -3.4 3 L -0.6 3 L -0.6 5.4 M 0.6 5.4 L 0.6 3 L 3.4 3 L 3.4 5.4 M 4.6 5.4 L 4.6 3 L 7.4 3 L 7.4 5.4', fill:'bone' }
+    { k:'path', d:'M -8.4 -2 L 8.4 -2 L 8.4 5.4 L -8.4 5.4 Z', fill:'ink', stroke:'line', sw:1.2, join:'round' },
+    { k:'path', d:'M -7.4 -2 L -7.4 0.8 L -4.6 0.8 L -4.6 -2 M -3.4 -2 L -3.4 1.0 L -0.6 1.0 L -0.6 -2 M 0.6 -2 L 0.6 0.8 L 3.4 0.8 L 3.4 -2 M 4.6 -2 L 4.6 0.9 L 7.4 0.9 L 7.4 -2', fill:'bone', stroke:'ink', sw:.55, join:'round' },
+    { k:'path', d:'M -7.4 5.4 L -7.4 2.8 L -4.6 2.8 L -4.6 5.4 M -3.4 5.4 L -3.4 2.6 L -0.6 2.6 L -0.6 5.4 M 0.6 5.4 L 0.6 2.8 L 3.4 2.8 L 3.4 5.4 M 4.6 5.4 L 4.6 2.7 L 7.4 2.7 L 7.4 5.4', fill:'bone', stroke:'ink', sw:.55, join:'round' }
   ]}
 };
 
@@ -768,55 +921,71 @@ export const TOPS = {
 export const EARS = {
   none: { id:'none', name:'No Ears', mirror:false, tags:['none'], shapes:[] },
   pointy: { id:'pointy', name:'Pointy', mirror:true, tags:['sharp'], shapes:[
-    { k:'path', d:'M 1 7 C -2 -1 -9 -8.6 -13.4 -12.4 C -13.6 -4 -10 3 -3.4 8 Z', fill:'body' },
-    { k:'path', d:'M -1.4 4.6 C -4 -0.4 -8 -5 -10.4 -7.4 C -10.6 -2.4 -8 1.6 -4.4 4.6 Z', fill:'accent', op:.85 }
+    { k:'path', d:'M 1 7 C -2 -1 -9 -8.6 -13.4 -12.4 C -13.6 -4 -10 3 -3.4 8 Z', fill:'body', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M -1.4 4.6 C -4 -0.4 -8 -5 -10.4 -7.4 C -10.6 -2.4 -8 1.6 -4.4 4.6 Z', fill:'accent', op:.85 },
+    { k:'path', d:'M -4.2 4.2 C -6.8 0.4 -8.6 -2.8 -9.4 -6.0 M -12.4 -5.4 L -10.4 -4.6', fill:'none', stroke:'ink', sw:.8, op:.45, cap:'round' }
   ]},
   round: { id:'round', name:'Round', mirror:true, tags:['soft'], shapes:[
-    { k:'circle', cx:-6.4, cy:-3.4, r:7.6, fill:'body' },
-    { k:'circle', cx:-6.2, cy:-2.9, r:4.5, fill:'accent', op:.72 },
+    { k:'circle', cx:-6.4, cy:-3.4, r:7.6, fill:'body', stroke:'ink', sw:1.2 },
+    { k:'circle', cx:-6.2, cy:-2.9, r:4.6, fill:'detail', op:.28 },
+    { k:'circle', cx:-6.1, cy:-2.8, r:4.1, fill:'accent', op:.76 },
+    { k:'path', d:'M -9.2 -2.2 C -9.0 -5.2 -6.2 -6.4 -4.0 -5.0', fill:'none', stroke:'ink', sw:.95, cap:'round', op:.45 },
+    { k:'path', d:'M -12.2 -7.4 L -10.4 -6.0 M -13.4 -3.2 L -11.4 -2.8 M -12.0 1.4 L -10.0 0.2', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.52 },
     { k:'path', d:'M -9.5 -4.2 A 4.2 4.2 0 0 1 -3.4 -6.0', fill:'none', stroke:'bodyLight', sw:1.1, cap:'round', op:.42 }
   ]},
   droopy: { id:'droopy', name:'Droopy', mirror:true, tags:['soft','long'], shapes:[
-    { k:'path', d:'M -1 -5 C -8.6 -7.4 -15 -1.4 -15 8 C -15 16.4 -9.4 21.4 -4.4 19.4 C -1 18 0 11.4 0 3.4 Z', fill:'body' },
-    { k:'path', d:'M -3.4 -1.4 C -8.4 -2.4 -12 2 -12 8.6 C -12 13.4 -9 16.4 -6 15.4', fill:'accent', op:.7 }
+    { k:'path', d:'M -1 -5 C -8.6 -7.4 -15 -1.4 -15 8 C -15 16.4 -9.4 21.4 -4.4 19.4 C -1 18 0 11.4 0 3.4 Z', fill:'body', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M -3.4 -1.4 C -8.4 -2.4 -12 2 -12 8.6 C -12 13.4 -9 16.4 -6 15.4', fill:'accent', op:.72 },
+    { k:'path', d:'M -14.2 3 L -12.4 3.4 M -14.2 8.6 L -12.2 8.6 M -11.8 14.8 L -10.2 13.6', fill:'none', stroke:'ink', sw:.8, op:.46, cap:'round' }
   ]},
   tufted: { id:'tufted', name:'Tufted', mirror:true, tags:['sharp','hair'], shapes:[
-    { k:'path', d:'M 1.4 7 C -2 -1 -8.4 -8.4 -12.6 -12 C -13 -3.4 -9.6 3 -3.4 8 Z', fill:'body' },
-    { k:'path', d:'M -8.4 -8 C -10.4 -12.4 -12 -15.4 -14 -18.4', fill:'none', stroke:'bodyDark', sw:1.8, cap:'round' },
+    { k:'path', d:'M 1.4 7 C -2 -1 -8.4 -8.4 -12.6 -12 C -13 -3.4 -9.6 3 -3.4 8 Z', fill:'body', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M -2.2 4.4 C -5 0 -8.4 -4.2 -10.4 -6.8', fill:'accent', op:.8 },
+    { k:'path', d:'M -8.4 -8 C -10.4 -12.4 -12 -15.4 -14 -18.4', fill:'none', stroke:'bodyDark', sw:1.9, cap:'round' },
     { k:'path', d:'M -6.4 -6.4 C -7.4 -11.4 -8 -14.4 -9 -18', fill:'none', stroke:'bodyDark', sw:1.6, cap:'round' },
-    { k:'path', d:'M -10.4 -6.4 C -13.4 -9.4 -15.4 -11.4 -18 -13', fill:'none', stroke:'bodyDark', sw:1.5, cap:'round' }
+    { k:'path', d:'M -10.4 -6.4 C -13.4 -9.4 -15.4 -11.4 -18 -13', fill:'none', stroke:'bodyDark', sw:1.5, cap:'round' },
+    { k:'path', d:'M -10.6 -11.8 L -13.2 -16.8', fill:'none', stroke:'ink', sw:.8, op:.45, cap:'round' }
   ]},
   frill: { id:'frill', name:'Frill', mirror:true, tags:['fin','odd'], shapes:[
-    { k:'path', d:'M 0 5 C -6 0 -12.4 -3.4 -17 -1.4 C -14.4 2 -14 6 -15.4 10.4 C -10 9.4 -3.4 9.4 0 7.4 Z', fill:'body' },
-    { k:'path', d:'M -3.4 3.4 C -7.4 1 -11.4 -0.6 -14 0.4 M -3 6.4 C -7 5.6 -11 5.6 -13.6 6.4', fill:'none', stroke:'accent', sw:1.2, op:.8 }
+    { k:'path', d:'M 0 5 C -6 0 -12.4 -3.4 -17 -1.4 C -14.4 2 -14 6 -15.4 10.4 C -10 9.4 -3.4 9.4 0 7.4 Z', fill:'body', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M -3.4 3.4 C -7.4 1 -11.4 -0.6 -14 0.4 M -3 6.4 C -7 5.6 -11 5.6 -13.6 6.4', fill:'none', stroke:'accent', sw:1.3, op:.85, cap:'round' },
+    { k:'path', d:'M -2.6 1.6 C -6.8 -1 -11.2 -2.2 -14.8 -1.4 M -2.4 8.2 C -6.8 7.8 -11 8 -14 9', fill:'none', stroke:'ink', sw:.75, op:.4, cap:'round' }
   ]},
   bolts: { id:'bolts', name:'Neck Bolts', mirror:true, tags:['odd','sewn'], shapes:[
-    { k:'path', d:'M 0 2 L -9 2 L -9 8 L 0 8 Z', fill:'detail' },
-    { k:'circle', cx:-10, cy:5, r:3.6, fill:'detail' },
-    { k:'circle', cx:-10, cy:5, r:1.6, fill:'ink', op:.6 }
+    { k:'path', d:'M -2.4 1 L -0.2 1 L -0.2 9 L -2.4 9 Z', fill:'bodyDark', stroke:'ink', sw:.95, join:'round' },
+    { k:'path', d:'M -2.4 2 L -9 2 L -9 8 L -2.4 8 Z', fill:'detail', stroke:'ink', sw:1.05, join:'round' },
+    { k:'path', d:'M -4.2 2 L -4.2 8 M -6.4 2 L -6.4 8', fill:'none', stroke:'ink', sw:.8, op:.55 },
+    { k:'circle', cx:-10, cy:5, r:3.8, fill:'detail', stroke:'ink', sw:1.1 },
+    { k:'circle', cx:-10, cy:5, r:1.7, fill:'ink', op:.65 },
+    { k:'path', d:'M -11.2 3.2 L -8.6 2.8', fill:'none', stroke:'bone', sw:.75, op:.45, cap:'round' }
   ]},
   bat: { id:'bat', name:'Bat Ears', mirror:true, tags:['sharp','big'], shapes:[
-    { k:'path', d:'M 2 8 C -4 -2 -12 -12 -20 -20 C -20 -8 -16 4 -6 10 Z', fill:'body' },
-    { k:'path', d:'M -1 5 C -5 -1 -11 -8 -16 -14 C -16 -6 -13 2 -6 7 Z', fill:'accent', op:.8 }
+    { k:'path', d:'M 2 8 C -4 -2 -12 -12 -20 -20 C -20 -8 -16 4 -6 10 Z', fill:'body', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M -1 5 C -5 -1 -11 -8 -16 -14 C -16 -6 -13 2 -6 7 Z', fill:'accent', op:.82 },
+    { k:'path', d:'M -15 -10 C -11 -5 -7 0 -4 5 M -15.4 -4 C -12 -1 -9 2 -6.4 5 M -18.8 -2 L -16.8 -1.2', fill:'none', stroke:'ink', sw:.85, op:.46, cap:'round' }
   ]},
   antennae: { id:'antennae', name:'Feelers', mirror:true, tags:['bug','light'], shapes:[
+    { k:'path', d:'M 0 4 C -6 2 -12 -4 -14 -12', fill:'none', stroke:'ink', sw:3.0, cap:'round' },
     { k:'path', d:'M 0 4 C -6 2 -12 -4 -14 -12', fill:'none', stroke:'bodyDark', sw:1.8, cap:'round' },
-    { k:'circle', cx:-14.6, cy:-13.6, r:2.6, fill:'accent' }
+    { k:'path', d:'M -5 1 L -6.6 -1.4 M -9.2 -2.4 L -11.4 -4.6', fill:'none', stroke:'accent', sw:.9, cap:'round', op:.8 },
+    { k:'circle', cx:-14.6, cy:-13.6, r:2.8, fill:'accent', stroke:'ink', sw:.95 },
+    { k:'circle', cx:-15.4, cy:-14.4, r:.7, fill:'bone', op:.65 }
   ]},
   folded: { id:'folded', name:'Folded', mirror:true, tags:['soft','long'], shapes:[
-    { k:'path', d:'M 0 2 C -6.4 -3.4 -12.4 -8.4 -15.4 -8.4 C -14.4 -3.4 -11.4 1.4 -6.4 4.4 Z', fill:'body' },
-    { k:'path', d:'M -6.4 4.4 C -10.4 4.4 -13.4 2.4 -14.4 -0.4 C -11.4 -0.4 -8.4 1 -6.4 4.4 Z', fill:'bodyDark' },
-    { k:'path', d:'M -3.4 0.4 C -6.4 -2.4 -9.4 -4.4 -11.4 -5.4', fill:'none', stroke:'accent', sw:1.2, op:.7, cap:'round' }
+    { k:'path', d:'M 0 2 C -6.4 -3.4 -12.4 -8.4 -15.4 -8.4 C -14.4 -3.4 -11.4 1.4 -6.4 4.4 Z', fill:'body', stroke:'ink', sw:1.15, join:'round' },
+    { k:'path', d:'M -6.4 4.4 C -10.4 4.4 -13.4 2.4 -14.4 -0.4 C -11.4 -0.4 -8.4 1 -6.4 4.4 Z', fill:'bodyDark', stroke:'ink', sw:.95, join:'round' },
+    { k:'path', d:'M -3.4 0.4 C -6.4 -2.4 -9.4 -4.4 -11.4 -5.4', fill:'none', stroke:'accent', sw:1.2, op:.72, cap:'round' }
   ]},
   shell: { id:'shell', name:'Shells', mirror:true, tags:['soft','big'], shapes:[
-    { k:'path', d:'M -1 4 C -9.4 3 -13.4 -3.4 -10.4 -8.4 C -7.4 -13 -0.4 -11.4 1.4 -4.4 Z', fill:'body' },
-    { k:'path', d:'M -3.4 1.4 C -8 0.4 -10 -3.4 -8.4 -6.4', fill:'none', stroke:'accent', sw:1.3, cap:'round' },
-    { k:'path', d:'M -5.4 -1.4 C -7.4 -2.4 -8 -4.4 -7 -6', fill:'none', stroke:'accent', sw:1, op:.7, cap:'round' }
+    { k:'path', d:'M -1 4 C -9.4 3 -13.4 -3.4 -10.4 -8.4 C -7.4 -13 -0.4 -11.4 1.4 -4.4 Z', fill:'body', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M -3.4 1.4 C -8 0.4 -10 -3.4 -8.4 -6.4', fill:'none', stroke:'accent', sw:1.35, cap:'round' },
+    { k:'path', d:'M -5.4 -1.4 C -7.4 -2.4 -8 -4.4 -7 -6 M -1.6 1 C -4 -2 -4.4 -5.8 -3 -8', fill:'none', stroke:'ink', sw:.8, op:.45, cap:'round' }
   ]},
   feathered: { id:'feathered', name:'Feathered', mirror:true, tags:['bug','hair'], shapes:[
+    { k:'path', d:'M 0 2 C -5 -2.4 -9.4 -7.4 -11.4 -12.4', fill:'none', stroke:'ink', sw:2.8, cap:'round' },
     { k:'path', d:'M 0 2 C -5 -2.4 -9.4 -7.4 -11.4 -12.4', fill:'none', stroke:'accent', sw:1.6, cap:'round' },
-    { k:'path', d:'M -3 -1 L -6.4 -1.4 M -5.4 -4 L -9 -4.4 M -7.6 -7 L -11 -7.6 M -9.4 -10 L -12.4 -10.6', fill:'none', stroke:'accent', sw:1.1, cap:'round' },
-    { k:'path', d:'M -3 -1 L -1.4 -4 M -5.4 -4 L -4 -7 M -7.6 -7 L -6.4 -10', fill:'none', stroke:'accent', sw:1, op:.75, cap:'round' }
+    { k:'path', d:'M -3 -1 L -6.8 -1.4 M -5.4 -4 L -9.4 -4.4 M -7.6 -7 L -11.4 -7.6 M -9.4 -10 L -12.8 -10.6', fill:'none', stroke:'accent', sw:1.15, cap:'round' },
+    { k:'path', d:'M -3 -1 L -1.2 -4.4 M -5.4 -4 L -3.8 -7.4 M -7.6 -7 L -6.2 -10.4', fill:'none', stroke:'ink', sw:.8, op:.45, cap:'round' }
   ]}
 };
 
@@ -824,57 +993,93 @@ export const EARS = {
 export const LEGS = {
   none: { id:'none', name:'No Legs', mirror:false, tags:['none'], count:0, shapes:[] },
   stubby: { id:'stubby', name:'Stubby', mirror:true, tags:['short','walk'], count:2, length:9, shapes:[
-    { k:'path', d:'M -3.8 -4 L -3.8 5 C -3.8 7.4 3.8 7.4 3.8 5 L 3.8 -4 Z', fill:'body' },
-    { k:'ellipse', cx:-0.4, cy:6.6, rx:5.2, ry:3, fill:'accent' }
+    { k:'path', d:'M -3.8 -4 L -3.8 5 C -3.8 7.4 3.8 7.4 3.8 5 L 3.8 -4 Z', fill:'body', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M -2.6 0.2 L -1.2 1.0 M 0.8 0.4 L 2.4 0.8 M -2.4 3.4 L 2.4 3.4', fill:'none', stroke:'ink', sw:.75, cap:'round', op:.4 },
+    { k:'ellipse', cx:-0.4, cy:6.6, rx:5.2, ry:3, fill:'accent', stroke:'ink', sw:1.15 },
+    { k:'ellipse', cx:-0.5, cy:7.0, rx:2.4, ry:1.4, fill:'detail', op:.55 },
+    { k:'path', d:'M -3.4 5.4 L -3.2 8.2 M -0.6 5.8 L -0.6 9.0 M 2.2 5.4 L 2.2 8.2', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.68 }
   ]},
   spindly: { id:'spindly', name:'Spindly', mirror:true, tags:['long','walk','sneak'], count:2, length:14, shapes:[
-    { k:'path', d:'M 0 -3 C -0.6 3 -1.6 8 -2.6 12', fill:'none', stroke:'accent', sw:3.2, cap:'round' },
-    { k:'path', d:'M -6.8 13.6 L 1.8 13.6', fill:'none', stroke:'accent', sw:3, cap:'round' }
+    { k:'path', d:'M 0 -3 C -0.6 3 -1.6 8 -2.6 12', fill:'none', stroke:'ink', sw:4.7, cap:'round' },
+    { k:'path', d:'M -6.8 13.6 L 1.8 13.6', fill:'none', stroke:'ink', sw:4.5, cap:'round' },
+    { k:'path', d:'M 0 -3 C -0.6 3 -1.6 8 -2.6 12', fill:'none', stroke:'accent', sw:3.0, cap:'round' },
+    { k:'path', d:'M -6.8 13.6 L 1.8 13.6', fill:'none', stroke:'accent', sw:2.8, cap:'round' },
+    { k:'path', d:'M -2.4 5.6 L 0.6 5.6 M -3.6 10.6 L -0.8 10.6', fill:'none', stroke:'ink', sw:.9, cap:'round', op:.55 }
   ]},
   bird: { id:'bird', name:'Bird', mirror:true, tags:['long','walk','sneak'], count:2, length:15, shapes:[
-    { k:'path', d:'M 0 -3 C 0 3 -0.6 7.4 -1.6 11', fill:'none', stroke:'accent', sw:2.9, cap:'round' },
-    { k:'path', d:'M -1.6 11 L -7 14.4 M -1.6 11 L -2.2 15.6 M -1.6 11 L 3.4 14', fill:'none', stroke:'accent', sw:2.3, cap:'round' }
+    { k:'path', d:'M 0 -3 C 0 3 -0.6 7.4 -1.6 11', fill:'none', stroke:'ink', sw:4.4, cap:'round' },
+    { k:'path', d:'M -1.6 11 L -7 14.4 M -1.6 11 L -2.2 15.6 M -1.6 11 L 3.4 14', fill:'none', stroke:'ink', sw:3.7, cap:'round' },
+    { k:'path', d:'M 0 -3 C 0 3 -0.6 7.4 -1.6 11', fill:'none', stroke:'accent', sw:2.7, cap:'round' },
+    { k:'path', d:'M -1.6 11 L -7 14.4 M -1.6 11 L -2.2 15.6 M -1.6 11 L 3.4 14', fill:'none', stroke:'accent', sw:2.1, cap:'round' },
+    { k:'path', d:'M -1.4 1.6 L 1.2 1.6 M -1.8 4.8 L 1.0 4.8 M -2.2 7.8 L 0.6 7.8 M -2.6 10.2 L 0 10.2', fill:'none', stroke:'ink', sw:.8, cap:'round', op:.55 },
+    { k:'path', d:'M -7 14.4 L -8.6 15.8 M -2.2 15.6 L -2.4 17.4 M 3.4 14 L 4.8 15.4', fill:'none', stroke:'ink', sw:1.35, cap:'round' }
   ]},
   hoof: { id:'hoof', name:'Hooves', mirror:true, tags:['short','walk','heavy'], count:2, length:12, shapes:[
-    { k:'path', d:'M -4.4 -4 C -5 3 -5 7 -4.4 9 L 4.4 9 C 5 7 5 3 4.4 -4 Z', fill:'body' },
-    { k:'path', d:'M -4.8 8 L 4.8 8 L 3.8 12.4 L -3.8 12.4 Z', fill:'ink' }
+    { k:'path', d:'M -4.4 -4 C -5 3 -5 7 -4.4 9 L 4.4 9 C 5 7 5 3 4.4 -4 Z', fill:'body', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M -4.2 6.6 C -1.4 7.8 1.4 7.8 4.2 6.6', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.45 },
+    { k:'path', d:'M -4.8 8 L 4.8 8 L 3.8 12.4 L -3.8 12.4 Z', fill:'ink', stroke:'detail', sw:.85, join:'round' },
+    { k:'path', d:'M 0 8.2 L 0 12.2', fill:'none', stroke:'bodyLight', sw:.8, op:.4 },
+    { k:'path', d:'M -3.4 9.0 L -2.8 11.4', fill:'none', stroke:'bone', sw:.75, cap:'round', op:.35 }
   ]},
   many: { id:'many', name:'Little Legs', mirror:true, tags:['many','scuttle','sneak'], count:6, length:8, shapes:[
-    { k:'path', d:'M 0 -2 C 0.6 2 1 5 1.6 7.6', fill:'none', stroke:'accent', sw:2.5, cap:'round' },
-    { k:'circle', cx:1.8, cy:8.6, r:2, fill:'accent' }
+    { k:'path', d:'M 0 -2 C 0.6 2 1 5 1.6 7.6', fill:'none', stroke:'ink', sw:3.8, cap:'round' },
+    { k:'path', d:'M 0 -2 C 0.6 2 1 5 1.6 7.6', fill:'none', stroke:'accent', sw:2.3, cap:'round' },
+    { k:'path', d:'M -0.4 3.6 L 2.0 3.2', fill:'none', stroke:'ink', sw:.8, cap:'round', op:.5 },
+    { k:'circle', cx:1.8, cy:8.6, r:2.0, fill:'accent', stroke:'ink', sw:.95 },
+    { k:'circle', cx:1.4, cy:8.2, r:.6, fill:'bone', op:.4 }
   ]},
   tentacles: { id:'tentacles', name:'Tentacles', mirror:true, tags:['many','ooze','sneak'], count:5, length:10, shapes:[
-    { k:'path', d:'M 0 -3 C 2.6 2 -2.6 5.6 1.6 10', fill:'none', stroke:'accent', sw:3.4, cap:'round' },
-    { k:'circle', cx:0.4, cy:2, r:0.9, fill:'bodyLight', op:.7 },
-    { k:'circle', cx:-0.6, cy:6, r:0.9, fill:'bodyLight', op:.7 }
+    { k:'path', d:'M 0 -3 C 2.6 2 -2.6 5.6 1.6 10', fill:'none', stroke:'ink', sw:4.9, cap:'round' },
+    { k:'path', d:'M 0 -3 C 2.6 2 -2.6 5.6 1.6 10', fill:'none', stroke:'accent', sw:3.3, cap:'round' },
+    { k:'circle', cx:0.6, cy:1.8, r:1.05, fill:'bodyLight', stroke:'ink', sw:.55, op:.88 },
+    { k:'circle', cx:-0.6, cy:5.8, r:1.0, fill:'bodyLight', stroke:'ink', sw:.55, op:.88 },
+    { k:'circle', cx:0.8, cy:8.8, r:.8, fill:'bodyLight', stroke:'ink', sw:.5, op:.82 }
   ]},
   boots: { id:'boots', name:'Little Boots', mirror:true, tags:['short','walk','heavy'], count:2, length:11, shapes:[
-    { k:'path', d:'M -3.4 -4 L -3.4 5 L 3.4 5 L 3.4 -4 Z', fill:'body' },
-    { k:'path', d:'M -4.2 4 L -4.2 9 C -4.2 10.4 -2.8 11 -1 11 L 5.4 11 C 6.6 11 7 10 6.2 9 L 4.2 6.6 L 4.2 4 Z', fill:'ink' },
-    { k:'path', d:'M -2.6 5.6 L 2.4 5.6', fill:'none', stroke:'accent', sw:1, cap:'round', op:.8 }
+    { k:'path', d:'M -3.4 -4 L -3.4 5 L 3.4 5 L 3.4 -4 Z', fill:'body', stroke:'ink', sw:1.15, join:'round' },
+    { k:'path', d:'M -4.4 4 L -4.4 9.2 C -4.4 10.6 -2.8 11.2 -1 11.2 L 5.6 11.2 C 6.8 11.2 7.2 10 6.2 9 L 4.2 6.6 L 4.2 4 Z', fill:'ink', stroke:'detail', sw:.9, join:'round' },
+    { k:'path', d:'M -4.2 3.8 L 4.2 3.8 L 4.2 5.4 L -4.2 5.4 Z', fill:'detail', stroke:'ink', sw:.8, join:'round' },
+    { k:'path', d:'M -3.4 6.2 L 4.0 6.2', fill:'none', stroke:'accent', sw:1.4, cap:'round' },
+    { k:'circle', cx:-1.0, cy:6.2, r:.9, fill:'bone', stroke:'ink', sw:.45 },
+    { k:'path', d:'M -4.0 10.1 L 6.0 10.1', fill:'none', stroke:'detail', sw:.85, cap:'round', op:.8 },
+    { k:'path', d:'M 2.0 7.8 C 3.4 8.0 4.6 8.6 5.2 9.4', fill:'none', stroke:'bodyLight', sw:.85, cap:'round', op:.45 }
   ]},
   bony: { id:'bony', name:'Bony', mirror:true, tags:['long','walk','sneak','bone'], count:2, length:14, shapes:[
-    { k:'path', d:'M 0 -3 L -0.6 5', fill:'none', stroke:'bone', sw:2.4, cap:'round' },
-    { k:'circle', cx:-0.6, cy:5.6, r:1.6, fill:'bone' },
-    { k:'path', d:'M -0.6 6 L -1.6 12.4', fill:'none', stroke:'bone', sw:2.2, cap:'round' },
-    { k:'path', d:'M -5 13.6 L 2.4 13.6', fill:'none', stroke:'bone', sw:2.4, cap:'round' }
+    { k:'path', d:'M 0 -3 L -0.6 5', fill:'none', stroke:'ink', sw:3.8, cap:'round' },
+    { k:'path', d:'M 0 -3 L -0.6 5', fill:'none', stroke:'bone', sw:2.3, cap:'round' },
+    { k:'circle', cx:-0.6, cy:5.6, r:1.7, fill:'bone', stroke:'ink', sw:.85 },
+    { k:'path', d:'M -0.6 6 L -1.6 12.4', fill:'none', stroke:'ink', sw:3.6, cap:'round' },
+    { k:'path', d:'M -5 13.6 L 2.4 13.6', fill:'none', stroke:'ink', sw:3.8, cap:'round' },
+    { k:'path', d:'M -0.6 6 L -1.6 12.4', fill:'none', stroke:'bone', sw:2.1, cap:'round' },
+    { k:'path', d:'M -5 13.6 L 2.4 13.6', fill:'none', stroke:'bone', sw:2.2, cap:'round' },
+    { k:'path', d:'M -3.2 13.0 L -3.2 14.4 M -1.2 13.0 L -1.2 14.4 M 0.8 13.0 L 0.8 14.4', fill:'none', stroke:'ink', sw:.65, cap:'round', op:.5 }
   ]},
   pegs: { id:'pegs', name:'Pegs', mirror:true, tags:['short','walk','heavy'], count:2, length:11, shapes:[
-    { k:'path', d:'M -3.4 -4 L -2 7.4 L 2 7.4 L 3.4 -4 Z', fill:'bodyDark' },
-    { k:'path', d:'M -2 7.4 L -1.4 11 L 1.4 11 L 2 7.4 Z', fill:'bone' },
-    { k:'ellipse', cx:0, cy:11.6, rx:3.4, ry:1.8, fill:'ink', op:.5 }
+    { k:'path', d:'M -3.4 -4 L -2 7.4 L 2 7.4 L 3.4 -4 Z', fill:'bodyDark', stroke:'ink', sw:1.15, join:'round' },
+    { k:'path', d:'M -1.2 -2.6 L -0.8 5.6 M 1.0 -2.0 L 0.8 3.8', fill:'none', stroke:'ink', sw:.75, cap:'round', op:.48 },
+    { k:'path', d:'M -2.2 6.8 L 2.2 6.8 L 2.2 8.2 L -2.2 8.2 Z', fill:'accent', stroke:'ink', sw:.75, join:'round' },
+    { k:'path', d:'M -2 7.4 L -1.4 11 L 1.4 11 L 2 7.4 Z', fill:'bone', stroke:'ink', sw:.95, join:'round' },
+    { k:'ellipse', cx:0, cy:11.6, rx:3.4, ry:1.8, fill:'ink', op:.55 }
   ]},
   crab: { id:'crab', name:'Scuttlers', mirror:true, tags:['many','walk','scuttle','sneak'], count:6, length:12, shapes:[
-    { k:'path', d:'M 0 -4 C -1.4 1 -3.4 4.4 -3 8.4', fill:'none', stroke:'accent', sw:2, cap:'round' },
-    { k:'path', d:'M -3 8.4 L -5.4 11.4 M -3 8.4 L -0.6 11.4', fill:'none', stroke:'accent', sw:1.5, cap:'round' }
+    { k:'path', d:'M 0 -4 C -1.4 1 -3.4 4.4 -3 8.4', fill:'none', stroke:'ink', sw:3.4, cap:'round' },
+    { k:'path', d:'M -3 8.4 L -5.4 11.4 M -3 8.4 L -0.6 11.4', fill:'none', stroke:'ink', sw:2.7, cap:'round' },
+    { k:'path', d:'M 0 -4 C -1.4 1 -3.4 4.4 -3 8.4', fill:'none', stroke:'accent', sw:1.9, cap:'round' },
+    { k:'path', d:'M -3 8.4 L -5.4 11.4 M -3 8.4 L -0.6 11.4', fill:'none', stroke:'accent', sw:1.4, cap:'round' },
+    { k:'path', d:'M -2.6 2.6 L -0.6 3.0 M -4.0 7.6 L -1.6 7.8', fill:'none', stroke:'ink', sw:.8, cap:'round', op:.55 }
   ]},
   roots: { id:'roots', name:'Roots', mirror:true, tags:['short','walk','heavy'], count:2, length:10, shapes:[
-    { k:'path', d:'M -3 -4 C -3.4 2 -4.4 6 -6.4 9.4 M 0 -4 C 0 2 0 6 0 10 M 3 -4 C 3.4 2 4.4 6 6.4 9.4', fill:'none', stroke:'bodyDark', sw:2.2, cap:'round' },
-    { k:'path', d:'M -6.4 9.4 L -9 11.4 M 0 10 L 0 12.4 M 6.4 9.4 L 9 11.4', fill:'none', stroke:'bodyDark', sw:1.6, cap:'round' }
+    { k:'path', d:'M -3 -4 C -3.4 2 -4.4 6 -6.4 9.4 M 0 -4 C 0 2 0 6 0 10 M 3 -4 C 3.4 2 4.4 6 6.4 9.4', fill:'none', stroke:'ink', sw:3.4, cap:'round' },
+    { k:'path', d:'M -6.4 9.4 L -9 11.4 M 0 10 L 0 12.4 M 6.4 9.4 L 9 11.4', fill:'none', stroke:'ink', sw:2.7, cap:'round' },
+    { k:'path', d:'M -3 -4 C -3.4 2 -4.4 6 -6.4 9.4 M 0 -4 C 0 2 0 6 0 10 M 3 -4 C 3.4 2 4.4 6 6.4 9.4', fill:'none', stroke:'bodyDark', sw:2.0, cap:'round' },
+    { k:'path', d:'M -6.4 9.4 L -9 11.4 M 0 10 L 0 12.4 M 6.4 9.4 L 9 11.4', fill:'none', stroke:'bodyDark', sw:1.4, cap:'round' },
+    { k:'path', d:'M -2.4 0.8 L -4.2 1.8 M 2.4 1.6 L 4.0 2.4', fill:'none', stroke:'detail', sw:.85, cap:'round', op:.65 }
   ]},
   springs: { id:'springs', name:'Springs', mirror:true, tags:['long','walk','sneak'], count:2, length:14, shapes:[
-    { k:'path', d:'M 0 -3 C -4 -1 4 1.4 0 3.4 C -4 5.4 4 7.4 0 9.4', fill:'none', stroke:'bone', sw:2, cap:'round' },
-    { k:'ellipse', cx:0, cy:12, rx:5, ry:2.6, fill:'accent' }
+    { k:'path', d:'M 0 -3 C -4 -1 4 1.4 0 3.4 C -4 5.4 4 7.4 0 9.4', fill:'none', stroke:'ink', sw:3.4, cap:'round' },
+    { k:'path', d:'M 0 -3 C -4 -1 4 1.4 0 3.4 C -4 5.4 4 7.4 0 9.4', fill:'none', stroke:'bone', sw:1.9, cap:'round' },
+    { k:'ellipse', cx:0, cy:12, rx:5, ry:2.6, fill:'accent', stroke:'ink', sw:1.1 },
+    { k:'path', d:'M -3.2 11.4 Q 0 10.2 3.2 11.4', fill:'none', stroke:'bodyLight', sw:.8, cap:'round', op:.45 }
   ]}
 };
 
@@ -882,51 +1087,82 @@ export const LEGS = {
 export const ARMS = {
   none: { id:'none', name:'No Arms', mirror:false, tags:['none'], count:0, reach:0, shapes:[] },
   stubby: { id:'stubby', name:'Stubby', mirror:true, tags:['short'], count:2, reach:14, shapes:[
-    { k:'path', d:'M 2 -4.4 C -6 -4.6 -12 -1.4 -12.4 3.4 C -12.8 7.4 -8 9.4 -3.4 6.6 C 0 4.6 2.4 1 2.4 -2.4 Z', fill:'bodyDark' },
-    { k:'circle', cx:-10.6, cy:4.4, r:3.8, fill:'accent' }
+    { k:'path', d:'M 2 -4.4 C -6 -4.6 -12 -1.4 -12.4 3.4 C -12.8 7.4 -8 9.4 -3.4 6.6 C 0 4.6 2.4 1 2.4 -2.4 Z', fill:'bodyDark', stroke:'ink', sw:1.15, join:'round' },
+    { k:'path', d:'M -6.4 -2.4 L -5.2 2.4 M -2.4 -1.6 L -1.8 2.2', fill:'none', stroke:'ink', sw:.75, cap:'round', op:.42 },
+    { k:'circle', cx:-10.6, cy:4.4, r:3.8, fill:'accent', stroke:'ink', sw:1.1 },
+    { k:'circle', cx:-11.2, cy:4.8, r:1.3, fill:'detail', op:.48 },
+    { k:'circle', cx:-13.2, cy:3.0, r:.55, fill:'ink' },
+    { k:'circle', cx:-13.0, cy:5.8, r:.55, fill:'ink' }
   ]},
   noodle: { id:'noodle', name:'Noodle', mirror:true, tags:['long','hang','grab'], count:2, reach:22, shapes:[
-    { k:'path', d:'M 0 0 C -8 2.4 -13.4 8.4 -12.4 15.4', fill:'none', stroke:'accent', sw:2.7, cap:'round' },
-    { k:'circle', cx:-12.4, cy:17.6, r:3.4, fill:'accent' },
-    { k:'path', d:'M -15 19.4 L -16.4 22.4 M -12.2 20.6 L -12.4 23.6 M -9.4 19.4 L -8.2 22.4', fill:'none', stroke:'accent', sw:1.5, cap:'round' }
+    { k:'path', d:'M 0 0 C -8 2.4 -13.4 8.4 -12.4 15.4', fill:'none', stroke:'ink', sw:4.2, cap:'round' },
+    { k:'path', d:'M 0 0 C -8 2.4 -13.4 8.4 -12.4 15.4', fill:'none', stroke:'accent', sw:2.5, cap:'round' },
+    { k:'path', d:'M -14.2 12.6 L -10.6 12.2 M -14.4 14.4 L -10.6 14.0', fill:'none', stroke:'ink', sw:.9, cap:'round', op:.6 },
+    { k:'circle', cx:-12.4, cy:17.6, r:3.4, fill:'accent', stroke:'ink', sw:1.1 },
+    { k:'circle', cx:-13.6, cy:17.6, r:.65, fill:'bone', op:.55 },
+    { k:'circle', cx:-11.2, cy:17.8, r:.65, fill:'bone', op:.55 },
+    { k:'path', d:'M -15 19.4 L -16.4 22.4 M -12.2 20.6 L -12.4 23.6 M -9.4 19.4 L -8.2 22.4', fill:'none', stroke:'accent', sw:1.6, cap:'round' },
+    { k:'path', d:'M -16.4 22.4 L -17.2 23.8 M -12.4 23.6 L -12.4 25.0 M -8.2 22.4 L -7.4 23.8', fill:'none', stroke:'ink', sw:1.05, cap:'round' }
   ]},
   claw: { id:'claw', name:'Claws', mirror:true, tags:['long','grab','hang'], count:2, reach:19, shapes:[
-    { k:'path', d:'M 0 -2 C -6 -1.4 -10.4 1.4 -12.4 6', fill:'none', stroke:'accent', sw:2.5, cap:'round' },
-    { k:'path', d:'M -12.4 6 L -17 9.4 M -12.4 6 L -13.4 11.4 M -12.4 6 L -9 10.4', fill:'none', stroke:'accent', sw:1.7, cap:'round' }
+    { k:'path', d:'M 0 -2 C -6 -1.4 -10.4 1.4 -12.4 6', fill:'none', stroke:'ink', sw:4.0, cap:'round' },
+    { k:'path', d:'M -12.4 6 L -17 9.4 M -12.4 6 L -13.4 11.4 M -12.4 6 L -9 10.4', fill:'none', stroke:'ink', sw:2.9, cap:'round' },
+    { k:'path', d:'M 0 -2 C -6 -1.4 -10.4 1.4 -12.4 6', fill:'none', stroke:'accent', sw:2.4, cap:'round' },
+    { k:'path', d:'M -12.4 6 L -17 9.4 M -12.4 6 L -13.4 11.4 M -12.4 6 L -9 10.4', fill:'none', stroke:'accent', sw:1.6, cap:'round' },
+    { k:'path', d:'M -17 9.4 L -18.6 10.8 M -13.4 11.4 L -13.8 13.2 M -9 10.4 L -7.8 12.0', fill:'none', stroke:'ink', sw:1.1, cap:'round' }
   ]},
   paddle: { id:'paddle', name:'Paddles', mirror:true, tags:['short','grab'], count:2, reach:16, shapes:[
-    { k:'path', d:'M 1 -4 C -7 -2.6 -12 2 -13 8 C -14 14 -9 16.4 -5 12.4 C -1.4 9 1.4 2.6 1.4 -2.6 Z', fill:'bodyDark' },
-    { k:'path', d:'M -9.4 5 C -10.4 8.4 -9.6 11.6 -7.4 13.4', fill:'none', stroke:'accent', sw:1.6 }
+    { k:'path', d:'M 1 -4 C -7 -2.6 -12 2 -13 8 C -14 14 -9 16.4 -5 12.4 C -1.4 9 1.4 2.6 1.4 -2.6 Z', fill:'bodyDark', stroke:'ink', sw:1.15, join:'round' },
+    { k:'path', d:'M -9.4 5 C -10.4 8.4 -9.6 11.6 -7.4 13.4', fill:'none', stroke:'accent', sw:1.6, cap:'round' },
+    { k:'path', d:'M -5.4 3.4 C -6.8 6.4 -6.4 9.6 -5.0 11.2', fill:'none', stroke:'ink', sw:.8, cap:'round', op:.45 }
   ]},
   bones: { id:'bones', name:'Bones', mirror:true, tags:['long','grab','hang','bone'], count:2, reach:20, shapes:[
-    { k:'path', d:'M 0 0 L -6.4 7', fill:'none', stroke:'bone', sw:2.4, cap:'round' },
-    { k:'circle', cx:-6.6, cy:7.4, r:1.7, fill:'bone' },
-    { k:'path', d:'M -6.6 7.4 L -11 15', fill:'none', stroke:'bone', sw:2.2, cap:'round' },
-    { k:'path', d:'M -11 15 L -14.4 17.4 M -11 15 L -12 19 M -11 15 L -8 18', fill:'none', stroke:'bone', sw:1.5, cap:'round' }
+    { k:'path', d:'M 0 0 L -6.4 7', fill:'none', stroke:'ink', sw:3.8, cap:'round' },
+    { k:'path', d:'M 0 0 L -6.4 7', fill:'none', stroke:'bone', sw:2.3, cap:'round' },
+    { k:'circle', cx:-6.6, cy:7.4, r:1.75, fill:'bone', stroke:'ink', sw:.85 },
+    { k:'path', d:'M -6.6 7.4 L -11 15', fill:'none', stroke:'ink', sw:3.6, cap:'round' },
+    { k:'path', d:'M -11 15 L -14.4 17.4 M -11 15 L -12 19 M -11 15 L -8 18', fill:'none', stroke:'ink', sw:2.7, cap:'round' },
+    { k:'path', d:'M -6.6 7.4 L -11 15', fill:'none', stroke:'bone', sw:2.1, cap:'round' },
+    { k:'path', d:'M -11 15 L -14.4 17.4 M -11 15 L -12 19 M -11 15 L -8 18', fill:'none', stroke:'bone', sw:1.4, cap:'round' },
+    { k:'circle', cx:-11, cy:15, r:1.2, fill:'bone', stroke:'ink', sw:.65 }
   ]},
   mitts: { id:'mitts', name:'Mitts', mirror:true, tags:['short','grab'], count:2, reach:15, shapes:[
-    { k:'path', d:'M 0 -2 C -5 -1 -9 2 -10.4 7', fill:'none', stroke:'accent', sw:2.6, cap:'round' },
-    { k:'path', d:'M -7.4 5.6 C -12.4 5 -14.4 9.4 -12 12.4 C -10 14.6 -6.6 13.4 -6.2 10 C -4.4 9.4 -5 6.4 -7.4 5.6 Z', fill:'body' }
+    { k:'path', d:'M 0 -2 C -5 -1 -9 2 -10.4 7', fill:'none', stroke:'ink', sw:4.0, cap:'round' },
+    { k:'path', d:'M 0 -2 C -5 -1 -9 2 -10.4 7', fill:'none', stroke:'accent', sw:2.5, cap:'round' },
+    { k:'path', d:'M -9.8 4.4 L -6.2 5.4 M -10.6 5.8 L -7.0 6.8', fill:'none', stroke:'ink', sw:.85, cap:'round', op:.55 },
+    { k:'path', d:'M -7.4 5.6 C -12.4 5 -14.4 9.4 -12 12.4 C -10 14.6 -6.6 13.4 -6.2 10 C -4.4 9.4 -5 6.4 -7.4 5.6 Z', fill:'body', stroke:'ink', sw:1.15, join:'round' },
+    { k:'path', d:'M -7.6 8.6 C -6.8 9.2 -6.2 9.8 -6.2 10.6 M -10.6 10.2 L -8.6 10.6', fill:'none', stroke:'ink', sw:.8, cap:'round', op:.55 },
+    { k:'path', d:'M -11.4 7.8 C -10.4 6.6 -9.0 6.4 -8.0 6.8', fill:'none', stroke:'bodyLight', sw:.85, cap:'round', op:.42 }
   ]},
   pincer: { id:'pincer', name:'Pincers', mirror:true, tags:['short','grab'], count:2, reach:17, shapes:[
-    { k:'path', d:'M 0 -2 C -5 -1.4 -9 1 -11 5', fill:'none', stroke:'accent', sw:2.6, cap:'round' },
-    { k:'path', d:'M -11 5 C -15.4 3.4 -18 6.4 -16 9.4 C -14.6 11.4 -12 10.4 -11.4 8', fill:'none', stroke:'accent', sw:2.2, cap:'round' },
-    { k:'path', d:'M -11 5.6 C -14.4 8.4 -14.4 12.4 -11.4 13.4 C -9 14.2 -7.4 12 -8.4 9.4', fill:'none', stroke:'accent', sw:2.2, cap:'round' }
+    { k:'path', d:'M 0 -2 C -5 -1.4 -9 1 -11 5', fill:'none', stroke:'ink', sw:4.0, cap:'round' },
+    { k:'path', d:'M 0 -2 C -5 -1.4 -9 1 -11 5', fill:'none', stroke:'accent', sw:2.5, cap:'round' },
+    { k:'path', d:'M -11 5 C -15.4 3.4 -18 6.4 -16 9.4 C -14.6 11.4 -12 10.4 -11.4 8', fill:'none', stroke:'ink', sw:3.4, cap:'round' },
+    { k:'path', d:'M -11 5.6 C -14.4 8.4 -14.4 12.4 -11.4 13.4 C -9 14.2 -7.4 12 -8.4 9.4', fill:'none', stroke:'ink', sw:3.4, cap:'round' },
+    { k:'path', d:'M -11 5 C -15.4 3.4 -18 6.4 -16 9.4 C -14.6 11.4 -12 10.4 -11.4 8', fill:'none', stroke:'accent', sw:2.1, cap:'round' },
+    { k:'path', d:'M -11 5.6 C -14.4 8.4 -14.4 12.4 -11.4 13.4 C -9 14.2 -7.4 12 -8.4 9.4', fill:'none', stroke:'accent', sw:2.1, cap:'round' },
+    { k:'path', d:'M -14.2 8.2 L -13.2 7.2 M -12.8 9.2 L -11.8 8.2', fill:'none', stroke:'ink', sw:.8, cap:'round', op:.6 }
   ]},
   tendril: { id:'tendril', name:'Tendrils', mirror:true, tags:['long','hang','grab'], count:2, reach:24, shapes:[
-    { k:'path', d:'M 0 -1 C -7 1.4 -12.4 6.4 -13.4 13.4 C -14 18.4 -10.4 22.4 -6.4 21 C -3.4 20 -3 16.4 -5.4 15.4', fill:'none', stroke:'accent', sw:2.2, cap:'round' },
-    { k:'circle', cx:-13.6, cy:9.4, r:1.5, fill:'detail', op:.8 },
-    { k:'circle', cx:-11.4, cy:17.4, r:1.3, fill:'detail', op:.8 }
+    { k:'path', d:'M 0 -1 C -7 1.4 -12.4 6.4 -13.4 13.4 C -14 18.4 -10.4 22.4 -6.4 21 C -3.4 20 -3 16.4 -5.4 15.4', fill:'none', stroke:'ink', sw:3.6, cap:'round' },
+    { k:'path', d:'M 0 -1 C -7 1.4 -12.4 6.4 -13.4 13.4 C -14 18.4 -10.4 22.4 -6.4 21 C -3.4 20 -3 16.4 -5.4 15.4', fill:'none', stroke:'accent', sw:2.1, cap:'round' },
+    { k:'circle', cx:-13.6, cy:9.4, r:1.5, fill:'detail', stroke:'ink', sw:.6, op:.88 },
+    { k:'circle', cx:-11.4, cy:17.4, r:1.3, fill:'detail', stroke:'ink', sw:.55, op:.88 },
+    { k:'circle', cx:-7.2, cy:20.6, r:1.05, fill:'detail', stroke:'ink', sw:.5, op:.82 }
   ]},
   lopsided: { id:'lopsided', name:'The One Arm', mirror:false, tags:['short','grab'], count:1, reach:16, shapes:[
-    { k:'path', d:'M -1 -3.4 C -8 -3 -13 0.4 -14 5.4', fill:'none', stroke:'accent', sw:2.8, cap:'round' },
-    { k:'circle', cx:-14.4, cy:8, r:3.6, fill:'accent' },
-    { k:'path', d:'M -17 10.4 L -18 13.4 M -14.2 11.4 L -14.4 14.4 M -11.4 10.4 L -10.4 13.4', fill:'none', stroke:'accent', sw:1.4, cap:'round' }
+    { k:'path', d:'M -1 -3.4 C -8 -3 -13 0.4 -14 5.4', fill:'none', stroke:'ink', sw:4.2, cap:'round' },
+    { k:'path', d:'M -1 -3.4 C -8 -3 -13 0.4 -14 5.4', fill:'none', stroke:'accent', sw:2.6, cap:'round' },
+    { k:'circle', cx:-14.4, cy:8, r:3.6, fill:'accent', stroke:'ink', sw:1.05 },
+    { k:'path', d:'M -17 10.4 L -18 13.4 M -14.2 11.4 L -14.4 14.4 M -11.4 10.4 L -10.4 13.4', fill:'none', stroke:'accent', sw:1.4, cap:'round' },
+    { k:'path', d:'M -18 13.4 L -18.6 14.6 M -14.4 14.4 L -14.4 15.8 M -10.4 13.4 L -9.8 14.6', fill:'none', stroke:'ink', sw:.95, cap:'round' }
   ]},
   sleeves: { id:'sleeves', name:'Sleeves', mirror:true, tags:['long','hang'], count:2, reach:21, shapes:[
-    { k:'path', d:'M 1 -5 C -7 -4 -13.4 1.4 -15.4 9.4 C -16.4 13.4 -13.4 16.4 -9.4 15 C -5 13.4 -1 6.4 1.4 -3 Z', fill:'bodyDark' },
+    { k:'path', d:'M 1 -5 C -7 -4 -13.4 1.4 -15.4 9.4 C -16.4 13.4 -13.4 16.4 -9.4 15 C -5 13.4 -1 6.4 1.4 -3 Z', fill:'bodyDark', stroke:'ink', sw:1.15, join:'round' },
+    { k:'path', d:'M -4 -1 C -7 2 -10 6 -11 10', fill:'none', stroke:'ink', sw:.75, cap:'round', op:.36 },
     { k:'path', d:'M -13.4 11.4 C -11.4 13.4 -8.4 13.4 -6 11.4', fill:'none', stroke:'detail', sw:1.3, cap:'round' },
-    { k:'circle', cx:-10.4, cy:16.4, r:2.6, fill:'bone', op:.9 }
+    { k:'path', d:'M -13.0 13.2 L -12.0 15.0 M -10.4 13.8 L -9.8 15.6 M -7.8 13.2 L -7.0 14.8', fill:'none', stroke:'bone', sw:.8, cap:'round', op:.7 },
+    { k:'circle', cx:-10.4, cy:16.4, r:2.6, fill:'bone', stroke:'ink', sw:.95 }
   ]}
 };
 
@@ -934,60 +1170,77 @@ export const ARMS = {
 export const TAILS = {
   none: { id:'none', name:'No Tail', tags:['none'], length:0, shapes:[] },
   curl: { id:'curl', name:'Curl', tags:['thick'], length:20, shapes:[
-    { k:'path', d:'M 0 -7 C 12.4 -9 22 -1.4 21.4 8.4 C 21 16 15 20.4 10.4 17.6 C 15.4 16.4 17.6 11.4 16.4 6.4 C 14.4 -1.6 7.4 -3.6 0 2 Z', fill:'body' },
-    { k:'path', d:'M 4 -3.4 C 12 -4.6 18 0.6 18 7.4', fill:'none', stroke:'bodyDark', sw:1.2, op:.45, cap:'round' }
+    { k:'path', d:'M 0 -7 C 12.4 -9 22 -1.4 21.4 8.4 C 21 16 15 20.4 10.4 17.6 C 15.4 16.4 17.6 11.4 16.4 6.4 C 14.4 -1.6 7.4 -3.6 0 2 Z', fill:'body', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M 4 -3.4 C 12 -4.6 18 0.6 18 7.4', fill:'none', stroke:'bodyDark', sw:1.2, op:.45, cap:'round' },
+    { k:'path', d:'M 6 -5.2 L 7 -3.4 M 12 -4.4 L 12.6 -2.4 M 18 0.4 L 16.8 1.8 M 19.6 6.8 L 18 7.0', fill:'none', stroke:'ink', sw:.75, op:.42, cap:'round' }
   ]},
   whip: { id:'whip', name:'Whip', tags:['thin'], length:24, shapes:[
-    { k:'path', d:'M 0 0 C 10.4 -1.4 16.4 -8.4 15.4 -17.4', fill:'none', stroke:'accent', sw:2.4, cap:'round' },
-    { k:'path', d:'M 15.4 -17.4 C 12.4 -21.4 17.4 -25.4 20 -21.4 C 21.4 -19 18.4 -16.4 15.4 -17.4 Z', fill:'accent' }
+    { k:'path', d:'M 0 0 C 10.4 -1.4 16.4 -8.4 15.4 -17.4', fill:'none', stroke:'ink', sw:3.8, cap:'round' },
+    { k:'path', d:'M 0 0 C 10.4 -1.4 16.4 -8.4 15.4 -17.4', fill:'none', stroke:'accent', sw:2.3, cap:'round' },
+    { k:'path', d:'M 15.4 -17.4 C 12.4 -21.4 17.4 -25.4 20 -21.4 C 21.4 -19 18.4 -16.4 15.4 -17.4 Z', fill:'accent', stroke:'ink', sw:1.05, join:'round' }
   ]},
   puff: { id:'puff', name:'Puff', tags:['soft'], length:16, shapes:[
-    { k:'path', d:'M 0 0 C 5.4 0.4 8.4 -1.6 10.4 -4.4', fill:'none', stroke:'bodyDark', sw:3.4, cap:'round' },
-    { k:'circle', cx:14.4, cy:-8.4, r:6.6, fill:'bodyLight' },
-    { k:'circle', cx:11.4, cy:-4.4, r:3.4, fill:'bodyLight' }
+    { k:'path', d:'M 0 0 C 5.4 0.4 8.4 -1.6 10.4 -4.4', fill:'none', stroke:'ink', sw:4.8, cap:'round' },
+    { k:'path', d:'M 0 0 C 5.4 0.4 8.4 -1.6 10.4 -4.4', fill:'none', stroke:'bodyDark', sw:3.2, cap:'round' },
+    { k:'circle', cx:14.4, cy:-8.4, r:6.6, fill:'bodyLight', stroke:'ink', sw:1.15 },
+    { k:'circle', cx:11.4, cy:-4.4, r:3.4, fill:'bodyLight', stroke:'ink', sw:1.0 },
+    { k:'path', d:'M 10.6 -10.8 L 12.4 -9.6 M 16.8 -12.6 L 16.0 -10.6 M 18.4 -6.6 L 16.6 -7.2', fill:'none', stroke:'ink', sw:.8, op:.42, cap:'round' }
   ]},
   spade: { id:'spade', name:'Spade', tags:['thin','sinister'], length:22, shapes:[
+    { k:'path', d:'M 0 2 C 9.4 2.4 14.4 -4 14.4 -12.4', fill:'none', stroke:'ink', sw:3.6, cap:'round' },
     { k:'path', d:'M 0 2 C 9.4 2.4 14.4 -4 14.4 -12.4', fill:'none', stroke:'accent', sw:2.1, cap:'round' },
-    { k:'path', d:'M 14.4 -11.4 L 9.4 -19.4 L 19.4 -19.4 Z', fill:'accent' }
+    { k:'path', d:'M 14.4 -11.4 L 9.0 -19.2 L 14.4 -16.8 L 19.8 -19.2 Z', fill:'accent', stroke:'ink', sw:1.05, join:'round' },
+    { k:'path', d:'M 14.4 -12.6 L 14.4 -16.2', fill:'none', stroke:'bone', sw:.7, op:.4, cap:'round' }
   ]},
   stub: { id:'stub', name:'Stub', tags:['soft','short'], length:8, shapes:[
-    { k:'ellipse', cx:1.6, cy:-1, rx:5.8, ry:5, fill:'bodyLight' }
+    { k:'ellipse', cx:1.6, cy:-1, rx:5.8, ry:5, fill:'bodyLight', stroke:'ink', sw:1.15 },
+    { k:'path', d:'M 2.8 -3.8 L 3.8 -2.2 M 5.2 -0.8 L 3.8 -0.4', fill:'none', stroke:'ink', sw:.8, op:.42, cap:'round' }
   ]},
   ringed: { id:'ringed', name:'Ringed', tags:['thick'], length:22, shapes:[
-    { k:'path', d:'M 0 -5.4 C 9.4 -6.4 16.4 -2 19.4 6 C 20.6 9.6 17.4 12 15.4 9.4 C 17.4 5.4 14.4 0.6 9.4 -0.4 C 5 -1.4 2 0.6 0 4 Z', fill:'body' },
-    { k:'path', d:'M 7.4 -4.6 C 6.4 -1 6.4 2 7.4 4.4', fill:'none', stroke:'detail', sw:2, op:.75 },
-    { k:'path', d:'M 14.4 -1.4 C 13.4 1.4 13.4 4.4 14.6 7.4', fill:'none', stroke:'detail', sw:2, op:.75 }
+    { k:'path', d:'M 0 -5.4 C 9.4 -6.4 16.4 -2 19.4 6 C 20.6 9.6 17.4 12 15.4 9.4 C 17.4 5.4 14.4 0.6 9.4 -0.4 C 5 -1.4 2 0.6 0 4 Z', fill:'body', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M 7.4 -4.6 C 6.4 -1 6.4 2 7.4 4.4', fill:'none', stroke:'detail', sw:2.2, op:.82, cap:'round' },
+    { k:'path', d:'M 14.4 -1.4 C 13.4 1.4 13.4 4.4 14.6 7.4', fill:'none', stroke:'detail', sw:2.2, op:.82, cap:'round' },
+    { k:'path', d:'M 7.4 -4.6 L 7.4 0.4 M 14.4 -1.4 L 14.0 3.6', fill:'none', stroke:'ink', sw:.75, op:.4 }
   ]},
   vertebrae: { id:'vertebrae', name:'Vertebrae', tags:['thin','sinister','bone'], length:22, shapes:[
-    { k:'path', d:'M 0 0 C 6 -1 11 -6 14 -12 C 15.6 -15.4 17.4 -17.4 19.4 -19', fill:'none', stroke:'bone', sw:1.6, cap:'round' },
-    { k:'ellipse', cx:4, cy:-1.2, rx:2.2, ry:1.6, fill:'bone' },
-    { k:'ellipse', cx:8.6, cy:-3.8, rx:2, ry:1.5, fill:'bone' },
-    { k:'ellipse', cx:12.4, cy:-8, rx:1.8, ry:1.4, fill:'bone' },
-    { k:'ellipse', cx:15.6, cy:-13, rx:1.6, ry:1.3, fill:'bone' },
-    { k:'circle', cx:19.6, cy:-19.4, r:1.6, fill:'bone' }
+    { k:'path', d:'M 0 0 C 6 -1 11 -6 14 -12 C 15.6 -15.4 17.4 -17.4 19.4 -19', fill:'none', stroke:'ink', sw:2.8, cap:'round' },
+    { k:'path', d:'M 0 0 C 6 -1 11 -6 14 -12 C 15.6 -15.4 17.4 -17.4 19.4 -19', fill:'none', stroke:'bone', sw:1.5, cap:'round' },
+    { k:'ellipse', cx:4, cy:-1.2, rx:2.2, ry:1.6, fill:'bone', stroke:'ink', sw:.8 },
+    { k:'ellipse', cx:8.6, cy:-3.8, rx:2, ry:1.5, fill:'bone', stroke:'ink', sw:.8 },
+    { k:'ellipse', cx:12.4, cy:-8, rx:1.8, ry:1.4, fill:'bone', stroke:'ink', sw:.8 },
+    { k:'ellipse', cx:15.6, cy:-13, rx:1.6, ry:1.3, fill:'bone', sw:.8 },
+    { k:'circle', cx:19.6, cy:-19.4, r:1.7, fill:'bone', stroke:'ink', sw:.8 }
   ]},
   fin: { id:'fin', name:'Fin', tags:['thin','damp'], length:18, shapes:[
-    { k:'path', d:'M 0 -3 C 6 -3 10 -1 13 2 C 14.4 -4 17 -8 20 -10 C 19 -4 19 2 20 8 C 17 6 14 4 13 2 C 10 5 6 6 0 5 Z', fill:'accent' },
-    { k:'path', d:'M 14 0 L 18.4 -6 M 14.4 3 L 18.6 6', fill:'none', stroke:'ink', sw:.8, op:.35, cap:'round' }
+    { k:'path', d:'M 0 -3 C 6 -3 10 -1 13 2 C 14.4 -4 17 -8 20 -10 C 19 -4 19 2 20 8 C 17 6 14 4 13 2 C 10 5 6 6 0 5 Z', fill:'accent', stroke:'ink', sw:1.1, join:'round' },
+    { k:'path', d:'M 14 0 L 18.4 -6 M 14.4 2 L 18.8 1.6 M 14.4 3 L 18.6 6', fill:'none', stroke:'ink', sw:.85, op:.42, cap:'round' }
   ]},
   forked: { id:'forked', name:'Forked', tags:['thin','sinister'], length:23, shapes:[
-    { k:'path', d:'M 0 0 C 8.4 0.4 13.4 -4.4 14.4 -11.4', fill:'none', stroke:'accent', sw:2.2, cap:'round' },
-    { k:'path', d:'M 14.4 -11.4 L 19.4 -18.4 M 14.4 -11.4 L 20.4 -10.4', fill:'none', stroke:'accent', sw:1.9, cap:'round' }
+    { k:'path', d:'M 0 0 C 8.4 0.4 13.4 -4.4 14.4 -11.4', fill:'none', stroke:'ink', sw:3.6, cap:'round' },
+    { k:'path', d:'M 14.4 -11.4 L 19.4 -18.4 M 14.4 -11.4 L 20.4 -10.4', fill:'none', stroke:'ink', sw:3.2, cap:'round' },
+    { k:'path', d:'M 0 0 C 8.4 0.4 13.4 -4.4 14.4 -11.4', fill:'none', stroke:'accent', sw:2.1, cap:'round' },
+    { k:'path', d:'M 14.4 -11.4 L 19.4 -18.4 M 14.4 -11.4 L 20.4 -10.4', fill:'none', stroke:'accent', sw:1.8, cap:'round' }
   ]},
   rattle: { id:'rattle', name:'Rattle', tags:['thick','sinister'], length:22, shapes:[
-    { k:'path', d:'M 0 1 C 8 1.4 13 -2.4 15 -8.4', fill:'none', stroke:'bodyDark', sw:3.2, cap:'round' },
-    { k:'circle', cx:16.4, cy:-11.4, r:3.4, fill:'bone' },
-    { k:'circle', cx:18.4, cy:-16, r:2.6, fill:'bone' },
-    { k:'circle', cx:19.4, cy:-19.6, r:1.9, fill:'bone' }
+    { k:'path', d:'M 0 1 C 8 1.4 13 -2.4 15 -8.4', fill:'none', stroke:'ink', sw:4.6, cap:'round' },
+    { k:'path', d:'M 0 1 C 8 1.4 13 -2.4 15 -8.4', fill:'none', stroke:'bodyDark', sw:3.0, cap:'round' },
+    { k:'circle', cx:16.4, cy:-11.4, r:3.4, fill:'bone', stroke:'ink', sw:.95 },
+    { k:'path', d:'M 13.6 -11.6 L 19.2 -11.2', fill:'none', stroke:'detail', sw:.7, op:.6 },
+    { k:'circle', cx:18.4, cy:-16, r:2.6, fill:'bone', stroke:'ink', sw:.9 },
+    { k:'path', d:'M 16.2 -16.2 L 20.6 -15.8', fill:'none', stroke:'detail', sw:.65, op:.6 },
+    { k:'circle', cx:19.4, cy:-19.6, r:1.9, fill:'bone', stroke:'ink', sw:.85 }
   ]},
   plume: { id:'plume', name:'Plume', tags:['soft'], length:24, shapes:[
-    { k:'path', d:'M 0 0 C 7.4 -2 12.4 -8.4 13.4 -16.4', fill:'none', stroke:'bodyDark', sw:2, cap:'round' },
-    { k:'path', d:'M 13.4 -16.4 C 8.4 -19.4 8 -25.4 12.4 -27.4 C 16.4 -29 19.4 -24.4 17.4 -20.4 C 16.4 -18.4 15 -17 13.4 -16.4 Z', fill:'bodyLight' },
-    { k:'path', d:'M 11.4 -19.4 C 13.4 -22.4 14.4 -24.4 15.4 -25.4', fill:'none', stroke:'detail', sw:0.9, op:.6 }
+    { k:'path', d:'M 0 0 C 7.4 -2 12.4 -8.4 13.4 -16.4', fill:'none', stroke:'ink', sw:3.4, cap:'round' },
+    { k:'path', d:'M 0 0 C 7.4 -2 12.4 -8.4 13.4 -16.4', fill:'none', stroke:'bodyDark', sw:1.9, cap:'round' },
+    { k:'path', d:'M 13.4 -16.4 C 8.4 -19.4 8 -25.4 12.4 -27.4 C 16.4 -29 19.4 -24.4 17.4 -20.4 C 16.4 -18.4 15 -17 13.4 -16.4 Z', fill:'bodyLight', stroke:'ink', sw:1.1, join:'round' },
+    { k:'path', d:'M 11.4 -19.4 C 13.4 -22.4 14.4 -24.4 15.4 -25.4 M 11.8 -22.8 L 10.6 -24.4 M 14.8 -21.2 L 16.4 -22.0', fill:'none', stroke:'detail', sw:.85, op:.62, cap:'round' }
   ]},
   hook: { id:'hook', name:'Hook', tags:['thin','bone','sinister'], length:20, shapes:[
-    { k:'path', d:'M 0 0 C 7.4 1 12.4 -2.4 14.4 -8.4', fill:'none', stroke:'bone', sw:2.1, cap:'round' },
-    { k:'path', d:'M 14.4 -8.4 C 18.4 -9.4 20.4 -6.4 18.4 -3.4 C 17 -1.4 14.4 -2.4 14.4 -4.4', fill:'none', stroke:'bone', sw:1.9, cap:'round' }
+    { k:'path', d:'M 0 0 C 7.4 1 12.4 -2.4 14.4 -8.4', fill:'none', stroke:'ink', sw:3.6, cap:'round' },
+    { k:'path', d:'M 14.4 -8.4 C 18.4 -9.4 20.4 -6.4 18.4 -3.4 C 17 -1.4 14.4 -2.4 14.4 -4.4', fill:'none', stroke:'ink', sw:3.4, cap:'round' },
+    { k:'path', d:'M 0 0 C 7.4 1 12.4 -2.4 14.4 -8.4', fill:'none', stroke:'bone', sw:2.0, cap:'round' },
+    { k:'path', d:'M 14.4 -8.4 C 18.4 -9.4 20.4 -6.4 18.4 -3.4 C 17 -1.4 14.4 -2.4 14.4 -4.4', fill:'none', stroke:'bone', sw:1.8, cap:'round' }
   ]}
 };
 
@@ -995,45 +1248,56 @@ export const TAILS = {
 export const WINGS = {
   none: { id:'none', name:'No Wings', mirror:false, tags:['none'], count:0, span:0, shapes:[] },
   bat: { id:'bat', name:'Bat', mirror:true, tags:['sharp'], count:2, span:30, shapes:[
-    { k:'path', d:'M 0 -4 C -10 -20 -24 -24.4 -30 -20 C -27 -14.4 -24 -10.4 -22 -6.4 C -25 -6.4 -28 -4.4 -29 -1 C -24 -1.4 -20 0.4 -18 4 C -19 7.4 -18 11.4 -15 13.4 C -9 8.4 -3 2.4 0 -4 Z', fill:'bodyDark' },
-    { k:'path', d:'M -1.4 -3.4 C -9 -11.4 -18 -17.4 -27.4 -19.4 M -3 0.4 C -9.4 -3 -15.4 -5 -21.4 -5.4 M -4.4 4.4 C -8.4 4 -13.4 4.4 -17 5.4', fill:'none', stroke:'ink', sw:0.9, op:.35 }
+    { k:'path', d:'M 0 -4 C -10 -20 -24 -24.4 -30 -20 C -27 -14.4 -24 -10.4 -22 -6.4 C -25 -6.4 -28 -4.4 -29 -1 C -24 -1.4 -20 0.4 -18 4 C -19 7.4 -18 11.4 -15 13.4 C -9 8.4 -3 2.4 0 -4 Z', fill:'bodyDark', stroke:'ink', sw:1.25, join:'round' },
+    { k:'path', d:'M -1.4 -3.4 C -9 -11.4 -18 -17.4 -27.4 -19.4 M -3 0.4 C -9.4 -3 -15.4 -5 -21.4 -5.4 M -4.4 4.4 C -8.4 4 -13.4 4.4 -17 5.4', fill:'none', stroke:'ink', sw:1.0, op:.5, cap:'round' },
+    { k:'path', d:'M -13.6 -17.6 L -14.4 -21.6 L -11.6 -18.8 Z', fill:'bone', stroke:'ink', sw:.7, join:'round' }
   ]},
   moth: { id:'moth', name:'Moth', mirror:true, tags:['soft'], count:2, span:28, shapes:[
-    { k:'path', d:'M 0 -2 C -6 -18.4 -20 -24.4 -27 -18.4 C -32.4 -13 -28 -3 -18 0.4 C -10 2.4 -4 2 0 -2 Z', fill:'bodyLight' },
-    { k:'path', d:'M -2 2 C -8.4 4 -16.4 8.4 -17.4 14.4 C -18.4 20.4 -11 22.4 -6 17.4 C -2 13.4 0 7.4 -2 2 Z', fill:'body' },
-    { k:'circle', cx:-18.4, cy:-8.4, r:3.6, fill:'accent' },
-    { k:'circle', cx:-18.4, cy:-8.4, r:1.5, fill:'detail' },
-    { k:'path', d:'M -8.4 12.4 C -11.4 13.4 -13.4 15.4 -13.4 17.4', fill:'none', stroke:'detail', sw:1.2, op:.7 }
+    { k:'path', d:'M 0 -2 C -6 -18.4 -20 -24.4 -27 -18.4 C -32.4 -13 -28 -3 -18 0.4 C -10 2.4 -4 2 0 -2 Z', fill:'bodyLight', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M -2 2 C -8.4 4 -16.4 8.4 -17.4 14.4 C -18.4 20.4 -11 22.4 -6 17.4 C -2 13.4 0 7.4 -2 2 Z', fill:'body', stroke:'ink', sw:1.15, join:'round' },
+    { k:'path', d:'M -3 -3 C -9 -9 -16 -14 -24 -16 M -4 -1 C -10 -4 -17 -6 -24 -6 M -3 4 C -8 8 -12 12 -14 16', fill:'none', stroke:'detail', sw:.85, op:.46, cap:'round' },
+    { k:'circle', cx:-18.4, cy:-8.4, r:4.5, fill:'ink', stroke:'detail', sw:.75 },
+    { k:'circle', cx:-18.4, cy:-8.4, r:3.3, fill:'accent' },
+    { k:'circle', cx:-18.4, cy:-8.4, r:1.55, fill:'ink' },
+    { k:'circle', cx:-19.3, cy:-9.4, r:.7, fill:'bone', op:.85 },
+    { k:'path', d:'M -2 -3 C -4.6 -5 -5.8 -2.6 -4.6 0.4', fill:'none', stroke:'bodyDark', sw:1.9, cap:'round', op:.6 },
+    { k:'circle', cx:-26.2, cy:-10.4, r:.8, fill:'detail', op:.52 },
+    { k:'circle', cx:-23.8, cy:-4.6, r:.75, fill:'detail', op:.48 },
+    { k:'circle', cx:-11.6, cy:15.2, r:1.05, fill:'accent', op:.65 },
+    { k:'path', d:'M -8.4 12.4 C -11.4 13.4 -13.4 15.4 -13.4 17.4', fill:'none', stroke:'detail', sw:1.2, op:.72, cap:'round' }
   ]},
   bug: { id:'bug', name:'Bug', mirror:true, tags:['thin'], count:2, span:26, shapes:[
-    { k:'path', d:'M 0 -1.4 C -8.4 -12.4 -20.4 -16.4 -25.4 -12.4 C -29.4 -9 -24.4 -1 -14.4 2 C -7.4 4 -2.4 3 0 -1.4 Z', fill:'bone', op:.42 },
-    { k:'path', d:'M -1.4 -1 C -8.4 -6.4 -16.4 -10.4 -23 -11.4 M -2.4 1.4 C -8.4 -0.6 -15.4 -2 -21 -1.4', fill:'none', stroke:'bodyDark', sw:0.9, op:.6 }
+    { k:'path', d:'M 0 -1.4 C -8.4 -12.4 -20.4 -16.4 -25.4 -12.4 C -29.4 -9 -24.4 -1 -14.4 2 C -7.4 4 -2.4 3 0 -1.4 Z', fill:'bone', stroke:'ink', sw:.9, op:.52 },
+    { k:'path', d:'M -1.4 -1 C -8.4 -6.4 -16.4 -10.4 -23 -11.4 M -2.4 1.4 C -8.4 -0.6 -15.4 -2 -21 -1.4 M -12 -6.6 L -14 -2.2 M -18 -9.2 L -19 -2.8', fill:'none', stroke:'bodyDark', sw:.85, op:.65, cap:'round' }
   ]},
   feather: { id:'feather', name:'Feathered', mirror:true, tags:['soft','bird'], count:2, span:29, shapes:[
-    { k:'path', d:'M 0 -3.4 C -9 -14.4 -22 -18.4 -28.4 -13.4 C -24.4 -10.4 -22 -6.4 -21.4 -2.4 C -14.4 -3.4 -6.4 -1 0 -3.4 Z', fill:'bodyLight' },
-    { k:'path', d:'M -2 0.4 C -10.4 1 -18.4 4.4 -22.4 9.4 C -16.4 10.4 -9.4 8 -4.4 4.4 Z', fill:'body' },
-    { k:'path', d:'M -21.4 -2.4 L -24.4 3.4 M -15.4 -2.4 L -17.4 4.4 M -9.4 -2.4 L -10.4 4.4', fill:'none', stroke:'bodyDark', sw:1.1, op:.5 }
+    { k:'path', d:'M 0 -3.4 C -9 -14.4 -22 -18.4 -28.4 -13.4 C -24.4 -10.4 -22 -6.4 -21.4 -2.4 C -14.4 -3.4 -6.4 -1 0 -3.4 Z', fill:'bodyLight', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M -2 0.4 C -10.4 1 -18.4 4.4 -22.4 9.4 C -16.4 10.4 -9.4 8 -4.4 4.4 Z', fill:'body', stroke:'ink', sw:1.1, join:'round' },
+    { k:'path', d:'M -21.4 -2.4 L -24.4 3.4 M -15.4 -2.4 L -17.4 4.4 M -9.4 -2.4 L -10.4 4.4 M -5 -6 C -11 -9 -18 -11 -24 -11', fill:'none', stroke:'bodyDark', sw:1.0, op:.55, cap:'round' }
   ]},
   skeletal: { id:'skeletal', name:'Skeletal', mirror:true, tags:['sharp','bone'], count:2, span:30, shapes:[
-    { k:'path', d:'M 0 -4 C -8 -12 -18 -20 -28 -22', fill:'none', stroke:'bone', sw:2, cap:'round' },
-    { k:'path', d:'M -12 -14 L -22 -8 M -19 -18 L -27 -12 M -6 -9 L -15 0', fill:'none', stroke:'bone', sw:1.6, cap:'round' },
-    { k:'path', d:'M -12 -14 L -6 -9 L -15 0 Z', fill:'bodyDark', op:.35 }
+    { k:'path', d:'M 0 -4 C -8 -12 -18 -20 -28 -22', fill:'none', stroke:'ink', sw:3.4, cap:'round' },
+    { k:'path', d:'M -12 -14 L -22 -8 M -19 -18 L -27 -12 M -6 -9 L -15 0', fill:'none', stroke:'ink', sw:2.8, cap:'round' },
+    { k:'path', d:'M -12 -14 L -6 -9 L -15 0 Z', fill:'bodyDark', op:.38 },
+    { k:'path', d:'M 0 -4 C -8 -12 -18 -20 -28 -22', fill:'none', stroke:'bone', sw:1.9, cap:'round' },
+    { k:'path', d:'M -12 -14 L -22 -8 M -19 -18 L -27 -12 M -6 -9 L -15 0', fill:'none', stroke:'bone', sw:1.5, cap:'round' },
+    { k:'circle', cx:-12, cy:-14, r:1.4, fill:'bone', stroke:'ink', sw:.65 }
   ]},
   stubs: { id:'stubs', name:'Vestigial', mirror:true, tags:['soft'], count:2, span:20, shapes:[
-    { k:'path', d:'M -2 -2 C -9.4 -9.4 -19.4 -9.4 -20.4 -3.4 C -21.4 2.4 -13.4 6.4 -4.4 3.4 C -2.4 2 -1.4 0 -2 -2 Z', fill:'bodyLight' },
-    { k:'path', d:'M -5.4 -1.4 C -9.4 -3.4 -14.4 -3.6 -17.4 -2', fill:'none', stroke:'ink', sw:0.9, op:.32 },
-    { k:'path', d:'M -5.4 1.4 C -9.4 1.4 -13.4 1.4 -16.4 0.4', fill:'none', stroke:'ink', sw:0.8, op:.24 }
+    { k:'path', d:'M -2 -2 C -9.4 -9.4 -19.4 -9.4 -20.4 -3.4 C -21.4 2.4 -13.4 6.4 -4.4 3.4 C -2.4 2 -1.4 0 -2 -2 Z', fill:'bodyLight', stroke:'ink', sw:1.15, join:'round' },
+    { k:'path', d:'M -5.4 -1.4 C -9.4 -3.4 -14.4 -3.6 -17.4 -2', fill:'none', stroke:'ink', sw:.9, op:.38, cap:'round' },
+    { k:'path', d:'M -5.4 1.4 C -9.4 1.4 -13.4 1.4 -16.4 0.4', fill:'none', stroke:'ink', sw:.8, op:.3, cap:'round' }
   ]},
   tattered: { id:'tattered', name:'Tattered', mirror:true, tags:['thin','sharp'], count:2, span:30, shapes:[
-    { k:'path', d:'M 0 -3 C -9 -17 -22 -21.4 -28.4 -17 C -25.4 -12 -22.4 -8.4 -20 -5 C -22 -3.4 -24 -1 -24.4 2 C -20 0.4 -16.4 1 -13.4 3.4 C -13.4 7 -11.4 10 -8.4 11.4 C -4.4 6.4 -1.4 1 0 -3 Z', fill:'bodyDark' },
-    { k:'path', d:'M -20 -5 L -17.4 -1 L -21.4 -0.4 Z M -13.4 3.4 L -11 7 L -14.4 7.4 Z', fill:'ink', op:.5 },
-    { k:'path', d:'M -1.4 -2.4 C -8.4 -9.4 -17 -14.4 -25 -16.4', fill:'none', stroke:'ink', sw:0.9, op:.35 }
+    { k:'path', d:'M 0 -3 C -9 -17 -22 -21.4 -28.4 -17 C -25.4 -12 -22.4 -8.4 -20 -5 C -22 -3.4 -24 -1 -24.4 2 C -20 0.4 -16.4 1 -13.4 3.4 C -13.4 7 -11.4 10 -8.4 11.4 C -4.4 6.4 -1.4 1 0 -3 Z', fill:'bodyDark', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M -20 -5 L -17.4 -1 L -21.4 -0.4 Z M -13.4 3.4 L -11 7 L -14.4 7.4 Z', fill:'ink', op:.55 },
+    { k:'path', d:'M -1.4 -2.4 C -8.4 -9.4 -17 -14.4 -25 -16.4 M -4 1.2 C -9.4 -1 -14.4 -1.8 -19 -1.2', fill:'none', stroke:'ink', sw:.9, op:.45, cap:'round' }
   ]},
   dragonfly: { id:'dragonfly', name:'Dragonfly', mirror:true, tags:['thin','bug'], count:4, span:32, shapes:[
-    { k:'path', d:'M -1.4 -5.4 C -10.4 -14.4 -24.4 -17.4 -29.4 -12.4 C -33 -8.4 -22.4 -3.4 -12.4 -4.4 C -7.4 -4.8 -3.4 -4.8 -1.4 -5.4 Z', fill:'bodyLight', op:.72 },
-    { k:'path', d:'M -1.4 1.4 C -9.4 2.4 -20.4 5.4 -24.4 9.4 C -27.4 12.4 -18.4 12.4 -11.4 8.4 C -6.4 5.6 -2.4 3.4 -1.4 1.4 Z', fill:'bodyLight', op:.6 },
-    { k:'path', d:'M -2 -8.4 C -12 -11.4 -22 -11.4 -29 -9.4', fill:'none', stroke:'detail', sw:0.7, op:.5 },
-    { k:'path', d:'M -2 0.4 C -10 1.4 -18 2 -25 2.4', fill:'none', stroke:'detail', sw:0.7, op:.5 }
+    { k:'path', d:'M -1.4 -5.4 C -10.4 -14.4 -24.4 -17.4 -29.4 -12.4 C -33 -8.4 -22.4 -3.4 -12.4 -4.4 C -7.4 -4.8 -3.4 -4.8 -1.4 -5.4 Z', fill:'bodyLight', stroke:'ink', sw:.85, op:.74 },
+    { k:'path', d:'M -1.4 1.4 C -9.4 2.4 -20.4 5.4 -24.4 9.4 C -27.4 12.4 -18.4 12.4 -11.4 8.4 C -6.4 5.6 -2.4 3.4 -1.4 1.4 Z', fill:'bodyLight', stroke:'ink', sw:.8, op:.64 },
+    { k:'path', d:'M -2 -8.4 C -12 -11.4 -22 -11.4 -29 -9.4 M -12 -11 L -13 -5 M -20 -11 L -20.4 -5.2', fill:'none', stroke:'detail', sw:.7, op:.55, cap:'round' },
+    { k:'path', d:'M -2 0.4 C -10 1.4 -18 2 -25 2.4 M -10 2 L -11 7 M -18 2.4 L -18.4 7.4', fill:'none', stroke:'detail', sw:.7, op:.55, cap:'round' }
   ]}
 };
 
@@ -1649,20 +1913,22 @@ function shadingId(colors) {
 function shadingDefs(colors) {
   const id = shadingId(colors);
   const ink = inkColor(colors);
-  return `<defs><radialGradient id="${id}" cx="0.35" cy="0.28" r="0.86" fx="0.3" fy="0.22">`
-    + `<stop offset="0" stop-color="${mixHex(colors.bodyLight, '#EDE0C8', 0.18)}"/>`
-    + `<stop offset="0.28" stop-color="${mixHex(colors.body, colors.bodyLight, 0.14)}"/>`
-    + `<stop offset="0.66" stop-color="${colors.body}"/>`
-    + `<stop offset="1" stop-color="${mixHex(colors.body, colors.bodyDark, 0.82)}"/>`
+  return `<defs><radialGradient id="${id}" cx="0.33" cy="0.25" r="0.88" fx="0.28" fy="0.19">`
+    + `<stop offset="0" stop-color="${mixHex(colors.bodyLight, '#F5E8CF', 0.22)}"/>`
+    + `<stop offset="0.22" stop-color="${mixHex(colors.bodyLight, colors.body, 0.34)}"/>`
+    + `<stop offset="0.52" stop-color="${colors.body}"/>`
+    + `<stop offset="0.8" stop-color="${mixHex(colors.body, colors.bodyDark, 0.56)}"/>`
+    + `<stop offset="1" stop-color="${mixHex(colors.bodyDark, ink, 0.34)}"/>`
     + `</radialGradient>`
     + `<linearGradient id="${id}ao" x1="0" y1="0" x2="0" y2="1">`
     + `<stop offset="0" stop-color="${colors.bodyDark}" stop-opacity="0"/>`
-    + `<stop offset="0.52" stop-color="${colors.bodyDark}" stop-opacity="0.1"/>`
-    + `<stop offset="1" stop-color="${ink}" stop-opacity="0.48"/>`
+    + `<stop offset="0.46" stop-color="${colors.bodyDark}" stop-opacity="0.1"/>`
+    + `<stop offset="0.78" stop-color="${colors.bodyDark}" stop-opacity="0.28"/>`
+    + `<stop offset="1" stop-color="${ink}" stop-opacity="0.56"/>`
     + `</linearGradient>`
     + `<linearGradient id="${id}sc" x1="0" y1="0" x2="0" y2="1">`
-    + `<stop offset="0" stop-color="${mixHex(colors.bone, colors.bodyDark, 0.38)}"/>`
-    + `<stop offset="0.42" stop-color="${colors.bone}"/>`
+    + `<stop offset="0" stop-color="${mixHex(colors.bone, colors.bodyDark, 0.42)}"/>`
+    + `<stop offset="0.4" stop-color="${colors.bone}"/>`
     + `<stop offset="1" stop-color="${colors.bone}"/>`
     + `</linearGradient>`
     + `${RIM_DEF}</defs>`;
@@ -1837,19 +2103,24 @@ export function renderCreatureSVG(creature, opts = {}) {
   }
 
   /* --- body ---------------------------------------------------------------- */
-  /* Rich storybook layering: plush back fur (if any), multi-stop volumetric
-     fill, clipped underside AO + warm top-left sheen + soft belly glow, warm
-     hand-inked outer contour, and lamplight rim stroke last. */
+  /* Rich storybook layering: plush back fur / sculpted handles (if any),
+     multi-stop volumetric fill, underside AO + top-left felt/ceramic highlight
+     curve, pen-and-ink crosshatching on lower-right, warm hand-inked contour,
+     and lamplight rim stroke last. */
   const head = a.head;
+  const backUsesRim = !!(body.back && body.backRim !== false);
   let bodyInner = '';
   if (body.back) bodyInner += `<path d="${body.back}" fill="url(#${SHADE_ID})" stroke="${ink}" stroke-width="${num(OUTLINE_SW * 1.18)}" stroke-linejoin="round"/>`;
+  if (body.backShapes) bodyInner += shapesMarkup(body.backShapes, colors);
   bodyInner += `<path d="${body.path}" fill="url(#${SHADE_ID})"/>`;
   if (body.shade) bodyInner += shapesMarkup(body.shade, colors);
   bodyInner += `<path d="${body.path}" fill="url(#${SHADE_ID}ao)"/>`;
-  bodyInner += `<ellipse cx="${num(head.x - head.r * 0.34)}" cy="${num(head.y - head.r * 0.44)}" rx="${num(head.r * 0.34)}" ry="${num(head.r * 0.18)}" fill="${colors.bodyLight}" opacity="0.16"/>`;
+  bodyInner += `<path d="M ${num(head.x - head.r * 0.62)} ${num(head.y - head.r * 0.36)} Q ${num(head.x - head.r * 0.44)} ${num(head.y - head.r * 0.68)} ${num(head.x - head.r * 0.08)} ${num(head.y - head.r * 0.62)}" fill="none" stroke="${colors.bodyLight}" stroke-width="1.35" stroke-linecap="round" opacity="0.28"/>`;
   const hx = num(head.x + Math.min(13, head.r * 0.56)), hy = num(body.base - 14);
-  bodyInner += `<path d="M ${hx} ${hy} L ${num(Number(hx) + 3.2)} ${num(Number(hy) - 2.6)} M ${num(Number(hx) - 1.2)} ${num(Number(hy) + 3.2)} L ${num(Number(hx) + 2.6)} ${num(Number(hy) + 0.1)} M ${num(Number(hx) - 2.8)} ${num(Number(hy) + 6.4)} L ${num(Number(hx) + 1.2)} ${num(Number(hy) + 3.1)} M ${num(Number(hx) - 4.4)} ${num(Number(hy) + 9.2)} L ${num(Number(hx) - 0.8)} ${num(Number(hy) + 6.2)}" stroke="${ink}" stroke-width="0.85" stroke-linecap="round" opacity="0.22"/>`;
-  if (body.back) {
+  const hxN = Number(hx), hyN = Number(hy);
+  bodyInner += `<path d="M ${hx} ${hy} L ${num(hxN + 3.4)} ${num(hyN - 2.8)} M ${num(hxN - 1.2)} ${num(hyN + 3.2)} L ${num(hxN + 2.8)} ${num(hyN - 0.1)} M ${num(hxN - 2.8)} ${num(hyN + 6.4)} L ${num(hxN + 1.4)} ${num(hyN + 2.9)} M ${num(hxN - 4.4)} ${num(hyN + 9.2)} L ${num(hxN - 0.6)} ${num(hyN + 6.0)}" fill="none" stroke="${ink}" stroke-width="0.82" stroke-linecap="round" opacity="0.26"/>`;
+  bodyInner += `<path d="M ${num(hxN - 2.2)} ${num(hyN + 2.4)} L ${num(hxN + 1.8)} ${num(hyN + 4.8)} M ${num(hxN - 3.6)} ${num(hyN + 5.8)} L ${num(hxN + 0.4)} ${num(hyN + 8.2)}" fill="none" stroke="${ink}" stroke-width="0.68" stroke-linecap="round" opacity="0.18"/>`;
+  if (backUsesRim) {
     bodyInner += `<path d="${body.path}" fill="none" stroke="${ink}" stroke-width="${num(OUTLINE_SW * 0.7)}" opacity="0.16" stroke-linejoin="round"/>`;
     bodyInner += `<path class="cr-rim" d="${body.back}" fill="none" stroke="url(#cr-rim)" stroke-width="${num(OUTLINE_SW * 1.05)}" stroke-linejoin="round"/>`;
   } else {
@@ -1955,6 +2226,7 @@ export function renderBodySVG(bodyId, opts = {}) {
     line: pal.line || pal.ink, bone: pal.bone || BONE };
   let inner = '';
   if (body.back) inner += `<path d="${body.back}" fill="${colors.bodyDark}"/>`;
+  if (body.backShapes) inner += shapesMarkup(body.backShapes, colors);
   inner += `<path d="${body.path}" fill="${colors.body}"/>`;
   if (body.shade) inner += shapesMarkup(body.shade, colors);
   const attrs = [`viewBox="${VIEWBOX}"`, 'xmlns="http://www.w3.org/2000/svg"', `class="${esc(opts.className || 'creature-body')}"`, 'overflow="visible"'];

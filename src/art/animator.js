@@ -140,8 +140,16 @@ ACTS.push(
     drowsy: true, w: { content: 0, fine: 0, annoyed: 0, furious: 0, asleep: 0 } },
   { id: 'doubletake', name: 'sl2-startle', ms: 900,  ease: 'cubic-bezier(.3,1.2,.5,1)', gaze: 'you', squint: false,
     w: { content: 0, fine: 0, annoyed: 0, furious: 0, asleep: 0 } },
-  { id: 'preen',      name: 'sl2-wiggle',  ms: 950,  ease: 'cubic-bezier(.35,.85,.4,1)', gaze: 'down',
-    w: { content: 0, fine: 0, annoyed: 0, furious: 0, asleep: 0 } }
+  { id: 'preen',      name: 'sl2-wiggle',   ms: 950,  ease: 'cubic-bezier(.35,.85,.4,1)', gaze: 'down',
+    w: { content: 0, fine: 0, annoyed: 0, furious: 0, asleep: 0 } },
+  { id: 'headtilt',   name: 'sl2-headtilt', ms: 1450, ease: 'cubic-bezier(.25,1.2,.4,1)', gaze: 'you', body: 'sl-tilting', dir: true,
+    w: { content: 3, fine: 3, annoyed: 2, furious: 2, asleep: 0 }, t: { nocturnal: 3, thief: 2 } },
+  { id: 'mutter',     name: 'sl2-mutter',   ms: 1550, ease: 'ease-in-out', gaze: 'dir', body: 'sl-muttering', dir: true,
+    w: { content: 1, fine: 2, annoyed: 4, furious: 4, asleep: 0 }, t: { thief: 2, nocturnal: 1 } },
+  { id: 'creep',      name: 'sl2-creep',    ms: 1850, ease: 'cubic-bezier(.35,0,.2,1)', gaze: 'you', squint: true,
+    w: { content: 1, fine: 2, annoyed: 3, furious: 4, asleep: 0 }, t: { nocturnal: 4, thief: 2 } },
+  { id: 'rattle',     name: 'sl2-rattle',   ms: 920,  ease: 'linear', gaze: 'dir', body: 'sl-rattling', dir: true,
+    w: { content: 2, fine: 2, annoyed: 3, furious: 4, asleep: 0 }, t: { wanderer: 2 } }
 );
 // A trained habit competes with birth traits. It never wakes a resident or
 // replaces the more urgent signals of anger and exhaustion.
@@ -166,32 +174,32 @@ export const ACT_IDS = [...ACTS, ...Object.values(HABIT_ACTS)].map(a => a.id);
 // Bonus weight, by trait id, for a resident's favourite fidgets. Only traits
 // whose temperament shows are listed; the rest behave as their mood dictates.
 export const TRAIT_FIDGETS = {
-  theatrical: { perk: 3, sway: 2, sigh: 2, wave: 2, preen: 2 },
+  theatrical: { perk: 3, sway: 2, sigh: 2, wave: 2, preen: 2, headtilt: 2 },
   terminal:   { sigh: 4, wobble: 3, stir: 0 },
   narcissist: { preen: 5, perk: 2, sway: 2 },
   influencer: { preen: 4, perk: 3, hop: 2 },
-  spiteful:   { stare: 3, leanin: 2, thump: 2 },
-  paranoid:   { doubletake: 5, look: 4, shiver: 2, skitter: 1 },
-  cryptid:    { stare: 3, sneak: 2, doubletake: 2 },
-  unblinking: { stare: 8 },
-  damp:       { shiver: 3, sigh: 1 },
+  spiteful:   { stare: 3, leanin: 2, thump: 2, mutter: 3, creep: 3 },
+  paranoid:   { doubletake: 5, look: 4, shiver: 2, skitter: 1, creep: 3, headtilt: 3, rattle: 2 },
+  cryptid:    { stare: 3, sneak: 2, doubletake: 2, headtilt: 3, creep: 4 },
+  unblinking: { stare: 8, creep: 3 },
+  damp:       { shiver: 3, sigh: 1, rattle: 3 },
   clean:      { preen: 4, wobble: 1 },
   magpie:     { snatch: 4, look: 2 },
   hoarder:    { snatch: 3, look: 2 },
   sugar:      { hop: 4, skitter: 2, wobble: 1 },
-  feral:      { skitter: 3, stomp: 2, thump: 2 },
-  haunted:    { look: 2, shiver: 2, stare: 2, doubletake: 3 },
+  feral:      { skitter: 3, stomp: 2, thump: 2, rattle: 2, creep: 2 },
+  haunted:    { look: 2, shiver: 2, stare: 2, doubletake: 3, rattle: 3, headtilt: 2 },
   cult:       { sway: 3, stare: 1 },
   doom:       { sigh: 4, stare: 2 },
   doomscroll: { sigh: 4, stare: 3 },
   clingy:     { sway: 3, look: 2 },
-  gossip:     { look: 3, doubletake: 2, wave: 1 },
+  gossip:     { look: 3, doubletake: 2, wave: 1, mutter: 3 },
   ancient:    { stretch: 3, sigh: 2 },
   napoleon:   { stomp: 3, thump: 2, preen: 1 },
-  martyr:     { sigh: 4, wobble: 1 },
+  martyr:     { sigh: 4, wobble: 1, mutter: 2 },
   landlord:   { stomp: 2, stare: 2, thump: 1 },
   witness:    { look: 3, doubletake: 2 },
-  critic:     { stare: 2, sigh: 2, leanaway: 2 }
+  critic:     { stare: 2, sigh: 2, leanaway: 2, mutter: 3 }
 };
 const fidgetCache = new Map();
 export function fidgetBias(traitString) {
@@ -248,26 +256,26 @@ const DUET_EASE = 'cubic-bezier(.4,0,.25,1)';
 // How long a pet waits between idle behaviours, by mood. Furious creatures
 // fidget constantly; sleeping ones barely move.
 const ACT_GAP = {
-  content: [1600, 4200],
-  fine:    [2100, 5400],
-  annoyed: [1300, 3600],
-  furious: [900,  2600],
-  asleep:  [4200, 11000]
+  content: [1200, 3000],
+  fine:    [1500, 3600],
+  annoyed: [1000, 2600],
+  furious: [750,  2000],
+  asleep:  [3800, 9000]
 };
 const BLINK_GAP = {
-  content: [1900, 5200],
-  fine:    [2100, 6200],
-  annoyed: [1200, 3800],
-  furious: [900,  2800],
+  content: [1600, 4400],
+  fine:    [1800, 4800],
+  annoyed: [1100, 3200],
+  furious: [800,  2400],
   asleep:  [9000, 20000]
 };
 // Pupils drift on their own between behaviours: a glance at the neighbour, at
 // the ceiling, at you. Paused for sleepers.
 const GLANCE_GAP = {
-  content: [2400, 6800],
-  fine:    [2000, 6000],
-  annoyed: [1400, 4200],
-  furious: [900,  3000],
+  content: [1300, 3400],
+  fine:    [1200, 3200],
+  annoyed: [900,  2400],
+  furious: [650,  1800],
   asleep:  [1e9, 1e9]
 };
 
@@ -288,6 +296,7 @@ const MOODS = ['content', 'fine', 'annoyed', 'furious'];
 // --- module state ----------------------------------------------------------
 
 const clocks = new Map();       // petId -> { act, blink, glance, gazeUntil, busy, seen }
+const previewClocks = new WeakMap(); // non-shelf portrait el -> clock (avoids card vs wardrobe collisions)
 let timer = null;
 let started = false;
 let getPet = () => null;
@@ -348,13 +357,28 @@ function feudDir(el) {
   return 0;
 }
 
+function newClock(now) {
+  // Stagger first behaviours so a freshly-rendered shelf doesn't all fire
+  // on the same pass.
+  return { act: now + rand(400, 3800), blink: now + rand(200, 4200), glance: now + rand(600, 3000), gazeUntil: 0, busy: 0, poke: 0, seen: now };
+}
+
 function clockFor(id, now) {
   let c = clocks.get(id);
   if (!c) {
-    // Stagger first behaviours so a freshly-rendered shelf doesn't all fire
-    // on the same pass.
-    c = { act: now + rand(400, 3800), blink: now + rand(200, 4200), glance: now + rand(600, 3000), gazeUntil: 0, busy: 0, poke: 0, seen: now };
+    c = newClock(now);
     clocks.set(id, c);
+  }
+  return c;
+}
+
+function clockForEl(el, now = Date.now()) {
+  if (!el) return null;
+  if (el.closest?.('#cabinet')) return clockFor(el.dataset.pet, now);
+  let c = previewClocks.get(el);
+  if (!c) {
+    c = newClock(now);
+    previewClocks.set(el, c);
   }
   return c;
 }
@@ -422,7 +446,12 @@ function blinkLike(el, mood) {
     afterMotion(() => { if (visibleSprite(el)) blink(el, false); }, 230);
     return 1;
   }
-  if (r < 0.2 && (mood === 'content' || mood === 'fine')) {
+  if (r < 0.30) {
+    holdClass(el, 'sl-blink-offset', 300);
+    blink(el, false);
+    return 1;
+  }
+  if (r < 0.38 && (mood === 'content' || mood === 'fine')) {
     holdClass(el, 'sl-blink', 320); holdClass(el, 'sl-blink-deep', 320); gaze(el, 0, 0.3, 700);
     return 1.3;
   }
@@ -437,7 +466,7 @@ function blinkLike(el, mood) {
 function gaze(el, x, y, ms) {
   el.style.setProperty('--sl-gaze-x', String(x));
   el.style.setProperty('--sl-gaze-y', String(y));
-  const c = clocks.get(el.dataset.pet);
+  const c = clockForEl(el);
   if (c) c.gazeUntil = Date.now() + (ms || 1200);
 }
 
@@ -983,7 +1012,7 @@ function pass() {
     if (!el.dataset.slPrep) prepSprite(el);
     if (el.dataset.slControlled === '1' || el.closest('[data-sl-theatre="1"]')) continue;
     const mood = moodOfEl(el);
-    const c = clockFor(id, now);
+    const c = clockForEl(el, now);
     c.seen = now;
     // After dark an awake resident who is not a night owl gets sleepy.
     if (el.closest('#cabinet')) {
@@ -1207,7 +1236,7 @@ export function previewMotion(host) {
   prepSprite(el);
   const gait = el.classList.contains('sl-can-flap') ? 'flap' : el.dataset.slGait || 'hop';
   const cls = 'sl-gait-' + gait;
-  const ms = 3200, clock = clockFor(el.dataset.pet, Date.now());
+  const ms = 3200, clock = clockForEl(el, Date.now());
   clock.busy = Date.now() + ms; clock.act = clock.busy + 1200;
   const act = el.querySelector('.sprite-act');
   if (act) act.style.animation = '';
@@ -1374,6 +1403,15 @@ function mark(el, text) {
   node.textContent = text;
   el.appendChild(node);
   setTimeout(() => node.remove(), 1100);
+}
+
+export function triggerTryOn(el) {
+  if (!el || document.hidden || reduced?.matches) return false;
+  if (!el.dataset.slPrep) prepSprite(el);
+  playAnim(el, 'sl2-strut', 820, 'cubic-bezier(.25,1.25,.4,1)', true);
+  holdClass(el, 'sl-waving', 820);
+  gaze(el, 0, 0.25, 1100);
+  return true;
 }
 
 export function emoteShelf(ids, kind) {

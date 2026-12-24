@@ -1,6 +1,6 @@
 import { safeLook, roomScene, itemIcon, pieces } from '../art/wardrobe.js';
 import { renderPetSprite } from '../art/sprite.js';
-import { reactTo } from '../art/animator.js';
+import { reactTo, triggerTryOn } from '../art/animator.js';
 import { sets, trySet, labels, activities, goal, lockedGoal, safeTailor, equip, useFurniture } from '../engine/wardrobe.js';
 import { householdProfile } from '../engine/household.js';
 import { recordScene } from '../engine/life.js';
@@ -64,7 +64,7 @@ export function wireWardrobe(state,pet,refresh) {
       (locked?'<small>Preview</small>':found?'<small>Found</small>':'')+'</button>';
   }
 
-  function draw(focus='') {
+  function draw(focus='', strut=false) {
     const {draft,section,message} = session;
     const locked = lockedGoal(state,pet,draft);
     const dirty = Object.keys(saved).some(k=>saved[k]!==draft[k]);
@@ -91,6 +91,7 @@ export function wireWardrobe(state,pet,refresh) {
         'The first piece of furniture used each day helps with care. Use a different one tomorrow for a new keepsake.</p>':'');
     host.querySelector('.wd-stage').append(renderPetSprite({ ...pet,look:draft }));
     if (focus) document.getElementById(focus)?.focus({preventScroll:true});
+    if (strut) triggerTryOn(host.querySelector('.wd-stage .sprite.sl2'));
   }
 
   host.addEventListener('click',event=>{
@@ -99,10 +100,13 @@ export function wireWardrobe(state,pet,refresh) {
     const id = button.id;
     session.message = '';
     if (button.dataset.wdSection) session.section=button.dataset.wdSection;
-    else if (button.hasAttribute('data-wd-pick')) session.draft=nextLook(button.dataset.wdPick);
-    else if (id==='wdMatchRoom') {
+    else if (button.hasAttribute('data-wd-pick')) {
+      session.draft=nextLook(button.dataset.wdPick);
+      draw(id, true);
+      return;
+    } else if (id==='wdMatchRoom') {
       session.draft=trySet(session.draft,session.draft.hat,true);
-      draw('wdPick-'+session.draft.hat);
+      draw('wdPick-'+session.draft.hat, true);
       host.querySelector('.wd-stage').scrollIntoView({block:'nearest'});
       return;
     } else if (id==='wdReset') session.draft=saved;
