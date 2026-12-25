@@ -7,6 +7,8 @@ import { createCloud, CloudError, CLOUD_KEY } from './client.js';
 import { createSync, shelfSummary, deviceKind, SAFETY_KEY } from './sync.js';
 import { createSocial } from './social.js';
 import { createPostbox } from './postbox.js';
+import { createRealtime } from './realtime.js';
+import { createSharedLive } from './shared-shelf.js';
 
 export { CloudError, CLOUD_KEY, SAFETY_KEY, cloudConfigured, shelfSummary, deviceKind };
 
@@ -21,6 +23,15 @@ export const sync = createSync({
 export const social = createSocial({ cloud, getState: () => state });
 // Visits, treats, guestbooks and waves (src/cloud/postbox.js). Inert until Friends is opened.
 export const postbox = createPostbox({ cloud, social });
+// Zero-dependency Phoenix WebSocket client for live presence & broadcast.
+export const realtime = createRealtime({
+  cloud,
+  getConfig: () => cloudConfig(),
+  getDnd: () => !!postbox?.state?.().dnd,
+  isHidden: () => typeof document !== 'undefined' && (document.hidden || document.body?.classList?.contains('app-hidden'))
+});
+// Shared Parlour shelves, presence windows, doorbells & live playroom lobbies.
+export const sharedLive = createSharedLive({ cloud, social });
 // Friends see the shelf as it was last pushed. Inert until the player opts in.
 sync.subscribe(info => social.syncStatus(info));
 

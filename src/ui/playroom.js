@@ -14,7 +14,7 @@ import { playCreatureVoice } from '../audio/sound.js';
    games and the expedition, each one tap from playing. */
 
 import { esc } from '../esc.js';
-export function initPlayroom(state, refresh) {
+export function initPlayroom(state, refresh, { social = null } = {}) {
   const veil = document.getElementById('playroomVeil');
   const cards = document.getElementById('activityCards');
   const resident = document.getElementById('playroomResident');
@@ -47,7 +47,10 @@ export function initPlayroom(state, refresh) {
         '<span class="activity-bottom"><span>Best ' + (best[g.id] || 0) + '</span><b class="activity-action" aria-hidden="true">Play</b></span></button>').join('') +
       '<button type="button" class="activity-card play-card expedition-card' + (wanted === 'outing' ? ' for-adventure' : '') + '" data-activity="outing" style="--ar-accent:#7FD8C0" ' + (pet ? '' : 'disabled') + ' aria-label="Expeditions. Three stops beyond the shelf to recover parts for household projects.">' +
         '<span class="play-card-art is-wide" aria-hidden="true">' + playCardArt('outing') + '</span><span class="activity-kind">Adventure' + (wanted === 'outing' ? ' · for our adventure' : '') + '</span><strong>Expeditions</strong><span class="activity-hook">Three stops beyond the shelf. Bring back parts. Build something.</span>' +
-        '<span class="activity-bottom"><span>' + (state.life?.outing ? 'Trip in progress' : (state.life?.outings || 0) + ' trips') + '</span><b class="activity-action" aria-hidden="true">' + (state.life?.outing ? 'Resume' : 'Go') + '</b></span></button>';
+        '<span class="activity-bottom"><span>' + (state.life?.outing ? 'Trip in progress' : (state.life?.outings || 0) + ' trips') + '</span><b class="activity-action" aria-hidden="true">' + (state.life?.outing ? 'Resume' : 'Go') + '</b></span></button>' +
+      (social?.active?.() ? '<button type="button" class="activity-card play-card live-play-card" data-live-play style="--ar-accent:#B79CFF" ' + (pet ? '' : 'disabled') + ' aria-label="Live with friends. Synchronous Séance, Live Shelf Court with Jury Box, or Joint Expedition.">' +
+        '<span class="activity-kind">Multiplayer · live</span><strong>Live with friends</strong><span class="activity-hook">Two-medium Séance, Live Shelf Court with a Jury Box, or a Joint Expedition.</span>' +
+        '<span class="activity-bottom"><span>Real-time tables</span><b class="activity-action" aria-hidden="true">Join</b></span></button>' : '');
   }
   function open() {
     if (document.querySelector('.veil.open')) return;
@@ -76,10 +79,11 @@ export function initPlayroom(state, refresh) {
   veil.addEventListener('click', e => { if (e.target === veil) close(); });
   document.getElementById('playroomCreate').addEventListener('click', () => { close(); document.getElementById('newPetBtn').click(); });
   cards.addEventListener('click', e => {
-    const card = e.target.closest('[data-game],[data-activity],[data-court]');
+    const card = e.target.closest('[data-game],[data-activity],[data-court],[data-live-play]');
     if (!card || card.disabled || !state.pets.some(p => p.id === selected)) return;
     close();
-    if ('court' in card.dataset) window.dispatchEvent(new CustomEvent('shelflife:court', { detail: { petId: selected, caseId: docketToday(state).done ? undefined : docketToday(state).caseId } }));
+    if ('livePlay' in card.dataset) window.dispatchEvent(new CustomEvent('shelflife:live-play', { detail: { petId: selected } }));
+    else if ('court' in card.dataset) window.dispatchEvent(new CustomEvent('shelflife:court', { detail: { petId: selected, caseId: docketToday(state).done ? undefined : docketToday(state).caseId } }));
     else if (card.dataset.game) window.dispatchEvent(new CustomEvent('shelflife:arcade', { detail: { game: card.dataset.game, petId: selected } }));
     else window.dispatchEvent(new CustomEvent('shelflife:activity', { detail: { action: 'outing', petId: selected } }));
   });

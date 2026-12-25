@@ -10,10 +10,13 @@ import { initWelcome } from './ui/welcome.js';
 import { initEscapades } from './ui/escapades.js';
 import { createBackup } from './backup.js';
 import { initBackupTransfer } from './ui/backup.js';
-import { cloud, sync, social, postbox, connectCloud } from './cloud/index.js';
+import { cloud, sync, social, postbox, realtime, sharedLive, connectCloud } from './cloud/index.js';
 import { initStore } from './ui/store.js';
 import { initCloudUI } from './ui/cloud.js';
 import { initFriends } from './ui/friends.js';
+import { initSharedShelf } from './ui/shared-shelf.js';
+import { initLiveDoorbell } from './ui/live-doorbell.js';
+import { initLivePlay } from './ui/live-play.js';
 import { initTrades } from './ui/trades.js';
 import { initSocialInbox } from './ui/social-inbox.js';
 import { initInstall } from './ui/install.js';
@@ -323,6 +326,9 @@ sync.setBeforeAccountExit(() => push.unsubscribe());
 cloud.setBeforeAccountSwitch(() => push.unsubscribe());
 cloudUI = initCloudUI({ cloud, sync, getState: () => state, onChange: () => syncBackupBanner() });
 const friendsUI = initFriends({ state, cloud, sync, social, coven, postbox, openCloud: () => cloudUI?.open(), onRefresh: () => renderAll(state) });
+initSharedShelf({ state, cloud, social, realtime, sharedLive, coven, save, renderAll });
+initLiveDoorbell({ state, cloud, social, postbox, realtime, sharedLive, refreshFriends: () => friendsUI?.refresh?.() });
+initLivePlay({ state, cloud, social, realtime, sharedLive, save, renderAll });
 initGuests({ state, postbox, social, save });
 initTrades({ state, cloud, social, save, renderAll: () => renderAll(state), toast });
 initMischief({ state, cloud, social, refresh: () => renderAll(state) });
@@ -530,7 +536,7 @@ initWelcome(state, () => renderAll(state));
 initPost(state, () => renderAll(state));
 initMysteries(state, () => renderAll(state));
 initEscapades(state, () => renderAll(state));
-initPlayroom(state, () => renderAll(state));
+initPlayroom(state, () => renderAll(state), { social });
 initStories(state, () => renderAll(state), id => openCard(state, id, true));
 window.addEventListener('shelflife:care', e => {
   openCard(state, e.detail?.petId);
@@ -683,12 +689,14 @@ if ('serviceWorker' in navigator && !isNative()) {
     // update notices even if the player has never reloaded it.
     wasControlled = true;
   });
-  window.addEventListener('load', () => {
+  const registerWorker = () => {
     // Registration already checks for updates. A second request can race an immediate reload in WebKit.
     navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).catch(() => {
       // Offline first visits may not have an update available.
     });
-  });
+  };
+  if (document.readyState === 'complete') registerWorker();
+  else window.addEventListener('load', registerWorker, { once: true });
 }
 
 document.getElementById('refreshGame').addEventListener('click', () => {

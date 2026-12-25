@@ -1,5 +1,5 @@
 // Bump for every release that changes the application shell.
-const CACHE_VERSION = 'shelflife-v94';
+const CACHE_VERSION = 'shelflife-v95';
 const CACHE_PREFIX = 'shelflife-';
 const SHELL = [
   "./css/album.css",
@@ -245,6 +245,14 @@ const SHELL = [
   "./src/content/pair-sagas.js",
   "./src/engine/pair-sagas.js",
   "./src/engine/shelf-combos.js",
+  "./src/content/parlour-live.js",
+  "./src/cloud/realtime.js",
+  "./src/cloud/shared-shelf.js",
+  "./src/ui/shared-shelf.js",
+  "./src/ui/live-doorbell.js",
+  "./src/ui/live-play.js",
+  "./css/shared-shelf.css",
+  "./css/live-play.css",
   "./src/content/project-encounters.js",
   "./css/household.css",
   "./src/theatre-state.js",

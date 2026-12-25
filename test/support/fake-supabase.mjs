@@ -22,6 +22,7 @@ import { createFakePush } from './fake-push.mjs';
 import { createFakeDiscovery } from './fake-discovery.mjs';
 import { createFakeWeekly } from './fake-weekly.mjs';
 import { createFakeParlour } from './fake-parlour.mjs';
+import { createFakeSharedLive } from './fake-shared-live.mjs';
 
 export const FAKE_URL = 'https://fake.supabase.test';
 export const FAKE_KEY = 'fake-anon-key';
@@ -107,7 +108,7 @@ export function createFakeSupabase({ url = FAKE_URL, anonKey = FAKE_KEY, code = 
       return json(200, { friend_code: p.friend_code, display_name: p.display_name });
     },
     delete_my_account(user) {
-      users.delete(user.id); saves.delete(user.id); profiles.delete(user.id); social.forget(user.id); postbox.forget(user.id); feedback.forget(user.id); coop.forget(user.id); gazette.forget(user.id); push.forget(user.id); discovery.forget(user.id); parlour.forget(user.id);
+      users.delete(user.id); saves.delete(user.id); profiles.delete(user.id); social.forget(user.id); postbox.forget(user.id); feedback.forget(user.id); coop.forget(user.id); gazette.forget(user.id); push.forget(user.id); discovery.forget(user.id); parlour.forget(user.id); sharedLive.forget(user.id);
       for (const [token, entry] of access) if (entry.userId === user.id) access.delete(token);
       for (const [token, entry] of refresh) if (entry.userId === user.id) refresh.delete(token);
       return { status: 204, body: '', headers: {} };
@@ -142,6 +143,7 @@ export function createFakeSupabase({ url = FAKE_URL, anonKey = FAKE_KEY, code = 
   Object.assign(RPC, mischief.RPC);
   const coop = createFakeCoop({ profiles, now, json, rest, uuid, friendships: social.friendships, blocks: social.blocks, saves }); Object.assign(RPC, coop.RPC);
   const parlour = createFakeParlour({ social, postbox, profiles, now, json, rest }); Object.assign(RPC, parlour.RPC, parlour.wrap({ ...RPC }));
+  const sharedLive = createFakeSharedLive({ social, postbox, profiles, now, json, rest, uuid }); Object.assign(RPC, sharedLive.RPC);
   const TABLES = {
     ...social.TABLES,
     saves: user => [...saves].filter(([id]) => id === user.id).map(([id, r]) => ({ user_id: id, rev: r.rev, data: r.data, device_id: r.device_id, updated_at: r.updated_at })),
@@ -295,7 +297,8 @@ export function createFakeSupabase({ url = FAKE_URL, anonKey = FAKE_KEY, code = 
   }
 
   return {
-    url, anonKey, code, config: { url, anonKey }, users, saves, profiles, requests, sent, weekly, social, postbox, feedback, kin, mischief, coop, gazette, push,
+    url, anonKey, code, config: { url, anonKey }, users, saves, profiles, requests, sent, weekly, social, postbox, feedback, kin, mischief, coop, gazette, push, sharedLive, realtime: sharedLive.realtime,
+    createWebSocketClass: () => sharedLive.realtime.createWebSocketClass(),
     fetch: fakeFetch, route, handle,
     issueProviderCode(userId, challenge) { const code = uuid(); pkceCodes.set(code, { userId, challenge }); return code; },
     setOffline(value = true) { offline = !!value; },

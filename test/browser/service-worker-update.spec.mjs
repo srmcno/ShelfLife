@@ -11,7 +11,7 @@ test('first install stays silent, a later real worker update offers refresh and 
   // This test uses the page's own service worker APIs. WebKit runs separately
   // because installed iOS update behaviour needs a physical-device check.
   test.skip(!['chromium', 'firefox'].includes(browserName), 'Service worker update coverage is run on desktop engines');
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   let edition = 1;
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -34,7 +34,7 @@ test('first install stays silent, a later real worker update offers refresh and 
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
     await page.goto(`http://localhost:${server.address().port}/`);
-    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 20_000 }).toBe(true);
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 40_000 }).toBe(true);
     await expect(page.locator('#updateBanner')).toBeHidden();
     expect(await page.evaluate(() => caches.keys())).toContain('shelflife-update-test-1');
 

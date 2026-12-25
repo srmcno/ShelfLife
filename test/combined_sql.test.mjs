@@ -60,9 +60,9 @@ const tryHearing = () => attempt(call(A, 'public.open_hearing($1, $2, $3, $4, $5
 const QUIET = /\bdnd\b|do_not_disturb/;
 
 test('every migration loads twice in order on top of the others', () => {
-  assert.equal(MIGRATIONS.length, 19, MIGRATIONS.join(', '));
+  assert.equal(MIGRATIONS.length, 20, MIGRATIONS.join(', '));
   assert.equal(MIGRATIONS[0], '0001_accounts_and_saves.sql');
-  assert.deepEqual(MIGRATIONS.slice(-7), ['0013_discovery.sql', '0014_parlour.sql', '0015_hardening.sql', '0016_weekly_case.sql', '0017_store.sql', '0018_founder_store.sql', '0019_referral_privacy.sql']);
+  assert.deepEqual(MIGRATIONS.slice(-7), ['0014_parlour.sql', '0015_hardening.sql', '0016_weekly_case.sql', '0017_store.sql', '0018_founder_store.sql', '0019_referral_privacy.sql', '0020_shared_shelves_and_live.sql']);
 });
 
 test('store grants are private, single-use and cannot be restored after a refund', async () => {

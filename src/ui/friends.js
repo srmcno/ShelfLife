@@ -701,7 +701,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     return '<div class="fr-actions fr-back"><button class="btn btn-ghost" type="button" data-fr="back">Back to ' + esc(v.from === 'profile' ? friendName(f) : 'friends') + '</button>' + (justServed ? '<button class="btn" type="button" data-fr="sent-view">View my cases</button>' : '') + '</div>' +
       (v.loading ? loadingState('Wiping their doormat.')
         : !s || !s.residents.length ? emptyState({ kind: 'friends', compact: true, line: 'Nothing on show yet. Their shelf appears here once they open Friends.', lineClass: 'fr-empty' })
-        : '<p class="fr-facts">' + esc(facts) + '</p>' + sceneMarkup(s) + visitMoment(s) +
+        : '<p class="fr-facts">' + esc(facts) + '</p><div class="lv-visit-slot" data-lv-host="' + esc(f.userId) + '" data-lv-pet="' + esc(s.residents[0]?.id || '') + '"></div>' + sceneMarkup(s) + visitMoment(s) +
           (friendActions(f,ctx).some(a=>a.id==='treat' && a.state===true) ? '<button class="btn btn-sm" type="button" data-fr-action="treat" data-user="'+esc(f.userId)+'">Send a treat</button> ' : '') +
           (s.decor ? '<button class="btn btn-sm" type="button" data-fr="try-design">Try this room on my shelf</button>' : '') + '<p class="hint fr-small">Wave or poke and they hear about it in their postbox. Three a day each, so make them count.</p>' +
           '<div class="fr-shelf">' + s.residents.map(r => residentCard(r, { waves: !!postbox, reaction: lastReaction })).join('') + '</div>');
@@ -785,7 +785,16 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       : view === 'shelf' && visiting ? shelfMarkup() : view === 'serve' ? serveMarkup() : view === 'friend' && profile ? profileMarkup()
       : view === 'postbox' ? mailMarkup() : view === 'custom' && custom ? customMarkup() : mainMarkup();
     const nextViewKey = view + ':' + (view === 'custom' ? (custom?.id || '') : view === 'friend' ? (profile?.id || '') : view === 'shelf' ? (visiting?.id || '') : '');
-    if (nextViewKey !== lastRenderedView) { lastRenderedView = nextViewKey; sheet.scrollTop = 0; veil.scrollTop = 0; }
+    if (nextViewKey !== lastRenderedView) {
+      lastRenderedView = nextViewKey;
+      sheet.scrollTop = 0; veil.scrollTop = 0;
+      if (view !== 'shelf') window.dispatchEvent(new CustomEvent('shelflife:visiting-shelf', { detail: { hostId: '' } }));
+    }
+    if (view === 'shelf' && visiting?.friend && !visiting.loading) {
+      window.dispatchEvent(new CustomEvent('shelflife:visiting-shelf', {
+        detail: { hostId: visiting.friend.userId, hostName: friendName(visiting.friend), petId: visiting.shelf?.residents?.[0]?.id || '' }
+      }));
+    }
     if (!retained) { renderedCustom = view === 'custom' ? custom : null; customFocus = null; }
     sheet.querySelector('[data-fr-title]').textContent = title[0];
     sheet.querySelector('[data-fr-kicker]').textContent = title[1];
