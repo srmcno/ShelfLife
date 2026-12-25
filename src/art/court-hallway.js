@@ -2,12 +2,9 @@
 
    HALL_SET is the architecture: ceiling, wallpaper, dado rail, wainscot,
    skirting, floor, carpet runner and the courtroom door. It is drawn in a
-   0 0 100 100 box that stretches to the stage (preserveAspectRatio none), so
-   its coordinates are percentages of the stage and anything placed over it in
-   CSS percentages lands in the same spot at every width. The wall runs away
-   from the camera towards a vanishing point off to the right; the wallpaper's
-   teardrops (the shelf's damask motif) shrink with it. Shapes that must stay
-   round are drawn a third narrower, which is right for the usual 3:2 stage.
+   0 0 150 100 box (matching the usual 3:2 stage) with xMidYMid slice, so
+   horizontal wall coordinates scale cleanly from 0..100 percentages while
+   round shapes stay round without preserveAspectRatio="none" stretching.
 
    HALL_PROPS are the things with faces, text or proportions worth keeping:
    the vending machine, the noticeboard, the late Judge Osseus, the bench, the
@@ -22,6 +19,7 @@ const r1 = n => Math.round(n * 100) / 100;
 
 // The wall: its top (ceiling line) and bottom (floor line) run to one point.
 const VPX = 400, VPY = 44, ASPECT = 1.5;
+const sx = x => r1(x * ASPECT);
 const wallTop = x => 3 + (VPY - 3) * x / VPX;
 const wallBottom = x => 79 - (79 - VPY) * x / VPX;
 // A point on the wall: x across the stage, v from floor (0) to ceiling (1).
@@ -30,20 +28,20 @@ const at = (x, v) => r1(wallBottom(x) - v * (wallBottom(x) - wallTop(x)));
 const floorY = (x, y0) => r1(y0 + (VPY - y0) * x / VPX);
 const scale = x => 1 - x / VPX;
 
-const band = (v1, v2, fill) => '<path d="M-3 ' + at(-3, v1) + 'L103 ' + at(103, v1) + 'L103 ' + at(103, v2) + 'L-3 ' + at(-3, v2) + 'Z" fill="' + fill + '"/>';
-const along = (v, color, w = 1) => '<path d="M-3 ' + at(-3, v) + 'L103 ' + at(103, v) + '" ' + thin(color, w) + '/>';
-const quad = (x1, x2, v1, v2) => 'M' + x1 + ' ' + at(x1, v1) + 'L' + x2 + ' ' + at(x2, v1) + 'L' + x2 + ' ' + at(x2, v2) + 'L' + x1 + ' ' + at(x1, v2) + 'Z';
+const band = (v1, v2, fill) => '<path d="M' + sx(-3) + ' ' + at(-3, v1) + 'L' + sx(103) + ' ' + at(103, v1) + 'L' + sx(103) + ' ' + at(103, v2) + 'L' + sx(-3) + ' ' + at(-3, v2) + 'Z" fill="' + fill + '"/>';
+const along = (v, color, w = 1) => '<path d="M' + sx(-3) + ' ' + at(-3, v) + 'L' + sx(103) + ' ' + at(103, v) + '" ' + thin(color, w) + '/>';
+const quad = (x1, x2, v1, v2) => 'M' + sx(x1) + ' ' + at(x1, v1) + 'L' + sx(x2) + ' ' + at(x2, v1) + 'L' + sx(x2) + ' ' + at(x2, v2) + 'L' + sx(x1) + ' ' + at(x1, v2) + 'Z';
 
 function wallpaper() {
   let drops = '', dots = '';
   for (let row = 0; row < 7; row++) {
     const v = 0.455 + row * 0.072;
     for (let x = -3 + (row % 2) * 2.6; x < 104;) {
-      const s = scale(x), y = at(x, v), h = 3 * s, w = 1.05 * s / ASPECT;
-      drops += 'M' + r1(x) + ' ' + r1(y - h / 2) + 'C' + r1(x + w * 1.25) + ' ' + r1(y) + ' ' + r1(x + w) + ' ' + r1(y + h / 2) + ' ' + r1(x) + ' ' + r1(y + h / 2) +
-        'C' + r1(x - w) + ' ' + r1(y + h / 2) + ' ' + r1(x - w * 1.25) + ' ' + r1(y) + ' ' + r1(x) + ' ' + r1(y - h / 2) + 'Z';
-      const dy = at(x + 2.6 * s, v + 0.036);
-      if (row < 6) dots += 'M' + r1(x + 2.6 * s) + ' ' + r1(dy - 0.7 * s) + 'l' + r1(0.5 * s / ASPECT) + ' ' + r1(0.7 * s) + 'l' + r1(-0.5 * s / ASPECT) + ' ' + r1(0.7 * s) + 'l' + r1(-0.5 * s / ASPECT) + ' ' + r1(-0.7 * s) + 'Z';
+      const s = scale(x), cx = sx(x), y = at(x, v), h = 3 * s, w = 1.05 * s;
+      drops += 'M' + cx + ' ' + r1(y - h / 2) + 'C' + r1(cx + w * 1.25) + ' ' + r1(y) + ' ' + r1(cx + w) + ' ' + r1(y + h / 2) + ' ' + cx + ' ' + r1(y + h / 2) +
+        'C' + r1(cx - w) + ' ' + r1(y + h / 2) + ' ' + r1(cx - w * 1.25) + ' ' + r1(y) + ' ' + cx + ' ' + r1(y - h / 2) + 'Z';
+      const dx = sx(x + 2.6 * s), dy = at(x + 2.6 * s, v + 0.036);
+      if (row < 6) dots += 'M' + dx + ' ' + r1(dy - 0.7 * s) + 'l' + r1(0.5 * s) + ' ' + r1(0.7 * s) + 'l' + r1(-0.5 * s) + ' ' + r1(0.7 * s) + 'l' + r1(-0.5 * s) + ' ' + r1(-0.7 * s) + 'Z';
       x += 5.2 * s;
     }
   }
@@ -59,41 +57,41 @@ function wainscot() {
   return '<path d="' + panels + '" fill="#321828" ' + thin('#4d2839', 1) + '/>';
 }
 function floor() {
-  const lines = [82, 90, 118, 140].map(y0 => 'M-3 ' + floorY(-3, y0) + 'L103 ' + floorY(103, y0)).join('');
+  const lines = [82, 90, 118, 140].map(y0 => 'M' + sx(-3) + ' ' + floorY(-3, y0) + 'L' + sx(103) + ' ' + floorY(103, y0)).join('');
   const worn = [[14, 1.7], [38, 1.4], [63, 1.15]].map(([x, s]) => {
     const y = floorY(x, 100);
-    return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r1(9 * s / ASPECT * 1.4) + '" ry="' + r1(2.2 * s) + '" fill="#8a3342" opacity=".55"/>';
+    return '<ellipse cx="' + sx(x) + '" cy="' + y + '" rx="' + r1(9 * s * 1.4) + '" ry="' + r1(2.2 * s) + '" fill="#8a3342" opacity=".55"/>';
   }).join('');
-  return '<path d="M-3 ' + at(-3, 0) + 'L103 ' + at(103, 0) + 'L103 103L-3 103Z" fill="#221219"/>' +
+  return '<path d="M' + sx(-3) + ' ' + at(-3, 0) + 'L' + sx(103) + ' ' + at(103, 0) + 'L' + sx(103) + ' 103L' + sx(-3) + ' 103Z" fill="#221219"/>' +
     '<path d="' + lines + '" ' + thin('#150a10', 1) + '/>' +
-    '<path d="M-3 ' + floorY(-3, 86) + 'L103 ' + floorY(103, 86) + 'L103 ' + floorY(103, 114) + 'L-3 ' + floorY(-3, 114) + 'Z" fill="#6e1c2a"/>' + worn +
-    '<path d="M-3 ' + floorY(-3, 88.4) + 'L103 ' + floorY(103, 88.4) + 'M-3 ' + floorY(-3, 111.4) + 'L103 ' + floorY(103, 111.4) + '" ' + thin('#b8893a', 1.2) + '/>' +
-    '<path d="M-3 ' + floorY(-3, 86) + 'L103 ' + floorY(103, 86) + '" ' + thin('#2a0d14', 1.4) + '/>';
+    '<path d="M' + sx(-3) + ' ' + floorY(-3, 86) + 'L' + sx(103) + ' ' + floorY(103, 86) + 'L' + sx(103) + ' ' + floorY(103, 114) + 'L' + sx(-3) + ' ' + floorY(-3, 114) + 'Z" fill="#6e1c2a"/>' + worn +
+    '<path d="M' + sx(-3) + ' ' + floorY(-3, 88.4) + 'L' + sx(103) + ' ' + floorY(103, 88.4) + 'M' + sx(-3) + ' ' + floorY(-3, 111.4) + 'L' + sx(103) + ' ' + floorY(103, 111.4) + '" ' + thin('#b8893a', 1.2) + '/>' +
+    '<path d="M' + sx(-3) + ' ' + floorY(-3, 86) + 'L' + sx(103) + ' ' + floorY(103, 86) + '" ' + thin('#2a0d14', 1.4) + '/>';
 }
 // Courtroom 1: the door stands ajar, the studio light spilling through.
 const DOOR = { x1: 43.5, x2: 55.5, top: 0.64, leaf: 49.4 };
 function door(p) {
   const { x1, x2, top, leaf } = DOOR;
-  const leafPath = 'M' + x1 + ' ' + at(x1, 0) + 'L' + x1 + ' ' + at(x1, top) + 'L' + leaf + ' ' + r1(at(leaf, top) + 1.4) + 'L' + leaf + ' ' + r1(at(leaf, 0) - 0.9) + 'Z';
+  const leafPath = 'M' + sx(x1) + ' ' + at(x1, 0) + 'L' + sx(x1) + ' ' + at(x1, top) + 'L' + sx(leaf) + ' ' + r1(at(leaf, top) + 1.4) + 'L' + sx(leaf) + ' ' + r1(at(leaf, 0) - 0.9) + 'Z';
   const spillTop = at(leaf, 0), spillEnd = at(x2, 0);
-  return '<path class="sc-hall-spill" d="M' + leaf + ' ' + spillTop + 'L' + x2 + ' ' + spillEnd + 'L' + (x2 + 18) + ' 103L' + (leaf - 3) + ' 103Z" fill="url(#' + p + 'hallSpill)"/>' +
+  return '<path class="sc-hall-spill" d="M' + sx(leaf) + ' ' + spillTop + 'L' + sx(x2) + ' ' + spillEnd + 'L' + sx(x2 + 18) + ' 103L' + sx(leaf - 3) + ' 103Z" fill="url(#' + p + 'hallSpill)"/>' +
     '<path d="' + quad(x1 - 1.3, x2 + 1.3, 0, top + 0.05) + '" fill="#3a1c14" ' + thin(INK, 1.4) + '/>' +
     '<path d="' + quad(x1, x2, 0, top) + '" fill="url(#' + p + 'hallDoorway)" ' + thin(INK, 1.2) + '/>' +
-    '<path d="M' + leaf + ' ' + at(leaf, top) + 'L' + x2 + ' ' + at(x2, top) + 'L' + x2 + ' ' + at(x2, 0) + 'L' + leaf + ' ' + at(leaf, 0) + 'Z" fill="url(#' + p + 'hallGlow)" opacity=".85"/>' +
+    '<path d="M' + sx(leaf) + ' ' + at(leaf, top) + 'L' + sx(x2) + ' ' + at(x2, top) + 'L' + sx(x2) + ' ' + at(x2, 0) + 'L' + sx(leaf) + ' ' + at(leaf, 0) + 'Z" fill="url(#' + p + 'hallGlow)" opacity=".85"/>' +
     '<path d="' + leafPath + '" fill="#5a3122" ' + thin(INK, 1.2) + '/>' +
-    '<path d="M' + (x1 + 0.9) + ' ' + at(x1 + 0.9, 0.36) + 'L' + (leaf - 0.8) + ' ' + r1(at(leaf, 0.36) + 0.3) + 'L' + (leaf - 0.8) + ' ' + r1(at(leaf, top - 0.05) + 1.2) + 'L' + (x1 + 0.9) + ' ' + at(x1 + 0.9, top - 0.05) + 'Z' +
-      'M' + (x1 + 0.9) + ' ' + at(x1 + 0.9, 0.06) + 'L' + (leaf - 0.8) + ' ' + r1(at(leaf, 0.06) - 0.6) + 'L' + (leaf - 0.8) + ' ' + r1(at(leaf, 0.3)) + 'L' + (x1 + 0.9) + ' ' + at(x1 + 0.9, 0.3) + 'Z" fill="#4a2619" ' + thin('#2a120c', 1) + '/>' +
-    '<ellipse cx="' + (leaf - 1.3) + '" cy="' + at(leaf - 1.3, 0.33) + '" rx=".55" ry=".85" fill="#e2b04a" ' + thin(INK, 0.8) + '/>';
+    '<path d="M' + sx(x1 + 0.9) + ' ' + at(x1 + 0.9, 0.36) + 'L' + sx(leaf - 0.8) + ' ' + r1(at(leaf, 0.36) + 0.3) + 'L' + sx(leaf - 0.8) + ' ' + r1(at(leaf, top - 0.05) + 1.2) + 'L' + sx(x1 + 0.9) + ' ' + at(x1 + 0.9, top - 0.05) + 'Z' +
+      'M' + sx(x1 + 0.9) + ' ' + at(x1 + 0.9, 0.06) + 'L' + sx(leaf - 0.8) + ' ' + r1(at(leaf, 0.06) - 0.6) + 'L' + sx(leaf - 0.8) + ' ' + r1(at(leaf, 0.3)) + 'L' + sx(x1 + 0.9) + ' ' + at(x1 + 0.9, 0.3) + 'Z" fill="#4a2619" ' + thin('#2a120c', 1) + '/>' +
+    '<ellipse cx="' + sx(leaf - 1.3) + '" cy="' + at(leaf - 1.3, 0.33) + '" rx=".85" ry=".85" fill="#e2b04a" ' + thin(INK, 0.8) + '/>';
 }
 // A fluorescent tube hanging from the ceiling, and the light it throws.
-const tube = p => '<g class="sc-hall-tube"><ellipse cx="36" cy="' + at(36, 0.8) + '" rx="30" ry="26" fill="url(#' + p + 'hallPool)"/>' +
-  '<path d="M22 3H50L49 5.6H23Z" fill="#cfc8b8" ' + thin(INK, 1.2) + '/><path d="M24 5.5H48" ' + thin('#fffbe6', 3) + '/></g>' +
-  '<path d="M25 -1V3M47 -1V3" ' + thin('#6b5f58', 1) + '/>';
+const tube = p => '<g class="sc-hall-tube"><ellipse cx="' + sx(36) + '" cy="' + at(36, 0.8) + '" rx="45" ry="26" fill="url(#' + p + 'hallPool)"/>' +
+  '<path d="M' + sx(22) + ' 3H' + sx(50) + 'L' + sx(49) + ' 5.6H' + sx(23) + 'Z" fill="#cfc8b8" ' + thin(INK, 1.2) + '/><path d="M' + sx(24) + ' 5.5H' + sx(48) + '" ' + thin('#fffbe6', 3) + '/></g>' +
+  '<path d="M' + sx(25) + ' -1V3M' + sx(47) + ' -1V3" ' + thin('#6b5f58', 1) + '/>';
 
 let hallSeq = 0;
 export function hallSet() {
   const p = 'hc' + (++hallSeq) + '-';
-  return '<svg class="sc-hall-set" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+  return '<svg class="sc-hall-set" viewBox="0 0 150 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
     '<defs>' +
       '<radialGradient id="' + p + 'hallPool" cx=".5" cy=".3" r=".6"><stop offset="0" stop-color="#fff2cf" stop-opacity=".3"/><stop offset="1" stop-color="#fff2cf" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="' + p + 'hallDoorway" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#3a1c14"/></linearGradient>' +
@@ -101,14 +99,14 @@ export function hallSet() {
       '<linearGradient id="' + p + 'hallSpill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".42"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>' +
       '<linearGradient id="' + p + 'hallDepth" x1="0" y1="0" x2="1" y2="0"><stop offset=".45" stop-color="#12070e" stop-opacity="0"/><stop offset="1" stop-color="#12070e" stop-opacity=".5"/></linearGradient>' +
     '</defs>' +
-    '<path d="M-3 -3H103V' + at(103, 1) + 'L-3 ' + at(-3, 1) + 'Z" fill="#1b0d17"/>' +
+    '<path d="M' + sx(-3) + ' -3H' + sx(103) + 'V' + at(103, 1) + 'L' + sx(-3) + ' ' + at(-3, 1) + 'Z" fill="#1b0d17"/>' +
     band(0.405, 0.955, '#401d39') + wallpaper() +
     band(0.955, 1, '#55283f') + along(0.955, '#2a1020') + along(0.975, '#7a3d5c', 0.8) +
     band(0.37, 0.405, '#5c3324') + along(0.4, '#8a5a44', 1) + along(0.37, '#2a140f', 1) +
     band(0.055, 0.37, '#2a1421') + wainscot() +
     band(0, 0.055, '#140910') + along(0.055, '#3a2030', 1) +
     floor() + door(p) + tube(p) +
-    '<rect x="-3" y="-3" width="106" height="106" fill="url(#' + p + 'hallDepth)"/>' +
+    '<rect x="' + sx(-3) + '" y="-3" width="' + sx(106) + '" height="106" fill="url(#' + p + 'hallDepth)"/>' +
     '</svg>';
 }
 

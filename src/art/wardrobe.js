@@ -366,7 +366,7 @@ export function roomScene(raw) {
     : room === 'royal'
     ? '<path d="M0 0h320v120Q267 82 270 16 160 65 50 16 51 91 0 120Z" fill="#7c3a6a" stroke="#fbd286" stroke-width="2"/><path d="M12 110l4 8m36-30l3 7m212-7l-3 7m38 23l-4 8" stroke="#fbd286" stroke-width="1.5"/>'
     : '<path d="M0 10h320M0 13l40 25M320 13l-40 25" stroke="#754f56" stroke-width="10"/><path d="M12 10h44m140 0h72M3 14l28 18" stroke="#472d36" stroke-width="1.4" opacity=".6"/><path d="M278 15q22 18 42 4m-32-4q12 24 32 18" fill="none" stroke="#c8b8d6" stroke-width=".9" opacity=".35"/>';
-  return '<div class="wd-scene" aria-hidden="true"><svg viewBox="0 0 320 160" preserveAspectRatio="none">' +
+  return '<div class="wd-scene" aria-hidden="true"><svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice">' +
     '<path fill="'+top+'" d="M0 0h320v160H0Z"/><path fill="'+bottom+'" d="M0 37h320v123H0Z"/>' +
     '<path d="M125 37v102m70-102v102" stroke="#160f1e" stroke-width="1.2" opacity=".28"/>' +
     '<path d="M35 109V66a26 26 0 1 1 52 0v43Z" fill="'+trim+'" stroke="'+light+'" stroke-width="3"/>' +

@@ -8,21 +8,21 @@
 /* ---- wallpapers added by Almanac room sets and the Exchange ---------------------
    Each is the room's own ink. One size per gradient layer, so the cabinet and the
    wall behind it agree on how the pattern tiles. */
-body.wall-scallop,.show-window.wall-scallop{--wall-pattern:radial-gradient(circle at 50% 0,transparent 11px,var(--wall-ink) 11.5px 13px,transparent 13.5px);--wall-pattern-size:26px 14px}
-body.wall-waves,.show-window.wall-waves{--wall-pattern:radial-gradient(circle at 50% 100%,transparent 8px,var(--wall-ink) 8.5px 10px,transparent 10.5px);--wall-pattern-size:24px 12px}
-body.wall-stars,.show-window.wall-stars{--wall-pattern:radial-gradient(circle at 20% 30%,var(--wall-ink) 1.2px,transparent 1.6px);--wall-pattern-size:41px 37px}
-body.wall-plaid,.show-window.wall-plaid{--wall-pattern:conic-gradient(from 90deg at 3px 3px,transparent 90deg,var(--wall-ink) 0);--wall-pattern-size:38px 38px}
-body.wall-quilt,.show-window.wall-quilt{--wall-pattern:conic-gradient(from 45deg at 50% 50%,var(--wall-ink) 0 25%,transparent 0 50%,var(--wall-ink) 0 75%,transparent 0);--wall-pattern-size:30px 30px}
-body.wall-rain,.show-window.wall-rain{--wall-pattern:repeating-linear-gradient(105deg,transparent 0 9px,var(--wall-ink) 9px 10px);--wall-pattern-size:auto}
-body.wall-argyle,.show-window.wall-argyle{--wall-pattern:linear-gradient(45deg,var(--wall-ink) 25%,transparent 25% 75%,var(--wall-ink) 75%);--wall-pattern-size:30px 30px}
-body.wall-chevron,.show-window.wall-chevron{--wall-pattern:repeating-linear-gradient(60deg,var(--wall-ink) 0 1.5px,transparent 1.5px 22px);--wall-pattern-size:auto}
-body.wall-brick,.show-window.wall-brick{--wall-pattern:linear-gradient(var(--wall-ink) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--wall-ink) 1.5px,transparent 1.5px);--wall-pattern-size:48px 18px,48px 18px}
-body.wall-ticking,.show-window.wall-ticking{--wall-pattern:repeating-linear-gradient(90deg,var(--wall-ink) 0 3px,transparent 3px 7px);--wall-pattern-size:auto}
-body.wall-morse,.show-window.wall-morse{--wall-pattern:radial-gradient(ellipse 7px 1.5px at 8px 50%,var(--wall-ink) 98%,transparent),radial-gradient(circle at 26px 50%,var(--wall-ink) 1.6px,transparent 2px);--wall-pattern-size:40px 14px,40px 14px}
-body.wall-tally,.show-window.wall-tally{--wall-pattern:radial-gradient(ellipse 1px 9px at 50% 50%,var(--wall-ink) 98%,transparent);--wall-pattern-size:9px 22px}
-body.wall-lattice,.show-window.wall-lattice{--wall-pattern:linear-gradient(45deg,transparent 46%,var(--wall-ink) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--wall-ink) 46% 54%,transparent 54%);--wall-pattern-size:26px 26px,26px 26px}
-body.wall-ripple,.show-window.wall-ripple{--wall-pattern:repeating-radial-gradient(circle at 0 100%,transparent 0 16px,var(--wall-ink) 16px 17px);--wall-pattern-size:auto}
-body.wall-filigree,.show-window.wall-filigree{--wall-pattern:radial-gradient(circle at 50% 50%,transparent 5px,var(--wall-ink) 5.5px 6.5px,transparent 7px),radial-gradient(circle at 0 0,var(--wall-ink) 2px,transparent 2.4px);--wall-pattern-size:30px 30px,30px 30px}
+body.wall-scallop,.show-window.wall-scallop,.fr-scene.wall-scallop{--wall-pattern:radial-gradient(circle at 50% 0,transparent 11px,var(--wall-ink) 11.5px 13px,transparent 13.5px);--wall-pattern-size:26px 14px}
+body.wall-waves,.show-window.wall-waves,.fr-scene.wall-waves{--wall-pattern:radial-gradient(circle at 50% 100%,transparent 8px,var(--wall-ink) 8.5px 10px,transparent 10.5px);--wall-pattern-size:24px 12px}
+body.wall-stars,.show-window.wall-stars,.fr-scene.wall-stars{--wall-pattern:radial-gradient(circle at 20% 30%,var(--wall-ink) 1.2px,transparent 1.6px);--wall-pattern-size:41px 37px}
+body.wall-plaid,.show-window.wall-plaid,.fr-scene.wall-plaid{--wall-pattern:conic-gradient(from 90deg at 3px 3px,transparent 90deg,var(--wall-ink) 0);--wall-pattern-size:38px 38px}
+body.wall-quilt,.show-window.wall-quilt,.fr-scene.wall-quilt{--wall-pattern:conic-gradient(from 45deg at 50% 50%,var(--wall-ink) 0 25%,transparent 0 50%,var(--wall-ink) 0 75%,transparent 0);--wall-pattern-size:30px 30px}
+body.wall-rain,.show-window.wall-rain,.fr-scene.wall-rain{--wall-pattern:repeating-linear-gradient(105deg,transparent 0 9px,var(--wall-ink) 9px 10px);--wall-pattern-size:auto}
+body.wall-argyle,.show-window.wall-argyle,.fr-scene.wall-argyle{--wall-pattern:linear-gradient(45deg,var(--wall-ink) 25%,transparent 25% 75%,var(--wall-ink) 75%);--wall-pattern-size:30px 30px}
+body.wall-chevron,.show-window.wall-chevron,.fr-scene.wall-chevron{--wall-pattern:repeating-linear-gradient(60deg,var(--wall-ink) 0 1.5px,transparent 1.5px 22px);--wall-pattern-size:auto}
+body.wall-brick,.show-window.wall-brick,.fr-scene.wall-brick{--wall-pattern:linear-gradient(var(--wall-ink) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--wall-ink) 1.5px,transparent 1.5px);--wall-pattern-size:48px 18px,48px 18px}
+body.wall-ticking,.show-window.wall-ticking,.fr-scene.wall-ticking{--wall-pattern:repeating-linear-gradient(90deg,var(--wall-ink) 0 3px,transparent 3px 7px);--wall-pattern-size:auto}
+body.wall-morse,.show-window.wall-morse,.fr-scene.wall-morse{--wall-pattern:radial-gradient(ellipse 7px 1.5px at 8px 50%,var(--wall-ink) 98%,transparent),radial-gradient(circle at 26px 50%,var(--wall-ink) 1.6px,transparent 2px);--wall-pattern-size:40px 14px,40px 14px}
+body.wall-tally,.show-window.wall-tally,.fr-scene.wall-tally{--wall-pattern:radial-gradient(ellipse 1px 9px at 50% 50%,var(--wall-ink) 98%,transparent);--wall-pattern-size:9px 22px}
+body.wall-lattice,.show-window.wall-lattice,.fr-scene.wall-lattice{--wall-pattern:linear-gradient(45deg,transparent 46%,var(--wall-ink) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--wall-ink) 46% 54%,transparent 54%);--wall-pattern-size:26px 26px,26px 26px}
+body.wall-ripple,.show-window.wall-ripple,.fr-scene.wall-ripple{--wall-pattern:repeating-radial-gradient(circle at 0 100%,transparent 0 16px,var(--wall-ink) 16px 17px);--wall-pattern-size:auto}
+body.wall-filigree,.show-window.wall-filigree,.fr-scene.wall-filigree{--wall-pattern:radial-gradient(circle at 50% 50%,transparent 5px,var(--wall-ink) 5.5px 6.5px,transparent 7px),radial-gradient(circle at 0 0,var(--wall-ink) 2px,transparent 2.4px);--wall-pattern-size:30px 30px,30px 30px}
 .wallsample{background-image:var(--wall-pattern);background-size:var(--wall-pattern-size);background-color:#241833;--wall-ink:rgba(242,233,220,.5)}
 .ex-swatch.wallsample{background-color:#241833}
 .wallsample.wall-scallop{--wall-pattern:radial-gradient(circle at 50% 0,transparent 11px,var(--wall-ink) 11.5px 13px,transparent 13.5px);--wall-pattern-size:26px 14px}

@@ -3,7 +3,7 @@
 // resident sits, the title the owner wears and the best of their cabinet.
 // Written by shelfSnapshot() and read back by readShelf() in social.js.
 // Every field is optional: an older snapshot simply has none of them.
-import { ROOMS, WALLS, WOODS, ACCENTS } from '../content/decor.js';
+import { ROOMS, WALLS, WOODS, ACCENTS, shelfWoodInk, roomTone } from '../content/decor.js';
 import { CURIO_BY_ID } from '../engine/mayhem.js';
 import { RARITIES } from '../content/mayhem.js';
 import { activeTitle, decorOwned } from '../engine/collections.js';
@@ -61,5 +61,6 @@ export function roomLook(decor) {
   const d = decor || {};
   const room = ROOMS[d.room] || ROOMS.aubergine, wood = WOODS[d.wood] || WOODS.rosewood;
   return { a: room.vars['--room-a'], b: room.vars['--room-b'], wood: wood.wood, lip: wood.lip, wall: own(WALLS, d.wall) ? d.wall : 'none',
-    ink: room.vars['--bone'], accent: (ACCENTS[d.accent] || ACCENTS.bubblegum).c };
+    wallInk: room.vars['--wall-ink'] || 'rgba(242,233,220,.14)', tone: roomTone(room.vars['--room-a']),
+    plank: shelfWoodInk(wood.wood), ink: room.vars['--bone'], accent: (ACCENTS[d.accent] || ACCENTS.bubblegum).c };
 }

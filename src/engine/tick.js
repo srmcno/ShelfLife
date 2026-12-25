@@ -16,6 +16,14 @@ export function isNight(date = new Date()) {
   return h >= 20 || h < 7;
 }
 
+export function timePhase(date = new Date()) {
+  const h = date.getHours();
+  if (h >= 2 && h < 4) return 'witching';
+  if (h >= 20 || h < 7) return 'night';
+  if (h >= 17 && h < 20) return 'dusk';
+  return 'day';
+}
+
 export function isAsleep(pet, date = new Date()) {
   return hasTrait(pet, 'nocturnal') && !isNight(date);
 }

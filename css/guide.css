@@ -158,7 +158,6 @@ body[data-guide="on"] .shelf-framing .framing-tools,body[data-guide="on"] #paneS
 .mh-chores li small{font-size:11px}
 .mh-season-note{font-size:12px}
 @media (max-width:720px){
-  #cabinet .pet .nameplate,#cabinet .prop .nameplate{font-size:11px;line-height:12px;height:24px;white-space:normal;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;top:calc(100% + 9px)}
   .shelf-framing #shelfFocus{font-size:11px}
   .shelf-heading .eyebrow{font-size:11px}
   .room-live{font-size:11px}

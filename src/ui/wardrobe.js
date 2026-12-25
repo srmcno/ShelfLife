@@ -24,7 +24,8 @@ export function wireWardrobe(state,pet,refresh) {
   const panel = document.getElementById('wdPanel');
   const host = panel.querySelector('#wdBody');
   const saved = safeLook(pet.look);
-  if (saved.room || saved.furniture) document.getElementById('cardPortraitHost').insertAdjacentHTML('afterbegin',roomScene(saved));
+  const portraitHost = document.getElementById('cardPortraitHost');
+  if (portraitHost && (saved.room || saved.furniture) && !portraitHost.querySelector('.wd-scene')) portraitHost.insertAdjacentHTML('afterbegin',roomScene(saved));
   let session;
   function start() {
     session = drafts.get(pet) || { draft:saved, section:'sets', message:'' };

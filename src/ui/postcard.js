@@ -6,7 +6,7 @@ import { wardrobeSVG } from '../art/wardrobe.js';
 import { albumCast, momentCaption } from '../album-state.js';
 import { PLAY_URL } from '../backup.js';
 import { effectiveDecor } from './showroom.js';
-import { ROOMS, WOODS, ACCENTS, WALLS } from '../content/decor.js';
+import { ROOMS, WOODS, ACCENTS, WALLS, roomTone } from '../content/decor.js';
 import { storyState } from '../engine/stories.js';
 import { state, save } from '../state.js';
 import { PROPS, PROP_ART } from '../content/props.js';
@@ -237,11 +237,131 @@ function bubbleAt(ctx, text, cx, topY, bounds) {
   lines.forEach((l, i) => ctx.fillText(l, x + w / 2, y + pad + 20 + i * 28));
 }
 
+function drawWallPattern(ctx, wall, wallInk, x, y, w, h, alpha = 1) {
+  if (!wall || wall === 'none' || !wallInk) return;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = wallInk;
+  ctx.strokeStyle = wallInk;
+  const xEnd = x + w, yEnd = y + h;
+  if (wall === 'stripes') {
+    for (let px = x; px < xEnd; px += 30) ctx.fillRect(px, y, 2, h);
+  } else if (wall === 'dots') {
+    for (let py = y + 13; py < yEnd; py += 26) for (let px = x + 13; px < xEnd; px += 26) {
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (wall === 'grid') {
+    ctx.lineWidth = 1; ctx.beginPath();
+    for (let px = x; px < xEnd; px += 36) { ctx.moveTo(px, y); ctx.lineTo(px, yEnd); }
+    for (let py = y; py < yEnd; py += 36) { ctx.moveTo(x, py); ctx.lineTo(xEnd, py); }
+    ctx.stroke();
+  } else if (wall === 'web') {
+    ctx.lineWidth = 1;
+    for (let r = 30; r < Math.hypot(w, h); r += 30) {
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI / 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(xEnd, y, r, Math.PI / 2, Math.PI); ctx.stroke();
+    }
+  } else if (wall === 'diamond') {
+    ctx.lineWidth = 1; ctx.beginPath();
+    for (let d = -h; d < w + h; d += 28) {
+      ctx.moveTo(x + d, y); ctx.lineTo(x + d + h, yEnd);
+      ctx.moveTo(x + d + h, y); ctx.lineTo(x + d, yEnd);
+    }
+    ctx.stroke();
+  } else if (wall === 'damask') {
+    ctx.lineWidth = 1.2;
+    for (let py = y; py < yEnd + 60; py += 60) for (let px = x; px < xEnd + 48; px += 48) {
+      ctx.beginPath(); ctx.ellipse(px + 24, py + 30, 5, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px + 24, py + 30, 14, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py + 60); ctx.stroke();
+    }
+  } else if (wall === 'scallop') {
+    ctx.lineWidth = 1.5;
+    for (let py = y; py < yEnd + 14; py += 14) for (let px = x; px < xEnd + 26; px += 26) {
+      ctx.beginPath(); ctx.arc(px + 13, py, 12, 0, Math.PI); ctx.stroke();
+    }
+  } else if (wall === 'waves') {
+    ctx.lineWidth = 1.5;
+    for (let py = y + 12; py < yEnd + 12; py += 12) for (let px = x; px < xEnd + 24; px += 24) {
+      ctx.beginPath(); ctx.arc(px + 12, py, 9, Math.PI, 0); ctx.stroke();
+    }
+  } else if (wall === 'stars') {
+    for (let py = y; py < yEnd; py += 37) for (let px = x; px < xEnd; px += 41) {
+      ctx.beginPath(); ctx.arc(px + 8, py + 11, 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (wall === 'plaid') {
+    for (let px = x; px < xEnd; px += 38) ctx.fillRect(px, y, 3, h);
+    for (let py = y; py < yEnd; py += 38) ctx.fillRect(x, py, w, 3);
+  } else if (wall === 'quilt') {
+    for (let py = y; py < yEnd; py += 30) for (let px = x; px < xEnd; px += 30) {
+      ctx.beginPath(); ctx.moveTo(px + 15, py); ctx.lineTo(px + 30, py + 15); ctx.lineTo(px + 15, py + 30); ctx.closePath(); ctx.fill();
+    }
+  } else if (wall === 'rain') {
+    ctx.lineWidth = 1; ctx.beginPath();
+    for (let d = -h * 0.3; d < w + h * 0.3; d += 12) { ctx.moveTo(x + d, y); ctx.lineTo(x + d - h * 0.27, yEnd); }
+    ctx.stroke();
+  } else if (wall === 'argyle') {
+    for (let py = y; py < yEnd; py += 30) for (let px = x; px < xEnd; px += 30) {
+      ctx.beginPath(); ctx.moveTo(px + 15, py); ctx.lineTo(px + 30, py + 15); ctx.lineTo(px + 15, py + 30); ctx.lineTo(px, py + 15); ctx.closePath(); ctx.fill();
+    }
+  } else if (wall === 'chevron') {
+    ctx.lineWidth = 1.4; ctx.beginPath();
+    for (let py = y - 22; py < yEnd + 22; py += 22) {
+      for (let px = x; px < xEnd + 26; px += 26) {
+        ctx.moveTo(px, py + 12); ctx.lineTo(px + 13, py); ctx.lineTo(px + 26, py + 12);
+      }
+    }
+    ctx.stroke();
+  } else if (wall === 'brick') {
+    ctx.lineWidth = 1.4; ctx.beginPath();
+    for (let py = y; py < yEnd; py += 18) { ctx.moveTo(x, py); ctx.lineTo(xEnd, py); }
+    for (let row = 0, py = y; py < yEnd; py += 18, row++) {
+      for (let px = x + (row % 2) * 24; px < xEnd; px += 48) { ctx.moveTo(px, py); ctx.lineTo(px, py + 18); }
+    }
+    ctx.stroke();
+  } else if (wall === 'ticking') {
+    for (let px = x; px < xEnd; px += 7) ctx.fillRect(px, y, 3, h);
+  } else if (wall === 'morse') {
+    for (let py = y + 7; py < yEnd; py += 14) for (let px = x; px < xEnd; px += 40) {
+      ctx.beginPath(); ctx.ellipse(px + 8, py, 7, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px + 26, py, 1.7, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (wall === 'tally') {
+    for (let py = y + 11; py < yEnd; py += 22) for (let px = x + 4; px < xEnd; px += 9) {
+      ctx.beginPath(); ctx.ellipse(px, py, 1, 9, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (wall === 'lattice') {
+    ctx.lineWidth = 1.6; ctx.beginPath();
+    for (let d = -h; d < w + h; d += 26) {
+      ctx.moveTo(x + d, y); ctx.lineTo(x + d + h, yEnd);
+      ctx.moveTo(x + d + h, y); ctx.lineTo(x + d, yEnd);
+    }
+    ctx.stroke();
+  } else if (wall === 'ripple') {
+    ctx.lineWidth = 1;
+    for (let r = 16; r < Math.hypot(w, h); r += 17) {
+      ctx.beginPath(); ctx.arc(x, yEnd, r, -Math.PI / 2, 0); ctx.stroke();
+    }
+  } else if (wall === 'filigree') {
+    ctx.lineWidth = 1;
+    for (let py = y; py < yEnd + 30; py += 30) for (let px = x; px < xEnd + 30; px += 30) {
+      ctx.beginPath(); ctx.arc(px + 15, py + 15, 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 export async function renderPostcard(caption) {
   await loadFonts();
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
+  const decor = effectiveDecor(state);
+  const roomDef = ROOMS[decor?.room] || ROOMS.aubergine;
+  const wallId = WALLS[decor?.wall] ? decor.wall : 'none';
+  const wallInk = roomDef.vars['--wall-ink'] || cssVar('--wall-ink', 'rgba(242,233,220,.14)');
   const ink3 = cssVar('--ink-3', '#8F857A');
   const roomA = cssVar('--room-a', '#33203D'), roomB = cssVar('--room-b', '#1A1220');
   const wood = cssVar('--wood', '#5C3A47'), lip = cssVar('--wood-lip', '#7A4C5B');
@@ -250,6 +370,7 @@ export async function renderPostcard(caption) {
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, roomA); bg.addColorStop(1, roomB);
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  drawWallPattern(ctx, wallId, wallInk, 0, 0, W, H, wallId === 'damask' ? 0.52 : 0.85);
   const glow = ctx.createRadialGradient(W * 0.5, 0, 40, W * 0.5, 0, 700);
   glow.addColorStop(0, 'rgba(242,192,131,.22)'); glow.addColorStop(1, 'rgba(242,192,131,0)');
   ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
@@ -287,6 +408,7 @@ export async function renderPostcard(caption) {
   const caseBg = ctx.createLinearGradient(0, caseY, 0, caseY + caseH);
   caseBg.addColorStop(0, cssVar('--case-lit', '#170F22')); caseBg.addColorStop(0.5, cssVar('--case-mid', '#0C0914')); caseBg.addColorStop(1, cssVar('--case-deep', '#06040A'));
   ctx.fillStyle = caseBg; ctx.fillRect(caseX, caseY, caseW, caseH);
+  drawWallPattern(ctx, wallId, roomDef.vars['--bone'] || '#F2E9DC', caseX, caseY, caseW, caseH, wallId === 'damask' ? 0.06 : 0.08);
   const spot = ctx.createRadialGradient(caseX + caseW * 0.32, caseY, 20, caseX + caseW * 0.32, caseY, caseW * 0.8);
   spot.addColorStop(0, 'rgba(242,192,131,.26)'); spot.addColorStop(1, 'rgba(242,192,131,0)');
   ctx.fillStyle = spot; ctx.fillRect(caseX, caseY, caseW, caseH);
@@ -340,7 +462,7 @@ export async function renderPostcard(caption) {
       const pr = pet ? null : (state.props || []).find(x => x.id === id);
       const name = pet ? pet.name : (pr && PROPS[pr.kind] ? PROPS[pr.kind].name : '');
       ctx.fillStyle = pet ? (moodOf(pet) === 'furious' ? '#FF9AA6' : '#EFE2CE') : '#C4B7A4';
-      ctx.fillText(name.toUpperCase().slice(0, 16), innerX + c * pitch + pitch / 2, plankY + 50);
+      ctx.fillText(name.toUpperCase().slice(0, 16), innerX + c * pitch + pitch / 2, plankY + 50, pitch - 12);
     }
     if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
   }
@@ -444,11 +566,18 @@ function mugshotLayout(pet) {
 
 async function mugshotCard(pet, decor, opts = {}) {
   const room = ROOMS[decor?.room] || ROOMS.aubergine;
+  const lightRoom = roomTone(room.vars['--room-a']) === 'light';
   const accent = ACCENTS[decor?.accent]?.c || '#F2C083';
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const c = canvas.getContext('2d');
   const gold = '#E6BD83', parchment = '#EFE2C9', parchmentDim = '#C9B89D', ink = '#231722';
+  const chartLine = lightRoom ? 'rgba(36,27,41,.36)' : 'rgba(239,226,201,.26)';
+  const chartHalfLine = lightRoom ? 'rgba(36,27,41,.18)' : 'rgba(239,226,201,.11)';
+  const chartLabel = lightRoom ? '#241B29' : parchmentDim;
+  const boothLine = lightRoom ? 'rgba(36,27,41,.28)' : 'rgba(230,189,131,.16)';
+  const borderOuter = lightRoom ? 'rgba(36,27,41,.52)' : 'rgba(230,189,131,.55)';
+  const borderInner = lightRoom ? 'rgba(36,27,41,.26)' : 'rgba(230,189,131,.24)';
 
   // Deep aubergine chiaroscuro backdrop tinted lightly by the room
   const bg = c.createLinearGradient(0, 0, 0, H);
@@ -459,7 +588,7 @@ async function mugshotCard(pet, decor, opts = {}) {
   c.fillRect(0, 0, W, H);
 
   // Subtle vertical wood/plaster ribbing
-  c.fillStyle = 'rgba(255,240,215,.025)';
+  c.fillStyle = lightRoom ? 'rgba(36,27,41,.045)' : 'rgba(255,240,215,.025)';
   for (let x = 0; x < W; x += 38) c.fillRect(x, 0, 2, H);
 
   // Overhead chiaroscuro spotlight cone
@@ -478,11 +607,11 @@ async function mugshotCard(pet, decor, opts = {}) {
   c.fillRect(0, 0, W, H);
 
   // Outer brass-ruled dossier border
-  c.strokeStyle = 'rgba(230,189,131,.55)';
+  c.strokeStyle = borderOuter;
   c.lineWidth = 3;
   roundRect(c, 34, 34, W - 68, H - 68, 22);
   c.stroke();
-  c.strokeStyle = 'rgba(230,189,131,.24)';
+  c.strokeStyle = borderInner;
   c.lineWidth = 1.5;
   roundRect(c, 48, 48, W - 96, H - 96, 16);
   c.stroke();
@@ -515,20 +644,20 @@ async function mugshotCard(pet, decor, opts = {}) {
   c.textBaseline = 'middle';
   marks.forEach((label, idx) => {
     const y = chartBottom - (idx + 1) * stepY;
-    c.strokeStyle = 'rgba(239,226,201,.26)';
+    c.strokeStyle = chartLine;
     c.lineWidth = idx % 2 === 1 ? 2 : 1.5;
     c.beginPath(); c.moveTo(chartX + 46, y); c.lineTo(chartRight - 46, y); c.stroke();
 
     // Intermediate half-inch hairline tick
     if (idx < marks.length - 1) {
       const hy = y - stepY / 2;
-      c.strokeStyle = 'rgba(239,226,201,.11)';
+      c.strokeStyle = chartHalfLine;
       c.lineWidth = 1;
       c.beginPath(); c.moveTo(chartX + 60, hy); c.lineTo(chartRight - 60, hy); c.stroke();
     }
 
     // Labels on left & right margins
-    c.fillStyle = parchmentDim;
+    c.fillStyle = chartLabel;
     c.font = '700 20px Karla';
     c.textAlign = 'left';
     c.fillText(label, chartX, y);
@@ -537,7 +666,7 @@ async function mugshotCard(pet, decor, opts = {}) {
   });
 
   // Subtle vertical framing lines for the lineup booth
-  c.strokeStyle = 'rgba(230,189,131,.16)';
+  c.strokeStyle = boothLine;
   c.lineWidth = 1.5;
   c.beginPath();
   c.moveTo(chartX + 46, 206); c.lineTo(chartX + 46, chartBottom + 12);
@@ -687,6 +816,8 @@ async function miniature(kind, item, decor, opts = {}) {
   const sky=c.createLinearGradient(0,200,0,840);
   sky.addColorStop(0,room.vars['--room-a']);sky.addColorStop(1,room.vars['--room-b']);
   c.fillStyle=sky;c.fillRect(0,185,W,675);
+  const miniWall = WALLS[decor?.wall] ? decor.wall : 'none';
+  drawWallPattern(c, miniWall, room.vars['--wall-ink'] || 'rgba(242,233,220,.14)', 96, 185, 888, 661, miniWall === 'damask' ? 0.5 : 0.72);
   const light=c.createRadialGradient(510,550,15,510,550,415);
   light.addColorStop(0,accent);light.addColorStop(1,'transparent');
   c.globalAlpha=.38;c.fillStyle=light;c.fillRect(0,185,W,675);c.globalAlpha=1;

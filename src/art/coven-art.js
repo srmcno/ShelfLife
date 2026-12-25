@@ -109,7 +109,7 @@ export function trophySVG(awardId) {
 }
 
 // The Shelfies' stage: curtains, a sign, a spotlight. The host and the gallery are laid over it.
-export const STAGE_SVG = '<svg class="cv-stage-set" viewBox="0 0 320 170" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+export const STAGE_SVG = '<svg class="cv-stage-set" viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
   '<rect width="320" height="170" fill="#140d1a"/>' +
   '<path d="M90 0h140l40 170H50z" fill="#ffe8a8" opacity=".09"/>' +
   '<rect y="128" width="320" height="42" fill="#3a2418"/><path d="M0 128h320" stroke="#6b4a36" stroke-width="3"/>' +

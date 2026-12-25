@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 220" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="wbWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#171122"/>
+      <stop offset=".68" stop-color="#22172f"/>
+      <stop offset="1" stop-color="#150e1d"/>
+    </linearGradient>
+    <radialGradient id="wbLamp" cx=".5" cy=".06" r=".62">
+      <stop offset="0" stop-color="#ffe5b0" stop-opacity=".34"/>
+      <stop offset=".48" stop-color="#f2b978" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#f2b978" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wbDesk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4e3438"/>
+      <stop offset=".16" stop-color="#3a252a"/>
+      <stop offset="1" stop-color="#1b111a"/>
+    </linearGradient>
+    <linearGradient id="wbBrass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffebb5"/>
+      <stop offset=".5" stop-color="#d29558"/>
+      <stop offset="1" stop-color="#8b563a"/>
+    </linearGradient>
+  </defs>
+  <rect width="440" height="220" fill="url(#wbWall)"/>
+  <!-- Subtle apothecary wall panelling -->
+  <path d="M0 0v180M54 0v180M386 0v180M440 0v180M0 154h440" stroke="#0d0815" stroke-width="2" opacity=".55"/>
+  <path d="M58 0v152M382 0v152" stroke="#d9a574" stroke-width=".8" opacity=".18"/>
+  <!-- Recessed gothic specimen arch -->
+  <path d="M118 176V96C118 42 162 18 220 18S322 42 322 96v80Z" fill="#120c1a" stroke="#1b1124" stroke-width="4"/>
+  <path d="M124 176V98C124 49 166 25 220 25s96 24 96 73v78" fill="none" stroke="url(#wbBrass)" stroke-width="1.2" opacity=".42"/>
+  <path d="M134 176V102C134 60 171 38 220 38s86 22 86 64v74" fill="none" stroke="#c8a8d0" stroke-width=".7" opacity=".12" stroke-dasharray="3 5"/>
+  <!-- Overhead drafting lamp cone -->
+  <path d="M196 0h48l108 188H88Z" fill="url(#wbLamp)"/>
+  <path d="M194 0h52l-6 11h-40Z" fill="#2c1d2e" stroke="#140c1a" stroke-width="1.5"/>
+  <path d="M200 10h40" stroke="#ffe5a6" stroke-width="2.4" opacity=".82"/>
+  <!-- Left flank: bell jar & calipers -->
+  <g opacity=".65">
+    <rect x="26" y="156" width="54" height="6" rx="2" fill="#462f37" stroke="#120a18" stroke-width="1.3"/>
+    <path d="M32 156v-44a21 21 0 0 1 42 0v44Z" fill="#b7ced6" fill-opacity=".11" stroke="#b7ced6" stroke-opacity=".35" stroke-width="1.3"/>
+    <path d="M38 118q1-14 8-20" stroke="#fff3da" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".36"/>
+    <path d="M48 156v-20m0 0-7-9m7 9 7-9m-7-7 4 4-4 4-4-4Z" stroke="#d5a673" stroke-width="1.1" fill="none" opacity=".5"/>
+    <circle cx="53" cy="88" r="3" fill="#462f37" stroke="#d5a673" stroke-width=".9"/>
+    <path d="M78 44h28v38H78Z" fill="#181122" stroke="#9e7450" stroke-width="1.4"/>
+    <path d="M92 56l-9 7 7 6 2-5 2 5 7-6Z" fill="#5e3d52" stroke="#d9a874" stroke-width=".8"/>
+  </g>
+  <!-- Right flank: pinned specimen frame & apothecary bottles -->
+  <g opacity=".65">
+    <rect x="334" y="42" width="32" height="44" fill="#181122" stroke="#9e7450" stroke-width="1.4"/>
+    <path d="M350 56c-5 2-9 1-10 4 0 4 6 6 10 3 4 3 10 1 10-3-1-3-5-2-10-4Z" fill="#526a67" stroke="#d9a874" stroke-width=".8"/>
+    <path d="M350 52v22" stroke="#d9a874" stroke-width=".7"/>
+    <path d="M362 156v-24h6v-8h8v8h6v24Z" fill="#2e3f44" fill-opacity=".6" stroke="#120a18" stroke-width="1.3"/>
+    <path d="M365 144h14v10h-14Z" fill="#d9a574" opacity=".28"/>
+    <path d="M390 156v-36h5v-7h8v7h5v36Z" fill="#462739" fill-opacity=".65" stroke="#120a18" stroke-width="1.3"/>
+    <path d="M393 136h12v18h-12Z" fill="#c9808f" opacity=".24"/>
+  </g>
+  <!-- Specimen workbench top & ruler edge -->
+  <path d="M0 176h440v44H0Z" fill="url(#wbDesk)"/>
+  <path d="M0 176h440v4H0Z" fill="#704a46" stroke="#120a18" stroke-width="1.2"/>
+  <path d="M0 180h440" stroke="url(#wbBrass)" stroke-width="1" opacity=".48"/>
+  <!-- Brass drafting scale ticks -->
+  <path d="M80 188v9m20-9v5m20-5v9m20-9v5m20-5v9m20-9v5m20-5v9m20-9v5m20-5v9m20-9v5m20-5v9m20-9v5m20-5v9m20-9v5m20-5v9" stroke="#e2b47c" stroke-width="1" opacity=".32"/>
+  <path d="M22 198q65 4 130-1m145 2q58-3 120 1" stroke="#160c1a" stroke-width="1.2" opacity=".4" fill="none"/>
+  <!-- Subtle brass corner brackets -->
+  <path d="M8 212v-16h16M432 212v-16h-16" fill="none" stroke="url(#wbBrass)" stroke-width="1.4" opacity=".36"/>
+</svg>

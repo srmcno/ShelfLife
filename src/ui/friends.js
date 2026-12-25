@@ -679,8 +679,10 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       cells.set(i, r);
     }
     const rows = Math.max(1, Math.ceil((Math.max(...cells.keys(), 0) + 1) / 6));
-    const style = '--fs-a:' + look.a + ';--fs-b:' + look.b + ';--fs-wood:' + look.wood + ';--fs-lip:' + look.lip + ';--fs-ink:' + look.ink;
-    let html = '<div class="fr-scene wall-' + esc(look.wall) + '" style="' + style + '" data-fr-scene>';
+    const plank = look.plank || { ink: '#F2E9DC', shadow: 'none' };
+    const style = '--fs-a:' + look.a + ';--fs-b:' + look.b + ';--fs-wood:' + look.wood + ';--fs-lip:' + look.lip + ';--fs-ink:' + look.ink +
+      ';--wall-ink:' + look.wallInk + ';--fs-plank-ink:' + plank.ink + ';--fs-plank-shadow:' + plank.shadow;
+    let html = '<div class="fr-scene wall-' + esc(look.wall) + '" data-room-tone="' + esc(look.tone || 'dark') + '" style="' + style + '" data-fr-scene>';
     for (let row = 0; row < rows; row++) {
       html += '<div class="fr-scene-row">';
       for (let c = 0; c < 6; c++) {
@@ -1149,7 +1151,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
       }, '#frAdd');
     } else if (form === 'name') {
       const name = $('frName').value;
-      act(async current => { const p = await social.setName(name); if (!current()) return; me = p; drafts.frName = undefined; message = me.name ? 'Friends now see you as ' + me.name + '.' : 'Friends now see your code instead of a name.'; social.publish({ force: true }).catch(() => {}); }, '#frName');
+      act(async current => { const p = await social.setName(name); if (!current()) return; me = p; drafts.frName = undefined; message = me.name ? 'Friends now see you as ' + me.name + '.' : 'Friends now see your code instead of a name.'; if (!sync.info().conflict && !sync.info().repairable) social.publish({ force: true }).catch(() => {}); }, '#frName');
     } else if (form === 'serve') {
       const caseId = $('frCase').value, plaintiff = state.pets.find(p => p.id === $('frPlaintiff').value), side = $('frSide').value === 'd' ? 'd' : 'p';
       serving.caseId = caseId; serving.plaintiffId = plaintiff?.id || ''; serving.side = side;

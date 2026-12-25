@@ -52,7 +52,7 @@ import { TRAIT_BY_ID } from './content/traits.js';
 import { FALLBACK_NAMES } from './content/copy.js';
 import { arrivalDraft } from './content/arrivals.js';
 import { resolvePersonality } from './engine/creation.js';
-import { tick, isNight } from './engine/tick.js';
+import { tick, isNight, timePhase } from './engine/tick.js';
 import { checkShelf, petLine, checkWait } from './engine/loop.js';
 import { runBehavior, catchUpBehavior } from './engine/behavior.js';
 import { doRounds } from './engine/care.js';
@@ -545,7 +545,7 @@ initDrag(state);
 initPostcard();
 initCounts();
 
-function syncNight() { document.body.classList.toggle('night', isNight()); }
+function syncNight() { document.body.classList.toggle('night', isNight()); document.body.dataset.timePhase = timePhase(); }
 syncNight();
 setInterval(syncNight, 60000);
 initAnimator({ getPet: id => state.pets.find(p => p.id === id) || null });

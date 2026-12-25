@@ -32,6 +32,8 @@ import { packingFor } from '../engine/trades.js';
 import { renderNextStep } from './nextstep.js';
 import { syncRetention } from './almanac.js';
 import { displayHelpNote } from '../engine/mischief.js';
+import { activeSeason } from '../engine/seasons.js';
+import { isSpent, claimantOf } from '../engine/behavior.js';
 
 const cabinet = document.getElementById('cabinet');
 const notesEl = document.getElementById('notes');
@@ -102,7 +104,8 @@ export function moonPhase(now = Date.now()) {
   const lit = f < 0.5 ? f * 2 : 2 - f * 2;
   const dark = 1 - lit;
   const shift = (f < 0.5 ? 1 : -1) * dark;
-  return { name: names[i], line: lines[i], shift: Math.round(shift * 13), lit };
+  const kind = i === 0 ? 'new' : i === 4 ? 'full' : i < 4 ? 'waxing' : 'waning';
+  return { name: names[i], line: lines[i], shift: Math.round(shift * 13), lit, kind };
 }
 
 export function renderStatus(state) {
@@ -112,6 +115,9 @@ export function renderStatus(state) {
   const feuds = activeFeuds(state).length;
   const unrest = counts.furious + feuds;
   const moon = moonPhase();
+  document.body.dataset.moon = moon.kind;
+  document.body.style.setProperty('--moon-lit', moon.lit.toFixed(2));
+  document.body.dataset.season = activeSeason()?.id || '';
   syncRounds(state);
   updateMarkup(statusBar,
     '<span class="day">Day <b>' + days + '</b></span>' +
@@ -139,7 +145,7 @@ function feudDirectionFor(state, pet, slotIndex, feuds) {
 const PIP_LETTER = { food: 'F', fuss: 'A', clean: 'W' };
 const PIP_WORD = { food: 'Hungry', fuss: 'Lonely', clean: 'Grubby' };
 const artForNode = new WeakMap();
-function petEl(state, pet, slotIndex, existing, feuds, feudIds) {
+function petEl(state, pet, slotIndex, existing, feuds, feudIds, moon = moonPhase()) {
   const mood = moodOf(pet);
   const asleep = isAsleep(pet);
   const plotting = state.schemes?.active?.petId === pet.id;
@@ -168,7 +174,11 @@ function petEl(state, pet, slotIndex, existing, feuds, feudIds) {
   const flags = (packing ? ' packing' : '') + (asleep ? ' asleep' : plotting ? ' plotting' : '');
   btn.setAttribute('aria-label', 'Take care of ' + pet.name + flags + ', currently ' + MOOD_WORD[mood] + (needs.length ? ', ' + needs.join(', ') : ''));
   const current = householdHint(state,pet);
-  btn.title = pet.name + ' · ' + (current || needs.join(', ') || MOOD_WORD[mood]);
+  const nocturnalMoon = !asleep && hasTrait(pet, 'nocturnal') && (moon.kind === 'full' || moon.kind === 'new') ? moon.kind : '';
+  if (nocturnalMoon) btn.dataset.moonMood = nocturnalMoon;
+  else delete btn.dataset.moonMood;
+  const moonNote = nocturnalMoon === 'full' ? 'Wide awake under the full moon.' : nocturnalMoon === 'new' ? 'Alert in the new-moon dark.' : '';
+  btn.title = pet.name + ' · ' + (current || needs.join(', ') || MOOD_WORD[mood]) + (moonNote ? ' · ' + moonNote : '');
   if (current) btn.setAttribute('aria-label', btn.getAttribute('aria-label') + '. ' + current);
 
   // Trait flags are resolved here rather than inside art/sprite.js so the art
@@ -242,6 +252,7 @@ export function renderShelf(state) {
   const props = new Map((state.props || []).map(p => [p.id, p]));
   const rows = Math.ceil(state.slots.length / 6);
   while (cabinet.children.length > rows) cabinet.lastElementChild.remove();
+  const moon = moonPhase();
   for (let r = 0; r < rows; r++) {
     let row = cabinet.children[r];
     if (!row) {
@@ -266,7 +277,7 @@ export function renderShelf(state) {
       const pet = pets.get(id), prop = props.get(id);
       let piece = pieces.get(id);
       if (pet) {
-        piece = petEl(state, pet, i, piece?.dataset.kind === 'pet' ? piece : null, feuds, feudIds);
+        piece = petEl(state, pet, i, piece?.dataset.kind === 'pet' ? piece : null, feuds, feudIds, moon);
         // Store each shared tie once, on the left resident. Row ends and
         // furniture break the chain, including when a player rearranges it.
         const next = c < 5 && pets.get(state.slots[i + 1]);
@@ -276,11 +287,30 @@ export function renderShelf(state) {
       } else if (prop) {
         if (!piece || piece.dataset.prop !== prop.kind) piece = propEl(prop, i);
         piece.dataset.slot = i;
+        const def = PROPS[prop.kind] || { name: 'Unfamiliar furniture' };
+        const spent = isSpent(state, prop.id);
+        const holder = claimantOf(state, prop.id);
+        if (spent) piece.dataset.spent = '1'; else delete piece.dataset.spent;
+        if (holder) { piece.dataset.claimed = '1'; piece.dataset.claimant = holder.name; }
+        else { delete piece.dataset.claimed; delete piece.dataset.claimant; }
+        const statusNotes = [spent ? 'Empty' : '', holder ? 'Claimed by ' + holder.name : ''].filter(Boolean);
+        let label = def.name;
         if (prop.kind === 'lamp') {
-          const lit=state.theatre?.lamps?.[prop.id]!==false;
-          piece.dataset.lit=String(lit);
-          piece.setAttribute('aria-label',PROPS.lamp.name+' · '+(lit?'on':'off')+' · open controls');
+          const lit = state.theatre?.lamps?.[prop.id] !== false;
+          piece.dataset.lit = String(lit);
+          label = PROPS.lamp.name + ' · ' + (lit ? 'on' : 'off') + ' · open controls';
         }
+        if (statusNotes.length) label += ' · ' + statusNotes.join(' · ');
+        piece.setAttribute('aria-label', label);
+        piece.title = statusNotes.length ? def.name + ' · ' + statusNotes.join(' · ') : def.name;
+        let claimDot = piece.querySelector('.prop-claim-dot');
+        if (holder) {
+          if (!claimDot) { claimDot = document.createElement('span'); claimDot.className = 'prop-claim-dot'; claimDot.setAttribute('aria-hidden', 'true'); piece.appendChild(claimDot); }
+        } else claimDot?.remove();
+        let spentMark = piece.querySelector('.prop-spent-mark');
+        if (spent) {
+          if (!spentMark) { spentMark = document.createElement('span'); spentMark.className = 'prop-spent-mark'; spentMark.setAttribute('aria-hidden', 'true'); piece.appendChild(spentMark); }
+        } else spentMark?.remove();
       } else piece = null;
       if (slot.firstElementChild !== piece) slot.replaceChildren(...(piece ? [piece] : []));
     }

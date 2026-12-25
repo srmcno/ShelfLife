@@ -147,22 +147,26 @@
 .fr-options .btn{min-height:44px}
 
 /* ---- visiting their shelf ---- */
-.fr-scene{position:relative;margin:0 0 12px;padding:16px 10px 22px;border-radius:var(--r-lg);overflow:hidden;color:var(--fs-ink,#F2E9DC);
+.fr-scene{position:relative;margin:0 0 12px;padding:16px 10px 14px;border-radius:var(--r-lg);overflow:hidden;color:var(--fs-ink,#F2E9DC);
+  --wall-pattern:none;--wall-pattern-size:auto;
   background:radial-gradient(90% 70% at 32% 0%,rgba(242,192,131,.16),transparent 68%),radial-gradient(120% 90% at 30% 0%,var(--fs-a,#33203D),var(--fs-b,#1A1220));
   border:2px solid var(--fs-wood,#5C3A47);box-shadow:inset 0 2px 0 var(--fs-lip,#7A4C5B),inset 0 12px 20px -12px #000,var(--shadow-1)}
+.fr-scene::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:var(--wall-pattern,none);background-size:var(--wall-pattern-size,auto);opacity:.85}
+.fr-scene.wall-damask::before{opacity:.42}
+.fr-scene>*{position:relative;z-index:1}
 .fr-scene-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;min-height:68px}
-.fr-scene-plank{height:11px;margin:0 -10px 22px;background:linear-gradient(90deg,rgba(242,192,131,.4),transparent 65%) 0 0/100% 1.5px no-repeat,
-  linear-gradient(var(--fs-lip,#7A4C5B) 0 4px,var(--fs-wood,#5C3A47) 4px 8px,color-mix(in srgb,var(--fs-wood,#5C3A47) 68%,#000) 8px);
+.fr-scene-plank{height:22px;margin:0 -10px 14px;background:linear-gradient(90deg,rgba(242,192,131,.4),transparent 65%) 0 0/100% 1.5px no-repeat,
+  linear-gradient(var(--fs-lip,#7A4C5B) 0 4px,var(--fs-wood,#5C3A47) 4px 19px,color-mix(in srgb,var(--fs-wood,#5C3A47) 68%,#000) 19px);
   box-shadow:0 8px 12px -6px #000}
-.fr-scene-plank:last-child{margin-bottom:4px}
+.fr-scene-plank:last-child{margin-bottom:0}
 .fr-scene-gap{display:block;height:44px}
 .fr-scene-pet{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:68px;padding:0;
   background:none;border:0;color:inherit;cursor:pointer}
 .fr-scene-pet>span{display:flex;align-items:flex-end;justify-content:center;width:100%;height:56px}
 .fr-scene-pet>span>span{display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%}
 .fr-scene-pet .sprite{--pet-h:54px;width:100%;height:100%}
-.fr-scene-pet i{position:absolute;bottom:-29px;left:-2px;right:-2px;font:700 11px/1.2 var(--body);font-style:normal;text-align:center;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9;text-shadow:0 1px 2px #000}
+.fr-scene-pet i{position:absolute;top:calc(100% + 4px);bottom:auto;left:-2px;right:-2px;height:15px;font:700 11px/15px var(--body);font-style:normal;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1;color:var(--fs-plank-ink,#F2E9DC);text-shadow:var(--fs-plank-shadow,none)}
 .fr-scene-pet:focus-visible{outline:2px solid var(--mint);outline-offset:2px;border-radius:8px}
 .fr-res-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin-top:auto}
 .fr-res-acts .btn{min-height:44px;margin:0}

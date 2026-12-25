@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hasTrait, isNight, isAsleep, neighborSlots, neighborProps, neighborPets, decayRate, tick, moodOf, worstNeed } from '../src/engine/tick.js';
+import { hasTrait, isNight, timePhase, isAsleep, neighborSlots, neighborProps, neighborPets, decayRate, tick, moodOf, worstNeed } from '../src/engine/tick.js';
 import { blankState, defaultNeeds } from '../src/state.js';
 
 function localHour(h) { return new Date(2024, 0, 1, h, 0, 0).getTime(); }
@@ -20,6 +20,20 @@ test('isNight is true 20:00-06:59, false 07:00-19:59', () => {
   assert.equal(isNight(new Date(localHour(7))), false);
   assert.equal(isNight(new Date(localHour(19))), false);
   assert.equal(isNight(new Date(localHour(20))), true);
+});
+
+test('timePhase splits day, dusk, night, and witching hours accurately', () => {
+  assert.equal(timePhase(new Date(localHour(0))), 'night');
+  assert.equal(timePhase(new Date(localHour(2))), 'witching');
+  assert.equal(timePhase(new Date(localHour(3))), 'witching');
+  assert.equal(timePhase(new Date(localHour(4))), 'night');
+  assert.equal(timePhase(new Date(localHour(6))), 'night');
+  assert.equal(timePhase(new Date(localHour(7))), 'day');
+  assert.equal(timePhase(new Date(localHour(16))), 'day');
+  assert.equal(timePhase(new Date(localHour(17))), 'dusk');
+  assert.equal(timePhase(new Date(localHour(19))), 'dusk');
+  assert.equal(timePhase(new Date(localHour(20))), 'night');
+  assert.equal(timePhase(new Date(localHour(23))), 'night');
 });
 
 test('a nocturnal pet is asleep during the day and awake at night; others never sleep', () => {

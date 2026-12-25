@@ -1,16 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 300 55">
   <defs>
     <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#ffecb5"/><stop offset=".45" stop-color="#dc9960"/><stop offset=".63" stop-color="#9d5d49"/><stop offset="1" stop-color="#f1b76e"/></linearGradient>
-    <g id="wing" fill="none" stroke="url(#metal)" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M150 29C118 38 94-4 69 19c-9 11 8 23 13 11 3-6-4-9-7-5M7 34q82 2 123 4m0-4q-20-10-36-2-10 5-15 2M66 28Q54 11 32 22q9 10 31 7" stroke-width="2.4"/>
-      <path d="M147 29Q126 8 97 7q13 11 16 22 12-5 20 7l9 7z" fill="#4e3042" stroke-width="2.6"/>
-      <path d="M142 30Q126 18 111 14l8 10q11-1 23 6" fill="url(#metal)"/>
-      <path d="M150 34Q137 58 111 47q10 0 14-8 10 4 25-5" fill="#583044" stroke-width="2"/>
-      <path d="M147 25q-3-14-12-13" stroke-width="2"/>
-      <circle cx="134" cy="12" r="2" fill="#fbcd87"/><circle cx="4" cy="34" r="2" fill="#eab47e"/>
+    <g id="wing" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M150 29C118 38 94-4 69 19c-9 11 8 23 13 11 3-6-4-9-7-5M7 34q82 2 123 4m0-4q-20-10-36-2-10 5-15 2M66 28Q54 11 32 22q9 10 31 7" stroke="#190f22" stroke-width="4.2"/>
+      <path d="M150 29C118 38 94-4 69 19c-9 11 8 23 13 11 3-6-4-9-7-5M7 34q82 2 123 4m0-4q-20-10-36-2-10 5-15 2M66 28Q54 11 32 22q9 10 31 7" stroke="url(#metal)" stroke-width="2.4"/>
+      <path d="M147 29Q126 8 97 7q13 11 16 22 12-5 20 7l9 7z" fill="#4e3042" stroke="#190f22" stroke-width="3.8"/>
+      <path d="M147 29Q126 8 97 7q13 11 16 22 12-5 20 7l9 7z" fill="#4e3042" stroke="url(#metal)" stroke-width="2.2"/>
+      <path d="M142 30Q126 18 111 14l8 10q11-1 23 6" fill="url(#metal)" stroke="#190f22" stroke-width="1"/>
+      <path d="M138 24q-13-9-26-10m22 15q-10-4-19-2" stroke="#190f22" stroke-width="1.1" opacity=".72"/>
+      <path d="M150 34Q137 58 111 47q10 0 14-8 10 4 25-5" fill="#583044" stroke="#190f22" stroke-width="3.4"/>
+      <path d="M150 34Q137 58 111 47q10 0 14-8 10 4 25-5" fill="#583044" stroke="url(#metal)" stroke-width="1.8"/>
+      <path d="M143 37q-10 9-23 9" stroke="#190f22" stroke-width="1" opacity=".68"/>
+      <path d="M147 25q-3-14-12-13" stroke="#190f22" stroke-width="3.4"/>
+      <path d="M147 25q-3-14-12-13" stroke="url(#metal)" stroke-width="1.9"/>
+      <circle cx="134" cy="12" r="2.2" fill="#fbcd87" stroke="#190f22" stroke-width="1"/><circle cx="4" cy="34" r="2.2" fill="#eab47e" stroke="#190f22" stroke-width="1"/>
     </g>
   </defs>
   <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(300 0) scale(-1 1)"/>
-  <path d="M150 14l10 15-10 18-10-18z" fill="#25172f" stroke="url(#metal)" stroke-width="3"/>
-  <path d="M150 20l6 9-6 11-6-11z" fill="#e05f6a"/><path d="M150 20v9h-6z" fill="#fff3bd"/>
+  <path d="M150 14l10 15-10 18-10-18z" fill="#25172f" stroke="#190f22" stroke-width="4.6" stroke-linejoin="round"/>
+  <path d="M150 14l10 15-10 18-10-18z" fill="#25172f" stroke="url(#metal)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M150 20l6 9-6 11-6-11z" fill="#e05f6a" stroke="#190f22" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M150 20v9h-6z" fill="#fff3bd"/>
+  <path d="M150 20v20M144 29h12" stroke="#190f22" stroke-width=".85" opacity=".62"/>
+  <path d="M146 25l4 4 4-4m-6 8h4" stroke="#fff3bd" stroke-width=".6" opacity=".45" fill="none"/>
 </svg>

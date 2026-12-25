@@ -178,6 +178,19 @@ function careButtonState(pet, need, ourAdventure, asleep) {
   };
 }
 
+function helpedLineHTML(state, pet) {
+  const helpedLine = helpLineFor(state, pet); // a friend's help while you were out (engine/mischief.js)
+  return helpedLine ? '<p class="care-helped">' + escapeHtml(helpedLine) + '</p>' : '';
+}
+
+function intentionHTML(intention) {
+  return intention ? '<div class="resident-intention"><strong>' + escapeHtml(intention.label) + '</strong>' + escapeHtml(intention.text) + '</div>' : '';
+}
+
+function memoriesHTML(memories) {
+  return memories.length ? '<details class="resident-memories" id="residentMemories"><summary>What it remembers about you</summary><ul>' + memories.slice(0, 6).map(memory => '<li>' + escapeHtml(memory.text) + '<small>' + escapeHtml(memory.evidence) + '</small></li>').join('') + '</ul></details>' : '';
+}
+
 function updateCardCareInPlace(state, pet) {
   const mood = moodOf(pet);
   const asleep = isAsleep(pet);
@@ -253,6 +266,20 @@ function updateCardCareInPlace(state, pet) {
     }
   }
 
+  const helpedNext = helpedLineHTML(state, pet);
+  const existingHelped = cardSheet.querySelector('.care-helped');
+  if (helpedNext) {
+    if (existingHelped) {
+      const tpl = document.createElement('div');
+      tpl.innerHTML = helpedNext;
+      existingHelped.replaceWith(tpl.firstElementChild);
+    } else {
+      cardSheet.querySelector('.care-row')?.insertAdjacentHTML('afterend', helpedNext);
+    }
+  } else if (existingHelped) {
+    existingHelped.remove();
+  }
+
   const explainer = cardSheet.querySelector('.care-explainer');
   if (explainer) explainer.textContent = careExplainerText(pet, asleep);
 
@@ -271,11 +298,69 @@ function updateCardCareInPlace(state, pet) {
     nextBtn.remove();
   }
 
+  const wdPanel = document.getElementById('wdPanel');
+  const freshWd = wardrobeButton(state, pet);
+  if (wdPanel) {
+    const tpl = document.createElement('div');
+    tpl.innerHTML = freshWd;
+    if (wdPanel.open) {
+      const freshSummary = tpl.querySelector('#wdSummary');
+      const liveSummary = wdPanel.querySelector('#wdSummary');
+      if (freshSummary && liveSummary) liveSummary.innerHTML = freshSummary.innerHTML;
+    } else {
+      wdPanel.replaceWith(tpl.firstElementChild);
+      wireWardrobe(state, pet, () => openCard(state, pet.id, true));
+    }
+  }
+
+  const houseEl = cardSheet.querySelector('.household-page');
+  const freshHouse = householdHTML(state, pet);
+  if (houseEl) {
+    const openHouseDetails = new Set(Array.from(houseEl.querySelectorAll('details[id]')).filter(d => d.open).map(d => d.id));
+    if (freshHouse) {
+      const tpl = document.createElement('div');
+      tpl.innerHTML = freshHouse;
+      const nextHouse = tpl.firstElementChild;
+      houseEl.replaceWith(nextHouse);
+      nextHouse.querySelectorAll('details[id]').forEach(d => {
+        if (openHouseDetails.has(d.id)) d.open = true;
+      });
+      wireHousehold(cardSheet, state, pet, () => {
+        renderAll(state);
+        if (openPetId === pet.id && cardVeil.classList.contains('open')) openCard(state, pet.id, true);
+      });
+    } else {
+      houseEl.remove();
+    }
+  } else if (freshHouse) {
+    const anchor = document.getElementById('wdPanel') || document.getElementById('playPet');
+    if (anchor) {
+      anchor.insertAdjacentHTML('afterend', freshHouse);
+      const nextHouse = cardSheet.querySelector('.household-page');
+      if (nextHouse) wireHousehold(cardSheet, state, pet, () => {
+        renderAll(state);
+        if (openPetId === pet.id && cardVeil.classList.contains('open')) openCard(state, pet.id, true);
+      });
+    }
+  }
+
   const careRecord = document.getElementById('careRecord');
   if (careRecord) {
     const ps = careRecord.querySelectorAll('p');
     if (ps[0]) ps[0].textContent = 'Fed ' + (pet.careLog?.food || 0) + ' · Fussed ' + (pet.careLog?.fuss || 0) + ' · Cleaned ' + (pet.careLog?.clean || 0);
     if (ps[1]) ps[1].textContent = 'Arcade runs together: ' + (pet.arcadeRuns || 0) + ' · Court appearances: ' + (pet.courtCases || 0) + '.';
+  }
+
+  const posAnchor = cardSheet.querySelector('.position-control');
+  const existingMemories = document.getElementById('residentMemories');
+  const memoriesOpen = Boolean(existingMemories?.open);
+  cardSheet.querySelectorAll('.resident-intention').forEach(el => el.remove());
+  existingMemories?.remove();
+  if (posAnchor) {
+    const block = intentionHTML(residentIntention(state, pet)) + memoriesHTML(residentMemories(state, pet));
+    if (block) posAnchor.insertAdjacentHTML('afterend', block);
+    const rebuiltMemories = document.getElementById('residentMemories');
+    if (rebuiltMemories && memoriesOpen) rebuiltMemories.open = true;
   }
 
   const portraitHost = document.getElementById('cardPortraitHost');
@@ -330,8 +415,7 @@ export function openCard(state, id, keepScroll) {
     const s = careButtonState(pet, need, ourAdventure, asleep);
     return '<button class="btn care-' + need + (s.storyMoment ? ' escapade-care-action' : '') + '" data-care="' + need + '"' + (s.disabled ? ' disabled' : '') + '>' + CARE_NAMES[need] + '<small>' + s.small + '</small></button>';
   }).join('') + '</div>';
-  const helpedLine = helpLineFor(state, pet); // a friend's help while you were out (engine/mischief.js)
-  if (helpedLine) html += '<p class="care-helped">' + escapeHtml(helpedLine) + '</p>';
+  html += helpedLineHTML(state, pet);
   html += '<p class="care-explainer">' + careExplainerText(pet, asleep) + '</p>';
   // Recalculate after each action. Don't spend care on a comfortable
   // resident or grant any rewards for navigating to another card.
@@ -343,9 +427,7 @@ export function openCard(state, id, keepScroll) {
   html += wardrobeButton(state,pet) + householdHTML(state,pet);
   html += '<details class="care-record" id="careRecord"><summary id="careRecordSummary">Care & games together</summary><p>Fed ' + (pet.careLog?.food || 0) + ' · Fussed ' + (pet.careLog?.fuss || 0) + ' · Cleaned ' + (pet.careLog?.clean || 0) + '</p><p>Arcade runs together: ' + (pet.arcadeRuns || 0) + ' · Court appearances: ' + (pet.courtCases || 0) + '.</p></details>';
   html += positionControl(state, pet.id);
-  const intention=residentIntention(state,pet),memories=residentMemories(state,pet);
-  if(intention)html+='<div class="resident-intention"><strong>'+escapeHtml(intention.label)+'</strong>'+escapeHtml(intention.text)+'</div>';
-  if(memories.length)html+='<details class="resident-memories" id="residentMemories"><summary>What it remembers about you</summary><ul>'+memories.slice(0,6).map(memory=>'<li>'+escapeHtml(memory.text)+'<small>'+escapeHtml(memory.evidence)+'</small></li>').join('')+'</ul></details>';
+  html += intentionHTML(residentIntention(state, pet)) + memoriesHTML(residentMemories(state, pet));
   html += residentLifeHTML(pet) + residentStory(state, pet) + kinCardHTML(state, pet);
   html += '<p class="bio">' + escapeHtml(pet.bio) + '</p>';
   html += '<div class="card-section-title">On file</div><div id="cardOnFile">' + onFile(state, pet) + '</div>';
