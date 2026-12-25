@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { blankState, normalizeState } from '../src/state.js';
 import { ESCAPADES } from '../src/content/escapades.js';
+import { escapadeStageSVG } from '../src/art/escapade-stage.js';
 import { blankEscapades, normalizeEscapades, recordEscapadeEvent } from '../src/escapade-state.js';
 import { escapadeView, startEscapade, finishEscapade } from '../src/engine/escapades.js';
 import { careFor, doRounds } from '../src/engine/care.js';
@@ -211,4 +212,23 @@ test('an expedition advances only at return and only for its real crew', () => {
   assert.equal(escapadeView(state, now).active.playDone, false);
   assert.equal(chooseOuting(state, 0, now).complete, true);
   assert.equal(escapadeView(state, now).active.playDone, true);
+});
+
+test('all eight adventure diorama backdrops emit unique scoped SVG IDs and three interactive beats without dashes', () => {
+  const seenIds = new Set();
+  for (const ep of ESCAPADES) {
+    assert.ok(Array.isArray(ep.beats) && ep.beats.length === 3, ep.id + ' should define 3 stage beats');
+    for (const beat of ep.beats) {
+      assert.doesNotMatch(beat.label + beat.text, /[\u2013\u2014]/);
+    }
+    const svg = escapadeStageSVG(ep.id, { beatIndex: 1 });
+    assert.match(svg, /^<svg /);
+    assert.match(svg, /viewBox="0 0 360 168"/);
+    const ids = [...svg.matchAll(/id="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(ids.length >= 3, ep.id + ' diorama should define scoped gradients');
+    for (const id of ids) {
+      assert.ok(!seenIds.has(id), 'duplicate stage gradient id ' + id);
+      seenIds.add(id);
+    }
+  }
 });

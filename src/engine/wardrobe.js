@@ -10,20 +10,40 @@ export const sets = [
   { name:'Plague doctor', hat:'beakmask', wear:'greatcoat', charm:'vial', room:'apothecary', furniture:'alembic' },
   { name:'Bound specimen', hat:'hoodwrap', wear:'straitwrap', charm:'tag', room:'vault', furniture:'jarcase' },
   { name:'Mourning veil', hat:'veilhat', wear:'mourning', charm:'locket', room:'parlour', furniture:'bier' },
+  { name:'Lamplight detective', hat:'deerstalker', wear:'inverness', charm:'lens', room:'study', furniture:'desk' },
+  { name:'Midnight snoozer', hat:'nightcap', wear:'pyjamas', charm:'holder', room:'nursery', furniture:'cradle' },
+  { name:'Grand hotel porter', hat:'pillbox', wear:'bellcoat', charm:'roomkey', room:'lobby', furniture:'trolley' },
+  { name:'Moonlit botanist', hat:'sunhat', wear:'bibapron', charm:'shears', room:'greenhouse', furniture:'potting' },
+  { name:'Parlour witch', hat:'witchhat', wear:'starcloak', charm:'pendulum', room:'observatory', furniture:'orrery' },
+  { name:'Moth scholar', hat:'mortarboard', wear:'waistcoat', charm:'pocketwatch', room:'library', furniture:'lectern' },
+  { name:'Phantom of the shelf', hat:'masque', wear:'operacape', charm:'blackrose', room:'stagebox', furniture:'gramophone' },
+  { name:'King’s counsel', hat:'peruke', wear:'silkrobe', charm:'scroll', room:'chambers', furniture:'gavelstand' },
 ];
 export const labels = {
   stovepipe:'Top hat', cap:'Sea cap', toque:'Chef’s hat', petals:'Wild rose', coronet:'Coronet',
   beakmask:'Plague hood', hoodwrap:'Gauze wrap', veilhat:'Mourning veil',
+  deerstalker:'Deerstalker', nightcap:'Nightcap', pillbox:'Porter cap', sunhat:'Straw sunhat',
+  witchhat:'Witch hat', mortarboard:'Scholar cap', masque:'Opera mask', peruke:'Barrister wig',
   tails:'Tailcoat', sailor:'Sailor suit', apron:'Apron', leaves:'Leaf cape', ermine:'Royal cape',
   greatcoat:'Apothecary coat', straitwrap:'Canvas wraps', mourning:'Lace capelet',
+  inverness:'Inverness cape', pyjamas:'Nightshirt', bellcoat:'Porter jacket', bibapron:'Garden overalls',
+  starcloak:'Star cloak', waistcoat:'Waistcoat', operacape:'Opera cape', silkrobe:'Silk gown',
   bow:'Bow tie', shell:'Scallop', spoon:'Spoon pin', beetle:'Beetle', star:'Star clasp',
   vial:'Specimen vial', tag:'Specimen tag', locket:'Cameo locket',
+  lens:'Magnifier', holder:'Candleholder', roomkey:'Room 13 key', shears:'Garden shears',
+  pendulum:'Pendulum', pocketwatch:'Pocket watch', blackrose:'Opera rose', scroll:'Legal brief',
   attic:'Attic', pier:'Lighthouse', bakery:'Bakery', glade:'Forest', royal:'Ballroom',
   apothecary:'Apothecary', vault:'Specimen vault', parlour:'Mourning parlour',
+  study:'Study', nursery:'Moonlit bedroom', lobby:'Hotel foyer', greenhouse:'Conservatory',
+  observatory:'Observatory', library:'Library', stagebox:'Theatre box', chambers:'Chambers',
   harp:'Harp', scope:'Telescope', stove:'Stove', basin:'Basin', cabinet:'Curios',
   alembic:'Alembic', jarcase:'Jar vitrine', bier:'Mourning bier',
+  desk:'Writing desk', cradle:'Four-poster bed', trolley:'Tea trolley', potting:'Potting bench',
+  orrery:'Brass orrery', lectern:'Owl lectern', gramophone:'Gramophone', gavelstand:'Brass scales',
   freckles:'Gilt freckles', vines:'Fern curls', constellation:'Star map',
+  stitches:'Patch stitches', teardrops:'Pierrot diamonds', runes:'Gilded sigils',
   lunar:'Moon dust', fireflies:'Fireflies', monarch:'Moth wings',
+  embers:'Hearth embers', spectral:'Parlour mist', stardust:'Astral halo',
 };
 export const activities = {
   harp:{ verb:'Pluck the harp', token:'A silver string', need:'fuss',
@@ -58,6 +78,38 @@ export const activities = {
     food:'Left a polite biscuit beside the vase. It vanished politely.',
     clean:'Trimmed the wicks and dusted the black velvet without a sneeze.',
     fuss:'Sat by the silver candelabra for a quiet, dignified sigh.' },
+  desk:{ verb:'Inspect clues', token:'A wax thumbprint', need:'fuss',
+    food:'Three suspect crumbs circled in red ink. Case remains delicious.',
+    clean:'Dusted the blotting pad. Revealed an earlier apology.',
+    fuss:'Magnified a button until it confessed everything.' },
+  cradle:{ verb:'Tuck in', token:'A warm feather', need:'fuss',
+    food:'Smuggled a buttered toast corner under the quilt.',
+    clean:'Fluffed the pillows. Two dust bunnies relocated politely.',
+    fuss:'Read one boring footnote aloud and everyone yawned.' },
+  trolley:{ verb:'Ring for service', token:'A buttered scone', need:'food',
+    food:'Lifted the silver dome. Something inside winked and stayed warm.',
+    clean:'Buffed the brass rail until it reflected the whole foyer.',
+    fuss:'Pushed the trolley down the hall at a dignified trot.' },
+  potting:{ verb:'Mist the ferns', token:'A night seed', need:'clean',
+    food:'Fed the pitcher plant a stale cracker. It seemed grateful.',
+    clean:'Wiped terracotta pots and watered the sleepy moss.',
+    fuss:'Complimented every leaf by name, twice.' },
+  orrery:{ verb:'Turn the spheres', token:'A comet gear', need:'fuss',
+    food:'Balanced a biscuit on Saturn. The orbit briefly improved.',
+    clean:'Polished every brass planet until Jupiter hummed.',
+    fuss:'Spun the rings until the moon stopped sulking.' },
+  lectern:{ verb:'Read margins', token:'A moth bookmark', need:'food',
+    food:'Found a dry raisin tucked at chapter four. Still fine.',
+    clean:'Brushed paper dust from the gilded spine.',
+    fuss:'Underlined the dramatic bits twice in pencil.' },
+  gramophone:{ verb:'Wind the horn', token:'A wax cylinder', need:'fuss',
+    food:'The horn smells faintly of cinnamon and applause.',
+    clean:'Dusted the velvet turntable and tested the needle.',
+    fuss:'Played a crackling waltz for an appreciative chair.' },
+  gavelstand:{ verb:'Polish the bench', token:'An acquittal seal', need:'clean',
+    food:'Found crumbs under the scales. Balanced the verdict anyway.',
+    clean:'Shined the brass pans until justice sparkled.',
+    fuss:'Declared the shelf innocent of all pending charges.' },
 };
 
 export function safeTailor(raw) {
@@ -79,14 +131,23 @@ export function goal(state,pet,id) {
   if (id === 'freckles') return target(care,3,'Useful care');
   if (id === 'vines') return target(journal.days,3,'Use furniture on different days');
   if (id === 'constellation') return target(care,36,'Useful care');
+  if (id === 'teardrops') return target(care,10,'Useful care');
+  if (id === 'runes') return target(care,24,'Useful care');
   if (id === 'monarch') return target(journal.found.length,5,'Find 5 room keepsakes');
   if (id === 'lunar') return target(journal.days,7,'Use furniture on different days');
   if (id === 'fireflies') return target(care,24,'Useful care');
+  if (id === 'embers') return target(journal.found.length,2,'Find 2 room keepsakes');
+  if (id === 'spectral') return target(journal.found.length,4,'Find 4 room keepsakes');
+  if (id === 'stardust') return target(journal.found.length,6,'Find 6 room keepsakes');
   if (['petals','leaves','beetle','glade'].includes(id)) return target(care,6,'Useful care');
   if (['beakmask','greatcoat','vial','apothecary'].includes(id)) return target(care,10,'Useful care');
   if (['hoodwrap','straitwrap','tag','vault'].includes(id)) return target(care,16,'Useful care');
   if (['veilhat','mourning','locket','parlour'].includes(id)) return target(journal.days,2,'Use furniture on different days');
   if (['coronet','ermine','star','royal'].includes(id)) return target(journal.found.length,3,'Find room keepsakes');
+  if (['witchhat','starcloak','pendulum','observatory'].includes(id)) return target(care,4,'Useful care');
+  if (['mortarboard','waistcoat','pocketwatch','library'].includes(id)) return target(care,8,'Useful care');
+  if (['masque','operacape','blackrose','stagebox'].includes(id)) return target(care,12,'Useful care');
+  if (['peruke','silkrobe','scroll','chambers'].includes(id)) return target(care,18,'Useful care');
   return '';
 }
 export function lockedGoal(state,pet,raw) {

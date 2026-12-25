@@ -482,7 +482,12 @@ export function renderShelf(state) {
             careToken.setAttribute('aria-hidden', 'true');
             piece.appendChild(careToken);
           }
-          careToken.dataset.careToken = tokenNeed;
+          if (careToken.dataset.careToken !== tokenNeed || !careToken.firstChild) {
+            careToken.dataset.careToken = tokenNeed;
+            careToken.innerHTML = tokenNeed === 'food'
+              ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 7.5a2.1 2.1 0 1 1 2.3-2.9l4.4 4.4a2.1 2.1 0 1 1 2.3 2.9 2.1 2.1 0 1 1-2.9 2.3L7.2 9.8a2.1 2.1 0 1 1-1.7-2.3Z" fill="#FFF3CF" stroke="#2B1A0D" stroke-width="1.4" stroke-linejoin="round"/></svg>'
+              : '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="11.5" r="4.6" fill="#E8FFF9" stroke="#1E4B45" stroke-width="1.3"/><circle cx="13.5" cy="7" r="2.9" fill="#FFFFFF" stroke="#1E4B45" stroke-width="1.2"/><circle cx="6.6" cy="10" r="1.2" fill="#FFFFFF"/></svg>';
+          }
           careToken.title = tokenNeed === 'food' ? 'Drag a treat onto a resident' : 'Drag suds onto a resident';
         } else careToken?.remove();
         const statusNotes = [spent ? 'Empty' : '', holder ? 'Claimed by ' + holder.name : ''].filter(Boolean);

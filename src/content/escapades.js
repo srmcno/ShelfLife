@@ -6,6 +6,11 @@ export const ESCAPADES = [
     id: 'crumb-observatory',
     title: 'The Crumb Observatory',
     pitch: '{name} has spotted a crumb caught in a cobweb. It appears to be orbiting the shelf. The astronomers predict the end of the biscuit. There are no astronomers yet; {name} is making badges.',
+    beats: [
+      { label: 'Inspect the web', expr: 'shock', text: '{name} squints up at the cobweb. The crumb rotates politely, then blinks.' },
+      { label: 'Check the telescope', expr: 'glee', text: 'A rolled receipt and two brass pins. Good enough for science, says {name}.' },
+      { label: 'Name the comet', expr: 'purr', text: 'Officially charted as Biscuit Minor. It smells faintly of nutmeg.' }
+    ],
     care: { need: 'food', label: 'Feed the astronomer', line: 'Give {name} a personal snack so the discovery can remain an astronomical object.' },
     approaches: [
       { id: 'orbit', activity: 'arcade:frenzy', label: 'Follow a crumb trail', line: 'Play a round of Feeding Frenzy. {name} is collecting observations, mostly by eating them.' },
@@ -24,6 +29,11 @@ export const ESCAPADES = [
     id: 'small-haunting',
     title: 'A Very Small Haunting',
     pitch: 'A ghost the size of a sugar grain has applied to haunt {name}. It fits through a stitch. It has already measured the hollow behind one eye.',
+    beats: [
+      { label: 'Listen at the keyhole', expr: 'shock', text: 'A tiny cough echoes from the matchbox. {name} taps twice in reply.' },
+      { label: 'Check the bell', expr: 'glare', text: 'The off-duty bell rings once by itself. {name} glares at it until it stops.' },
+      { label: 'Peek under the quilt', expr: 'glee', text: 'Two miniature dents in the pillow. One of them looks suspiciously polite.' }
+    ],
     care: { need: 'fuss', label: 'Steady the host', line: 'Give {name} a moment of personal fuss before meeting the applicant. The ghost has brought its own key.' },
     approaches: [
       { id: 'rehearse', activity: 'arcade:seance', label: 'Rehearse the haunting', line: 'Hold a Séance. The ghost must learn which candles belong to the resident.' },
@@ -42,6 +52,11 @@ export const ESCAPADES = [
     id: 'button-republic',
     title: 'The Republic of One Button',
     pitch: '{name} has found a loose button and declared it a country. It has four holes, no roads, and a border dispute with a very patient bit of thread.',
+    beats: [
+      { label: 'Raise the flag', expr: 'glee', text: '{name} plants a bottle-cap banner. Citizens presently number one.' },
+      { label: 'Count the borders', expr: 'glare', text: 'The red thread has crept half a centimetre nearer since breakfast.' },
+      { label: 'Stamp a passport', expr: 'purr', text: 'Entry granted to biscuits and loyal neighbours. Taxes remain optional.' }
+    ],
     care: { need: 'food', label: 'A snack for the founder', line: 'Give {name} a personal snack. Constitutions are difficult work on an empty stomach.' },
     approaches: [
       { id: 'legal', activity: 'court', label: 'Get some courtroom experience', line: 'Film an episode of Shelf Court with {name} in it. A nation needs a judiciary, and {name} would like to see how a real one shouts.' },
@@ -60,6 +75,11 @@ export const ESCAPADES = [
     id: 'drawer-rain',
     title: 'The Rain Inside the Drawer',
     pitch: 'A teaspoon of rain has moved into an old drawer. {name} finds it watering the receipts. The rain says it has always wanted a place of its own. One receipt has already put down roots.',
+    beats: [
+      { label: 'Tap the cloud', expr: 'shock', text: 'It lets out a polite thimble of thunder and wets {name}’s sleeve.' },
+      { label: 'Check the receipts', expr: 'glee', text: 'Last Tuesday’s bakery slip has sprouted a tiny sprig of parsley.' },
+      { label: 'Float the boat', expr: 'purr', text: 'The folded drizzle-packet circles the puddle twice, quite proud of itself.' }
+    ],
     care: { need: 'clean', label: 'Freshen up the negotiator', line: 'Give {name} a personal clean before discussing the damp. A fresh start seems diplomatic.' },
     approaches: [
       { id: 'survey', activity: 'outing', label: 'Look for a better address', line: 'Finish an expedition Beyond the Shelf. A short trip still gives {name} somewhere to recommend.' },
@@ -78,6 +98,11 @@ export const ESCAPADES = [
     id: 'unbirthday',
     title: 'The Unbirthday Committee',
     pitch: '{name} has received a birthday invitation with the date left blank. Nobody remembers being born, and nobody is likely to get on with dying. The committee suggests celebrating something more available.',
+    beats: [
+      { label: 'Hang the bunting', expr: 'glee', text: '{name} drapes six velvet triangles at an unapologetically crooked angle.' },
+      { label: 'Light the wick', expr: 'shock', text: 'The unnumbered candle leans right toward {name} like it heard a rumour.' },
+      { label: 'Guard the cake', expr: 'purr', text: 'Only one small tooth landed in the icing. A respectable turnout.' }
+    ],
     care: { need: 'fuss', label: 'Make the guest feel wanted', line: 'Give {name} a moment of personal fuss. No birthday, reason, or explanation is required.' },
     approaches: [
       { id: 'supplies', activity: 'arcade:frenzy', label: 'Gather the party snacks', line: 'Play a round of Feeding Frenzy. Whatever survives the catering becomes the buffet.' },
@@ -96,6 +121,11 @@ export const ESCAPADES = [
     id: 'midnight-post',
     title: 'The Midnight Post Office',
     pitch: 'A letter addressed to Nobody in Particular has arrived for {name} to sort. It weighs slightly more than paper should. Something inside presses against the envelope when the room gets quiet. The return address is underneath the shelf.',
+    beats: [
+      { label: 'Weigh the envelope', expr: 'shock', text: 'It shifts slightly left in {name}’s paws, as though clearing its throat.' },
+      { label: 'Check the cubbies', expr: 'glare', text: 'Three letters to Nobody and one overdue notice from a baseboard.' },
+      { label: 'Warm the wax seal', expr: 'purr', text: 'A crisp stamp of brass. Official shelf correspondence at last.' }
+    ],
     care: { need: 'fuss', label: 'A moment for the postmaster', line: 'Give {name} some personal fuss before answering a question that deserves a careful answer.' },
     approaches: [
       { id: 'sender', activity: 'arcade:seance', label: 'Learn to read between the lines', line: 'Hold a Séance. {name} will have practised taking messages from something with no handwriting.' },
@@ -114,6 +144,11 @@ export const ESCAPADES = [
     id: 'spoon-opera',
     title: 'The Spoon Opera',
     pitch: 'A teaspoon has asked {name} to stage its opera. The score is one note held for an unreasonable time. The spoon says the tragedy is in the duration. A nearby fork has already submitted a review.',
+    beats: [
+      { label: 'Raise the curtain', expr: 'glee', text: 'Two napkin pleats part with dramatic flair. {name} accepts imaginary roses.' },
+      { label: 'Tune the kettle', expr: 'shock', text: 'The copper lid rattles in sharp B-flat. The fork scribbles fiercely.' },
+      { label: 'Take a bow', expr: 'purr', text: 'One uninterrupted note fills the shelf. Applause erupts from the drawer.' }
+    ],
     care: { need: 'clean', label: 'Dress rehearsal, freshly polished', line: 'Give {name} a personal clean before the production meeting. There will be mirrors, even if they are all spoons.' },
     approaches: [
       { id: 'rehearsal', activity: 'arcade:seance', label: 'Practise the conductor’s cues', line: 'Hold a Séance. Missed candles will give {name} useful experience handling a difficult rehearsal.' },
@@ -132,6 +167,11 @@ export const ESCAPADES = [
     id: 'drawer-dragon',
     title: 'The Last Drawer Dragon',
     pitch: '{name} has been summoned to deal with a dragon in the sewing box. It is mostly lint, but it has collected three pins and developed the appropriate attitude. Its sneeze drives a pin through the drawer lining.',
+    beats: [
+      { label: 'Spot the hoard', expr: 'shock', text: 'Three brass pins and a suspiciously shiny button glint in the shadows.' },
+      { label: 'Hear it sneeze', expr: 'glare', text: 'A soft puff of lilac lint rolls across {name}’s toes with royal indignation.' },
+      { label: 'Offer a ribbon', expr: 'purr', text: 'The dragon tucks one velvet corner under its chin. Diplomacy holds.' }
+    ],
     care: { need: 'food', label: 'A snack before dragon business', line: 'Give {name} a personal snack. Nobody should negotiate with a dragon while thinking about lunch.' },
     approaches: [
       { id: 'mystery', activity: 'arcade:stack', label: 'Build a lookout for the treasure', line: 'Play Coffin Stack. {name} would like a better view before questioning anything with pins in its mouth.' },

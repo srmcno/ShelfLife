@@ -7,7 +7,7 @@ test('quick adoption keeps a selected free outfit through body edits and reload'
   await page.goto('/');
   await page.locator('[data-arrival="mabel"]').click();
   await expect(page.locator('#quickAdopt')).toHaveText('Meet Mabel');
-  await expect(page.locator('#studioOutfits button')).toHaveCount(4);
+  await expect(page.locator('#studioOutfits button')).toHaveCount(8);
   await expect(page.locator('[data-starter=coronet]')).toHaveCount(0);
   await page.locator('[data-starter=cap]').click();
   await expect(page.locator('#genMount .wd-wear')).toHaveCount(1);

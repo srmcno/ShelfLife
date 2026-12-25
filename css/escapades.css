@@ -1,98 +1,141 @@
-/* A folded household note becomes a storybook, then a cabinet of kept objects. */
-.escapade-hub { --paper:#ecddc8; --pen:#392937; margin:22px 0 24px; padding:22px 24px 0; color:var(--pen); background:linear-gradient(115deg,#f1e6d5,var(--paper) 65%,#d5c4b0); border:1px solid #c5a685; border-radius:3px 15px 5px 3px; box-shadow:0 10px 26px #07040c38, inset 0 0 0 5px #f6e9d929; position:relative; isolation:isolate; }
-.escapade-hub::before { content:''; position:absolute; width:52px; height:20px; top:-9px; left:32px; background:#ccb398a8; transform:rotate(-6deg); box-shadow:0 1px 1px #765b331a; }
-.escapade-eyebrow { display:block; font:600 12px/1.4 var(--body); letter-spacing:.045em; color:#9b744b; }
-.escapade-hub .escapade-eyebrow { color:#79604b; }
-.escapade-hub-main { display:grid; grid-template-columns:92px minmax(0,1fr); gap:20px; align-items:center; }
-.escapade-portrait { height:116px; display:grid; place-items:center; }
-.escapade-portrait .sprite { width:100px; --pet-h:105px; }
-.escapade-hub h2 { font:28px/1.12 var(--display); letter-spacing:-.02em; margin:6px 0 8px; }
-.escapade-hub-copy > p { margin:0; font:14px/1.55 var(--body); color:#624953; }
-.escapade-hub-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:17px 0; }
+/* Adventures Storybook Theatre & Velvet Curio Vitrine */
+.escapade-hub { --paper:#ecddc8; --pen:#392937; margin:22px 0 24px; padding:0; color:var(--pen); background:linear-gradient(155deg,#f1e6d5,var(--paper) 65%,#d5c4b0); border:1px solid #c5a685; border-radius:14px; box-shadow:0 12px 30px #07040c45, inset 0 0 0 4px #f6e9d926; position:relative; isolation:isolate; overflow:hidden; }
+.escapade-hub-stage { position:relative; height:146px; background:#150f1d; overflow:hidden; border-bottom:2px solid #b58c5d; }
+.escapade-hub-stage .esg-svg { display:block; width:100%; height:100%; }
+.escapade-hub-stage .escapade-portrait { position:absolute; left:24px; bottom:4px; height:118px; width:112px; display:grid; place-items:end center; pointer-events:none; }
+.escapade-hub-stage .escapade-portrait .sprite { width:106px; --pet-h:106px; }
+.escapade-hub-body { padding:16px 22px 4px; }
+.escapade-eyebrow { display:block; font:700 11px/1.35 var(--body); letter-spacing:.07em; text-transform:uppercase; color:#c99c62; }
+.escapade-hub .escapade-eyebrow { color:#795c44; }
+.escapade-hub h2 { font:28px/1.12 var(--display); letter-spacing:-.02em; margin:5px 0 7px; }
+.escapade-hub-copy > p { margin:0; font:14px/1.5 var(--body); color:#5a414c; }
+.escapade-hub-meter { height:6px; margin:12px 0 0; border-radius:99px; background:#9e7d6338; overflow:hidden; }
+.escapade-hub-meter i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#a35c36,#e3b45f); }
+.escapade-hub-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:14px 0 16px; }
 .escapade-hub .btn { min-height:44px; border-color:#ac917a; color:var(--pen); box-shadow:none; }
 .escapade-hub .btn-primary { background:var(--pen); color:#f3e7d6; border-color:var(--pen); }
 .escapade-hub .btn-primary:hover { background:#594053; }
 .escapade-hub .btn-ghost:hover { background:#bda18b35; }
-.escapade-promise { border-top:1px solid #a986633d; font:17px/1.4 var(--hand); padding:12px 0 14px; margin:0; color:#735949; }
-.escapade-steps { list-style:none; padding:0; margin:17px 0 0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.escapade-promise { border-top:1px solid #a986633d; font:17px/1.4 var(--hand); padding:11px 22px 13px; margin:0; color:#735949; }
+.escapade-steps { list-style:none; padding:0; margin:14px 0 0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .escapade-steps li { display:flex; align-items:center; gap:10px; min-width:0; }
 .escapade-steps li > div { min-width:0; }
-.escapade-steps b { display:block; font:600 12px/1.4 var(--body); }
-.escapade-step-mark { display:grid; place-items:center; flex:none; width:25px; height:25px; border:1px solid #a48771; color:#846552; border-radius:50%; font:600 12px/1 var(--body); }
-.escapade-steps .done .escapade-step-mark { color:#ebf5de; background:#526b53; border-color:#526b53; }
-.escapade-steps .done b { color:#53634c; }
-.escapade-ready { border-color:#91a478; }
-.escapade-shelf-keepsake { display:flex; align-items:center; width:calc(100% + 48px); margin:0 -24px; gap:14px; padding:10px 24px; text-align:left; background:#ccb09433; border:0; border-top:1px solid #a986634d; color:var(--pen); cursor:pointer; border-radius:0 0 5px 3px; }
+.escapade-steps b { display:block; font:600 12px/1.35 var(--body); }
+.escapade-step-mark { display:grid; place-items:center; flex:none; width:26px; height:26px; border:1.5px solid #a48771; color:#846552; border-radius:50%; font:700 12px/1 var(--body); }
+.escapade-steps .done .escapade-step-mark { color:#ebf5de; background:#45684d; border-color:#45684d; }
+.escapade-steps .done b { color:#456046; }
+.escapade-ready { border-color:#8da874; box-shadow:0 12px 30px #07040c45, 0 0 0 2px #8da87444; }
+.escapade-shelf-keepsake { display:flex; align-items:center; width:100%; margin:0; gap:14px; padding:11px 22px; text-align:left; background:#ccb09438; border:0; border-top:1px solid #a986634d; color:var(--pen); cursor:pointer; }
 .escapade-shelf-keepsake > span:nth-child(2) { min-width:0; flex:1; }
 .escapade-shelf-keepsake small { display:block; font:11px/1.4 var(--body); color:#79614e; }
-.escapade-shelf-keepsake b { display:block; font:18px/1.25 var(--display); margin:3px 0; }
-.escapade-shelf-keepsake > span:nth-child(2) > span { display:block; font:13px/1.4 var(--body); color:#72564f; }
+.escapade-shelf-keepsake b { display:block; font:18px/1.25 var(--display); margin:2px 0; }
+.escapade-shelf-keepsake > span:nth-child(2) > span { display:block; font:13px/1.4 var(--body); color:#6e524b; }
 .escapade-shelf-keepsake:hover { background:#ccb09466; }
 .escapade-mini-art { width:76px; flex:none; }
 .escapade-mini-art svg { display:block; width:100%; height:auto; }
 
-#escapadeVeil { background:#08060bd1; backdrop-filter:blur(8px); }
-#escapadeVeil .sheet { width:min(760px,100%); max-width:760px; display:flex; flex-direction:column; overflow:hidden; background:#211926; }
-#escapadeVeil .sheet-head { flex:none; margin-bottom:16px; }
-#escapadeVeil .sheet-head h2 { font-size:31px; }
-#escapadeContent { overflow:auto; min-height:0; overscroll-behavior:contain; scrollbar-gutter:stable; padding:0 4px 6px; }
-#escapadeContent h3 { font:25px/1.2 var(--display); }
-.escapade-story-heading { display:grid; grid-template-columns:104px minmax(0,1fr); gap:20px; align-items:center; margin:0 0 15px; }
-.escapade-story-heading p { font:17px/1.55 var(--body); color:var(--ink-2); margin:7px 0; }
-.escapade-dialog-portrait { height:135px; display:grid; place-items:center; border-bottom:2px solid var(--hair-lit); background:radial-gradient(ellipse at 50% 78%,#dfb07916,transparent 70%); }
-.escapade-dialog-portrait .sprite { width:110px; --pet-h:118px; }
-.escapade-cast { display:flex; align-items:center; justify-content:space-between; gap:12px; font:12px/1.4 var(--body); color:var(--ink-2); padding:10px 12px; background:var(--glass); border:1px solid var(--hair); border-radius:7px; }
-.escapade-cast select { max-width:55%; min-width:0; min-height:44px; color:var(--ink); background:var(--night-2); border:1px solid var(--hair-lit); border-radius:5px; padding:8px; font:14px var(--body); }
-.escapade-preparation { display:flex; gap:12px; align-items:center; margin:18px 0 24px; }
-.escapade-preparation > span { flex:none; font:30px var(--display); color:var(--pink); }
-.escapade-preparation p { margin:0; font:13px/1.5 var(--body); color:var(--ink-3); }
-.escapade-preparation b { color:var(--ink-2); font-weight:400; }
-.escapade-question { margin:0 0 12px; }
+/* Modal theatre sheet */
+#escapadeVeil { background:#08050ad9; backdrop-filter:blur(8px); }
+#escapadeVeil .sheet { width:min(780px,100%); max-width:780px; display:flex; flex-direction:column; overflow:hidden; background:linear-gradient(180deg,#25192b,#17111e); border:1px solid #9e774e70; }
+#escapadeVeil .sheet-head { flex:none; margin-bottom:12px; }
+#escapadeVeil .sheet-head h2 { font-size:30px; color:#ffe6ba; }
+#escapadeContent { overflow:auto; min-height:0; overscroll-behavior:contain; scrollbar-gutter:stable; padding:0 4px 10px; }
+#escapadeContent h3 { font:23px/1.2 var(--display); color:#ffe9c4; }
+
+/* Live interactive diorama stage */
+.escapade-diorama { position:relative; border-radius:12px; overflow:hidden; border:2px solid #c4985a99; background:#120d1a; margin:0 0 14px; aspect-ratio:360 / 168; min-height:192px; max-height:290px; width:100%; box-shadow:0 14px 32px -12px #000, inset 0 0 0 1px #ffe2aa2e; isolation:isolate; }
+.escapade-diorama .esg-svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.escapade-stage-top { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; z-index:4; pointer-events:none; }
+.escapade-stage-pill { display:inline-flex; align-items:center; padding:5px 10px; border-radius:99px; background:#130c1cc9; border:1px solid #e3b86866; color:#ffe6b5; font:700 11px/1.1 var(--body); letter-spacing:.04em; }
+.escapade-beat-btn { pointer-events:auto; min-height:44px; padding:6px 13px; border-radius:99px; border:1px solid #f0c97e99; background:#2b1a2ee6; color:#fff0cb; font:700 12px/1.15 var(--body); cursor:pointer; box-shadow:0 4px 12px #0008; transition:background .15s,border-color .15s,transform .15s; }
+.escapade-beat-btn:hover { background:#4b2b46; border-color:#ffe3a3; transform:translateY(-1px); }
+.escapade-dialog-portrait { position:absolute; left:clamp(14px, 7%, 58px); bottom:32px; width:clamp(108px, 24%, 148px); height:clamp(108px, 56%, 148px); display:grid; place-items:end center; z-index:3; pointer-events:none; }
+.escapade-dialog-portrait .sprite { width:100%; --pet-h:118px; }
+.escapade-stage-caption { position:absolute; left:10px; right:10px; bottom:9px; z-index:4; padding:7px 12px; border-radius:8px; background:linear-gradient(135deg,#f5e7cfd9,#e2cfaee8); color:#2e1d26; border:1px solid #a68058; font:17px/1.25 var(--hand); box-shadow:0 6px 16px #0008; }
+
+.escapade-story-lead { margin:0 0 12px; }
+.escapade-story-lead p, .escapade-pitch { font:15px/1.55 var(--body); color:var(--ink-2); margin:5px 0 12px; }
+.escapade-cast { display:flex; align-items:center; justify-content:space-between; gap:12px; font:12px/1.4 var(--body); color:var(--ink-2); padding:10px 12px; background:var(--glass); border:1px solid var(--hair-lit); border-radius:9px; }
+.escapade-cast select { max-width:58%; min-width:0; min-height:44px; color:var(--ink); background:var(--night-2); border:1px solid var(--hair-lit); border-radius:7px; padding:8px; font:14px var(--body); }
+.escapade-preparation { display:flex; gap:12px; align-items:center; margin:14px 0 18px; padding:10px 12px; border-radius:9px; background:#e8b36d12; border:1px solid #d4a66a33; }
+.escapade-preparation > span { flex:none; font:26px var(--display); color:var(--pink); }
+.escapade-preparation p { margin:0; font:13px/1.45 var(--body); color:var(--ink-3); }
+.escapade-preparation b { color:var(--ink-2); font-weight:500; }
+
+/* 3-Act progress track */
+.escapade-act-track { list-style:none; margin:0 0 12px; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.escapade-act-track li { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:1px solid var(--hair); background:#ffffff06; color:var(--ink-3); font:600 12px/1.2 var(--body); }
+.escapade-act-track li span { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; border:1px solid currentColor; font:700 11px/1 var(--display); flex:none; }
+.escapade-act-track li.now { border-color:var(--key); color:#ffe4ab; background:#e8b36d1a; }
+.escapade-act-track li.done { border-color:#7fd8c080; color:var(--mint); background:#7fd8c014; }
+
+.escapade-question { margin:0 0 10px; }
+.escapade-board-heading { margin-top:20px; }
 .escapade-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.escapade-choice { position:relative; display:flex; flex-direction:column; gap:8px; min-width:0; padding:18px; text-align:left; font:14px/1.5 var(--body); color:var(--ink); background:linear-gradient(150deg,#302536,#1e1725); border:1px solid #78596d; border-radius:9px; cursor:pointer; transition:border-color .15s,background .15s; }
-.escapade-choice:hover { border-color:var(--key); background:#392c3c; }
-.escapade-choice > b { font:23px/1.22 var(--display); letter-spacing:-.015em; }
+.escapade-choice { position:relative; display:flex; flex-direction:column; gap:7px; min-width:0; padding:16px; text-align:left; font:14px/1.45 var(--body); color:var(--ink); background:linear-gradient(155deg,#33253b,#1d1624); border:1px solid #8a647a; border-radius:11px; cursor:pointer; transition:border-color .15s,background .15s,transform .15s; }
+.escapade-choice:hover { border-color:var(--key); background:#3f2d44; transform:translateY(-1px); }
+.escapade-choice > b { font:22px/1.2 var(--display); letter-spacing:-.015em; color:#fff0d4; }
 .escapade-choice > span:not(.escapade-eyebrow):not(.escapade-choice-art) { color:var(--ink-2); font-size:13px; }
-.escapade-choice em { display:block; color:var(--key); font:600 12px/1.4 var(--body); margin-top:auto; padding-top:10px; }
+.escapade-choice em { display:block; color:var(--key); font:700 12px/1.3 var(--body); margin-top:auto; padding-top:8px; }
 .escapade-choice-art { display:block; width:100%; height:110px; text-align:center; }
 .escapade-choice-art svg { width:150px; height:110px; max-width:100%; }
-.escapade-footer { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; margin-top:22px; padding-top:16px; border-top:1px solid var(--hair); }
+
+/* 8-Chapter Storyboard Picker */
+.escapade-storyboard { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.escapade-chapter-card { display:flex; flex-direction:column; align-items:stretch; gap:4px; min-width:0; min-height:44px; padding:6px; border-radius:9px; border:1px solid var(--hair-lit); background:#181220; color:var(--ink-2); text-align:left; cursor:pointer; transition:border-color .15s,background .15s; }
+.escapade-chapter-card:hover { border-color:var(--key); background:#2b1f33; }
+.escapade-chapter-card[aria-pressed="true"] { border-color:#f5c878; background:#3a2739; box-shadow:inset 0 0 0 1px #f5c87866; color:#fff2d4; }
+.escapade-chapter-card.done small { color:var(--mint); }
+.escapade-chapter-thumb { display:block; aspect-ratio:360 / 168; border-radius:5px; overflow:hidden; background:#0d0914; }
+.escapade-chapter-thumb .esg-svg { display:block; width:100%; height:100%; }
+.escapade-chapter-card b { font:12px/1.2 var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.escapade-chapter-card small { font:600 11px/1.1 var(--body); color:var(--ink-3); }
+
+.escapade-footer { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; margin-top:20px; padding-top:14px; border-top:1px solid var(--hair); }
 .escapade-footer .btn { min-height:44px; }
-.escapade-footer p { width:100%; text-align:center; font:12px/1.5 var(--body); color:var(--ink-3); margin:0; }
-.escapade-rest-note { text-align:center; color:var(--ink-3); font:12px/1.6 var(--body); margin:18px 0 4px; }
-#escapadeContent .escapade-steps { grid-template-columns:1fr; gap:12px; margin:20px 0; }
-#escapadeContent .escapade-steps li { padding:14px; border:1px solid var(--hair-lit); border-radius:8px; background:var(--glass); }
+.escapade-footer p { width:100%; text-align:center; font:12px/1.45 var(--body); color:var(--ink-3); margin:0; }
+.escapade-rest-note { text-align:center; color:var(--ink-3); font:12px/1.55 var(--body); margin:16px 0 4px; }
+
+#escapadeContent .escapade-steps { grid-template-columns:1fr; gap:10px; margin:14px 0; }
+#escapadeContent .escapade-steps li { padding:13px; border:1px solid var(--hair-lit); border-radius:10px; background:var(--glass); }
 #escapadeContent .escapade-steps li > div { flex:1; }
-#escapadeContent .escapade-steps b { font-size:15px; }
-#escapadeContent .escapade-steps p { font:12px/1.5 var(--body); color:var(--ink-2); margin:3px 0 0; }
+#escapadeContent .escapade-steps b { font-size:15px; color:#fff0d4; }
+#escapadeContent .escapade-steps p { font:12px/1.45 var(--body); color:var(--ink-2); margin:3px 0 0; }
 #escapadeContent .escapade-steps .done b { color:var(--mint); }
+.escapade-step-btns { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; }
 #escapadeContent .escapade-steps .btn { min-height:44px; font-size:12px; }
+
 .escapade-finale { padding-top:10px; }
-.escapade-finale h3 { margin:5px 0 8px; }
-.escapade-finale > p { color:var(--ink-2); font-size:13px; margin-bottom:16px; }
-.escapade-receipt { padding:22px 32px 24px; text-align:center; color:#493141; background:linear-gradient(130deg,#f4e8d4,#dfcfb5); border:1px solid #bba086; border-radius:2px; box-shadow:inset 0 0 0 6px #8467460c; }
+.escapade-finale h3 { margin:4px 0 6px; }
+.escapade-finale > p { color:var(--ink-2); font-size:13px; margin-bottom:14px; }
+
+.escapade-receipt { padding:22px 28px 24px; text-align:center; color:#493141; background:linear-gradient(135deg,#f6ead7,#dfcdae); border:2px solid #b59268; border-radius:8px; box-shadow:inset 0 0 0 6px #84674614, 0 12px 30px #0006; }
 .escapade-receipt-art { max-width:250px; margin:0 auto 12px; }
 .escapade-receipt-art svg { display:block; width:100%; height:auto; animation:keepsake-arrival .6s ease-out both; }
 .escapade-receipt .escapade-eyebrow { color:#806149; }
-.escapade-receipt h3 { margin:10px 0; }
-.escapade-receipt p { font:15px/1.75 var(--body); margin:0; }
-.escapade-receipt blockquote { font:24px/1.4 var(--hand); color:#745054; border:0; margin:20px 0; padding:0; }
-.escapade-receipt-stamp { display:inline-block; transform:rotate(-3deg); border:1px solid #98755e; border-radius:3px; padding:6px 13px; color:#83604c; font:11px/1.5 var(--body); letter-spacing:.07em; }
-.escapade-album-intro { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:0 0 16px; }
-.escapade-album-intro p { font:19px/1.4 var(--hand); color:var(--ink-2); margin:0; }
-.escapade-album-intro > span { white-space:nowrap; color:var(--key); font:12px var(--body); }
-.escapade-album-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 18px; }
-#escapadeContent .escapade-album-chapter h3 { font:18px/1.4 var(--display); color:var(--ink-2); margin:0 0 9px; }
+.escapade-receipt h3 { margin:10px 0; color:#3d2431; }
+.escapade-receipt p { font:15px/1.7 var(--body); margin:0; }
+.escapade-receipt blockquote { font:23px/1.4 var(--hand); color:#745054; border:0; margin:18px 0; padding:0; }
+.escapade-receipt-stamp { display:inline-block; transform:rotate(-2.5deg); border:1.5px solid #98755e; border-radius:4px; padding:6px 13px; color:#83604c; font:700 11px/1.4 var(--body); letter-spacing:.06em; }
+
+/* Velvet Curio Vitrine Album */
+.escapade-album-intro { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:0 0 14px; }
+.escapade-album-intro p { font:19px/1.35 var(--hand); color:var(--ink-2); margin:0; }
+.escapade-album-intro > span { white-space:nowrap; color:var(--key); font:700 12px var(--body); }
+.escapade-album-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 16px; }
+.escapade-album-chapter { padding:12px; border-radius:10px; background:linear-gradient(180deg,#2b1c2c,#17101c); border:1px solid #96724c55; }
+#escapadeContent .escapade-album-chapter h3 { font:17px/1.3 var(--display); color:#f2d29b; margin:0 0 9px; }
 .escapade-album-chapter > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.escapade-album-item,.escapade-album-blank { min-width:0; min-height:165px; display:flex; flex-direction:column; align-items:center; gap:5px; padding:9px 6px 14px; border:1px solid var(--hair-lit); border-radius:5px; background:#15101b; color:var(--ink); text-align:center; }
+.escapade-album-item,.escapade-album-blank { min-width:0; min-height:158px; display:flex; flex-direction:column; align-items:center; gap:5px; padding:9px 6px 12px; border:1px solid #c49b6670; border-radius:7px; background:radial-gradient(circle at 50% 35%,#3f2a42,#160f1d); color:var(--ink); text-align:center; }
 .escapade-album-item { cursor:pointer; }
-.escapade-album-item:hover { border-color:var(--key); background:#2b202d; }
-.escapade-album-item > span { width:100%; min-height:85px; display:grid; place-items:center; }
-.escapade-album-item svg { max-width:100%; width:130px; height:90px; }
-.escapade-album-item b,.escapade-album-blank b { font:15px/1.3 var(--display); }
-.escapade-album-item small,.escapade-album-blank small { font:11px/1.4 var(--body); color:var(--ink-3); }
-.escapade-album-blank { justify-content:center; border-style:dashed; background:transparent; color:var(--ink-3); }
-.escapade-album-blank > span { display:block; font:34px/1.5 var(--display); opacity:.45; }
+.escapade-album-item:hover { border-color:var(--key); background:radial-gradient(circle at 50% 35%,#563750,#23182b); }
+.escapade-album-item > span { width:100%; min-height:84px; display:grid; place-items:center; }
+.escapade-album-item svg { max-width:100%; width:126px; height:88px; }
+.escapade-album-item b,.escapade-album-blank b { font:14px/1.25 var(--display); color:#ffe9c2; }
+.escapade-album-item small,.escapade-album-blank small { font:11px/1.35 var(--body); color:var(--ink-3); }
+.escapade-album-blank { justify-content:center; border-style:dashed; border-color:var(--hair-lit); background:#0f0a1470; color:var(--ink-3); }
+.escapade-album-blank > span { display:block; font:30px/1.4 var(--display); opacity:.45; }
+
 .escapade-care-note { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px; margin:4px 0 14px; border:1px solid #916c67; border-radius:7px; background:#a8795e12; }
 .escapade-care-note p { font:12px/1.5 var(--body); color:var(--ink-2); margin:0; }
 .escapade-care-note b { display:block; color:var(--key); }
@@ -101,67 +144,57 @@
 .sheet-head .escapade-return { align-self:center; max-width:145px; min-height:40px; font-size:11px; }
 .escapade-game-purpose { margin:0 0 12px; padding:11px 13px; border-left:2px solid var(--key); background:#bc955417; font:13px/1.4 var(--body); color:var(--ink-2); }
 .escapade-game-purpose b { color:var(--key); }
-.escapade-hub button:focus-visible,.escapade-choice:focus-visible,.escapade-album-item:focus-visible { outline:3px solid #a97145; outline-offset:3px; }
+.escapade-hub button:focus-visible,.escapade-choice:focus-visible,.escapade-album-item:focus-visible,.escapade-beat-btn:focus-visible,.escapade-chapter-card:focus-visible { outline:3px solid #d59d5c; outline-offset:2px; }
+
+.esg-svg .esg-float { transform-box:fill-box; transform-origin:50% 50%; }
+.esg-svg .esg-flame { transform-box:fill-box; transform-origin:50% 100%; }
+body:not([data-effects="light"],.calm,.ink-contrast,.app-hidden) .esg-svg .esg-float { animation:fx-moth 4.2s ease-in-out infinite; }
+body:not([data-effects="light"],.calm,.ink-contrast,.app-hidden) .esg-svg .esg-flame { animation:fx-flame 2s steps(4) infinite; }
 @keyframes keepsake-arrival { from { opacity:0; transform:translateY(12px) rotate(-5deg) scale(.92); } to { opacity:1; transform:none; } }
+
 @media(max-width:720px) {
-  .escapade-hub { padding:19px 16px 0; margin:20px 0; }
-  .escapade-hub-main { grid-template-columns:70px minmax(0,1fr); gap:12px; align-items:start; }
-  .escapade-portrait { height:100px; }
-  .escapade-portrait .sprite { width:76px; --pet-h:90px; }
-  .escapade-hub h2 { font-size:25px; }
-  .escapade-hub-copy > p { font-size:13px; line-height:1.5; }
+  .escapade-hub { margin:18px 0; }
+  .escapade-hub-stage { height:128px; }
+  .escapade-hub-stage .escapade-portrait { left:12px; width:90px; height:98px; }
+  .escapade-hub-stage .escapade-portrait .sprite { width:86px; --pet-h:88px; }
+  .escapade-hub-body { padding:14px 16px 2px; }
+  .escapade-hub h2 { font-size:24px; }
+  .escapade-hub-copy > p { font-size:13px; }
   .escapade-hub .btn { padding:10px 12px; font-size:12px; }
-  .escapade-hub-actions { gap:7px; }
-  .escapade-steps { gap:8px; }
-  .escapade-steps b { font-size:11px; }
-  .escapade-step-mark { width:23px; height:23px; }
-  .escapade-promise { font-size:16px; }
-  .escapade-shelf-keepsake { width:calc(100% + 32px); margin:0 -16px; padding:10px 16px; gap:10px; }
-  .escapade-mini-art { width:59px; }
-  .escapade-shelf-keepsake b { font-size:16px; }
-  .escapade-shelf-keepsake > span:nth-child(2) > span { font-size:12px; }
-  #escapadeVeil .sheet-head { margin-bottom:12px; }
-  #escapadeVeil .sheet-head h2 { font-size:26px; }
-  #escapadeContent { padding:0 1px 8px; }
-  .escapade-story-heading { grid-template-columns:76px minmax(0,1fr); gap:13px; }
-  .escapade-dialog-portrait { height:110px; }
-  .escapade-dialog-portrait .sprite { width:80px; --pet-h:96px; }
-  .escapade-story-heading p { font-size:14px; line-height:1.5; }
-  .escapade-eyebrow { font-size:11px; }
-  .escapade-preparation { margin:15px 0 20px; }
-  #escapadeContent h3 { font-size:22px; }
-  .escapade-choices { gap:9px; }
+  .escapade-promise { padding:10px 16px 12px; font-size:16px; }
+  .escapade-shelf-keepsake { padding:10px 16px; gap:10px; }
+  .escapade-mini-art { width:58px; }
+  #escapadeVeil .sheet-head h2 { font-size:25px; }
+  .escapade-diorama { min-height:218px; }
+  .escapade-dialog-portrait { left:12px; bottom:56px; width:84px; height:84px; }
+  .escapade-dialog-portrait .sprite { --pet-h:78px; }
+  .escapade-stage-caption { font-size:14.5px; padding:6px 9px; line-height:1.25; }
+  .escapade-stage-top { top:6px; left:6px; right:6px; }
+  .escapade-beat-btn { font-size:11px; padding:5px 10px; }
+  .escapade-act-track li { padding:6px 7px; font-size:11px; }
+  .escapade-storyboard { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .escapade-choices { grid-template-columns:1fr; gap:9px; }
   .escapade-choice { padding:13px; }
-  .escapade-choice > b { font-size:21px; }
-  .escapade-choice > span:not(.escapade-eyebrow):not(.escapade-choice-art) { font-size:12px; }
-  #escapadeContent .escapade-steps li { display:grid; grid-template-columns:24px minmax(0,1fr); padding:12px; }
-  #escapadeContent .escapade-steps .btn { grid-column:2; justify-self:start; }
-  #escapadeContent .escapade-steps b { font-size:14px; }
-  .escapade-receipt { padding:16px 19px 22px; }
+  #escapadeContent .escapade-steps li { display:grid; grid-template-columns:26px minmax(0,1fr); padding:12px; }
+  .escapade-step-btns { grid-column:2; justify-content:flex-start; }
+  .escapade-album-grid { grid-template-columns:1fr; gap:14px; }
+  .escapade-receipt { padding:16px 18px 20px; }
   .escapade-receipt-art { max-width:210px; }
-  .escapade-receipt p { font-size:14px; }
-  .escapade-receipt blockquote { font-size:23px; }
-  .escapade-album-grid { grid-template-columns:1fr; gap:24px; }
-  .escapade-album-item,.escapade-album-blank { min-height:180px; }
-  .escapade-album-item svg { height:105px; }
-  .escapade-care-note { gap:9px; }
-  .escapade-care-note .btn { font-size:11px; padding:9px; }
-  .sheet-head .escapade-return { max-width:105px; font-size:10px; padding:5px 7px; }
+  .escapade-receipt blockquote { font-size:20px; }
 }
 @media(max-width:360px) {
-  .escapade-hub-main { grid-template-columns:56px minmax(0,1fr); }
-  .escapade-portrait .sprite { width:64px; --pet-h:78px; }
-  .escapade-choice { padding:11px; }
-  .escapade-choice > b { font-size:19px; }
-  .escapade-cast { align-items:start; }
-  .escapade-cast select { max-width:60%; }
-  .escapade-album-intro { gap:8px; }
+  .escapade-stage-pill { font-size:11px; padding:4px 8px; }
+  .escapade-cast { flex-direction:column; align-items:stretch; }
+  .escapade-cast select { max-width:100%; }
+  .escapade-album-intro { flex-direction:column; align-items:flex-start; gap:4px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .escapade-receipt-art svg { animation:none; }
-  .escapade-choice { transition:none; }
+  .escapade-receipt-art svg, .esg-svg .esg-float, .esg-svg .esg-flame { animation:none!important; }
+  .escapade-choice, .escapade-beat-btn { transition:none; }
 }
-body[data-effects="light"] .escapade-receipt-art svg { animation:none; }
+body[data-effects="light"] .escapade-receipt-art svg,
+body[data-effects="light"] .esg-svg .esg-float,
+body[data-effects="light"] .esg-svg .esg-flame { animation:none!important; }
 body[data-effects="light"] #escapadeVeil { backdrop-filter:none; -webkit-backdrop-filter:none; }
 
 .escapade-hub-copy, .escapade-shelf-keepsake, #escapadeContent,

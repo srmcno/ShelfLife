@@ -1,5 +1,5 @@
 // Bump for every release that changes the application shell.
-const CACHE_VERSION = 'shelflife-v92';
+const CACHE_VERSION = 'shelflife-v93';
 const CACHE_PREFIX = 'shelflife-';
 const SHELL = [
   "./css/album.css",
@@ -170,6 +170,7 @@ const SHELL = [
   "./css/paperwork.css",
   "./src/paperwork-state.js",
   "./src/art/expedition-stage.js",
+  "./src/art/escapade-stage.js",
   "./src/content/escapades.js",
   "./src/content/escapades-legacy.js",
   "./src/escapade-state.js",

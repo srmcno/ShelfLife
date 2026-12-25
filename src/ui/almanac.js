@@ -163,7 +163,7 @@ function renderSheet(state, now = Date.now()) {
   const head = chapter => '<div class="sheet-head"><div><span class="eyebrow">' + (sheetTab === 'collections' ? 'Household Ledger · Collections' : chapter ? (chapter.encore ? 'Almanac · Encore' : 'Almanac · Chapter ' + chapter.no + ' of ' + CHAPTER_COUNT) : 'The Almanac') + '</span><h2>' + esc(sheetTab === 'collections' ? 'Collections' : chapter ? chapter.name : 'Not yet open') + '</h2></div><button class="btn btn-ghost btn-sm" type="button" data-alm="close">Close</button></div>';
   if (sheetTab === 'collections') {
     el.className = 'sheet sheet-almanac';
-    el.innerHTML = head(view.chapter) + compendiumTabsHTML('collections') + setsHTML(state);
+    el.innerHTML = head(view.chapter) + compendiumTabsHTML('collections') + setsHTML(state, { id: 'almColSets' });
     return;
   }
   if (!view.chapter) {

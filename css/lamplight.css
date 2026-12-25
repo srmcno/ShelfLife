@@ -153,7 +153,7 @@ body[data-tab="shelf"]:not(.dialog-open) #toast.show {
   .shelf-heading { margin-bottom:10px }
   .shelf-heading h1 { font-size:28px }
   #paneShelf .mayhem-alert .mh-alert { padding-block:6px }
-  #paneShelf .mh-alert-text > span { font-size:18px; -webkit-line-clamp:1 }
+  #paneShelf .mh-alert-text > span { font-size:18px; -webkit-line-clamp:2; white-space:normal }
   #cabinet > .shelf-row:has(.pet) { --pet-size:clamp(112px,15dvh,142px) }
   #cabinet > .shelf-row.row-empty { --slot-h:19px; --plank-h:18px }
   .shelf-vacant .arrival-copy > h1 { font-size:clamp(35px,5.4dvh,51px); margin:5px 0 7px }

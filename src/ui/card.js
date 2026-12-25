@@ -249,14 +249,23 @@ function updateCardCareInPlace(state, pet) {
     existingNote.remove();
   }
 
+  const craving = careCraving(pet);
   Object.keys(CARE_NAMES).forEach(need => {
     const btn = cardSheet.querySelector('[data-care="' + need + '"]');
     if (!btn) return;
     const nextState = careButtonState(pet, need, ourAdventure, asleep);
+    const isCrave = craving?.need === need;
     btn.classList.toggle('escapade-care-action', nextState.storyMoment);
+    btn.classList.toggle('is-craving', isCrave);
     btn.disabled = nextState.disabled;
     const small = btn.querySelector('small');
     if (small) small.textContent = nextState.small;
+    let badge = btn.querySelector('.craving-badge');
+    if (isCrave) {
+      const text = craving.label + ' · 2× bond';
+      if (!badge) { badge = document.createElement('em'); badge.className = 'craving-badge'; btn.appendChild(badge); }
+      badge.textContent = text;
+    } else badge?.remove();
   });
 
   if (focusedCare) {

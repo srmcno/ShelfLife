@@ -7,6 +7,7 @@ import { renderPetSprite } from '../art/sprite.js';
 import { holdExpr } from '../art/animator.js';
 import { save, addNote, grantBonusTrust, localDayKey } from '../state.js';
 import { playStar, playStoneTap, playAchievement, playCreatureVoice } from '../audio/sound.js';
+import { esc } from '../esc.js';
 
 const themes = {
   lights: ['Candlelight', 'candle', 'Light every candle. A tap switches that candle and its neighbours above, below and to each side.'],
@@ -175,7 +176,7 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     const pet = activePet();
     const perks = accomplicePerks(pet, 'puzzles', { ranked: false });
     let html = '<div class="pz-bar">' + button('back', '‹ Playroom') + '<b>' + total + ' / 108 stars</b></div>';
-    if (pet) html += '<div class="pz-hub-pet"><span data-pz-pet class="pz-pet-mini"></span><div><strong>' + pet.name + ' is watching</strong>' + (perks.badges.length ? perkBadgesHTML(perks) : '<small>No special puzzle quirk today, just moral support.</small>') + '</div></div>';
+    if (pet) html += '<div class="pz-hub-pet"><span data-pz-pet class="pz-pet-mini"></span><div><strong>' + esc(pet.name) + ' is watching</strong>' + (perks.badges.length ? perkBadgesHTML(perks) : '<small>No special puzzle quirk today, just moral support.</small>') + '</div></div>';
     if (recent) html += button(last, 'Resume ' + themes[recent][0] + ' · ' + (Number(last.slice(recent.length)) + 1), true);
     const day = localDayKey(), daily = state.puzzles.daily;
     const done = daily.day === day ? daily.solved : [];
@@ -266,11 +267,13 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
   }
   function finish() {
     const b = current, id = currentId || (b.kind + b.level), { best, runs } = state.puzzles;
-    const first = !best[id], rating = stars(b);
+    const now = Date.now(), today = localDayKey(now);
+    const alreadyDailySolved = state.puzzles.daily.day === today && state.puzzles.daily.solved.includes(id);
+    const first = currentRanked ? !alreadyDailySolved : !best[id], rating = stars(b);
     best[id] = Math.max(best[id] || 0, rating);
     if (!currentRanked) delete runs[id];
     state.puzzles.last = Object.keys(runs).at(-1) || '';
-    const now = Date.now(), trio = completeDaily(state.puzzles, id, localDayKey(now));
+    const trio = completeDaily(state.puzzles, id, today);
     const paid = (first ? rewardGame(state, now) : 0) + (trio ? payGameSouls(state, 20, now) : 0);
     const pet = activePet();
     dailyActivity(state, 'play', now);

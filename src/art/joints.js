@@ -43,5 +43,5 @@ export function articulateLimb(markup, kind, variant, colors) {
   return `<defs><clipPath id="${id}-upper" clipPathUnits="userSpaceOnUse"><polygon points="${planes[0]}"/></clipPath><clipPath id="${id}-lower" clipPathUnits="userSpaceOnUse"><polygon points="${planes[1]}"/></clipPath></defs>`
     + `<g clip-path="url(#${id}-upper)">${markup}</g>`
     + `<g transform="translate(${x} ${y})"><g class="cr-joint" data-joint="${kind === 'leg' ? 'knee' : 'elbow'}"><g transform="translate(${-x} ${-y})"><g clip-path="url(#${id}-lower)">${markup}</g></g></g></g>`
-    + `<circle cx="${x}" cy="${y}" r="${radius}" fill="${colors[color]}"/>`;
+    + `<circle cx="${x}" cy="${y}" r="${radius}" fill="${colors[color]}" stroke="${colors.ink}" stroke-opacity="0.18" stroke-width="0.55"/>`;
 }

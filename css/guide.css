@@ -302,3 +302,7 @@ body.dialog-open[data-active-dialog] #toast.show { transform:translateX(-50%) tr
 #nextCare { width:100%; min-height:48px; margin:0 0 14px; padding:8px 12px; justify-content:space-between; gap:8px; text-align:left; font-size:14px; white-space:normal }
 #nextCare span:first-child { overflow-wrap:anywhere }
 #nextCare span:last-child { color:var(--mint); text-align:right; min-width:7em }
+#paneShelf .next-step[data-stacked="true"] { margin-bottom:12px; padding:9px 13px; background:var(--night-2); border-color:var(--hair-lit); box-shadow:none }
+#paneShelf .next-step[data-stacked="true"] .ns-title { font-size:17px }
+#paneShelf .next-step[data-stacked="true"] .ns-hint { display:none }
+#paneShelf .next-step[data-stacked="true"] .ns-go { background:var(--glass); color:var(--ink); border:1px solid var(--hair-lit); box-shadow:none; min-height:40px; padding:6px 12px }

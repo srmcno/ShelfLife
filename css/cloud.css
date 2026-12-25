@@ -39,6 +39,7 @@
 .cloud-danger p{margin:0}
 .btn.cloud-destroy{color:var(--danger);border-color:var(--danger)}
 .cloud-stored{margin-top:4px}
+.cloud-stored a{min-height:44px;display:inline-flex;align-items:center}
 
 .tray-section #cloudBtn{grid-column:1/-1}
 .cloud-nudge .btn[hidden]{display:none}

@@ -38,14 +38,14 @@ function setCard(p) {
     '<footer>' + (p.claimable ? '<button class="btn btn-primary btn-sm" type="button" data-col="claim" data-id="' + esc(p.set.id) + '">Claim ' + esc(prize) + '</button>' :
       p.claimed ? '<span class="col-claimed">Complete and claimed</span>' : '<span class="col-prize">' + esc(prize) + '</span>') + '</footer></article>';
 }
-export function setsHTML(state) {
+export function setsHTML(state, { id = 'colSets' } = {}) {
   const sets = allSets(state), done = sets.filter(p => p.complete).length, ready = sets.filter(p => p.claimable).length;
   const groups = SET_GROUPS.map(g => {
     const items = sets.filter(p => p.set.group === g.id), have = items.filter(p => p.complete).length;
     const open = g.id === 'cabinet' || items.some(p => p.claimable);
     return '<details class="col-group"' + (open ? ' open' : '') + '><summary>' + esc(g.title) + ' <small>' + have + '/' + items.length + '</small></summary><div class="col-cards">' + items.map(setCard).join('') + '</div></details>';
   }).join('');
-  return '<section class="col-block" id="colSets"><h3>Collections <small>' + done + '/' + sets.length + ' complete' + (ready ? ' · ' + ready + ' to claim' : '') + '</small></h3>' +
+  return '<section class="col-block" id="' + esc(id) + '"><h3>Collections <small>' + done + '/' + sets.length + ' complete' + (ready ? ' · ' + ready + ' to claim' : '') + '</small></h3>' +
     '<p class="hint">Finish a set to take its prize: souls, a title and, for some, a display frame for this cabinet.</p>' + groups + '</section>';
 }
 function legacyHTML(state) {
@@ -212,7 +212,7 @@ export function initCollections(state, onRefresh) {
         checkAchievements(S); save();
         chime('set'); celebrate('set', { set: r.set.id });
         say(r.set.name + ' complete: +' + r.souls + ' souls' + (r.title ? ', title “' + r.title + '”' : '') + (r.frame ? ', frame “' + r.frame + '”' : '') + '.');
-        const sec = byId('colSets'); if (sec) sec.outerHTML = setsHTML(S);
+        document.querySelectorAll('#colSets, #almColSets').forEach(sec => { sec.outerHTML = setsHTML(S, { id: sec.id }); });
         refresh();
       } else if (action === 'curio') {
         const k = CHAPTERS.flatMap(c => c.curios.map(x => ({ x, c }))).find(i => i.x.id === control.dataset.id), box = byId('colCurioDetail');
@@ -256,7 +256,6 @@ export function initCollections(state, onRefresh) {
   });
   byId('exchangeBtn')?.addEventListener('click', () => openExchange('back'));
   byId('decorShop')?.addEventListener('click', () => { byId('decorVeil')?.classList.remove('open'); openExchange('decor'); });
-  byId('collectionsBtn')?.addEventListener('click', () => window.dispatchEvent(new CustomEvent('shelflife:almanac', { detail: { view: 'collections' } })));
   byId('exchangeVeil')?.setAttribute('aria-label', 'The Collector’s Exchange');
   byId('exchangeVeil')?.addEventListener('click', event => { if (event.target === byId('exchangeVeil')) { closeSheet('exchangeVeil'); refresh(); } });
   const card = byId('cardSheet');
