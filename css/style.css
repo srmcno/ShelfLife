@@ -1627,12 +1627,10 @@ html.native-app .wd-stage .wd-overlay{will-change:auto}
 /* Live prop states (non-color cues + zero live CSS filter animations). */
 #cabinet .prop[data-spent="1"][data-prop="bowl"] .prop-food{display:none}
 #cabinet .prop[data-spent="1"] svg{opacity:.66}
-#cabinet .prop[data-claimed="1"]:not([data-prop="candle"]):not([data-prop="lamp"]):not([data-prop="lantern"]):not([data-prop="cauldron"])::before{
+body:not([data-effects="light"],.ink-contrast) #cabinet .prop[data-claimed="1"]:not([data-prop="candle"]):not([data-prop="lamp"]):not([data-prop="lantern"]):not([data-prop="cauldron"])::before{
   display:block;width:210%;height:185%;
   background:radial-gradient(50% 50% at 50% 52%,color-mix(in oklab,var(--key,#F2C083) 34%,transparent) 0%,color-mix(in oklab,var(--key,#F2C083) 12%,transparent) 34%,transparent 68%);
 }
-body[data-effects="light"] #cabinet .prop[data-claimed="1"]:not([data-prop="candle"]):not([data-prop="lamp"]):not([data-prop="lantern"]):not([data-prop="cauldron"])::before,
-body.ink-contrast #cabinet .prop[data-claimed="1"]:not([data-prop="candle"]):not([data-prop="lamp"]):not([data-prop="lantern"]):not([data-prop="cauldron"])::before{display:none}
 #cabinet .prop .prop-claim-dot,#cabinet .prop .prop-spent-mark{position:absolute;z-index:5;pointer-events:none;border-radius:50%}
 #cabinet .prop .prop-claim-dot{bottom:5px;right:max(2px,calc(50% - var(--pitch) * .34));width:9px;height:9px;background:var(--key,#F2C083);border:1.5px solid #1a0f22;box-shadow:0 0 0 2px color-mix(in oklab,var(--key,#F2C083) 34%,transparent)}
 #cabinet .prop .prop-spent-mark{bottom:5px;left:max(2px,calc(50% - var(--pitch) * .34));width:9px;height:9px;background:transparent;border:1.5px dashed color-mix(in oklab,var(--ink-2,#C9BCAE) 88%,#000)}

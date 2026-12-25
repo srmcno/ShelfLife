@@ -25,7 +25,7 @@ export const WOODS = {
 function hexRgb(hex) {
   const clean = String(hex || '').trim().replace(/^#/, '');
   const full = clean.length === 3 ? clean.split('').map(ch => ch + ch).join('') : clean;
-  if (!/^[0-9a-f]{6}$/i.test(full)) return [92, 58, 71];
+  if (!/^[0-9a-f]{6}$/i.test(full)) return [92 / 255, 58 / 255, 71 / 255];
   return [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16) / 255);
 }
 function relLum(rgb) {

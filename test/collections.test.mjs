@@ -8,7 +8,7 @@ import { VISITORS } from '../src/content/stories.js';
 import { LEGACY_RANKS, LEGACY_LEVELS, legacyAt, LEGACY_START } from '../src/content/legacy.js';
 import { SETS, SET_BY_ID, CABINET_FRAMES, PORTRAIT_FRAMES, COMMISSIONS, EXCHANGE_DECOR, TITLE_IDS, titleText, CURIO_SET } from '../src/content/collections.js';
 import { CHAPTERS, ALMANAC_CURIOS } from '../src/content/almanac.js';
-import { FREE_DECOR, NEW_DECOR, ROOMS, WOODS, WALLS, ACCENTS, shelfWoodInk } from '../src/content/decor.js';
+import { FREE_DECOR, NEW_DECOR, ROOMS, WOODS, WALLS, ACCENTS, shelfWoodInk, roomTone } from '../src/content/decor.js';
 import { OUTINGS } from '../src/content/life.js';
 import {
   setProgress, allSets, completedSetCount, claimSet, claimableSets, buyFrame, equipFrame, activeFrame, buyPortraitFrame, equipPortraitFrame,
@@ -300,4 +300,15 @@ test('postcard wood fallback always resolves to an existing WOODS key', async ()
   for (const [, key] of src.matchAll(/WOODS\.([a-zA-Z0-9_]+)/g)) {
     assert.ok(Object.hasOwn(WOODS, key), `postcard.js references unknown WOODS.${key}`);
   }
+});
+
+test('shelfWoodInk and roomTone normalize invalid or empty hex input to rosewood dark scale', () => {
+  const rosewoodInk = shelfWoodInk(WOODS.rosewood.wood);
+  assert.notEqual(rosewoodInk.tone, 'light');
+  for (const bad of ['', '   ', null, undefined, '#', '#xyz', 'not-a-hex', '#12345']) {
+    assert.deepEqual(shelfWoodInk(bad), rosewoodInk, `shelfWoodInk(${String(bad)}) should match rosewood fallback`);
+    assert.equal(roomTone(bad), 'dark', `roomTone(${String(bad)}) should classify normalized fallback as dark`);
+  }
+  assert.equal(roomTone(ROOMS.parlor.swatch), 'light');
+  assert.equal(roomTone(ROOMS.aubergine.swatch), 'dark');
 });

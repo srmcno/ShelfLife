@@ -567,6 +567,9 @@ export function openCard(state, id, keepScroll) {
   portraitHost.addEventListener('pointerup', stopRub);
   portraitHost.addEventListener('pointercancel', stopRub);
   portraitHost.addEventListener('lostpointercapture', stopRub);
+  portraitHost.addEventListener('pointerleave', e => {
+    if (!rubCaptured && (rubPointerId == null || e.pointerId === rubPointerId)) stopRub(e);
+  });
 
   cardVeil.classList.add('open');
   document.body.style.overflow = 'hidden';

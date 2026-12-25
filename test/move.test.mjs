@@ -261,4 +261,13 @@ test('GitHub Pages and Vercel preview hosts forward directly to Netlify while lo
   });
   await runMovePage(fromEvil, { to: '', from: ['https://shelflife-game.vercel.app/'] });
   assert.equal(fromEvil.went, './');
+
+  const fromPrefixEvil = Object.assign(fakeWin('https://shelflife-game.netlify.app/move.html' + hash), {
+    document: { referrer: 'https://shelf-life-evil.vercel.app/move.html' }
+  });
+  await runMovePage(fromPrefixEvil, { to: '', from: ['https://shelflife-game.vercel.app/'] });
+  assert.equal(fromPrefixEvil.went, './');
+
+  assert.equal(gate(fakeWin('https://shelf-life-evil.vercel.app/'), { to: '' }), false);
+  assert.equal(gate(fakeWin('https://unrelated-staging.vercel.app/'), { to: '' }), false);
 });

@@ -293,7 +293,9 @@ test('static regression locks for Phase 4 carry-overs and Phase 5 audio boundari
   const courtCss = read('css/court.css');
   const moteRule = courtCss.match(/body:is\([^)]+\)\s*\.sc-set::after/);
   assert.ok(moteRule, 'sc-set::after pause rule should exist');
-  assert.doesNotMatch(moteRule[0], /\.dialog-open/, 'sc-set::after must not be paused by body.dialog-open');
+  assert.doesNotMatch(moteRule[0], /\.dialog-open/, 'sc-set::after must not be unconditionally paused by body.dialog-open');
+  assert.match(courtCss, /body\.dialog-open:not\(\[data-active-dialog="courtVeil"\]\)\s*\.sc-set::after/,
+    'sc-set::after should pause only when another dialog is active over Court');
 
   const theatreArt = read('src/art/shelf-theatre.js');
   assert.doesNotMatch(theatreArt, /from\s+['"][^'"]*(state|engine|audio)/, 'src/art/shelf-theatre.js must stay pure');

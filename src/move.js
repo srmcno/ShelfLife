@@ -27,15 +27,14 @@ const ALIAS_HOMES = [
   'https://shelf-life-srmcnos-projects.vercel.app/',
   'https://shelf-life-git-main-srmcnos-projects.vercel.app/'
 ];
-const VERCEL_HOST = /^https:\/\/[a-z0-9-]+\.vercel\.app$/i;
-const SHELFLIFE_VERCEL_HOST = /^https:\/\/(?:shelflife-game|shelf-life)(?:-[a-z0-9-]+)?\.vercel\.app$/i;
+const SHELFLIFE_VERCEL_HOST = /^https:\/\/(?:shelflife-game|shelf-life)(?:-[a-z0-9-]+)?-srmcnos-projects\.vercel\.app$/i;
 // Lock the production path even if an older build variable names Vercel.
 // Other hosts (including staging and local tests) use their own build config.
 function target(win, to, explicitTo = false) {
   const origin = win.location.origin;
   if (origin === originOf(CANONICAL_HOME)) return '';
   if ([VERCEL, ...ALIAS_HOMES].some(url => originOf(url) === origin)) return CANONICAL_HOME;
-  if (VERCEL_HOST.test(origin) && (!explicitTo || originOf(to) !== origin)) return CANONICAL_HOME;
+  if (SHELFLIFE_VERCEL_HOST.test(origin) && (!explicitTo || originOf(to) !== origin)) return CANONICAL_HOME;
   if (origin === originOf(PAGES) && (!explicitTo || !to || [VERCEL, ...ALIAS_HOMES].some(url => originOf(url) === originOf(to)))) return CANONICAL_HOME;
   return to;
 }

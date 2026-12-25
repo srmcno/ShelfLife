@@ -223,6 +223,7 @@ export function initDrag(state) {
       rub.dir = dir;
       return;
     }
+    if (e.pointerId !== drag.pointerId) return;
     drag.x = e.clientX; drag.y = e.clientY;
     if (!drag.engaged) {
       const dxTotal = Math.abs(e.clientX - drag.startX);
@@ -246,8 +247,6 @@ export function initDrag(state) {
           if (!drag.rubbed && ((drag.rubFlips >= 1 && drag.rubDist >= 24) || drag.rubDist >= 44)) {
             if (drag.hold) { clearTimeout(drag.hold); drag.hold = 0; }
             drag.rubbed = true;
-            swallowClick = true;
-            setTimeout(() => { swallowClick = false; }, 120);
             const pet = petById(state, drag.id);
             if (pet) triggerShelfPetRub(drag.el, pet);
             return;
@@ -308,7 +307,11 @@ export function initDrag(state) {
     const d = drag;
     drag = null;
     clear(d);
-    if (d.rubbed) return;
+    if (d.rubbed) {
+      swallowClick = true;
+      setTimeout(() => { swallowClick = false; }, 120);
+      return;
+    }
     // A tap opens the card — and so does a pick-up put straight back down, since
     // a slow tapper trips the 300ms hold without ever meaning to move anything
     // and "nothing happened" is the wrong answer for them.
@@ -362,8 +365,8 @@ export function initDrag(state) {
   // the moment the captured piece leaves the document (a re-render mid-carry),
   // and a release over the notes pane must still end the drag.
   window.addEventListener('pointerup', drop);
-  window.addEventListener('pointercancel', () => {
-    if (!drag) return;
+  window.addEventListener('pointercancel', e => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
     const d = drag;
     drag = null;
     clear(d);
