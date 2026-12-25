@@ -106,6 +106,38 @@ function appendCreature(figure, creature) {
   return svg;
 }
 
+const CONDITION_SVG = `<svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" overflow="visible">
+  <g class="cond-grubby">
+    <ellipse cx="-12" cy="18" rx="6.2" ry="3.2" fill="#4A3F2B" opacity=".52"/>
+    <ellipse cx="14" cy="24" rx="4.8" ry="2.6" fill="#3D3426" opacity=".46"/>
+    <circle cx="-17" cy="-16" r="3.4" fill="#8C8278" stroke="#2B221F" stroke-width=".9"/>
+    <circle cx="-19.5" cy="-13.5" r="2.1" fill="#A69C91" opacity=".85"/>
+    <circle cx="18" cy="-11" r="2.8" fill="#8A8077" stroke="#2B221F" stroke-width=".85"/>
+    <path d="M -14 -24 Q -22 -12 -24 2 M -14 -24 Q -17 -10 -22 -2 M -20 -16 Q -18 -14 -16 -12" fill="none" stroke="#E8E0CE" stroke-width=".75" stroke-linecap="round" opacity=".68"/>
+    <g class="cond-fly"><ellipse cx="26" cy="-18" rx="2.1" ry="1.3" fill="#1C141F"/><path d="M 25.5 -19 L 23.6 -22 M 26.5 -19 L 28.4 -22" stroke="#DCE5EA" stroke-width=".9" stroke-linecap="round" opacity=".8"/></g>
+  </g>
+  <g class="cond-hungry">
+    <g class="cond-spoon" transform="translate(-26 24) rotate(-24)">
+      <path d="M 0 0 L 0 15" stroke="#2B2028" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M 0 0 L 0 15" stroke="#9AA3A8" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse cx="0" cy="-3" rx="3.4" ry="4.4" fill="#7D868C" stroke="#2B2028" stroke-width="1.1"/>
+      <ellipse cx="-1" cy="-4" rx="1.2" ry="1.8" fill="#D5DEE3" opacity=".7"/>
+    </g>
+    <circle cx="24" cy="36" r="1.9" fill="#D6A954" stroke="#2B2028" stroke-width=".8"/>
+  </g>
+  <g class="cond-pampered">
+    <path d="M -24 -22 L -22.2 -17.5 L -18 -16 L -22.2 -14.5 L -24 -10 L -25.8 -14.5 L -30 -16 L -25.8 -17.5 Z" fill="#FFE6A8" opacity=".88"/>
+    <path d="M 25 -26 L 26.2 -23 L 29 -22 L 26.2 -21 L 25 -18 L 23.8 -21 L 21 -22 L 23.8 -23 Z" fill="#FFC8DC" opacity=".86"/>
+  </g>
+</svg>`;
+
+function appendConditionLayer(figure) {
+  const layer = box('sprite-cond');
+  layer.setAttribute('aria-hidden', 'true');
+  layer.innerHTML = CONDITION_SVG;
+  figure.appendChild(layer);
+}
+
 export function renderPetSprite(pet) {
   const id = (pet && pet.id) || 'anon';
 
@@ -120,6 +152,11 @@ export function renderPetSprite(pet) {
   wrap.style.setProperty('--sl-breath', breath.toFixed(2) + 's');
   wrap.style.setProperty('--sl-phase', '-' + phase.toFixed(2) + 's');
   wrap.style.setProperty('--sl-tilt0', tilt.toFixed(2) + 'deg');
+
+  const shadow = document.createElement('span');
+  shadow.className = 'sprite-shadow';
+  shadow.setAttribute('aria-hidden', 'true');
+  wrap.appendChild(shadow);
 
   const act = box('sprite-act');
   const figure = box('sprite-figure');
@@ -138,6 +175,7 @@ export function renderPetSprite(pet) {
         figure.lastElementChild.style.setProperty('--sl-foot', base.style.getPropertyValue('--sl-foot'));
       }
     }
+    appendConditionLayer(figure);
     act.appendChild(figure);
     wrap.appendChild(act);
     return wrap;
@@ -211,6 +249,7 @@ export function renderPetSprite(pet) {
     drawing.appendChild(layer);
   });
 
+  appendConditionLayer(figure);
   act.appendChild(figure);
   wrap.appendChild(act);
   return wrap;

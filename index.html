@@ -82,7 +82,19 @@
 <body data-tab="shelf">
 <a class="skip-link" href="#cabinet">Skip to the shelf</a>
 <noscript><p class="storage-warn">Shelf Life needs JavaScript to wake the creatures. Please enable it and reload.</p></noscript>
-<div id="wall" aria-hidden="true"></div>
+<div id="wall" aria-hidden="true">
+  <div class="wall-molding"></div>
+  <div class="wall-window">
+    <div class="wall-window-sky">
+      <i class="wall-moon"></i>
+      <i class="wall-cloud c1"></i>
+      <i class="wall-cloud c2"></i>
+      <i class="wall-rain"></i>
+    </div>
+    <div class="wall-window-frame"></div>
+  </div>
+  <div class="wall-wainscot"></div>
+</div>
 <div id="haze" aria-hidden="true"><div class="haze-fog back"></div><div class="haze-fog"></div><div class="haze-vignette"></div></div>
 
 <!-- ============================================================================
@@ -411,6 +423,9 @@
           <button class="chip" data-size="16" aria-pressed="true">Medium</button>
           <button class="chip" data-size="34">Fat</button>
           <button class="chip" id="eraserChip" data-erase="1">Eraser</button>
+          <button class="chip" id="mirrorChip" type="button" aria-pressed="false" title="Mirror strokes horizontally">Mirror</button>
+          <button class="chip" id="eyedropperChip" type="button" aria-pressed="false" title="Pick a color from the canvas">Eyedropper</button>
+          <button class="chip" id="autoInkBtn" type="button" title="Add an ink outline and wax underside shading">Auto-ink</button>
         </div>
       </div>
       <div class="tool-block">

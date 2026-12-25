@@ -6,7 +6,7 @@ import { COURT_BY_ID } from '../engine/court.js';
 import { weekNumber, weeklyCaseId, daysLeftInWeek, readTally, tallyLine } from '../engine/weekly.js';
 
 const KEY = 'shelflife.weekly';
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 let cloud = null, tally = null, loadingFor = '', onChange = () => {}, answered = false;
 
 // True once the server has answered a weekly call: the mark of a server that carries this release's schema.

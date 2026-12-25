@@ -321,13 +321,13 @@ const GLANCE_GAP = {
 // Care reactions. `fuss` splits: a content pet wiggles, a fed-up one recoils.
 // `notice` is the whole shelf clocking that you have looked at it.
 const REACTIONS = {
-  food:    { name: 'sl2-chomp',    ms: 860, ease: 'cubic-bezier(.3,1.15,.4,1)', gaze: 'down' },
-  fuss:    { name: 'sl2-wiggle',   ms: 950, ease: 'cubic-bezier(.35,.85,.4,1)', gaze: 'up' },
-  fussbad: { name: 'sl2-recoil',   ms: 860, ease: 'cubic-bezier(.3,0,.2,1)', dir: true, gaze: 'dir' },
-  clean:   { name: 'sl2-shakeoff', ms: 780, ease: 'linear' },
-  rounds:  { name: 'sl2-perk',     ms: 640, ease: 'cubic-bezier(.2,1.4,.4,1)', gaze: 'you' },
-  notice:  { name: 'sl2-perk',     ms: 640, ease: 'cubic-bezier(.2,1.4,.4,1)', gaze: 'you' },
-  noticebad: { name: 'sl2-look',   ms: 1000, ease: 'cubic-bezier(.4,0,.2,1)', dir: true, gaze: 'you', squint: true }
+  food:    { name: 'sl2-chomp',    ms: 1100, ease: 'cubic-bezier(.3,1.15,.4,1)', gaze: 'down', expr: 'chew', exprMs: 1800, motes: 8 },
+  fuss:    { name: 'sl2-wiggle',   ms: 950,  ease: 'cubic-bezier(.35,.85,.4,1)', gaze: 'up',   expr: 'glee', exprMs: 1400 },
+  fussbad: { name: 'sl2-recoil',   ms: 860,  ease: 'cubic-bezier(.3,0,.2,1)',    dir: true, gaze: 'dir', expr: 'glare', exprMs: 1100 },
+  clean:   { name: 'sl2-wetshake', ms: 920,  ease: 'linear',                     expr: 'shock', exprMs: 520, moteKind: 'droplets', motes: 9 },
+  rounds:  { name: 'sl2-perk',     ms: 640,  ease: 'cubic-bezier(.2,1.4,.4,1)',  gaze: 'you',  expr: 'glee', exprMs: 1000 },
+  notice:  { name: 'sl2-perk',     ms: 640,  ease: 'cubic-bezier(.2,1.4,.4,1)',  gaze: 'you' },
+  noticebad: { name: 'sl2-look',   ms: 1000, ease: 'cubic-bezier(.4,0,.2,1)',    dir: true, gaze: 'you', squint: true, expr: 'glare', exprMs: 1000 }
 };
 
 const MOODS = ['content', 'fine', 'annoyed', 'furious'];
@@ -449,7 +449,9 @@ function playAnim(el, name, ms, ease, dir) {
 
 const heldClasses = new WeakMap();
 const heldNodes = new Set();
-function holdClass(el, cls, ms) {
+const exprTimers = new WeakMap();
+const exprNodes = new Set();
+function holdClass(el, cls, ms, onExpire) {
   let timers = heldClasses.get(el);
   if (!timers) { timers = new Map(); heldClasses.set(el, timers); }
   clearTimeout(timers.get(cls));
@@ -458,7 +460,25 @@ function holdClass(el, cls, ms) {
   timers.set(cls, setTimeout(() => {
     el.classList.remove(cls); timers.delete(cls);
     if (!timers.size) heldNodes.delete(el);
+    onExpire?.();
   }, ms));
+}
+function clearTempExpr(el, onlyExpr = null) {
+  if (!el || (onlyExpr && el.dataset.tempExpr !== onlyExpr)) return;
+  clearTimeout(exprTimers.get(el));
+  exprTimers.delete(el);
+  exprNodes.delete(el);
+  delete el.dataset.tempExpr;
+  if (el.dataset.restExpr) el.dataset.expr = el.dataset.restExpr;
+  else delete el.dataset.expr;
+}
+export function holdExpr(el, expr, ms = 1200) {
+  if (!el || !expr || document.hidden || reduced?.matches) return;
+  clearTimeout(exprTimers.get(el));
+  el.dataset.tempExpr = expr;
+  el.dataset.expr = expr;
+  exprNodes.add(el);
+  exprTimers.set(el, setTimeout(() => clearTempExpr(el, expr), ms));
 }
 
 function blink(el, deep) {
@@ -536,6 +556,23 @@ function runAct(el, act) {
   playAnim(el, act.name, act.ms, act.ease, act.dir);
   if (act.body) holdClass(el, act.body, act.ms);
   if (act.squint) holdClass(el, 'sl-squint', act.ms);
+  if (act.id === 'yawn') holdExpr(el, 'yawn', act.ms);
+  else if (act.id === 'snore') {
+    holdExpr(el, 'snore', act.ms);
+    if (!document.body.classList.contains('calm') && document.body.dataset.effects !== 'light') {
+      const puff = document.createElement('span');
+      puff.className = 'care-motes care-motes-zzz';
+      puff.setAttribute('aria-hidden', 'true');
+      const m = document.createElement('i');
+      m.style.setProperty('--mote-x', '10px');
+      m.style.setProperty('--mote-delay', '0ms');
+      m.style.setProperty('--mote-rise', '-30px');
+      m.style.setProperty('--mote-size', '0.9');
+      puff.appendChild(m);
+      el.appendChild(puff);
+      setTimeout(() => puff.remove(), 1200);
+    }
+  }
   if (act.face && !isFeuding(el)) face(el, Number(el.style.getPropertyValue('--sl-dir')) || 1, act.ms + 500);
   gazeFor(el, act.gaze);
 }
@@ -891,6 +928,7 @@ function runDuet(el, id, mood, nb, duet, now) {
   playAnim(el, duet.a.name, duet.a.ms, DUET_EASE, dirA);
   gaze(el, duet.avert ? -dirA : dirA, 0.15, duet.a.ms + 300);
   if (duet.squint) holdClass(el, 'sl-squint', duet.a.ms);
+  if (duet.id === 'glare' || duet.id === 'snub') holdExpr(el, 'glare', duet.a.ms);
   if (duet.id === 'nudge' || duet.id === 'poke') holdClass(el, 'sl-reaching', Math.min(900, duet.a.ms));
   if (pinnedA) setTimeout(() => el.style.removeProperty('--sl-dir'), duet.a.ms + 50);
 
@@ -900,6 +938,7 @@ function runDuet(el, id, mood, nb, duet, now) {
     playAnim(b, duet.b.name, duet.b.ms, DUET_EASE, dirB);
     if (moodOfEl(b) !== 'asleep') gaze(b, duet.avert ? dirA : -dirA, 0.1, duet.b.ms + 400);
     if (duet.squint) holdClass(b, 'sl-squint', duet.b.ms);
+    if (duet.id === 'glare' || duet.id === 'snub') holdExpr(b, 'glare', duet.b.ms);
     if (pinnedB) setTimeout(() => b.style.removeProperty('--sl-dir'), duet.b.ms + 50);
   }, duet.b.delay);
 
@@ -1169,6 +1208,14 @@ function stop() {
     classes.clear();
   });
   heldNodes.clear();
+  exprNodes.forEach(el => {
+    clearTimeout(exprTimers.get(el));
+    exprTimers.delete(el);
+    delete el.dataset.tempExpr;
+    if (el.dataset.restExpr) el.dataset.expr = el.dataset.restExpr;
+    else delete el.dataset.expr;
+  });
+  exprNodes.clear();
   document.querySelectorAll('.sl-bubble,.sl-zzz,.care-motes').forEach(b => b.remove());
   document.querySelectorAll('.sprite .sprite-act').forEach(el => { el.style.animation = ''; });
   document.querySelectorAll('.sprite.sl2').forEach(el => {
@@ -1222,6 +1269,10 @@ export function reserveShelfAnimation(root) {
     const timers = heldClasses.get(el);
     timers?.forEach((id, cls) => { clearTimeout(id); el.classList.remove(cls); });
     timers?.clear(); heldNodes.delete(el);
+    clearTimeout(exprTimers.get(el)); exprTimers.delete(el); exprNodes.delete(el);
+    delete el.dataset.tempExpr;
+    if (el.dataset.restExpr) el.dataset.expr = el.dataset.restExpr;
+    else delete el.dataset.expr;
     resetFace(el);
     const act = el.querySelector('.sprite-act');
     if (act) { act.style.animation = ''; act.onanimationend = null; activeClipKeys.delete(act); }
@@ -1246,7 +1297,19 @@ export function createPuppet(el) {
   el.style.setProperty('--sl-gait-dur', '440ms');
   let lastPose = '', released = false;
   const gestureClasses = new Set();
-  const holdGesture = (name, duration) => { gestureClasses.add(name); holdClass(el, name, duration); };
+  const gestureExprs = new Set();
+  const holdGesture = (name, duration, expr = null) => {
+    gestureClasses.add(name);
+    if (expr) {
+      gestureExprs.add(expr);
+      clearTimeout(exprTimers.get(el));
+      exprTimers.delete(el);
+      el.dataset.tempExpr = expr;
+      el.dataset.expr = expr;
+      exprNodes.add(el);
+    }
+    holdClass(el, name, duration, expr ? () => { gestureExprs.delete(expr); clearTempExpr(el, expr); } : null);
+  };
   return {
     move(moving, direction = 1, airborne = false) {
       if (released) return;
@@ -1275,7 +1338,11 @@ export function createPuppet(el) {
         think: ['sl2-inspect', 950, 'sl-inspecting']
       };
       const clip = clips[kind];
-      if (clip) { playAnim(el, clip[0], clip[1], 'cubic-bezier(.2,.75,.25,1)'); holdGesture(clip[2], clip[1]); }
+      if (clip) {
+        const expr = (kind === 'bump' || kind === 'deny') ? 'shock' : (kind === 'win' || kind === 'celebrate') ? 'glee' : null;
+        playAnim(el, clip[0], clip[1], 'cubic-bezier(.2,.75,.25,1)');
+        holdGesture(clip[2], clip[1], expr);
+      }
     },
     release() {
       if (released) return;
@@ -1283,6 +1350,8 @@ export function createPuppet(el) {
       const timers = heldClasses.get(el);
       for (const cls of gestureClasses) { clearTimeout(timers?.get(cls)); timers?.delete(cls); el.classList.remove(cls); }
       if (!timers?.size) heldNodes.delete(el);
+      for (const expr of gestureExprs) clearTempExpr(el, expr);
+      gestureExprs.clear();
       const act = el.querySelector('.sprite-act');
       if (act) { act.style.animation = ''; act.onanimationend = null; activeClipKeys.delete(act); }
       delete el.dataset.slControlled;
@@ -1342,24 +1411,26 @@ export function reactTo(id, need, delay) {
       if (!r) return;
       playAnim(el, r.name, r.ms, r.ease, r.dir);
       if (r.squint) holdClass(el, 'sl-squint', r.ms);
+      if (r.expr) holdExpr(el, r.expr, r.exprMs || r.ms);
       gazeFor(el, r.gaze);
       holdClass(el, 'sl-care-' + need, r.ms);
       if (need !== 'rounds' && need !== 'notice') {
         const moteHost = el.closest('.portrait-stage')?.querySelector('.portrait-fx') || el;
         moteHost.querySelectorAll('.care-motes').forEach(node => node.remove());
         const motes = document.createElement('span');
-        motes.className = 'care-motes care-motes-' + need;
+        motes.className = 'care-motes care-motes-' + (r.moteKind || need);
         motes.setAttribute('aria-hidden', 'true');
-        for (let j = 0; j < 5; j++) {
+        const count = r.motes || 5;
+        for (let j = 0; j < count; j++) {
           const mote = document.createElement('i');
-          mote.style.setProperty('--mote-x', ((j - 2) * 19) + 'px');
-          mote.style.setProperty('--mote-delay', (j * 55) + 'ms');
+          mote.style.setProperty('--mote-x', ((j - (count - 1) / 2) * (count > 6 ? 15 : 19)) + 'px');
+          mote.style.setProperty('--mote-delay', (j * 45) + 'ms');
           mote.style.setProperty('--mote-rise', (-48 - (j % 3) * 14) + 'px');
           mote.style.setProperty('--mote-size', (.7 + (j % 3) * .25));
           motes.appendChild(mote);
         }
         moteHost.appendChild(motes);
-        setTimeout(() => motes.remove(), 1300);
+        setTimeout(() => motes.remove(), 1450);
       }
       const c = clocks.get(id);
       if (c) { c.act = Date.now() + r.ms + rand(600, 1800); c.busy = Date.now() + r.ms; }
@@ -1443,6 +1514,9 @@ export function emote(id, kind, opts = {}) {
     playAnim(el, r.clip, r.ms, r.ease, r.dir);
     (r.hold || []).forEach(cls => holdClass(el, cls, r.ms));
     if (r.squint) holdClass(el, 'sl-squint', r.ms);
+    if (kind === 'happy' || kind === 'proud') holdExpr(el, 'glee', 1400);
+    else if (kind === 'startled') holdExpr(el, 'shock', 950);
+    else if (kind === 'grossed') holdExpr(el, 'glare', 1100);
     gazeFor(el, r.gaze);
     const c = clocks.get(id);
     if (c) { c.act = Date.now() + r.ms + rand(700, 1800); c.busy = Date.now() + r.ms; }

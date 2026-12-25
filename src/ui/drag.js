@@ -18,13 +18,19 @@
 // the hold completes is a scroll, and the candidate drag is dropped on the spot.
 import { petById, save } from '../state.js';
 import { notePlayerMove } from '../engine/behavior.js';
+import { careFor } from '../engine/care.js';
+import { checkUnlocks } from '../engine/unlocks.js';
+import { checkAchievements } from '../engine/achievements.js';
 import { moodOf, isAsleep } from '../engine/tick.js';
 import { grudgeStageFor } from '../engine/achievements.js';
-import { emote } from '../art/animator.js';
-import { playCreatureVoice, playShelfThud } from '../audio/sound.js';
+import { emote, holdExpr, lookAtPoint, reactTo } from '../art/animator.js';
+import { playCreatureVoice, playShelfThud, playFeed, playClean } from '../audio/sound.js';
 import { haptic, classifyPetRub, spawnRubMotes } from './fx.js';
 import { renderAll } from './render.js';
 import { openCard, openPropCard } from './card.js';
+import { toast } from './toast.js';
+import { isDragging, setDragging } from './drag-state.js';
+export { isDragging };
 
 const HOLD_MS = 300;      // press-and-hold before a touch becomes a pick-up
 const SCROLL_TOL = 10;    // movement during the hold that means "you meant to scroll"
@@ -32,10 +38,8 @@ const MOVE_MIN = 7;       // movement after pick-up that means "you meant to mov
 const EDGE = 56;          // auto-scroll zone at each end of the run / the screen
 const EDGE_MAX = 16;      // px per frame at the very edge
 
-let dragEngaged = false;
 // ui/render.js asks before rebuilding the cabinet: tearing down the piece that
 // holds pointer capture mid-carry used to strand the ghost on screen.
-export function isDragging() { return dragEngaged; }
 
 export function initDrag(state) {
   const cabinet = document.getElementById('cabinet');
@@ -108,16 +112,35 @@ export function initDrag(state) {
       }
       spawnRubMotes(sprite, rx.motes);
     }
-    if (rx.kind === 'purr') emote(pet.id, 'happy', { burst: false });
-    else if (rx.kind === 'snap') emote(pet.id, 'startled', { burst: false });
+    if (rx.kind === 'purr') {
+      if (sprite) {
+        holdExpr(sprite, 'purr', 1500);
+        sprite.classList.add('sl-sweetspot');
+        setTimeout(() => sprite.classList.remove('sl-sweetspot'), 950);
+      }
+      emote(pet.id, 'happy', { burst: false });
+    } else if (rx.kind === 'snap') emote(pet.id, 'startled', { burst: false });
     return true;
+  }
+
+  function trackRubPointer(piece, x, y, tiltDeg = 0) {
+    const sprite = piece?.querySelector?.('.sprite.sl2');
+    if (!sprite) return;
+    const r = sprite.getBoundingClientRect();
+    if (!r.width) return;
+    const gx = Math.max(-1, Math.min(1, (x - (r.left + r.width / 2)) / (r.width * 0.6)));
+    const gy = Math.max(-1, Math.min(1, (y - (r.top + r.height * 0.4)) / (r.height * 0.6)));
+    sprite.style.setProperty('--sl-gaze-x', gx.toFixed(2));
+    sprite.style.setProperty('--sl-gaze-y', gy.toFixed(2));
+    sprite.style.setProperty('--sl-rub-tilt', Math.max(-8, Math.min(8, tiltDeg)).toFixed(1) + 'deg');
   }
 
   // ---- picking a creature up ----------------------------------------------
 
   function lift(d) {
     d.engaged = true;
-    dragEngaged = true;
+    setDragging(true);
+    document.body.classList.add('is-dragging');
     d.el.classList.add('dragging');
     haptic('tap');
     const g = document.createElement('div');
@@ -172,12 +195,39 @@ export function initDrag(state) {
     if (d.settleRaf) { cancelAnimationFrame(d.settleRaf); d.settleRaf = 0; }
     if (d.ghost) d.ghost.remove();
     d.el.classList.remove('dragging');
-    dragEngaged = false;
+    document.body.classList.remove('is-dragging');
+    document.querySelectorAll('.pet-care-target').forEach(p => p.classList.remove('pet-care-target'));
+    setDragging(false);
     document.querySelectorAll('.slot.drop-target').forEach(s => s.classList.remove('drop-target'));
     stopScrolling();
   }
 
   cabinet.addEventListener('pointerdown', e => {
+    const token = e.target.closest?.('.prop-care-token');
+    if (token && !drag && e.button === 0) {
+      const piece = token.closest('.piece.prop');
+      if (!piece) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const need = token.dataset.careToken;
+      const g = document.createElement('div');
+      g.className = 'care-drag-ghost';
+      g.dataset.need = need;
+      g.innerHTML = need === 'food'
+        ? '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="#F2B441" stroke="#201529" stroke-width="2"/><circle cx="10" cy="11" r="1.6" fill="#6E3B16"/><circle cx="17" cy="13" r="1.4" fill="#6E3B16"/><circle cx="13" cy="18" r="1.5" fill="#6E3B16"/><path d="M18 7l3 2-1 3" fill="#201529" opacity=".28"/></svg>'
+        : '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="11" cy="15" r="7" fill="#B5F0E4" stroke="#201529" stroke-width="1.8"/><circle cx="19" cy="10" r="4.8" fill="#DDF8F2" stroke="#201529" stroke-width="1.6"/><circle cx="19.5" cy="19" r="3.4" fill="#B5F0E4" stroke="#201529" stroke-width="1.4"/><circle cx="9" cy="12.5" r="1.8" fill="#FFFFFF" opacity=".88"/></svg>';
+      g.style.left = e.clientX + 'px';
+      g.style.top = e.clientY + 'px';
+      document.body.appendChild(g);
+      setDragging(true);
+      drag = {
+        id: piece.dataset.id, kind: 'care-token', careNeed: need,
+        pointerId: e.pointerId, el: piece, engaged: true, movedFar: false,
+        startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, ghost: g, hold: 0
+      };
+      try { token.setPointerCapture(e.pointerId); } catch {}
+      return;
+    }
     const piece = e.target.closest('.piece');
     if (!piece || drag || e.button !== 0) return;
     const d = {
@@ -209,6 +259,7 @@ export function initDrag(state) {
       }
       const dx = e.clientX - rub.lastX;
       if (Math.abs(dx) < 4) return;
+      trackRubPointer(piece, e.clientX, e.clientY, dx * 0.45);
       rub.lastX = e.clientX;
       const dir = dx > 0 ? 1 : -1;
       if (rub.dir !== 0 && dir !== rub.dir) {
@@ -225,6 +276,17 @@ export function initDrag(state) {
     }
     if (e.pointerId !== drag.pointerId) return;
     drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.kind === 'care-token') {
+      drag.movedFar = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) >= 8;
+      drag.ghost.style.left = e.clientX + 'px';
+      drag.ghost.style.top = e.clientY + 'px';
+      lookAtPoint(e.clientX, e.clientY);
+      document.querySelectorAll('.pet-care-target').forEach(p => p.classList.remove('pet-care-target'));
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const targetPetEl = under?.closest?.('.piece.pet');
+      if (targetPetEl) targetPetEl.classList.add('pet-care-target');
+      return;
+    }
     if (!drag.engaged) {
       const dxTotal = Math.abs(e.clientX - drag.startX);
       const dyTotal = Math.abs(e.clientY - drag.startY);
@@ -307,6 +369,33 @@ export function initDrag(state) {
     const d = drag;
     drag = null;
     clear(d);
+    if (d.kind === 'care-token') {
+      if (!d.movedFar) return;
+      swallowClick = true;
+      setTimeout(() => { swallowClick = false; }, 120);
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const targetEl = under?.closest?.('.piece.pet');
+      const targetPet = targetEl && petById(state, targetEl.dataset.id);
+      if (!targetPet) return;
+      const result = careFor(state, targetPet, d.careNeed);
+      if (d.careNeed === 'food') playFeed();
+      else playClean();
+      haptic(d.careNeed === 'clean' ? 'success' : 'tap');
+      checkUnlocks(state);
+      checkAchievements(state);
+      renderAll(state);
+      reactTo(targetPet.id, d.careNeed);
+      toast(result.message);
+      const slotEl = cabinet.querySelector('.piece[data-id="' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(targetPet.id) : targetPet.id) + '"]');
+      if (slotEl) {
+        const feedback = document.createElement('span');
+        feedback.className = 'care-float ' + d.careNeed;
+        feedback.textContent = '+' + Math.round(result.gain) + (result.bondGained ? ' · +1 bond' : '') + (result.souls ? ' · +' + result.souls + ' souls' : '');
+        slotEl.appendChild(feedback);
+        setTimeout(() => feedback.remove(), 1400);
+      }
+      return;
+    }
     if (d.rubbed) {
       swallowClick = true;
       setTimeout(() => { swallowClick = false; }, 120);

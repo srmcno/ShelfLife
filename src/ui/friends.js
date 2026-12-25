@@ -60,7 +60,8 @@ function inviteTerms(state) {
 // The wrappers in src/cloud/ already word their refusals; anything else is the cloud's fault.
 const errorText = error => error instanceof CloudError && error.message ? error.message : socialText(error);
 
-export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
+export { esc };
 export const MOOD_LINES = { content: 'Content. Suspiciously so.', fine: 'Fine, it says.', annoyed: 'Annoyed at someone.', furious: 'Furious. Do not knock.' };
 export const REPORT_REASONS = ['A rude name', 'A rude drawing', 'Bothering me', 'Something else'];
 const ACTION_ICONS = {

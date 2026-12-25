@@ -20,8 +20,14 @@
 .ns-dots i{display:block;width:14px;height:5px;border-radius:3px;background:var(--hair-lit)}
 .ns-dots i.done{background:var(--mh-good,#8FE0B4)}
 .ns-dots i.now{background:var(--mh-candle,#F6C768)}
-.ns-title{margin:3px 0 0;font:400 22px/1.15 var(--display);letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
-.ns-hint{margin:5px 0 0;font:400 13px/1.42 var(--body);color:var(--ink-2)}
+.ns-title{margin:3px 0 0;font:400 22px/1.15 var(--display);letter-spacing:-.01em;color:var(--ink);text-wrap:balance;word-break:normal;overflow-wrap:break-word}
+.ns-hint{margin:5px 0 0;font:400 13px/1.42 var(--body);color:var(--ink-2);word-break:normal;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* When a live emergency or omen alarm strip is already showing above the cabinet,
+   demote #nextStep to a quiet secondary strip so only one primary CTA shouts. */
+.next-step[data-stacked="true"]{margin-bottom:12px;padding:9px 13px;background:var(--night-2);border-color:var(--hair-lit);box-shadow:none}
+.next-step[data-stacked="true"] .ns-title{font-size:17px}
+.next-step[data-stacked="true"] .ns-hint{display:none}
+.next-step[data-stacked="true"] .ns-go{background:var(--glass);color:var(--ink);border:1px solid var(--hair-lit);box-shadow:none;min-height:40px;padding:6px 12px}
 .ns-actions{display:flex;flex-direction:column;align-items:stretch;gap:2px}
 .ns-go{min-width:112px}
 .next-step[data-kind="emergency"] .ns-go{background:linear-gradient(180deg,#ff5a6c,var(--mh-blood,#C4243C));color:#fff}

@@ -6,8 +6,7 @@ import { VERSION, CHANGES, changesSince, versionLine } from '../version.js';
 import { whatsNewCheck, markVersionSeen, testingState } from '../tester-state.js';
 
 const $ = id => document.getElementById(id);
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
+import { esc } from '../esc.js';
 function markup(releases) {
   const list = releases.length ? releases : CHANGES.slice(0, 1);
   return '<div class="sheet-head"><div><span class="eyebrow">Since you were last here</span><h2 id="whatsNewTitle">What’s new</h2></div><button class="btn btn-ghost btn-sm" type="button" data-wn-close>Close</button></div>' +

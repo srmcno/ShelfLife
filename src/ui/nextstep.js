@@ -14,7 +14,7 @@ import { toast } from './toast.js';
    Nothing here touches the DOM at import time (node tests load ui modules). */
 
 const $ = id => document.getElementById(id);
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 const clock = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 let S = null, refresh = () => {}, lastKey = '', ringEls = [], ringFrame = 0;
@@ -134,6 +134,7 @@ export function renderNextStep(state, now = Date.now()) {
   host.hidden = false;
   host.dataset.kind = step.kind;
   host.dataset.step = step.id;
+  host.dataset.stacked = (guide?.status !== 'on' && covered.length > 0) ? 'true' : '';
   const markup = cardMarkup(step, state, now);
   const key = step.id + '|' + markup;
   if (key !== lastKey) {

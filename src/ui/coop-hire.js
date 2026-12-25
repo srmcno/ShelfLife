@@ -12,7 +12,7 @@ import { save } from '../state.js';
 
 export const coop = createCoop({ cloud, social });
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 const BOARD_FRESH = 90000;
 let board = null, boardAt = 0, boardUser = null, loading = false, failure = '', pick = '', notice = '', engaging = false, lastState = null, lastStops = [];
 // A drawn resident's picture for the trip in progress. It never goes in the save.

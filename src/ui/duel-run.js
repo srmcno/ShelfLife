@@ -12,7 +12,7 @@ import { STACK_ROW } from './arcade-games.js';
 
    `duel` is { id, round, seed, role: 'first' | 'second', game, against, ghost } */
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 const VISIBLE_ROWS = 7;   // the Coffin Stack camera, as stackView keeps it
 const GHOST_SVG = '<svg viewBox="0 0 40 46" aria-hidden="true"><path d="M5 44V19a15 15 0 0 1 30 0v25l-5-4-5 4-5-4-5 4-5-4z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="20" r="2.6" fill="currentColor"/><circle cx="25" cy="20" r="2.6" fill="currentColor"/></svg>';
 

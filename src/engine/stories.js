@@ -1,7 +1,8 @@
 import { lifeState, awardDiscovery, recordScene } from './life.js';
 import { CASES, VISITORS } from '../content/stories.js';
 import { addNote, clamp, grantBonusTrust, petById, ROW_WIDTH } from '../state.js';
-import { fileGrudge } from './achievements.js';
+import { fileGrudge } from './grudges.js';
+import { remember } from './memory-log.js';
 import { advanceHousehold, householdProfile, pairEffect } from './household.js';
 import { isAsleep, neighborPets, neighborProps } from './tick.js';
 import { PROPS } from '../content/props.js';
@@ -95,11 +96,7 @@ export function storyState(state) {
   }
   return s;
 }
-export function remember(state, title, text, now = Date.now(), kind = 'event') {
-  const s = storyState(state);
-  s.archive.unshift({ title, text, at: now, kind }); s.archive = s.archive.slice(0, 100);
-  s.highlight = { title, text, at: now };
-}
+export { remember };
 export function pairKey(a, b) { return [a, b].sort().join('|'); }
 export function relationship(state, a, b, stories = storyState(state)) {
   const key = pairKey(a.id, b.id), arc = state.feudArcs?.[key], rel = stories.relationships[key];

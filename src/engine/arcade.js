@@ -58,13 +58,35 @@ const FRENZY_WAVE = {
   procession: { formation: true, every: 2.1, feed: 1.7 },
   boss: { formation: true, every: 1.55, feed: 2.2, boss: true }
 };
-export function frenzyStart(rnd = Math.random, mod = null) {
+export function frenzyStart(rnd = Math.random, mod = null, perks = null) {
   const lives = Math.max(1, Math.floor(mod?.lives ?? FRENZY.lives));
-  const g = { id: 'frenzy', rnd, mod, t: 0, x: 0.5, dir: 0, target: null, lives, maxLives: lives, score: 0, combo: 0, bestCombo: 0,
-    items: [], spawnIn: 0.6, formIn: 0, serial: 0, frenzyUntil: 0, over: false,
+  const g = { id: 'frenzy', rnd, mod, perks, t: 0, x: 0.5, dir: 0, lastDir: 1, target: null, lives, maxLives: lives, score: 0, combo: 0, bestCombo: 0,
+    items: [], spawnIn: 0.6, formIn: 0, serial: 0, frenzyUntil: 0, pepperUntil: 0, plumUntil: 0, lungeUntil: 0, lungeCd: 0,
+    dampShield: !!perks?.dampShield, over: false,
     wave: null, waveIndex: -1, bosses: 0, bossHits: 0, flawless: 0, hits: 0, catches: 0, near: 0, gust: 0 };
   frenzyWave(g, 0, null);
   return g;
+}
+export function frenzyLunge(g) {
+  if (!g || g.over || g.lungeCd > 0) return false;
+  const cd = g.perks?.flutterLunge ? 1.0 : 1.55;
+  const jump = g.perks?.flutterLunge ? 0.22 : 0.17;
+  let dir = g.dir || g.lastDir || 1;
+  // Aim toward nearest good falling item if no explicit direction is held
+  if (!g.dir && g.items.length) {
+    let best = null;
+    for (const it of g.items) {
+      if (FRENZY_ITEMS[it.kind]?.good && it.y > 0.2 && it.y < 0.88) {
+        if (!best || it.y > best.y) best = it;
+      }
+    }
+    if (best && Math.abs(best.x - g.x) > 0.04) dir = Math.sign(best.x - g.x);
+  }
+  g.x = clamp(g.x + dir * jump, 0.06, 0.94);
+  g.lastDir = dir;
+  g.lungeUntil = g.t + 0.26;
+  g.lungeCd = cd;
+  return true;
 }
 export function frenzyPace(t, mod = null) { return (1 + 1.6 * (1 - Math.exp(-t / 70))) * (mod?.pace ?? 1); }
 // The multiplier on the current combo, before the heart doubles it.
@@ -124,12 +146,15 @@ export function frenzyStep(g, dt) {
     frenzyWave(g, g.wave.index + 1, events);
   }
   const rule = FRENZY_WAVE[g.wave.kind];
+  if (g.lungeCd > 0) g.lungeCd = Math.max(0, g.lungeCd - dt);
   // Movement: a held direction wins; otherwise glide toward a pointer target.
-  const speed = FRENZY.speed * (g.mod?.speed ?? 1);
+  const pepperBoost = g.t < (g.pepperUntil || 0) ? 1.4 : 1;
+  const plumDrift = g.t < (g.plumUntil || 0) ? 0.82 : 1;
+  const speed = FRENZY.speed * (g.mod?.speed ?? 1) * pepperBoost * plumDrift;
   const flip = g.mod?.mirror ? -1 : 1;
   const dir = g.dir * flip, target = g.target == null ? null : (flip < 0 ? 1 - g.target : g.target);
-  if (dir) g.x += dir * speed * dt;
-  else if (target != null) { const d = target - g.x; g.x += Math.sign(d) * Math.min(Math.abs(d), speed * 1.4 * dt); }
+  if (dir) { g.x += dir * speed * dt; g.lastDir = Math.sign(dir); }
+  else if (target != null) { const d = target - g.x; g.x += Math.sign(d) * Math.min(Math.abs(d), speed * 1.4 * dt); if (Math.abs(d) > 0.01) g.lastDir = Math.sign(d); }
   g.x = clamp(g.x, 0.06, 0.94);
   if (rule.formation) {
     g.formIn -= dt;
@@ -150,17 +175,23 @@ export function frenzyStep(g, dt) {
     if (item.vx) item.x = clamp(item.x + item.vx * dt, 0.04, 0.96);
     if (sway) item.x = clamp(item.x + Math.sin((item.phase || 0) + g.t * 2.2) * sway * dt, 0.04, 0.96);
   }
-  const keep = [], reach = FRENZY.reach * (g.mod?.reach ?? 1), mult = g.mod?.scoreMult ?? 1;
+  const keep = [], lungeBonus = g.t < (g.lungeUntil || 0) ? 1.25 : 1;
+  const reach = FRENZY.reach * (g.mod?.reach ?? 1) * (g.perks?.reachMult ?? 1) * lungeBonus, mult = g.mod?.scoreMult ?? 1;
   for (const item of g.items) {
     const def = FRENZY_ITEMS[item.kind], dx = Math.abs(item.x - g.x);
     if (item.y >= FRENZY.catchY[0] && item.y <= FRENZY.catchY[1] && dx < reach) {
       if (def.good) {
         g.combo += 1; g.bestCombo = Math.max(g.bestCombo, g.combo); g.catches += 1;
-        const m = frenzyMult(g) * (g.t < g.frenzyUntil ? 2 : 1);
+        const m = frenzyMult(g) * (g.t < g.frenzyUntil ? 2 : 1) * (g.t < (g.pepperUntil || 0) ? 3 : 1);
         const points = Math.round(def.points * m * mult);
         g.score += points;
         if (def.frenzy) { g.frenzyUntil = g.t + FRENZY.frenzyFor; events.push({ type: 'frenzy' }); }
+        if (def.pepper) { g.pepperUntil = g.t + 5; events.push({ type: 'pepper' }); }
+        if (def.plum) { g.plumUntil = g.t + 4; g.score += 3; events.push({ type: 'plum' }); }
         events.push({ type: 'catch', kind: item.kind, points, mult: m, combo: g.combo, x: item.x });
+      } else if (g.dampShield && (item.kind === 'soap' || item.kind === 'holy')) {
+        g.dampShield = false;
+        events.push({ type: 'shield', kind: item.kind, x: item.x });
       } else {
         g.lives -= 1; g.combo = 0; g.hits += 1;
         if (g.wave.kind === 'boss') g.bossHits += 1;
@@ -183,10 +214,18 @@ export function frenzyStep(g, dt) {
 
 /* ---------- Coffin Stack: drop on the beat, keep what overlaps ---------- */
 export const STACK = { width: 0.42, perfect: 0.018, minOverlap: 0.012, regrow: 0.03, streakCap: 4, regrowAfter: 3 };
-export function stackStart(rnd = Math.random, mod = null) {
+export function nextCoffinKind(drops, perks = null, mod = null) {
+  if (mod) return 'normal';
+  const n = drops + 1;
+  if (n > 0 && n % 10 === 0) return 'mausoleum';
+  if (n > 0 && n % 8 === 0) return 'rattling';
+  if (n > 0 && n % 6 === 0) return 'lead';
+  return 'normal';
+}
+export function stackStart(rnd = Math.random, mod = null, perks = null) {
   const width = STACK.width * (mod?.width ?? 1);
-  return { id: 'stack', rnd, mod, t: 0, stack: [{ x: 0.5 - width / 2, w: width }], mover: { x: 0, w: width, dir: 1 }, baseWidth: width,
-    score: 0, streak: 0, bestStreak: 0, drops: 0, perfects: 0, sinceDrop: 0, over: false };
+  return { id: 'stack', rnd, mod, perks, t: 0, stack: [{ x: 0.5 - width / 2, w: width, kind: 'normal' }], mover: { x: 0, w: width, dir: 1, kind: 'normal' }, baseWidth: width,
+    safeFloor: 0, score: 0, streak: 0, bestStreak: 0, drops: 0, perfects: 0, sinceDrop: 0, over: false };
 }
 // How fast the mover slides after this many coffins are down. Perfect drops add
 // score, not speed, so a clean run is not punished with a faster tower.
@@ -196,7 +235,7 @@ export function stackStep(g, dt) {
   const events = [], mod = g.mod || {}, m = g.mover;
   g.t += dt; g.sinceDrop += dt;
   if (mod.flip && g.rnd() < mod.flip * dt) m.dir *= -1;
-  let speed = stackSpeed(g.drops) * (mod.speed ?? 1);
+  let speed = stackSpeed(g.drops) * (mod.speed ?? 1) * (g.perks?.speedMult ?? 1);
   if (mod.alt) speed *= g.drops % 2 ? 1 + mod.alt : 1 - mod.alt;
   // Pendulum: slow at the walls, quick through the middle.
   if (mod.ease) speed *= 0.45 + 1.1 * Math.sin(Math.PI * clamp(m.x / Math.max(1e-6, 1 - m.w), 0, 1));
@@ -204,14 +243,19 @@ export function stackStep(g, dt) {
   if (m.x <= 0) { m.x = 0; m.dir = 1; }
   if (m.x + m.w >= 1) { m.x = 1 - m.w; m.dir = -1; }
   // An impatient undertaker drops it for you.
-  if (mod.fuse && g.sinceDrop >= mod.fuse) events.push({ type: 'autodrop', result: stackDrop(g) });
+  const fuse = mod.fuse ? mod.fuse * (g.perks?.fuseMult ?? 1) : 0;
+  if (fuse && g.sinceDrop >= fuse) events.push({ type: 'autodrop', result: stackDrop(g) });
   return events;
 }
 export function stackDrop(g) {
   if (g.over) return { over: true };
   const top = g.stack[g.stack.length - 1], m = g.mover, mod = g.mod || {};
+  const kind = m.kind || 'normal';
+  const perkNudge = g.perks?.nudgeEvery && (g.drops + 1) % g.perks.nudgeEvery === 0;
   let left = Math.max(m.x, top.x), right = Math.min(m.x + m.w, top.x + top.w);
-  const perfect = Math.abs(m.x - top.x) <= STACK.perfect * (mod.perfect ?? 1);
+  const tol = STACK.perfect * (mod.perfect ?? 1) * (perkNudge ? (g.perks.perfectMult || 1.35) : 1);
+  const perfect = Math.abs(m.x - top.x) <= tol;
+  const nudged = perfect && perkNudge && Math.abs(m.x - top.x) > STACK.perfect * (mod.perfect ?? 1);
   if (perfect) { left = top.x; right = top.x + top.w; }
   const width = right - left;
   if (width < STACK.minOverlap) { g.over = true; return { over: true, fell: { x: m.x, w: m.w } }; }
@@ -220,19 +264,30 @@ export function stackDrop(g) {
   g.bestStreak = Math.max(g.bestStreak, g.streak);
   if (perfect) g.perfects += 1;
   // Three clean drops in a row win back a sliver of width, never past the starting width.
-  const bonus = perfect && g.streak >= STACK.regrowAfter && mod.regrow !== 0 ? Math.max(0, Math.min(STACK.regrow, g.baseWidth - width)) : 0;
-  const placed = { x: Math.max(0, left - bonus / 2), w: Math.max(STACK.minOverlap, width + bonus - (mod.shrink || 0)) };
+  let bonus = perfect && g.streak >= STACK.regrowAfter && mod.regrow !== 0 ? Math.max(0, Math.min(STACK.regrow, g.baseWidth - width)) : 0;
+  if (kind === 'lead' && perfect) bonus = Math.min(g.baseWidth - width, bonus + 0.016);
+  let placedW = Math.max(STACK.minOverlap, width + bonus - (mod.shrink || 0));
+  if (g.safeFloor && placedW < g.safeFloor) placedW = g.safeFloor;
+  let placedX = Math.max(0, left - bonus / 2);
+  let rattled = false;
+  if (kind === 'rattling' && !perfect) {
+    const shift = (g.rnd() < 0.5 ? -1 : 1) * 0.014;
+    placedX = clamp(placedX + shift, 0, Math.max(0, 1 - placedW));
+    rattled = true;
+  }
+  const placed = { x: placedX, w: placedW, kind };
   g.stack.push(placed);
-  // A coffin is a point; clean drops in a row pay more, up to four extra a drop.
   let points = 1 + (perfect ? Math.floor(Math.min(g.streak, STACK.streakCap) * (mod.perfectPay ?? 1)) : 0);
+  if (kind === 'mausoleum') { g.safeFloor = Math.max(g.safeFloor || 0, placedW * 0.9); points += 3; }
   if (!perfect && mod.cutCost) points = Math.max(0, points - mod.cutCost);
   g.score += points;
   g.drops += 1; g.sinceDrop = 0;
   const fromLeft = g.drops % 2 === 0;
-  g.mover = { x: fromLeft ? 0 : 1 - placed.w, w: placed.w, dir: fromLeft ? 1 : -1 };
+  const nextKind = nextCoffinKind(g.drops, g.perks, g.mod);
+  g.mover = { x: fromLeft ? 0 : 1 - placed.w, w: placed.w, dir: fromLeft ? 1 : -1, kind: nextKind };
   // Hanging on by a thread: most of the coffin was sawn off.
   const risky = !perfect && width < Math.max(0.07, m.w * 0.3);
-  return { placed, cut, perfect, streak: g.streak, grew: bonus > 0, points, risky, height: g.stack.length - 1 };
+  return { placed, cut, perfect, nudged, rattled, kind, streak: g.streak, grew: bonus > 0, points, risky, height: g.stack.length - 1 };
 }
 
 /* ---------- The Séance: repeat what the candles say ---------- */
@@ -247,9 +302,9 @@ function seanceAppend(g, copies = 1) {
   for (let i = 1; i < copies; i++) { g.seq.push(next); g.gaps.push(1); }
 }
 function seanceGrow(g, count) { for (let i = 0; i < count; i++) seanceAppend(g, g.mod?.dup ? 2 : 1); }
-export function seanceStart(rnd = Math.random, mod = null) {
+export function seanceStart(rnd = Math.random, mod = null, perks = null) {
   const lives = Math.max(1, Math.floor(mod?.lives ?? SEANCE.lives));
-  const g = { id: 'seance', rnd, mod, seq: [], gaps: [], pos: 0, score: 0, bonus: 0, lives, maxLives: lives, phase: 'show', over: false,
+  const g = { id: 'seance', rnd, mod, perks, seq: [], gaps: [], phantom: [], pos: 0, score: 0, bonus: 0, lives, maxLives: lives, phase: 'show', over: false,
     rounds: 0, inTime: 0, streak: 0, bestStreak: 0, beat: { last: null, ok: true } };
   const n = Math.max(1, Math.floor(mod?.start || SEANCE.start));
   while (g.seq.length < n) seanceGrow(g, 1);
@@ -273,12 +328,17 @@ export function seanceShown(g) { if (!g.over) { g.phase = 'input'; g.pos = 0; g.
 // the pauses of the tune earns a bonus; ignoring them costs nothing.
 export function seanceInput(g, pad, at = null) {
   if (g.over || g.phase !== 'input') return { ignored: true };
-  if (pad === seanceWanted(g)) {
+  const stepIdx = g.mod?.reverse ? g.seq.length - 1 - g.pos : g.pos;
+  const isPhantom = !!(g.phantom && g.phantom[stepIdx]);
+  const wanted = seanceWanted(g);
+  const okMatch = isPhantom ? pad === 'skip' : pad === wanted;
+  if (okMatch) {
     let off = false;
     if (at != null && g.beat.last != null && g.pos > 0) {
       const step = g.mod?.reverse ? g.seq.length - g.pos : g.pos;
       const want = seancePeriod(g) * g.gaps[step];
-      if (Math.abs((at - g.beat.last) / want - 1) > SEANCE.window) { g.beat.ok = false; off = true; }
+      const win = SEANCE.window * (g.perks?.windowMult ?? 1);
+      if (Math.abs((at - g.beat.last) / want - 1) > win) { g.beat.ok = false; off = true; }
     }
     if (at != null) g.beat.last = at;
     g.pos += 1;
@@ -297,12 +357,17 @@ export function seanceInput(g, pad, at = null) {
     g.rounds += 1;
     g.score = Math.round((done + g.bonus) * (g.mod?.scoreMult ?? 1));
     seanceGrow(g, Math.max(1, Math.floor(g.mod?.grow || 1)));
+    // Past round 5 in non-ranked play, spirits occasionally weave a Blue Phantom Flame to skip
+    if (g.rounds >= 5 && !g.mod && g.perks?.active && g.rnd() < 0.35) {
+      g.phantom = g.seq.map((_, idx) => idx === g.seq.length - 2);
+    } else if (g.phantom?.length) {
+      g.phantom = [];
+    }
     g.phase = 'show'; g.pos = 0;
-    return { ok: true, round: true, rhythm, bonus, tuned, off, healed };
+    return { ok: true, round: true, rhythm, bonus, tuned, off, healed, phantom: isPhantom };
   }
   g.lives -= 1; g.streak = 0;
-  if (g.lives <= 0) { g.over = true; g.phase = 'over'; return { ok: false, over: true, wanted: seanceWanted(g) }; }
-  const wanted = seanceWanted(g);
+  if (g.lives <= 0) { g.over = true; g.phase = 'over'; return { ok: false, over: true, wanted }; }
   g.phase = 'show'; g.pos = 0;
   return { ok: false, forgiven: true, wanted };
 }
@@ -313,10 +378,10 @@ export function whackLife(t) { return Math.max(0.55, 1.7 * Math.exp(-t / 85)); }
 const WHACK_WAVE = {
   calm: { gap: 1 }, rush: { gap: 0.6, twin: 0.3 }, funeral: { gap: 0.9, mourner: 2.2, glove: 1.6 }, gold: { gap: 0.75, gold: 4, life: 0.85 }
 };
-export function whackStart(rnd = Math.random, mod = null) {
+export function whackStart(rnd = Math.random, mod = null, perks = null) {
   const lives = Math.max(1, Math.floor(mod?.lives ?? WHACK.lives));
-  const g = { id: 'whack', rnd, mod, t: 0, holes: Array.from({ length: WHACK.holes }, () => null), spawnIn: 0.6, score: 0, combo: 0, bestCombo: 0,
-    lives, maxLives: lives, over: false, serial: 0, wave: null, waveIndex: -1, hits: 0, golds: 0, gloves: 0 };
+  const g = { id: 'whack', rnd, mod, perks, t: 0, holes: Array.from({ length: WHACK.holes }, () => null), spawnIn: 0.6, score: 0, combo: 0, bestCombo: 0,
+    lives, maxLives: lives, over: false, serial: 0, wave: null, waveIndex: -1, hits: 0, golds: 0, gloves: 0, lastHitAt: -9, fogActive: false };
   whackWave(g, 0, null);
   return g;
 }
@@ -324,7 +389,8 @@ function whackWave(g, index, events) {
   const entry = planAt(WHACK_PLAN, index), start = planStarts(WHACK_PLAN, index);
   g.waveIndex = index;
   g.wave = { index, kind: entry.kind, start, end: start + entry.len };
-  if (events && index > 0) events.push({ type: 'wave', index, kind: entry.kind });
+  g.fogActive = !g.mod && index >= 2 && (entry.kind === 'funeral' || entry.kind === 'rush');
+  if (events && index > 0) events.push({ type: 'wave', index, kind: entry.kind, fog: g.fogActive });
 }
 export function whackMult(g) { return Math.min(WHACK.comboCap, 1 + Math.floor(g.combo / (g.mod?.comboStep ?? WHACK.comboStep))); }
 function whackSpawn(g, events) {
@@ -334,12 +400,13 @@ function whackSpawn(g, events) {
   const mourner = Math.min(0.45, Math.min(0.28, 0.12 + g.t / 400) * (mod.mourner ?? 1) * (rule.mourner ?? 1));
   const landlord = Math.min(0.3, 0.06 * (mod.landlord ?? 1));
   const gold = Math.min(0.4, 0.035 * (mod.gold ?? 1) * (rule.gold ?? 1));
+  const wisp = g.fogActive ? 0.11 : 0;
   const glove = g.t < 15 ? 0 : Math.min(0.3, Math.min(0.14, 0.04 + g.t / 700) * (mod.glove ?? 1) * (rule.glove ?? 1));
   const r = g.rnd();
-  const kind = r < landlord ? 'landlord' : r < landlord + gold ? 'gold' : r < landlord + gold + glove ? 'glove'
-    : r < landlord + gold + glove + mourner ? 'mourner' : 'hand';
+  const kind = r < wisp ? 'wisp' : r < wisp + landlord ? 'landlord' : r < wisp + landlord + gold ? 'gold' : r < wisp + landlord + gold + glove ? 'glove'
+    : r < wisp + landlord + gold + glove + mourner ? 'mourner' : 'hand';
   const i = empty[Math.floor(g.rnd() * empty.length) % empty.length];
-  const life = whackLife(g.t) * (mod.life ?? 1) * (rule.life ?? 1) * (kind === 'landlord' ? 0.8 : kind === 'gold' ? 0.9 : 1);
+  const life = whackLife(g.t) * (mod.life ?? 1) * (rule.life ?? 1) * (g.perks?.lifeMult ?? 1) * (kind === 'landlord' ? 0.8 : kind === 'gold' || kind === 'wisp' ? 0.9 : 1);
   g.holes[i] = { id: ++g.serial, kind, age: 0, life };
   events.push({ type: 'rise', hole: i, kind });
 }
@@ -388,19 +455,27 @@ export function whackHit(g, i) {
   }
   // A stuffed glove: no harm done, but the streak is gone.
   if (hole.kind === 'glove') { g.combo = 0; g.gloves += 1; return { glove: true }; }
+  if (hole.kind === 'wisp') {
+    g.fogActive = false;
+    g.score += 4;
+    g.combo += 1; g.bestCombo = Math.max(g.bestCombo, g.combo);
+    return { points: 4, kind: 'wisp', clearedFog: true, combo: g.combo, mult: whackMult(g) };
+  }
+  const doubleBurial = g.t - (g.lastHitAt ?? -9) <= 0.28;
+  g.lastHitAt = doubleBurial ? -9 : g.t;
   g.combo += 1; g.bestCombo = Math.max(g.bestCombo, g.combo); g.hits += 1;
   // Gold pays a flat bonus; the streak multiplier is for the ordinary dead.
   const base = hole.kind === 'landlord' ? WHACK.landlordPoints : hole.kind === 'gold' ? WHACK.goldPoints : 1;
-  const points = Math.round(base * (hole.kind === 'gold' ? 1 : whackMult(g)) * (g.mod?.scoreMult ?? 1));
+  const points = Math.round(base * (hole.kind === 'gold' ? 1 : whackMult(g)) * (g.mod?.scoreMult ?? 1)) + (doubleBurial ? 2 : 0);
   g.score += points;
   let healed = false;
   if (hole.kind === 'gold') { g.golds += 1; if (g.lives < g.maxLives) { g.lives += 1; healed = true; } }
-  return { points, kind: hole.kind, healed, combo: g.combo, mult: whackMult(g) };
+  return { points, kind: hole.kind, healed, doubleBurial, combo: g.combo, mult: whackMult(g) };
 }
 
 /* ---------- starting, finishing and paying ---------- */
 const STARTERS = { frenzy: frenzyStart, stack: stackStart, seance: seanceStart, whack: whackStart };
-export function startGame(id, rnd = Math.random, mod = null) { return STARTERS[id] ? STARTERS[id](rnd, mod) : null; }
+export function startGame(id, rnd = Math.random, mod = null, perks = null) { return STARTERS[id] ? STARTERS[id](rnd, mod, perks) : null; }
 
 // Three lines for the result card, from what actually happened in the run.
 // Three numbers a run is remembered by: [label, value, key]. The key names

@@ -20,7 +20,7 @@ import { addNote } from '../state.js';
 import { letterHTML, foundOnStep } from './kin-card.js';
 
 const REPORT_REASONS = ['A rude name', 'A rude drawing', 'Bothering me', 'Something else'];
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 const friendLabel = f => f?.name || 'A friend';
 const shelfLabel = name => (name ? name + '’s shelf' : 'a friend’s shelf');
 const traitList = traits => (traits || []).map(t => TRAIT_BY_ID[t]?.name).filter(Boolean).join(', ');

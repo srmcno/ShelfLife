@@ -4,7 +4,7 @@ import { playAchievement, playUnlock, playStar, playPowerUp } from '../audio/sou
 /* Small things the Almanac, Collections, Exchange and return card all need, so
    each screen does not carry its own copy. */
 
-export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export { esc } from '../esc.js';
 export const plural = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many);
 export const byId = id => document.getElementById(id);
 export const num = n => Number(n).toLocaleString('en-GB');

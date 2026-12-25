@@ -9,7 +9,7 @@ import { planFoundling, PATCH_FOOT } from '../engine/kin.js';
 export const MAX_FOUNDLING_IMAGE = 120 * 1024;
 const PNG = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
 const HEX = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i;
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 const num = n => Math.round(n * 100) / 100;
 const record = value => !!value && typeof value === 'object' && !Array.isArray(value);
 

@@ -464,6 +464,45 @@ body.night .status .moon i{box-shadow:inset var(--ms,0px) 0 0 0 var(--night-3),0
 .prop.sl-knocked svg{animation:prop-knock 1.1s cubic-bezier(.4,0,.2,1) 1;transform-origin:50% 100%}
 @keyframes prop-knock{0%{rotate:0deg}25%{rotate:-14deg}55%{rotate:9deg;translate:0 -3px}75%{rotate:-4deg}100%{rotate:0deg}}
 
+/* Stateful furniture layers: bowl fill, tub water/puddles, welcome mat wear,
+   live mantel clock hands, cracked mirror tint/ghost void, snow globe swirl. */
+.prop .bowl-state-half,.prop .bowl-state-spent{display:none}
+.prop[data-prop="bowl"][data-prop-state="half"] .bowl-state-full{display:none}
+.prop[data-prop="bowl"][data-prop-state="half"] .bowl-state-half{display:inline}
+.prop[data-prop="bowl"][data-prop-state="spent"] .bowl-state-full{display:none}
+.prop[data-prop="bowl"][data-prop-state="spent"] .bowl-state-spent{display:inline}
+
+.prop .tub-puddles,.prop .tub-murky{display:none}
+.prop[data-prop="tub"][data-prop-state="splashed"] .tub-puddles{display:inline}
+.prop[data-prop="tub"][data-prop-state="splashed"] .tub-suds{opacity:.72}
+.prop[data-prop="tub"][data-prop-state="murky"] .tub-puddles,
+.prop[data-prop="tub"][data-prop-state="murky"] .tub-murky{display:inline}
+.prop[data-prop="tub"][data-prop-state="murky"] .tub-suds{opacity:.38}
+
+.prop .mat-scratch-1,.prop .mat-scratch-2{display:none}
+.prop[data-prop="mat"][data-wear="1"] :is(.mat-l-e1,.mat-l-o){opacity:0}
+.prop[data-prop="mat"][data-wear="1"] .mat-scratch-1{display:inline}
+.prop[data-prop="mat"][data-wear="2"] :is(.mat-l-w,.mat-l-l,.mat-l-c,.mat-l-m){opacity:0}
+.prop[data-prop="mat"][data-wear="2"] .mat-scratch-2{display:inline}
+
+.prop .prop-mirror-tint,.prop .prop-mirror-silhouette{display:none}
+.prop[data-prop="mirror"][data-mirror="tinted"] :is(.prop-mirror-tint,.prop-mirror-silhouette){display:inline}
+.prop[data-prop="mirror"][data-mirror="ghost"] .prop-mirror-glass{fill:#3C4650}
+.prop[data-prop="mirror"][data-mirror="ghost"] .prop-glint{opacity:.18}
+
+.prop[data-prop="clock"] .prop-hand-hr,
+.prop[data-prop="clock"] .prop-hand-min{transform-box:view-box;transform-origin:30px 27px}
+#cabinet .prop[data-prop="clock"] .prop-hand-hr{rotate:var(--clock-hr,0deg)}
+#cabinet .prop[data-prop="clock"] .prop-hand-min{rotate:var(--clock-min,0deg)}
+#cabinet[data-witching="1"] .prop[data-prop="clock"] .prop-hand-min{animation:clock-witching 2.8s linear infinite reverse}
+#cabinet[data-witching="1"] .prop[data-prop="clock"] .prop-hand-hr{animation:clock-witching 16s linear infinite reverse}
+@keyframes clock-witching{from{rotate:0deg}to{rotate:360deg}}
+
+.prop.globe-swirl .prop-snow{transform-box:view-box;transform-origin:30px 28px;animation:globe-flurry 1.2s ease-in-out 4}
+.prop.globe-swirl .prop-snow:nth-of-type(even){animation-direction:reverse;animation-duration:.95s}
+@keyframes globe-flurry{0%{rotate:0deg;translate:0 0}50%{rotate:200deg;translate:2px -4px}100%{rotate:360deg;translate:0 0}}
+@media (prefers-reduced-motion:reduce){#cabinet[data-witching="1"] .prop[data-prop="clock"] path,.prop.globe-swirl .prop-snow{animation:none!important}}
+
 /* The shelf rests while a sheet is up: eighteen breathing creatures behind a
    blurred veil cost more than the sheet does. The director skips them too. */
 body:has(.veil.open) #cabinet .sl2,body:has(.veil.open) #cabinet .sl2 *{animation-play-state:paused}
@@ -1488,20 +1527,6 @@ select.voice-select{width:100%}
 .motion-preview{min-height:44px;white-space:nowrap;padding:6px 8px}
 @media(prefers-reduced-motion:reduce){.sl2 .cr-joint,.sl2 .cr-torso,.sl2 .sl-part,.sl2 .sprite-figure{animation:none!important;rotate:none!important;translate:none!important;scale:none!important}.motion-preview,#genMotion{display:none}}
 
-/* Crumb Chase: the resident is the player, with continuous steering and jumps. */
-
-@media (max-width:720px){.sheet-play{max-width:none}}
-
-@keyframes chase-feedback{0%{opacity:0;translate:0 7px}12%,75%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -5px}}
-
-@keyframes chase-flutter{from{scale:1 1}to{scale:.7 1.06}}
-@keyframes chase-glint{0%,100%{filter:drop-shadow(0 0 4px #b9a6ff)}50%{filter:drop-shadow(0 0 9px #e6dcff)}}
-@keyframes chase-squash{0%{scale:1 1;opacity:1}35%{scale:1.5 .28}100%{scale:1.9 .08;opacity:0}}
-@keyframes chase-puff{from{opacity:.9;scale:.5 .6}to{opacity:0;scale:1.7 1;translate:0 -6px}}
-@keyframes chase-float{0%{opacity:0;translate:0 6px}20%{opacity:1}100%{opacity:0;translate:0 -28px}}
-@keyframes chase-shake{0%,100%{translate:0 0}20%{translate:-3px 1px}40%{translate:3px -1px}60%{translate:-2px 0}80%{translate:2px 0}}
-@keyframes chase-star{from{scale:.3;opacity:0}60%{scale:1.25;opacity:1}to{scale:1;opacity:1}}
-
 .sl2.sl-controlled.sl-travel .sprite-act{animation:none}
 .sl-controlled .sprite-creature,.sl-controlled .sprite-drawing{transition:none}
 .sl2.sl-controlled.sl-airborne .cr-joint[data-joint="knee"]{animation:knee-tuck .7s ease-in-out infinite}
@@ -1523,10 +1548,6 @@ select.voice-select{width:100%}
 .care-record summary{cursor:pointer;padding:8px 0;color:var(--ink)}
 .care-record p{margin:4px 0}
 /* Testimony reads as numbered evidence, with explicit verdicts, not colour alone. */
-
-/* A little stagecraft, kept behind the actual collision silhouettes. */
-
-@keyframes chase-dust{to{translate:12px -16px;opacity:.25}}
 
 .gesture.tapped{animation:gesture-confirm .3s ease-out}
 @keyframes gesture-confirm{0%{box-shadow:0 0 0 3px var(--gesture);transform:scale(.95)}100%{box-shadow:0 0 0 0 transparent;transform:scale(1)}}

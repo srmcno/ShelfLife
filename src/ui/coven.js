@@ -42,7 +42,9 @@ import { PLAY_URL } from '../backup.js';
 import { isNative, shareText } from '../native.js';
 import { currencyRewardId, queueCoopReward, coopRewardReceipt } from '../engine/coop-money.js';
 
-export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { everyMinute } from '../scheduler.js';
+import { esc } from '../esc.js';
+export { esc };
 export const coven = createCovenClient({ cloud, social });
 const rewardWallet = { reconcile: async owner => (await import('./coop.js')).reconcileCoopWallet(owner), operationId: currencyRewardId };
 const STATUS_FRESH = 60000, REPORT_GAP = 120000, VIEW = { main: 'coven', found: 'coven-found', pick: 'coven-invite-pick', board: 'coven-board',
@@ -896,7 +898,7 @@ if (typeof window !== 'undefined') {
   social.subscribe(accountChanged);
   cloud.subscribe(accountChanged);
   window.addEventListener('shelflife:state-replaced', accountChanged);
-  setInterval(() => { if (!document.hidden) reportNow(); }, 60000);
+  everyMinute(() => reportNow());
   setTimeout(wake, 4000);
 }
 

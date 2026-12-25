@@ -10,7 +10,7 @@ import { refreshWeekly, weeklyServerReady } from './weekly-case.js';
 const CLASSIC = 18;
 const deck = () => weeklyServerReady() ? PARLOUR_CARDS.length : Math.min(CLASSIC, PARLOUR_CARDS.length);
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+import { esc } from '../esc.js';
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 const choice = n => Number.isInteger(n) && n >= 0 && n < 3;
 const prompt = n => Number.isInteger(n) && n >= 0 && n < PARLOUR_CARDS.length;

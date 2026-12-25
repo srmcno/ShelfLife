@@ -4,8 +4,7 @@ import { initShelfTheatre } from '../art/shelf-theatre.js';
 import { PROPS } from '../content/props.js';
 import { totalBond } from '../engine/unlocks.js';
 import { save } from '../state.js';
-import { isDragging } from './drag.js';
-import { placeProp } from './decorUI.js';
+import { isDragging } from './drag-state.js';
 import { visibleSceneCandidates } from './theatre-visibility.js';
 import { playCreatureVoice, playPropFoley } from '../audio/sound.js';
 
@@ -95,7 +94,7 @@ export function initTheatreControls({ getState, refresh }) {
       } else if(prop&&!owned&&totalBond(state)>=prop.at){
         button.textContent='Add '+({tub:'a tub',lamp:'a lamp',bowl:'a bowl',yarn:'yarn',musicbox:'music',mirror:'a mirror',phone:'a phone'}[scene.propKind]||'furniture');
         button.disabled=!state.slots.includes(null);
-        button.addEventListener('click',()=>{placeProp(getState(),scene.propKind,{nearResident:true});kind.value=scene.kind;update(getState());});
+        button.addEventListener('click',()=>{window.dispatchEvent(new CustomEvent('shelflife:place-prop',{detail:{kind:scene.propKind,nearResident:true}}));kind.value=scene.kind;update(getState());});
       } else {
         button.textContent=prop&&!owned?'Trust '+prop.at:'Arrange cast';
         button.addEventListener('click',()=>{caption.textContent=sceneAvailability(getState(),{kind:scene.kind,manual:true},Date.now());if(prop&&!owned)openFurniture();else document.getElementById('cabinet').scrollIntoView({block:'center'});});

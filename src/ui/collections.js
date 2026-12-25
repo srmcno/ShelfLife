@@ -38,7 +38,7 @@ function setCard(p) {
     '<footer>' + (p.claimable ? '<button class="btn btn-primary btn-sm" type="button" data-col="claim" data-id="' + esc(p.set.id) + '">Claim ' + esc(prize) + '</button>' :
       p.claimed ? '<span class="col-claimed">Complete and claimed</span>' : '<span class="col-prize">' + esc(prize) + '</span>') + '</footer></article>';
 }
-function setsHTML(state) {
+export function setsHTML(state) {
   const sets = allSets(state), done = sets.filter(p => p.complete).length, ready = sets.filter(p => p.claimable).length;
   const groups = SET_GROUPS.map(g => {
     const items = sets.filter(p => p.set.group === g.id), have = items.filter(p => p.complete).length;
@@ -157,6 +157,11 @@ function renderExchange(state, now = Date.now()) {
   const body = tab === 'back' ? backHTML(state, now) : tab === 'frames' ? framesHTML(state, cat) : tab === 'decor' ? decorHTML(state, cat) : tab === 'commissions' ? commissionsHTML(cat) : legacyTabHTML(state, cat);
   el.className = 'sheet sheet-exchange';
   el.innerHTML = '<div class="sheet-head"><div><span class="eyebrow">For the person with everything</span><h2>The Collector’s Exchange</h2></div><button class="btn btn-ghost btn-sm" type="button" data-ex="close">Close</button></div>' +
+    '<div class="compendium-tabs" role="tablist" aria-label="Household ledger">' +
+      '<button type="button" role="tab" aria-selected="false" data-ex="goto-almanac">Almanac</button>' +
+      '<button type="button" role="tab" aria-selected="false" data-ex="goto-collections">Collections</button>' +
+      '<button type="button" role="tab" aria-selected="true" data-ex="tab" data-id="back">Exchange</button>' +
+    '</div>' +
     '<div class="ex-purse" aria-live="polite"><span><b>' + num(cat.souls) + '</b> souls</span><span><b>' + cat.tokens + '</b> ' + (cat.tokens === 1 ? 'Legacy Token' : 'Legacy Tokens') + '</span></div>' +
     (notice ? '<p class="ex-notice" role="status">' + esc(notice) + '</p>' : '') +
     '<div class="ex-tabs" role="group" aria-label="Sections">' + TABS.map(([id, label]) => '<button class="filter-chip" type="button" data-ex="tab" data-id="' + id + '" aria-pressed="' + (tab === id) + '">' + label + '</button>').join('') + '</div>' +
@@ -221,6 +226,8 @@ export function initCollections(state, onRefresh) {
     if (control.closest('#exchangeVeil') === null) return;
     const id = control.dataset.id, now = Date.now();
     if (action === 'close') { closeSheet('exchangeVeil'); notice = ''; armed = null; refresh(); }
+    else if (action === 'goto-almanac') { closeSheet('exchangeVeil'); window.dispatchEvent(new CustomEvent('shelflife:almanac', { detail: { view: 'almanac' } })); }
+    else if (action === 'goto-collections') { closeSheet('exchangeVeil'); window.dispatchEvent(new CustomEvent('shelflife:almanac', { detail: { view: 'collections-tab' } })); }
     else if (action === 'tab') { tab = id; notice = ''; armed = null; renderExchange(S); }
     else if (action === 'wear-frame') { if (equipFrame(S, id)) { save(); renderExchange(S); refresh(); } }
     else if (action === 'decorate') { closeSheet('exchangeVeil'); byId('decorBtn')?.click(); }

@@ -10,6 +10,25 @@ import { recordEscapadeEvent } from '../escapade-state.js';
 import { rewardCare, rewardRounds } from './mayhem.js';
 
 export const CARE_GAIN = { food: 34, fuss: 38, clean: 42 };
+const CRAVING_NEEDS = ['food', 'fuss', 'clean'];
+const CRAVING_LABELS = {
+  food: ['Craves crumbs', 'Wants a midnight nibble', 'Wants fermented plums'],
+  fuss: ['Craves applause', 'Wants chin scratches', 'Wants a witness'],
+  clean: ['Craves a damp sponge', 'Wants a dust-off', 'Wants warm suds']
+};
+
+export function careCraving(pet, now = Date.now()) {
+  if (!pet) return null;
+  const bucket = Math.floor(now / (4 * 3600 * 1000));
+  const id = String(pet.id || '');
+  let h = 2166136261 ^ bucket;
+  for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); }
+  const idx = (h >>> 0) % 3;
+  const need = CRAVING_NEEDS[idx];
+  const labels = CRAVING_LABELS[need];
+  const label = labels[((h >>> 4) % labels.length + labels.length) % labels.length];
+  return { need, label };
+}
 
 export const ROUNDS_COOLDOWN = 60000;
 export function roundsWait(state, now = Date.now()) {
@@ -55,18 +74,22 @@ export function careFor(state, pet, need, now = Date.now()) {
   else if (gain > 0 && need === 'clean') rememberEcho(state,'bath',pet.id,'bath:'+pet.id+':'+now,now);
   if(gain>0 && dailyActivity(state,'care',now)) recordScene(state,'care','A small kindness',pet.name+': '+line,[pet.id],now);
   let bondGained = false;
+  const craving = careCraving(pet, now);
+  const cravingMet = !!(craving && craving.need === need && before < 72 && !isAsleep(pet, new Date(now)));
   if (before < 72) {
-    pet.cared++;
+    const beforeCared = pet.cared;
+    pet.cared += cravingMet ? 2 : 1;
     if (state.stories) state.stories.careActions = (Number(state.stories.careActions) || 0) + 1;
-    if (pet.cared % 3 === 0) {
+    if ((beforeCared % 3) + (cravingMet ? 2 : 1) >= 3) {
       const previousBond = pet.bond;
       pet.bond = clamp(pet.bond + 1, 0, 25);
       bondGained = pet.bond > previousBond;
     }
   }
+  if (cravingMet) line += ' (Exactly what it was craving: double bond credit!)';
   if (learning?.key) recordScene(state,'household',learning.title,pet.name + ' · ' + learning.line,[pet.id],now,{key:learning.key});
   const souls = rewardCare(state, need, pet.needs[need] - before, now);
-  return { message: pet.name + ': ' + line, bondGained, gain: pet.needs[need] - before, souls };
+  return { message: pet.name + ': ' + line, bondGained, gain: pet.needs[need] - before, souls, cravingMet };
 }
 
 export function doRounds(state, now = Date.now()) {

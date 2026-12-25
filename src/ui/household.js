@@ -4,7 +4,7 @@ import { addNote, save } from '../state.js';
 import { reactTo } from '../art/animator.js';
 import { toast } from './toast.js';
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+import { esc } from '../esc.js';
 const dateOf = n => new Date(n).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const icon = '<svg viewBox="0 0 36 34" aria-hidden="true" width="36" height="34" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 28V9q8-6 15 1 7-7 15-1v19q-8-4-15 1-7-5-15-1Zm15-18v19M7 13q4-2 7 1m-7 4q4-2 7 1m-7 4q4-2 7 1"/><path fill="currentColor" d="M25 21c-1-2-6-5-3-7 1-1 3 0 3 1 1-1 3-2 4-1 2 2-2 5-4 7Z"/></svg>';
 

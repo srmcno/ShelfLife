@@ -1912,21 +1912,24 @@ function shadingId(colors) {
 }
 function shadingDefs(colors, shadeId = shadingId(colors), rimId = 'cr-rim') {
   const ink = inkColor(colors);
-  return `<defs><radialGradient id="${shadeId}" cx="0.33" cy="0.25" r="0.88" fx="0.28" fy="0.19">`
-    + `<stop offset="0" stop-color="${mixHex(colors.bodyLight, '#F5E8CF', 0.22)}"/>`
-    + `<stop offset="0.22" stop-color="${mixHex(colors.bodyLight, colors.body, 0.34)}"/>`
-    + `<stop offset="0.52" stop-color="${colors.body}"/>`
-    + `<stop offset="0.8" stop-color="${mixHex(colors.body, colors.bodyDark, 0.56)}"/>`
-    + `<stop offset="1" stop-color="${mixHex(colors.bodyDark, ink, 0.34)}"/>`
+  const candleBounce = mixHex(colors.bodyLight, '#F2C083', 0.28);
+  return `<defs><radialGradient id="${shadeId}" cx="0.32" cy="0.23" r="0.9" fx="0.26" fy="0.17">`
+    + `<stop offset="0" stop-color="${mixHex(colors.bodyLight, '#F7EAD2', 0.28)}"/>`
+    + `<stop offset="0.2" stop-color="${mixHex(colors.bodyLight, colors.body, 0.3)}"/>`
+    + `<stop offset="0.5" stop-color="${colors.body}"/>`
+    + `<stop offset="0.78" stop-color="${mixHex(colors.body, colors.bodyDark, 0.62)}"/>`
+    + `<stop offset="0.94" stop-color="${mixHex(colors.bodyDark, ink, 0.42)}"/>`
+    + `<stop offset="1" stop-color="${mixHex(colors.bodyDark, candleBounce, 0.22)}"/>`
     + `</radialGradient>`
     + `<linearGradient id="${shadeId}ao" x1="0" y1="0" x2="0" y2="1">`
     + `<stop offset="0" stop-color="${colors.bodyDark}" stop-opacity="0"/>`
-    + `<stop offset="0.46" stop-color="${colors.bodyDark}" stop-opacity="0.1"/>`
-    + `<stop offset="0.78" stop-color="${colors.bodyDark}" stop-opacity="0.28"/>`
-    + `<stop offset="1" stop-color="${ink}" stop-opacity="0.56"/>`
+    + `<stop offset="0.44" stop-color="${colors.bodyDark}" stop-opacity="0.12"/>`
+    + `<stop offset="0.76" stop-color="${colors.bodyDark}" stop-opacity="0.34"/>`
+    + `<stop offset="0.96" stop-color="${ink}" stop-opacity="0.62"/>`
+    + `<stop offset="1" stop-color="${ink}" stop-opacity="0.7"/>`
     + `</linearGradient>`
     + `<linearGradient id="${shadeId}sc" x1="0" y1="0" x2="0" y2="1">`
-    + `<stop offset="0" stop-color="${mixHex(colors.bone, colors.bodyDark, 0.42)}"/>`
+    + `<stop offset="0" stop-color="${mixHex(colors.bone, colors.bodyDark, 0.46)}"/>`
     + `<stop offset="0.4" stop-color="${colors.bone}"/>`
     + `<stop offset="1" stop-color="${colors.bone}"/>`
     + `</linearGradient>`
@@ -2158,25 +2161,75 @@ export function renderCreatureSVG(creature, opts = {}) {
   const eyeDef = EYES[P.eyes];
   const eSpread = a.eyes.spread * c.tune.eyeSpread;
   const eScale = a.eyes.scale * c.tune.eyeScale;
+  const eyeExprOverlay = (side, cx = 0, cy = 0, r = 5.4) => {
+    const browSlope = side === 'right' ? -1 : 1;
+    const t = (cx || cy) ? ` transform="translate(${num(cx)} ${num(cy)})"` : '';
+    const ry = num(r * 0.92), rx = num(r * 0.95);
+    return `<g class="cr-expr cr-expr-eye-glee"${t}>`
+      + `<path d="M ${num(-rx * 0.9)} ${num(ry * 0.2)} Q 0 ${num(-ry * 0.85)} ${num(rx * 0.9)} ${num(ry * 0.2)}" fill="none" stroke="${colors.line}" stroke-width="2" stroke-linecap="round"/>`
+      + `<path d="M ${num(-rx * 0.55)} ${num(-ry * 0.45)} L ${num(-rx * 0.72)} ${num(-ry * 0.76)} M ${num(rx * 0.55)} ${num(-ry * 0.45)} L ${num(rx * 0.72)} ${num(-ry * 0.76)}" fill="none" stroke="${colors.line}" stroke-width="0.9" stroke-linecap="round" opacity="0.6"/>`
+      + `</g>`
+      + `<g class="cr-expr cr-expr-eye-glare"${t}>`
+      + `<path d="M ${num(-rx * 1.15)} ${num(browSlope < 0 ? -ry * 0.2 : -ry * 0.95)} L ${num(rx * 1.15)} ${num(browSlope < 0 ? -ry * 0.95 : -ry * 0.2)}" fill="none" stroke="${colors.line}" stroke-width="2.1" stroke-linecap="round"/>`
+      + `<path d="M ${num(-rx * 1.05)} ${num(browSlope < 0 ? -ry * 0.05 : -ry * 0.8)} L ${num(rx * 1.05)} ${num(browSlope < 0 ? -ry * 0.8 : -ry * 0.05)} L ${num(rx * 1.05)} ${num(-ry * 1.15)} L ${num(-rx * 1.05)} ${num(-ry * 1.15)} Z" fill="${colors.bodyDark}" opacity="0.88"/>`
+      + `</g>`
+      + `<g class="cr-expr cr-expr-eye-shock"${t}>`
+      + `<ellipse cx="0" cy="0" rx="${num(r * 1.02)}" ry="${num(r * 1.12)}" fill="${colors.bone}" stroke="${ink}" stroke-width="1.35"/>`
+      + `<circle cx="0" cy="0.2" r="${num(Math.max(0.85, r * 0.18))}" fill="${ink}"/>`
+      + `<circle cx="${num(r * 0.34)}" cy="${num(-r * 0.32)}" r="${num(Math.max(0.45, r * 0.1))}" fill="${colors.bone}"/>`
+      + `</g>`;
+  };
   let eyeMarkup = '';
   if (eyeDef.mirror) {
-    const inner = shapesMarkup(eyeDef.shapes, colors, eyeOpts);
+    const baseInner = shapesMarkup(eyeDef.shapes, colors, eyeOpts);
     [-1, 1].forEach((side, i) => {
-      eyeMarkup += mount({ part:'eye', index:i, side: side < 0 ? 'left' : 'right', variant:P.eyes,
+      const sideName = side < 0 ? 'left' : 'right';
+      const inner = baseInner + eyeExprOverlay(sideName);
+      eyeMarkup += mount({ part:'eye', index:i, side: sideName, variant:P.eyes,
         x: a.eyes.x + side * eSpread, y: a.eyes.y, scale: eScale,
         flipX: side > 0 && eyeDef.flip !== false }, inner);
     });
   } else {
     const s = (eSpread / SPAN) * eScale;
     (eyeDef.groups || []).forEach((g, i) => {
-      eyeMarkup += mount({ part:'eye', index:i, side: g.id.indexOf('right') !== -1 ? 'right' : (g.id.indexOf('left') !== -1 ? 'left' : ''),
-        variant:P.eyes, x:a.eyes.x, y:a.eyes.y, scale:s }, shapesMarkup(g.shapes, colors, eyeOpts));
+      const sideName = g.id.indexOf('right') !== -1 ? 'right' : (g.id.indexOf('left') !== -1 ? 'left' : '');
+      const lead = g.shapes[0] || {};
+      const inner = shapesMarkup(g.shapes, colors, eyeOpts) + eyeExprOverlay(sideName, lead.cx || 0, lead.cy || 0, Math.min(8, lead.rx || lead.r || 5));
+      eyeMarkup += mount({ part:'eye', index:i, side: sideName,
+        variant:P.eyes, x:a.eyes.x, y:a.eyes.y, scale:s }, inner);
     });
   }
 
   /* --- mouth --------------------------------------------------------------- */
+  const mouthExprOverlay =
+    `<g class="cr-expr cr-expr-mouth-chew">`
+    + `<ellipse cx="0" cy="1.2" rx="6.2" ry="3.6" fill="${colors.ink}" stroke="${colors.line}" stroke-width="1.2"/>`
+    + `<path d="M -3.4 0.1 L -1.2 0.1 L -1.5 2.0 L -3.1 1.9 Z M 1.1 0.1 L 3.3 0.1 L 3.0 1.9 L 1.4 2.0 Z" fill="${colors.bone}" stroke="${ink}" stroke-width="0.5"/>`
+    + `<ellipse cx="0" cy="3.1" rx="2.6" ry="1.2" fill="${colors.accent}"/>`
+    + `</g>`
+    + `<g class="cr-expr cr-expr-mouth-glee">`
+    + `<path d="M -6.8 -0.6 Q -3.4 4.2 0 0.6 Q 3.4 4.2 6.8 -0.6" fill="none" stroke="${colors.line}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`
+    + `<path d="M -2.2 2.4 Q 0 5.4 2.2 2.4 Z" fill="${colors.accent}" stroke="${ink}" stroke-width="0.65" stroke-linejoin="round"/>`
+    + `</g>`
+    + `<g class="cr-expr cr-expr-mouth-glare">`
+    + `<path d="M -6.4 2.4 Q -1.2 -1.8 6.2 2.6" fill="none" stroke="${colors.line}" stroke-width="1.9" stroke-linecap="round"/>`
+    + `<path d="M 2.8 0.8 L 4.0 3.8 L 5.0 1.6 Z" fill="${colors.bone}" stroke="${ink}" stroke-width="0.6" stroke-linejoin="round"/>`
+    + `</g>`
+    + `<g class="cr-expr cr-expr-mouth-yawn">`
+    + `<ellipse cx="0" cy="2.0" rx="5.0" ry="6.2" fill="${colors.ink}" stroke="${colors.line}" stroke-width="1.25"/>`
+    + `<ellipse cx="0" cy="5.6" rx="2.8" ry="1.8" fill="${colors.accent}"/>`
+    + `<path d="M -2.4 -3.1 L 2.4 -3.1 L 1.9 -1.5 L -1.9 -1.5 Z" fill="${colors.bone}"/>`
+    + `</g>`
+    + `<g class="cr-expr cr-expr-mouth-snore">`
+    + `<ellipse cx="0" cy="1.6" rx="2.4" ry="2.8" fill="${colors.ink}" stroke="${colors.line}" stroke-width="1"/>`
+    + `</g>`
+    + `<g class="cr-expr cr-expr-mouth-shock">`
+    + `<ellipse cx="0" cy="2.0" rx="4.7" ry="6.5" fill="${colors.ink}" stroke="${colors.line}" stroke-width="1.25"/>`
+    + `<path d="M -2.8 -3.0 L 2.8 -3.0 L 2.2 -1.2 L -2.2 -1.2 Z" fill="${colors.bone}"/>`
+    + `<ellipse cx="0" cy="6.1" rx="2.2" ry="1.3" fill="${colors.accent}"/>`
+    + `</g>`;
   const mouthMarkup = mount({ part:'mouth', variant:P.mouth, x:a.mouth.x, y:a.mouth.y,
-    scale: a.mouth.scale * c.tune.mouthScale }, shapesMarkup(MOUTHS[P.mouth].shapes, colors));
+    scale: a.mouth.scale * c.tune.mouthScale }, shapesMarkup(MOUTHS[P.mouth].shapes, colors) + mouthExprOverlay);
 
   const torso = `<g class="cr-torso" transform="rotate(${num(c.tune.lean)} 0 ${BASELINE})">`
     + wingMarkup + tailMarkup + armMarkup + topMarkup + earMarkup

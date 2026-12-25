@@ -1,6 +1,7 @@
 // The paper is a Friends plug-in. All server strings remain text and every
 // async result is discarded if the account or shelf has changed.
 import { registerFriendsSection } from './social-registry.js';
+import { everyMinute } from '../scheduler.js';
 import { cloud, social } from '../cloud/index.js';
 import { state } from '../state.js';
 import { createGazetteJournal } from '../gazette-state.js';
@@ -184,6 +185,6 @@ if (typeof window !== 'undefined') {
   social.subscribe(() => { reset(); void poll(); });
   window.addEventListener('online', poll);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (stale || events === null) repaint(); void poll(); } });
-  setInterval(() => { if (!document.hidden) void poll(); }, 60000);
+  everyMinute(() => { void poll(); });
   void poll();
 }

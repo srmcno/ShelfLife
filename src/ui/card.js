@@ -4,7 +4,7 @@ import { residentLifeHTML } from './life.js';
 import { residentStory } from './stories.js';
 import { storyState, remember } from '../engine/stories.js';
 import { moodOf, isAsleep, worstNeed, MOOD_WORD } from '../engine/tick.js';
-import { careFor, previewCare } from '../engine/care.js';
+import { careFor, previewCare, careCraving } from '../engine/care.js';
 import { escapadeView } from '../engine/escapades.js';
 import { checkUnlocks } from '../engine/unlocks.js';
 import { checkAchievements, grudgeStageFor, GRUDGE_STAGE_AT } from '../engine/achievements.js';
@@ -412,9 +412,11 @@ export function openCard(state, id, keepScroll) {
   const ourAdventure = adventure?.petId === pet.id ? adventure : null;
   html += tradeCardNote(state, pet);
   html += escapadeNoteHTML(ourAdventure);
+  const craving = careCraving(pet);
   html += '<div class="care-row">' + Object.keys(CARE_NAMES).map(need => {
     const s = careButtonState(pet, need, ourAdventure, asleep);
-    return '<button class="btn care-' + need + (s.storyMoment ? ' escapade-care-action' : '') + '" data-care="' + need + '"' + (s.disabled ? ' disabled' : '') + '>' + CARE_NAMES[need] + '<small>' + s.small + '</small></button>';
+    const isCrave = craving && craving.need === need && !asleep;
+    return '<button class="btn care-' + need + (s.storyMoment ? ' escapade-care-action' : '') + (isCrave ? ' is-craving' : '') + '" data-care="' + need + '"' + (s.disabled ? ' disabled' : '') + '>' + CARE_NAMES[need] + '<small>' + s.small + '</small>' + (isCrave ? '<em class="craving-badge">' + escapeHtml(craving.label) + ' · 2× bond</em>' : '') + '</button>';
   }).join('') + '</div>';
   html += helpedLineHTML(state, pet);
   html += '<p class="care-explainer">' + careExplainerText(pet, asleep) + '</p>';

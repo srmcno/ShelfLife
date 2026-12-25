@@ -6,6 +6,7 @@
 // host can feed, fuss and wash it (the server counts each, and nothing can
 // hurt a guest) and it answers in its own manner. Ours that are away keep
 // their place at home with a small "away at Bea’s" tag: only a copy went.
+import { everyMinute } from '../scheduler.js';
 import { guestSprite, MOOD_LINES, traitNames, esc } from './friends.js';
 import { activeGuests, careCounts, recordCare, reactionLine, guestGreeting, seedOf, timesWord, dropDepartedGuests, awayFor } from '../engine/visits.js';
 import { CARE_WORDS } from '../content/postbox.js';
@@ -150,7 +151,7 @@ export function initGuests({ state, postbox, social, save = () => {} }) {
   window.addEventListener('online', () => { if (openId) renderCard(); });
   window.addEventListener('offline', () => { if (openId) renderCard(); });
   // Guests leave on time even with nobody signed in.
-  setInterval(() => { if (dropDepartedGuests(state)) save(); renderPlank(); }, 60000);
+  everyMinute(() => { if (dropDepartedGuests(state)) save(); renderPlank(); });
   postbox?.subscribe(refresh);
   renderPlank();
   return { refresh, open, close };

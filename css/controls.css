@@ -51,6 +51,22 @@ input[type=text]:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 #studioIdentity .personality-heading h3{font-size:24px}
 #studioIdentity .personality-introduction p{font:500 19px/1.5 var(--hand)}
 #studioVeil .gen-stage{background-color:var(--night-3)}
+.quick-adopt-btn{border-color:var(--key-mid);color:var(--key);background:var(--key-soft);box-shadow:none;font-weight:700}
+.quick-adopt-btn:hover{border-color:var(--key);background:color-mix(in srgb,var(--key) 22%,transparent);color:var(--ink)}
+.gen-stage-col .tool-block{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.gen-stage-col .tool-block .btn{flex:1 1 auto;min-height:42px;padding:7px 10px;font-size:12.5px}
+.gen-controls-col .blueprint-tools{margin-top:8px}
+@media(min-width:780px){
+  #studioVeil .sheet-studio{max-width:920px}
+  #genPanel:not([hidden]){display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:22px;align-items:start}
+  #genPanel .gen-stage-col{position:sticky;top:88px;min-width:0}
+  #genPanel .gen-stage{min-height:228px;margin-bottom:10px;max-width:none}
+  #genPanel .gen-controls-col{min-width:0}
+  #genPanel .gen-controls-col .tool-block{margin-bottom:14px}
+  #drawPanel:not([hidden]){display:grid;grid-template-columns:minmax(290px,1.05fr) minmax(0,1fr);gap:14px 22px;align-items:start}
+  #drawPanel .drawing-workbench{grid-column:1;grid-row:1/span 6;position:sticky;top:88px;margin:0;grid-template-columns:minmax(0,1fr) 128px;gap:12px}
+  #drawPanel>.tool-block,#drawPanel>#studioOutfits{grid-column:2;margin-bottom:6px}
+}
 @media(max-width:720px){
   #studioVeil{align-items:flex-end}
   #studioVeil .sheet-studio{max-height:calc(100dvh - 24px - var(--sat));padding:0 16px calc(12px + var(--sab));margin:0;border-radius:20px 20px 0 0;scroll-padding-top:125px}

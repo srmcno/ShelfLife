@@ -98,5 +98,6 @@ export function initAlbum(state,cloud,social,sync) {
     if(focus)root.querySelector('[data-album="'+focus+'"]')?.focus({preventScroll:true});
   }
   document.getElementById('museumBtn').addEventListener('click',()=>{index=0;display();});
+  if(document.getElementById('museumVeil')?.classList.contains('open'))display();
   window.addEventListener('shelflife:state-replacing',()=>root.replaceChildren());
 }

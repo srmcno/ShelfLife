@@ -18,7 +18,7 @@ import { initTesterPanel, openTesterPanel, fakeOffline } from './tester-panel.js
 import { toast } from './toast.js';
 
 const $ = id => document.getElementById(id);
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 const TAPS = 7, TAP_GAP_MS = 2500;
 
 export const promptsAllowed = () => globalThis.navigator?.webdriver !== true || globalThis.SHELFLIFE_PROMPTS === true;

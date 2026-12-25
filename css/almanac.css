@@ -287,3 +287,22 @@ button.col-edition-item{cursor:pointer;min-height:44px}
   .alm-tile.has-ready::after,.alm-result{animation:none!important}
 }
 body[data-effects="light"] .alm-tile.has-ready::after,body[data-effects="light"] .alm-result{animation:none!important}
+
+/* ---- shared 3-tab compendium switcher ---------------------------------------- */
+.compendium-tabs{display:flex;gap:6px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--hair-lit)}
+.compendium-tabs button{flex:1;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--hair-lit);background:var(--glass);color:var(--ink-2);font:600 13px/1.2 var(--body);cursor:pointer}
+.compendium-tabs button[aria-selected="true"]{background:color-mix(in srgb,var(--alm-glow,var(--mh-candle)) 18%,var(--night-3));border-color:var(--alm-glow,var(--mh-candle));color:var(--ink)}
+.craving-badge{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:99px;font:700 11px/1.2 var(--body);font-style:normal;background:var(--key);color:#1f1422}
+
+/* ---- high-contrast & light-room token coverage ------------------------------- */
+body.ink-contrast .sheet-almanac,
+body.ink-contrast .sheet-exchange,
+body.ink-contrast .alm-row,
+body.ink-contrast .alm-curios li,
+body.ink-contrast .ex-row,
+body.ink-contrast .ex-bargain,
+body.ink-contrast .ex-legacy{background:var(--night-2);border-color:var(--edge);color:var(--ink)}
+:root[data-room-tone="light"] .alm-tile,
+:root[data-room-tone="light"] .alm-return,
+:root[data-room-tone="light"] .ex-bargain,
+:root[data-room-tone="light"] .ex-legacy{background:linear-gradient(180deg,color-mix(in srgb,var(--night-3) 94%,var(--paper-lit) 6%),var(--night-2));border-color:var(--hair-lit)}

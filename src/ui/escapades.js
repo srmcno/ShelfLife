@@ -4,7 +4,7 @@ import { keepsakeSvg } from '../art/keepsakes.js';
 import { renderPetSprite } from '../art/sprite.js';
 import { toast } from './toast.js';
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+import { esc } from '../esc.js';
 const say = (text, name) => String(text || '').replaceAll('{name}', () => name);
 const gameNames = { 'arcade:frenzy':'Feeding Frenzy', 'arcade:stack':'Coffin Stack', 'arcade:seance':'The Séance', 'arcade:whack':'Grave Whack', outing:'Expeditions', court:'Shelf Court' };
 const button = (action, label, extra = '', primary = false) => '<button type="button" class="btn ' + (primary ? 'btn-primary' : 'btn-ghost') + '" data-escapade="' + action + '" ' + extra + '>' + esc(label) + '</button>';

@@ -207,6 +207,8 @@ for (const game of arcadeGames) {
     await noHorizontalOverflow(page);
     await page.keyboard.press('Escape');
     await expect(page.locator('#arcadeVeil')).not.toBeVisible();
+    await expect(page.locator('#playroomVeil')).toHaveClass(/open/);
+    await page.keyboard.press('Escape');
     await expect(page.locator('.veil.open')).toHaveCount(0);
   });
 }

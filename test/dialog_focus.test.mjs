@@ -205,3 +205,38 @@ test('entering another screen retires its old notice, while redraws preserve a f
   notice = 'A fresh care result'; f.flush(); assert.equal(notice, 'A fresh care result');
   f.card.root.classList.remove('open'); f.play.root.classList.add('open'); f.flush(); assert.equal(notice, '');
 });
+
+test('dialogs receive explicit labels for guest, almanac and exchange sheets while preserving aria-labelledby', t => {
+  const previous = { document: globalThis.document, MutationObserver: globalThis.MutationObserver };
+  const attrs = new Map();
+  const makePanel = (id, labelledBy = null) => {
+    const map = new Map();
+    if (labelledBy) map.set('aria-labelledby', labelledBy);
+    attrs.set(id, map);
+    return {
+      id, tagName: 'DIV', inert: false, classList: { contains: () => false },
+      setAttribute: (k, v) => map.set(k, v), getAttribute: k => map.get(k) ?? null,
+      hasAttribute: k => map.has(k), querySelector: () => null, querySelectorAll: () => []
+    };
+  };
+  const panels = [
+    makePanel('guestVeil'),
+    makePanel('almanacVeil'),
+    makePanel('exchangeVeil'),
+    makePanel('storeVeil', 'storeTitle')
+  ];
+  globalThis.document = {
+    body: { classList: { toggle() {} }, dataset: {}, style: {} },
+    getElementById: () => null,
+    querySelectorAll: s => s === '.veil' ? panels : [],
+    addEventListener() {}
+  };
+  globalThis.MutationObserver = class { observe() {} };
+  t.after(() => Object.assign(globalThis, previous));
+  initDialogs();
+  assert.equal(attrs.get('guestVeil').get('aria-label'), 'Visiting guest');
+  assert.equal(attrs.get('almanacVeil').get('aria-label'), 'Almanac');
+  assert.equal(attrs.get('exchangeVeil').get('aria-label'), 'Collector’s Exchange');
+  assert.equal(attrs.get('storeVeil').get('aria-labelledby'), 'storeTitle');
+  assert.equal(attrs.get('storeVeil').has('aria-label'), false);
+});

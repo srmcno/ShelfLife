@@ -6,8 +6,7 @@ import { GUIDE_STEPS, guideOf, guideView, guideCopy, resumeGuide } from '../engi
    two parts, "First day" and "Glossary", and opens at an entry when something
    on screen asks about it. Import-safe in node: no DOM at load. */
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
+import { esc } from '../esc.js';
 // group: which heading it sits under. action: an optional button on the entry or card.
 export const GLOSSARY = [
   { id: 'souls', group: 'Your household', term: 'Souls', short: 'What the shelf pays you for putting up with it. Forty buys a coffin.',

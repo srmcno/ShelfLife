@@ -20,7 +20,7 @@ import { isNative } from '../native.js';
 import { versionLine } from '../version.js';
 
 const $ = id => document.getElementById(id);
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 const EMERGENCY_EVERY_MS = 12 * 60000;
 
 let S = null, save = saveState, refresh = () => {}, reload = () => globalThis.location.reload();

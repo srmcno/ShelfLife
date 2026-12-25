@@ -115,10 +115,13 @@ export function initDialogs({ onOpen } = {}) {
     if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
     else focusable(next)[0]?.focus();
   }
+  const DIALOG_LABELS = { escapadeVeil: 'Little adventures', playroomVeil: 'The Playroom', lifeVeil: 'Your small world', museumVeil: 'Memory museum', studioVeil: 'Make a pet', cardVeil: 'Resident details', guestVeil: 'Visiting guest', almanacVeil: 'Almanac', exchangeVeil: 'Collector’s Exchange', decorVeil: 'Decorate', voiceVeil: 'Narrator voice', incidentsVeil: 'Incidents', mayhemVeil: 'Emergencies and curios', arcadeVeil: 'The arcade', courtVeil: 'Shelf Court', helpVeil: 'Help and field guide', restoreVeil: 'Restore a shelf', transferVeil: 'Email or share your shelf', cloudVeil: 'Cloud save', friendsVeil: 'Friends', postcardVeil: 'A postcard', feedbackVeil: 'Report a problem', whatsNewVeil: 'What’s new', testerVeil: 'Tester panel', moreTray: 'Everything else' };
   panels.forEach(panel => {
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
-    panel.setAttribute('aria-label', ({ escapadeVeil: 'Little adventures', playroomVeil: 'The Playroom', lifeVeil: 'Your small world', museumVeil: 'Memory museum', playVeil: 'Play together', studioVeil: 'Make a pet', cardVeil: 'Resident details', decorVeil: 'Decorate', voiceVeil: 'Narrator voice', incidentsVeil: 'Incidents', mayhemVeil: 'Emergencies and curios', arcadeVeil: 'The arcade', courtVeil: 'Shelf Court', helpVeil: 'Help and field guide', restoreVeil: 'Restore a shelf', transferVeil: 'Email or share your shelf', cloudVeil: 'Cloud save', friendsVeil: 'Friends', postcardVeil: 'A postcard', feedbackVeil: 'Report a problem', whatsNewVeil: 'What’s new', testerVeil: 'Tester panel', moreTray: 'Everything else' })[panel.id] || 'Dialog');
+    if (!panel.hasAttribute('aria-labelledby')) {
+      panel.setAttribute('aria-label', DIALOG_LABELS[panel.id] || 'Dialog');
+    }
     new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['class'] });
   });
   document.addEventListener('keydown', e => {

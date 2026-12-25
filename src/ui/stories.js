@@ -14,7 +14,7 @@ import { toast } from './toast.js';
 import { renderTradePortraits } from './trades.js';
 import { checkAchievements } from '../engine/achievements.js';
 import { checkUnlocks } from '../engine/unlocks.js';
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+import { esc } from '../esc.js';
 const date = n => Number.isFinite(n) ? new Date(n).toLocaleDateString(undefined, { month:'short', day:'numeric' }) : 'Earlier';
 
 function pairSagaHTML(state, pet, other) {

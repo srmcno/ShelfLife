@@ -98,3 +98,6 @@ html.native-app .wd-stage { isolation:auto; overflow:hidden; border-radius:10px 
   #wdPanel .wd-items button { min-height:54px; padding-block:5px }
   #wdPanel .wd-items .wd-icon { height:27px }
 }
+body.ink-contrast #wdPanel,
+body.ink-contrast #studioOutfits button { background:var(--night-2); border-color:var(--edge); color:var(--ink) }
+:root[data-room-tone="light"] #wdPanel { background:linear-gradient(145deg,var(--night-3),var(--night-2)); border-color:var(--hair-lit) }

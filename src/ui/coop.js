@@ -28,7 +28,7 @@ import { toast } from './toast.js';
    and the duel flow around the arcade (ui/duel-run.js). Everything a friend
    sent arrives through src/cloud/coop.js and is printed through esc(). */
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 const gameTitle = id => ARCADE_BY_ID[id]?.title || 'the arcade';
 const plural = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many);
 const hoursLeft = at => Math.max(1, Math.ceil((at - Date.now()) / 3600000));

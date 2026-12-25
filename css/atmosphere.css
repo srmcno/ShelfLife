@@ -173,6 +173,59 @@ body.app-hidden #wall::before,body.app-hidden #haze::before,body.app-hidden #haz
 body.app-hidden .candle i,body.app-hidden .candle i::after,
 body.app-hidden #cabinet .prop :is(.prop-flame,.prop-steam,.prop-bubble,.prop-swing,.prop-snow,.prop-halo,.shade,.soap,.prop-hand-min,.prop-hand-hr,.prop-planchette,.prop-sand,.prop-glint,.prop-socket-glow,.prop-brew,.prop-crank){animation-play-state:paused!important}
 
+/* ---- parlor room architecture & live weather window -------------------------- */
+.wall-molding{position:absolute;top:0;left:0;right:0;height:68px;pointer-events:none;
+  background:
+    linear-gradient(180deg,color-mix(in srgb,var(--wood) 38%,#000) 0 10px,color-mix(in srgb,var(--wood-lip) 36%,transparent) 10px 13px,rgba(0,0,0,.45) 13px 16px,transparent 16px),
+    linear-gradient(180deg,rgba(0,0,0,.38),transparent 100%);
+  opacity:.72}
+.wall-molding::before,.wall-molding::after{content:'';position:absolute;top:16px;width:44px;height:36px;opacity:.22;
+  background:radial-gradient(ellipse at 0 0,var(--ink-2) 0 18%,transparent 19%);
+  border-top:1px solid var(--hair-lit)}
+.wall-molding::before{left:6vw;transform:rotate(-8deg)}
+.wall-molding::after{right:8vw;transform:scaleX(-1) rotate(-6deg)}
+.wall-wainscot{position:absolute;left:0;right:0;bottom:0;height:34vh;pointer-events:none;
+  background:
+    linear-gradient(180deg,color-mix(in srgb,var(--wood-lip) 55%,transparent) 0 4px,color-mix(in srgb,var(--wood) 48%,var(--night)) 4px 12px,rgba(0,0,0,.58) 12px 15px,color-mix(in srgb,var(--wood) 28%,var(--night)) 15px 100%),
+    repeating-linear-gradient(90deg,transparent 0 116px,rgba(0,0,0,.34) 116px 120px,rgba(255,235,200,.04) 120px 122px,transparent 122px 140px);
+  box-shadow:inset 0 2px 0 rgba(255,230,190,.06)}
+.wall-window{position:fixed;top:calc(var(--topbar-h,58px) + 18px);right:max(3vw,18px);width:clamp(112px,14vw,196px);height:clamp(160px,26vh,268px);
+  border-radius:999px 999px 6px 6px;overflow:hidden;pointer-events:none;opacity:.62;
+  border:6px solid color-mix(in srgb,var(--wood) 72%,#0d0814);
+  box-shadow:inset 0 0 26px rgba(0,0,0,.85),0 0 36px -14px rgba(176,203,236,.35)}
+.wall-window-sky{position:absolute;inset:0;overflow:hidden;
+  background:linear-gradient(180deg,#0E1529 0%,#18213A 56%,#27213B 100%)}
+.wall-moon{position:absolute;top:16%;right:22%;width:30px;height:30px;border-radius:50%;
+  background:#EADFC7;box-shadow:inset var(--moon-shift,0px) 0 0 0 #141C31,0 0 16px rgba(234,223,199,.6),0 0 38px rgba(176,203,236,.28)}
+body[data-moon="new"] .wall-moon{opacity:.14;box-shadow:0 0 6px rgba(234,223,199,.2)}
+body[data-moon="full"] .wall-moon{box-shadow:0 0 22px rgba(234,223,199,.78),0 0 54px rgba(190,214,244,.38)}
+.wall-cloud{position:absolute;height:18px;width:72px;border-radius:999px;background:radial-gradient(ellipse at center,rgba(166,184,218,.18) 0%,rgba(166,184,218,.08) 52%,transparent 78%);
+  animation:wall-cloud-drift 38s steps(30) infinite}
+.wall-cloud.c1{top:34%;left:-68px}
+.wall-cloud.c2{top:52%;left:-88px;width:78px;height:12px;opacity:.7;animation-duration:52s;animation-delay:-19s}
+.wall-rain{position:absolute;inset:-40% -20%;opacity:0;transition:opacity .4s ease;
+  background-image:repeating-linear-gradient(112deg,transparent 0 14px,rgba(196,224,250,.32) 14px 15.5px,transparent 15.5px 38px);
+  background-size:64px 80px}
+body.window-rain .wall-rain{opacity:.85;animation:wall-rain-fall .9s steps(9) infinite}
+.wall-window-frame{position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent 47%,color-mix(in srgb,var(--wood) 78%,#0a0610) 47% 53%,transparent 53%),
+    linear-gradient(180deg,transparent 49%,color-mix(in srgb,var(--wood) 78%,#0a0610) 49% 54%,transparent 54%);
+  box-shadow:inset 0 0 0 2px rgba(242,216,178,.14)}
+@keyframes wall-cloud-drift{from{transform:translateX(0)}to{transform:translateX(290px)}}
+@keyframes wall-rain-fall{from{background-position:0 0}to{background-position:-28px 80px}}
+body.shelf-vacant #wall>:is(.wall-molding,.wall-window,.wall-wainscot),
+body.ink-contrast #wall>:is(.wall-molding,.wall-window,.wall-wainscot){display:none}
+@media (max-width:980px){
+  .wall-window{top:calc(var(--topbar-h,54px) + 6px);right:10px;width:78px;height:112px;border-width:4px;opacity:.36}
+  .wall-moon{width:20px;height:20px}
+}
+body.dialog-open .wall-cloud,body.dialog-open .wall-rain,
+body.app-hidden .wall-cloud,body.app-hidden .wall-rain,
+body.calm .wall-cloud,body.calm .wall-rain,
+body[data-effects="light"] .wall-cloud,body[data-effects="light"] .wall-rain{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.wall-cloud,.wall-rain{animation:none!important}}
+
 /* ---- light effects and reduced motion --------------------------------------------------- */
 body[data-effects="light"] #wall::before,body[data-effects="light"] #haze::before,body[data-effects="light"] #haze::after,body[data-effects="light"] .haze-fog,
 body[data-effects="light"] .candle i,body[data-effects="light"] .candle i::after{animation:none}

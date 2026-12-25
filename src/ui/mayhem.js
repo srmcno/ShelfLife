@@ -27,13 +27,14 @@ import { chapterAt, chapterHook } from '../engine/almanac.js';
 import { activeTitle } from '../engine/collections.js';
 import { titleText } from '../content/collections.js';
 import { emptyState } from './fx.js';
+import { esc } from '../esc.js';
+import { everySecond } from '../scheduler.js';
 
 /* The mayhem loop's surfaces: a souls counter in the top bar, an alarm strip
    over the cabinet, a small desk under the actions, and one sheet that shows an
    emergency, a coffin, the omen or the Cabinet of Curiosities. */
 
 const byId = id => document.getElementById(id);
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many);
 const clock = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -197,7 +198,8 @@ function showEmergency(state) {
   sheet.innerHTML = head('Emergency ' + index + ' of ' + m.queue.length, 'Something has happened', 'Later') +
     '<div class="mh-card"><div class="mh-scene"><div class="mh-prop">' + glyph(info.template.art) + '</div></div>' +
     '<h3 class="mh-title">' + esc(info.title) + '</h3>' +
-    '<div class="mh-choices">' + info.choices.map((label, i) => '<button class="mh-choice" type="button" data-choice="' + i + '" aria-describedby="mhOdds' + i + '"><span>' + (i ? 'B' : 'A') + '</span><span class="mh-choice-text">' + esc(label) + '</span><em class="mh-odds-tag odds-' + info.odds[i].level + '" id="mhOdds' + i + '">' + esc(info.odds[i].label) + '</em></button>').join('') + '</div>' +
+    '<div class="mh-choices">' + info.choices.map((label, i) => '<button class="mh-choice" type="button" data-choice="' + i + '" aria-describedby="mhOdds' + i + '"><span>' + (i ? 'B' : 'A') + '</span><span class="mh-choice-text">' + esc(label) + '</span><em class="mh-odds-tag odds-' + info.odds[i].level + '" id="mhOdds' + i + '">' + esc(info.odds[i].label) + '</em></button>').join('') +
+    (info.intervention ? '<button class="mh-choice mh-choice-curio" type="button" data-choice="2" aria-describedby="mhOdds2"><span>C</span><span class="mh-choice-text">' + esc(info.intervention.label) + '</span><em class="mh-odds-tag odds-0" id="mhOdds2">+' + info.intervention.bonus + ' bonus</em></button>' : '') + '</div>' +
     '<p class="mh-fineprint">Every choice pays souls. Who is involved changes the odds: menace makes things worse, a strong bond turns them aside.</p></div>';
   const scene = sheet.querySelector('.mh-scene');
   scene.prepend(sprite(info.a, 'mh-actor-a'));
@@ -294,6 +296,7 @@ function pry(state) {
   if (!result) { showCoffin(state); return; }
   save();
   box.dataset.opening = '1';
+  box.dataset.leak = result.rarity?.id || 'common';
   box.classList.add('shaking');
   playStomp();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -523,15 +526,15 @@ export function initMayhem(state, onRefresh) {
   rankEl?.addEventListener('click', () => { rankEl.classList.remove('show'); rankEl.hidden = true; });
   // A one-second clock for the countdown. It only redraws the shelf when a new
   // emergency actually lands and nothing else is open.
-  setInterval(() => {
-    if (!S || document.hidden) return;
+  everySecond(() => {
+    if (!S) return;
     const counter = document.querySelector('#mayhemAlert [data-countdown]');
     const sheetCounter = veil.classList.contains('open') ? sheet.querySelector('[data-countdown]') : null;
     const wait = nextEmergencyIn(S);
     if (counter) counter.textContent = clock(wait);
     if (sheetCounter) sheetCounter.textContent = clock(wait);
     if (wait === 0 && S.pets.length && !document.querySelector('.veil.open') && accrueMayhem(S)) { playFeud(); refresh(); }
-  }, 1000);
+  });
   accrueMayhem(state);
   return { render: renderMayhem, isOpen: () => veil.classList.contains('open') };
 }

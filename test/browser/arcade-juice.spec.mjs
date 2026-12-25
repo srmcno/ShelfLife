@@ -288,8 +288,11 @@ test('closing a result during its Again delay keeps focus on the shelf launcher'
     run.game.score = 18; run.game.lives = 0; run.game.over = true;
   });
   await page.evaluate(() => window.__closedArcadeResult);
-  await expect(page.locator('#tabPlay')).toBeFocused();
+  // Closing an arcade run launched from the Playroom returns to the Playroom.
   await expect(page.locator('#arcadeVeil')).toBeHidden();
+  await expect(page.locator('#playroomVeil')).toHaveClass(/open/);
+  expect(await page.evaluate(() => !!document.activeElement?.closest('#playroomVeil'))).toBe(true);
+  await page.locator('#playroomClose').click();
   await expect(page.locator('#tabPlay')).toBeFocused();
 });
 

@@ -16,7 +16,7 @@ import { MAGNETS, MAX_TILES, MAX_NAMES } from '../content/magnets.js';
    so a host that re-renders its markup never loses them. Host features must
    not use data-mg on their own elements. */
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 const CORE = ['the', 'a', 'is', 'my', 'your', 'i', 'you', 'not', 'and', 'again'];
 const GLUE_HAND = 8, WORD_HAND = 18, HISTORY = 30, DRAG_START = 8;
 const controllers = new Map();

@@ -12,9 +12,9 @@
 #weeklyPost li button::after{content:"›";font-size:1.3em;color:var(--ink-2)}
 #weeklyPost li button:hover{background:rgb(255 255 255 / .1)}
 .stamp-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.stamp-strip span{text-align:center;border:1px dashed var(--ink-2);padding:4px 0;font-size:13px}
-.stamp-strip span[aria-current]{outline:2px solid var(--ink);outline-offset:1px}
-.stamp-strip .inked{background:#f5d8a9;color:#63233c;border-color:#63233c;transform:rotate(-3deg)}
+.stamp-strip span{text-align:center;border:1px dashed var(--hair-lit);border-radius:6px;background:var(--glass);color:var(--ink-2);padding:5px 0;font-size:13px}
+.stamp-strip span[aria-current]{outline:2px solid var(--key);outline-offset:1px;color:var(--ink)}
+.stamp-strip .inked{background:color-mix(in srgb,var(--key) 26%,var(--night-3));color:var(--key);border-style:solid;border-color:var(--key-mid);transform:rotate(-2.5deg)}
 .stamp-strip b{display:block;font-size:20px}
 .post-types{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .post-types button{flex:auto;font-size:14px;min-height:44px;padding:6px 9px}

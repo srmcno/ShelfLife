@@ -13,14 +13,18 @@ import { syncEffects } from './effects.js';
 import { emptyState } from './fx.js';
 import { roundsWait } from '../engine/care.js';
 import { checkWait } from '../engine/loop.js';
-import { isDragging } from './drag.js';
+import { isDragging } from './drag-state.js';
+import { escapeHtml } from '../esc.js';
+import { everySecond } from '../scheduler.js';
 import { renderScheme } from './schemes.js';
 import { moodOf, isAsleep, hasTrait, worstNeed, MOOD_WORD } from '../engine/tick.js';
 import { activeFeuds, ACHIEVEMENTS, grudgeStageFor } from '../engine/achievements.js';
 import { totalBond } from '../engine/unlocks.js';
 import { petById } from '../state.js';
 import { renderPetSprite, moodMotionClasses, MOTION_TRAIT_FLAGS } from '../art/sprite.js';
+import { resolveColors } from '../art/creatures.js';
 import { captureShelfPositions, playShelfMoves } from '../art/animator.js';
+import { residentTenureDays } from '../engine/life.js';
 import { PROPS, PROP_ART } from '../content/props.js';
 import { currentScheme, SCHEME_DEADLINE } from '../engine/schemes.js';
 import { storyState, caseGate, currentCase, VISIT_LENGTH } from '../engine/stories.js';
@@ -33,7 +37,7 @@ import { renderNextStep } from './nextstep.js';
 import { syncRetention } from './almanac.js';
 import { displayHelpNote } from '../engine/mischief.js';
 import { activeSeason } from '../engine/seasons.js';
-import { isSpent, claimantOf, residentIntention } from '../engine/behavior.js';
+import { isSpent, propUsageCount, claimantOf, residentIntention } from '../engine/behavior.js';
 import { pairSagaView, areRivals } from '../engine/pair-sagas.js';
 import { setRoomAudioContext } from '../audio/lamplight.js';
 
@@ -119,6 +123,7 @@ export function renderStatus(state) {
   const moon = moonPhase();
   if (document.body.dataset.moon !== moon.kind) document.body.dataset.moon = moon.kind;
   document.body.style.setProperty('--moon-lit', moon.lit.toFixed(2));
+  document.body.style.setProperty('--moon-shift', moon.shift + 'px');
   const seasonId = activeSeason()?.id || '';
   if (document.body.dataset.season !== seasonId) document.body.dataset.season = seasonId;
   setRoomAudioContext({ moon: moon.kind, season: seasonId, unrest: unrest + (state.mayhem?.queue?.length || 0) });
@@ -194,7 +199,7 @@ function petEl(state, pet, slotIndex, existing, feuds, feudIds, moon = moonPhase
   // reads them back off the element to weight which idle behaviours a pet gets.
   const traits = MOTION_TRAIT_FLAGS.filter(k => hasTrait(pet, k));
   let sprite = btn.querySelector('.sprite');
-  const outfit = pet.look ? JSON.stringify(pet.look) : '';
+  const outfit = pet.look ? Object.keys(pet.look).sort().map(k => k + ':' + (pet.look[k] ?? '')).join(',') : '';
   if (!sprite || artForNode.get(btn) !== pet.art || btn.dataset.outfit !== outfit) {
     btn.dataset.outfit = outfit;
     const next = renderPetSprite(pet);
@@ -206,10 +211,38 @@ function petEl(state, pet, slotIndex, existing, feuds, feudIds, moon = moonPhase
   previous.filter(c => !motion.includes(c)).forEach(c => sprite.classList.remove(c));
   motion.forEach(c => sprite.classList.add(c));
   sprite.dataset.moodClasses = motion.join(' ');
+  const unkempt = (pet.needs?.clean ?? 100) < 35;
+  const hungry = (pet.needs?.food ?? 100) < 35;
+  const lonely = (pet.needs?.fuss ?? 100) < 35;
+  const pampered = (pet.needs?.food ?? 0) >= 85 && (pet.needs?.fuss ?? 0) >= 85 && (pet.needs?.clean ?? 0) >= 85;
   sprite.classList.toggle('sl-plotting', plotting);
-  sprite.classList.toggle('sl-unkempt', (pet.needs?.clean ?? 100) < 35);
-  sprite.classList.toggle('sl-hungry', (pet.needs?.food ?? 100) < 35);
-  sprite.classList.toggle('sl-pampered', (pet.needs?.food ?? 0) >= 85 && (pet.needs?.fuss ?? 0) >= 85 && (pet.needs?.clean ?? 0) >= 85);
+  sprite.classList.toggle('sl-unkempt', unkempt);
+  sprite.classList.toggle('sl-hungry', hungry);
+  sprite.classList.toggle('sl-lonely', lonely);
+  sprite.classList.toggle('sl-pampered', pampered);
+  const restExpr = asleep ? 'snore' : (feuding || grudgeStage >= 2 || mood === 'furious') ? 'glare' : (pampered && mood === 'content') ? 'glee' : '';
+  sprite.dataset.restExpr = restExpr;
+  if (!sprite.dataset.tempExpr) {
+    if (restExpr) sprite.dataset.expr = restExpr;
+    else delete sprite.dataset.expr;
+  }
+  const tenureDays = residentTenureDays(pet);
+  const tenureTier = tenureDays >= 100 ? '100' : tenureDays >= 30 ? '30' : '';
+  let tenureEl = btn.querySelector('.tenure-clutter');
+  if (tenureTier) {
+    if (!tenureEl) {
+      tenureEl = document.createElement('span');
+      tenureEl.className = 'tenure-clutter';
+      tenureEl.setAttribute('aria-hidden', 'true');
+      btn.appendChild(tenureEl);
+    }
+    if (tenureEl.dataset.tenure !== tenureTier) {
+      tenureEl.dataset.tenure = tenureTier;
+      tenureEl.innerHTML = tenureTier === '100'
+        ? '<svg viewBox="0 0 32 18"><path d="M3 15V9h5v6z" fill="#7D8C91" stroke="#1E1421" stroke-width="1"/><path d="M8 10.5q2.5 0 2.5 2T8 14" fill="none" stroke="#7D8C91" stroke-width="1"/><path d="M13 15V10h3.5v5z" fill="#EFE2C8" stroke="#1E1421" stroke-width=".9"/><path d="M14.7 10V7" stroke="#F6C768" stroke-width="1.2" stroke-linecap="round"/><path d="M20 15h8v-3h-8z" fill="#9A7248" stroke="#1E1421" stroke-width=".9"/><path d="M24 12v3" stroke="#A32C3C" stroke-width="1.2"/><text x="16" y="5.5" font-size="4.8" text-anchor="middle" fill="#F2D8A2" font-weight="700">100d</text></svg>'
+        : '<svg viewBox="0 0 28 14"><path d="M3 12V6.5h5V12z" fill="#7D8C91" stroke="#1E1421" stroke-width="1"/><path d="M8 8q2.2 0 2.2 1.8T8 11.5" fill="none" stroke="#7D8C91" stroke-width="1"/><path d="M14 7v5M17 7v5M20 7v5M23 7v5M13 11l11-3.2" stroke="#E8DFCE" stroke-width="1" stroke-linecap="round" opacity=".78"/></svg>';
+    }
+  } else tenureEl?.remove();
   let grudgeMark = btn.querySelector('.grudge-mark');
   if (grudgeStage > 0) {
     if (!grudgeMark) { grudgeMark = document.createElement('span'); grudgeMark.className = 'grudge-mark'; grudgeMark.setAttribute('aria-hidden', 'true'); btn.appendChild(grudgeMark); }
@@ -274,7 +307,7 @@ export function renderShelf(state) {
   const framing=document.getElementById('shelfFocus');
   if(framing){framing.hidden=!state.pets.length;framing.setAttribute('aria-pressed',String(state.life?.focusShelf===true));framing.textContent=state.life?.focusShelf?'Show all shelves':'Focus occupied shelves';}
   if (isDragging()) return;
-  const layout = JSON.stringify(state.slots);
+  const layout = state.slots.map(s => s || '').join('|');
   const moved = shelfLayout !== layout;
   const before = moved ? captureShelfPositions(cabinet) : null;
   const focusedId = cabinet.contains(document.activeElement) ? document.activeElement.closest('.piece')?.dataset.id : null;
@@ -285,6 +318,44 @@ export function renderShelf(state) {
   const rows = Math.ceil(state.slots.length / 6);
   while (cabinet.children.length > rows) cabinet.lastElementChild.remove();
   const moon = moonPhase();
+  const nowDate = new Date();
+  const clockPhase = document.body.dataset.timePhase || '';
+  cabinet.style.setProperty('--clock-hr', ((nowDate.getHours() % 12) * 30 + nowDate.getMinutes() * 0.5).toFixed(1) + 'deg');
+  cabinet.style.setProperty('--clock-min', (nowDate.getMinutes() * 6).toFixed(1) + 'deg');
+  cabinet.dataset.witching = (nowDate.getHours() === 3 || clockPhase === 'witching') ? '1' : '';
+  const cabWrap = cabinet.parentElement;
+  if (cabWrap?.classList.contains('cabinet-wrap')) {
+    let micro = cabWrap.querySelector('.cabinet-microlife');
+    if (!vacant) {
+      if (!micro) {
+        micro = document.createElement('div');
+        micro.className = 'cabinet-microlife';
+        micro.setAttribute('aria-hidden', 'true');
+        micro.innerHTML = '<i class="micro-woodlouse"></i><i class="micro-moth"></i>';
+        cabWrap.appendChild(micro);
+      }
+    } else micro?.remove();
+  }
+  const hasRehomed = (state.stories?.residents?.length || 0) + (state.gone?.length || 0) > 0;
+  const shelfDays = Math.max(1, Math.floor((Date.now() - state.started) / 86400000) + 1);
+  const lightKindOf = pr => {
+    if (!pr) return '';
+    if (pr.kind === 'lamp') return state.theatre?.lamps?.[pr.id] === false ? '' : 'amber';
+    if (pr.kind === 'candle' || pr.kind === 'lantern') return 'amber';
+    if (pr.kind === 'cauldron') return 'cauldron';
+    if (pr.kind === 'skull') return 'skull';
+    return '';
+  };
+  const isGhostlyPet = p => {
+    const c = p?.art?.creature;
+    if (c && (c.body === 'gown' || c.palette === 'ash' || c.palette === 'ecto')) return true;
+    return !!(p && (hasTrait(p, 'haunted') || hasTrait(p, 'reflection')));
+  };
+  const mirrorTintOf = p => {
+    if (p?.art?.creature) return resolveColors(p.art.creature).body;
+    const stampColor = p?.art?.stamps?.find(s => /^#[0-9a-f]{6}$/i.test(s?.color || ''))?.color;
+    return stampColor || '#E6C6D4';
+  };
   for (let r = 0; r < rows; r++) {
     let row = cabinet.children[r];
     if (!row) {
@@ -306,10 +377,25 @@ export function renderShelf(state) {
       const i = r * 6 + c, id = state.slots[i];
       let slot = slots.children[c];
       if (!slot) { slot = document.createElement('div'); slot.className = 'slot'; slot.dataset.slot = i; slots.appendChild(slot); }
+      const prevProp = c > 0 ? props.get(state.slots[i - 1]) : null;
+      const nextProp = c < 5 ? props.get(state.slots[i + 1]) : null;
+      const ownLight = lightKindOf(props.get(id));
+      const spillL = lightKindOf(prevProp);
+      const spillR = lightKindOf(nextProp);
+      if (ownLight) slot.dataset.lightPool = ownLight; else delete slot.dataset.lightPool;
+      if (spillL) slot.dataset.spillLeft = spillL; else delete slot.dataset.spillLeft;
+      if (spillR) slot.dataset.spillRight = spillR; else delete slot.dataset.spillRight;
       const pet = pets.get(id), prop = props.get(id);
       let piece = pieces.get(id);
       if (pet) {
+        delete slot.dataset.scuffed;
+        delete slot.dataset.cobweb;
         piece = petEl(state, pet, i, piece?.dataset.kind === 'pet' ? piece : null, feuds, feudIds, moon);
+        const litLampLeft = prevProp?.kind === 'lamp' && state.theatre?.lamps?.[prevProp.id] !== false;
+        const litLampRight = nextProp?.kind === 'lamp' && state.theatre?.lamps?.[nextProp.id] !== false;
+        if (!isAsleep(pet) && hasTrait(pet, 'nocturnal') && (litLampLeft || litLampRight)) {
+          piece.dataset.lampGlare = litLampRight ? 'right' : 'left';
+        } else delete piece.dataset.lampGlare;
         // Store each shared tie once, on the left resident. Row ends and
         // furniture break the chain, including when a player rearranges it.
         const prev = c > 0 && pets.get(state.slots[i - 1]);
@@ -323,6 +409,16 @@ export function renderShelf(state) {
           if (!kinEl) { kinEl = document.createElement('span'); kinEl.className = 'tie-kin'; kinEl.setAttribute('aria-hidden', 'true'); piece.appendChild(kinEl); }
           kinEl.dataset.kind = kin;
         } else kinEl?.remove();
+        let bondEl = piece.querySelector('.tie-bond');
+        if (tie === 'friends' || tie === 'allies') {
+          if (!bondEl) { bondEl = document.createElement('span'); bondEl.className = 'tie-bond'; bondEl.setAttribute('aria-hidden', 'true'); piece.appendChild(bondEl); }
+          bondEl.dataset.kind = tie;
+        } else bondEl?.remove();
+        const chalkSplit = !!(next && (tie === 'rivals' || tie === 'grudge' || areRivals(pet, next)));
+        let chalkEl = piece.querySelector('.tie-chalk');
+        if (chalkSplit) {
+          if (!chalkEl) { chalkEl = document.createElement('span'); chalkEl.className = 'tie-chalk'; chalkEl.setAttribute('aria-hidden', 'true'); piece.appendChild(chalkEl); }
+        } else chalkEl?.remove();
         const saga = next ? pairSagaView(state, pet, next) : null;
         const sagaState = saga ? (saga.count >= 3 ? 'complete' : 'active') : '';
         if (sagaState) piece.dataset.sagaRight = sagaState; else delete piece.dataset.sagaRight;
@@ -337,16 +433,58 @@ export function renderShelf(state) {
         } else delete piece.dataset.covetDir;
         const rivalDir = (next && areRivals(pet, next)) ? 'right' : (prev && areRivals(pet, prev)) ? 'left' : '';
         if (rivalDir) piece.dataset.rivalDir = rivalDir; else delete piece.dataset.rivalDir;
+        // Prop adjacency combos (Parlour Shrine & Civilized Truce) and upper-row dangling mischief.
+        const rowProps = state.slots.slice(r * 6, r * 6 + 6).map(sid => props.get(sid)).filter(Boolean);
+        const nearKinds = new Set([prevProp?.kind, nextProp?.kind, ...rowProps.filter(pr => Math.abs(state.slots.indexOf(pr.id) - i) <= 2).map(pr => pr.kind)].filter(Boolean));
+        const hasShrine = nearKinds.has('candle') && (nearKinds.has('board') || nearKinds.has('skull')) && (pet.stats?.mystique ?? 0) >= 7;
+        const hasTruce = nearKinds.has('teacup') && nearKinds.has('musicbox') && (feudIds.has(pet.id) || (prev && areRivals(pet, prev)) || (next && areRivals(pet, next)));
+        if (hasShrine) slot.dataset.combo = 'shrine';
+        else if (hasTruce) slot.dataset.combo = 'truce';
+        else delete slot.dataset.combo;
+        const belowPet = r + 1 < rows ? pets.get(state.slots[i + 6]) : null;
+        const canDangle = !isAsleep(pet) && belowPet && (hasTrait(pet, 'thief') || pet.art?.creature?.arms === 'tentacles');
+        if (canDangle) piece.dataset.dangleBelow = '1'; else delete piece.dataset.dangleBelow;
         if (shelfSeen && !shelfSeen.has(pet.id)) piece.classList.add('pet-arrival');
       } else if (prop) {
+        delete slot.dataset.combo;
+        delete slot.dataset.scuffed;
+        delete slot.dataset.cobweb;
         if (!piece || piece.dataset.prop !== prop.kind) piece = propEl(prop, i);
         piece.dataset.slot = i;
         const def = PROPS[prop.kind] || { name: 'Unfamiliar furniture' };
         const spent = isSpent(state, prop.id);
+        const uses = propUsageCount(state, prop.id);
         const holder = claimantOf(state, prop.id);
         if (spent) piece.dataset.spent = '1'; else delete piece.dataset.spent;
         if (holder) { piece.dataset.claimed = '1'; piece.dataset.claimant = holder.name; }
         else { delete piece.dataset.claimed; delete piece.dataset.claimant; }
+        const adjLeft = c > 0 ? pets.get(state.slots[i - 1]) : null;
+        const adjRight = c < 5 ? pets.get(state.slots[i + 1]) : null;
+        if (prop.kind === 'bowl') {
+          piece.dataset.propState = spent ? 'spent' : uses >= 1 ? 'half' : 'full';
+        } else if (prop.kind === 'tub') {
+          const filthyNeighbor = (adjLeft && (adjLeft.needs?.clean ?? 100) < 35) || (adjRight && (adjRight.needs?.clean ?? 100) < 35);
+          piece.dataset.propState = (uses >= 2 || filthyNeighbor) ? 'murky' : uses === 1 ? 'splashed' : 'fresh';
+        } else if (prop.kind === 'mat') {
+          piece.dataset.wear = String(Math.min(2, Math.floor((uses + Math.floor(shelfDays / 4)) / 2)));
+        } else if (prop.kind === 'mirror') {
+          const refPet = adjLeft || adjRight;
+          if (!refPet) { delete piece.dataset.mirror; piece.style.removeProperty('--mirror-tint'); }
+          else if (isGhostlyPet(refPet)) { piece.dataset.mirror = 'ghost'; piece.style.removeProperty('--mirror-tint'); }
+          else { piece.dataset.mirror = 'tinted'; piece.style.setProperty('--mirror-tint', mirrorTintOf(refPet)); }
+        }
+        let careToken = piece.querySelector('.prop-care-token');
+        const tokenNeed = !spent ? (prop.kind === 'bowl' ? 'food' : prop.kind === 'tub' ? 'clean' : '') : '';
+        if (tokenNeed) {
+          if (!careToken) {
+            careToken = document.createElement('span');
+            careToken.className = 'prop-care-token';
+            careToken.setAttribute('aria-hidden', 'true');
+            piece.appendChild(careToken);
+          }
+          careToken.dataset.careToken = tokenNeed;
+          careToken.title = tokenNeed === 'food' ? 'Drag a treat onto a resident' : 'Drag suds onto a resident';
+        } else careToken?.remove();
         const statusNotes = [spent ? 'Empty' : '', holder ? 'Claimed by ' + holder.name : ''].filter(Boolean);
         let label = def.name;
         if (prop.kind === 'lamp') {
@@ -362,10 +500,21 @@ export function renderShelf(state) {
           if (!claimDot) { claimDot = document.createElement('span'); claimDot.className = 'prop-claim-dot'; claimDot.setAttribute('aria-hidden', 'true'); piece.appendChild(claimDot); }
         } else claimDot?.remove();
         let spentMark = piece.querySelector('.prop-spent-mark');
-        if (spent) {
+        if (spent && prop.kind !== 'bowl') {
           if (!spentMark) { spentMark = document.createElement('span'); spentMark.className = 'prop-spent-mark'; spentMark.setAttribute('aria-hidden', 'true'); piece.appendChild(spentMark); }
         } else spentMark?.remove();
-      } else piece = null;
+      } else {
+        piece = null;
+        if (!vacant && !rowEmpty) {
+          if (hasRehomed && (i + (state.stories?.residents?.length || 0)) % 5 === 0) slot.dataset.scuffed = '1';
+          else delete slot.dataset.scuffed;
+          if (shelfDays >= 3 && (c === 0 || c === 5)) slot.dataset.cobweb = '1';
+          else delete slot.dataset.cobweb;
+        } else {
+          delete slot.dataset.scuffed;
+          delete slot.dataset.cobweb;
+        }
+      }
       if (slot.firstElementChild !== piece) slot.replaceChildren(...(piece ? [piece] : []));
     }
   }
@@ -462,7 +611,11 @@ export function renderNotes(state) {
   notesState = state;
   const papers = (state.paperwork?.entries || []).map(displayHelpNote), notes = state.notes.map(displayHelpNote);
   const report = noteFilter === 'papers' ? householdReport(state) : null;
-  const key = JSON.stringify([state.notes, papers, report?.key, noteFilter, petFilter, expandedNotes, !!state.pets.length, document.getElementById('clearNotes').dataset.undo]);
+  const key = [
+    state.notes.length, state.notes[0]?.at || 0, state.notes[0]?.text || '', state.notes.at(-1)?.at || 0,
+    papers.length, papers[0]?.at || 0, report?.key || '', noteFilter, petFilter || '',
+    expandedNotes ? 1 : 0, state.pets.length ? 1 : 0, document.getElementById('clearNotes').dataset.undo || ''
+  ].join('\x1f');
   if (key === notesKey) return;
   notesKey = key;
   const pane = document.getElementById('paneNotes');
@@ -570,9 +723,7 @@ if (notesEl) notesEl.addEventListener('click', e => {
   (next || filterHost?.querySelector('[data-filter="' + noteFilter + '"]'))?.focus({ preventScroll: true });
 });
 
-export function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
+export { escapeHtml };
 
 function renderProgress(state) {
   const host = document.getElementById('shelfProgress');
@@ -651,7 +802,7 @@ function renderNeeds(state) {
   const items = needsItems(state);
   // The target and deadline matter even when two residents have the same name,
   // or a new conspiracy happens to have the same visible label as the last one.
-  const signature = JSON.stringify(items);
+  const signature = items.map(it => [it.key, it.cls, it.label, it.small || '', it.deadline || '', it.hours ? 1 : 0, it.petId || '', it.target || ''].join(':')).join('|');
   if (host.dataset.signature === signature) { tickNeeds(); return; }
   host.dataset.signature = signature;
   host.innerHTML = '';
@@ -682,11 +833,11 @@ function tickNeeds() {
     updateText(b, countdownText({ deadline, hours: chip.dataset.hours === '1' }, now));
   });
 }
-setInterval(() => {
-  if (document.hidden || document.body.classList.contains('dialog-open')) return;
+everySecond(() => {
+  if (document.body.classList.contains('dialog-open')) return;
   if (briefState) syncRounds(briefState);
   if (needsState) tickNeeds();
-}, 1000);
+});
 
 function renderAftermath(state) {
   const node=document.getElementById('householdAftermath');if(!node)return;

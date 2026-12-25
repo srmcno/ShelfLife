@@ -3,7 +3,7 @@ import { lifeState } from '../engine/life.js';
 import { mountHouseholdScene } from '../art/household-scene.js';
 import { save } from '../state.js';
 
-const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+import { esc } from '../esc.js';
 let scenePlayer = null, lastKey = '';
 // `quiet` leaves discoveries unmentioned. Until the first memory opens the workshop
 // they are a number with nowhere to be spent, so the housewarming does not advertise one.

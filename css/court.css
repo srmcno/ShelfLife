@@ -411,8 +411,23 @@
   repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 2px,rgba(255,255,255,.08) 2px 5px),#2b2b33;animation:sc-static .12s steps(3) infinite,sc-fade .7s ease-in 1 forwards}
 @keyframes sc-static{0%{background-position:0 0,0 0}50%{background-position:0 7px,11px 0}100%{background-position:0 -5px,-7px 0}}
 @keyframes sc-fade{0%,60%{opacity:1}100%{opacity:0}}
+/* Multi-camera broadcast cuts + bench polaroids + CRT ad-card + ratings needle */
+.sc-cam-tag{position:absolute;left:3%;top:calc(3% + 22px);z-index:8;padding:1px 6px;border-radius:3px;border:1px solid rgba(255,255,255,.22);background:rgba(10,6,14,.65);font:700 9px/1.3 var(--body);letter-spacing:.12em;color:#f2d9b0}
+.sc-stage>:not(.sc-hall):not(.sc-fx):not(.sc-applause):not(.sc-onair):not(.sc-cam-tag):not(.sc-bug){transition:transform .38s cubic-bezier(.2,.8,.3,1)}
+.sc-stage[data-cam="closeup-p"] .sc-podium.p{transform:translate(8%,-6%) scale(1.14);z-index:5}
+.sc-stage[data-cam="closeup-d"] .sc-podium.d{transform:translate(-8%,-6%) scale(1.14);z-index:5}
+.sc-stage[data-cam="bench"] .sc-judge{transform:translateX(-50%) scale(1.12)}
+.sc-stage[data-cam="jury-pan"] .sc-jury{transform:scale(1.18);transform-origin:0 0;z-index:5}
+.sc-bench-pins{position:absolute;right:8px;top:6px;display:flex;gap:3px;z-index:3;pointer-events:none}
+.sc-pin{width:11px;height:14px;border-radius:2px;background:#fff5d6;border:1px solid #1a0a11;box-shadow:0 1px 2px rgba(0,0,0,.5);transform:rotate(var(--r,0deg))}
+.sc-pin.shaky{background:#ffe0ba;border-style:dashed}
+.sc-meter.ratings i{position:relative;overflow:visible}
+.sc-meter.ratings b::after{content:'';position:absolute;right:0;top:-2px;width:2px;height:11px;border-radius:1px;background:#fff8d6;box-shadow:0 0 6px #f2c94c}
+.sc-meter.ratings b{position:relative}
 .sc-ad{position:absolute;inset:0;z-index:15;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:12px;
-  background:radial-gradient(80% 80% at 50% 40%,#f7e6b8,#d8b56a);color:#1a0a11;animation:sc-panel .3s ease-out 1}
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.08) 0 2px,transparent 2px 4px),radial-gradient(80% 80% at 50% 40%,#f7e6b8,#cfa554);color:#1a0a11;
+  box-shadow:inset 0 0 0 6px #1a0a11,inset 0 0 40px rgba(32,16,8,.4);animation:sc-panel .3s ease-out 1}
+.sc-ad::before{content:'VHS · CH 03';position:absolute;left:12px;top:10px;font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;color:#5a2418;opacity:.75}
 .sc-ad-tag{font:800 10px var(--body);letter-spacing:.2em;text-transform:uppercase;color:#6b1422}
 .sc-ad b{font:400 clamp(24px,6.6vw,40px)/1.05 var(--display);text-shadow:2px 2px 0 rgba(255,255,255,.6);animation:sc-ad 1.2s steps(2,jump-none) infinite alternate}
 @keyframes sc-ad{from{transform:rotate(-3deg) scale(1)}to{transform:rotate(3deg) scale(1.06)}}

@@ -1,5 +1,4 @@
-/* Phone controls are deliberately kept separate from the room illustration.
-   The 320 x 230 chase world keeps its aspect ratio at every viewport size. */
+/* Phone controls are deliberately kept separate from the room illustration. */
 @media (max-width: 720px) {
   .sheet {
     scroll-padding-top: 100px;

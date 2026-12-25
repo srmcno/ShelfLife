@@ -1,7 +1,8 @@
 /* The cabinet is the playfield. Secondary work lives behind the same five
    destinations on a phone and a desktop. Theme variables still own materials. */
 :root { --shell: 1180px; --tabbar-h: 74px; }
-body { padding-bottom: calc(var(--tabbar-h) + var(--sab) + 28px); }
+body { padding-bottom: calc(var(--tabbar-h) + var(--sab) + 46px); }
+body.shelf-vacant #paneShelf { padding-bottom: calc(var(--tabbar-h) + var(--sab) + 54px); }
 html { scroll-padding-block: calc(70px + var(--sat)) calc(var(--tabbar-h) + var(--sab) + 32px); }
 .topbar { padding-inline: max(26px, var(--sal)) max(22px, var(--sar)); border-bottom-color: var(--hair); }
 .wordmark { min-height: 48px; font-size: 27px; }
@@ -67,18 +68,104 @@ body[data-tab="notes"] .room-app > .pane-notes { display: block; }
 #cabinet > .shelf-row:not(:has(.pet)):has(.prop) { --slot-h: 98px; --plank-h: 31px; --label-drop: 16px; }
 #cabinet .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 #cabinet .plank, .decor-preview-plank {
+  position: relative;
   background:
     linear-gradient(90deg, var(--key-hi), var(--key-soft) 60%, transparent) 0 0 / 100% 2px no-repeat,
+    radial-gradient(ellipse 14px 4px at 18% 58%, rgba(20, 10, 12, .24), transparent 72%),
+    radial-gradient(ellipse 18px 5px at 74% 52%, rgba(20, 10, 12, .22), transparent 74%),
     repeating-linear-gradient(2deg, #0001 0 1px, transparent 1px 7px),
     linear-gradient(var(--wood-lip) 0 5px, var(--wood) 5px 7px, color-mix(in srgb, var(--wood) 75%, #000) 7px 100%);
-  box-shadow: 0 10px 14px -7px #000b, inset 0 -2px 0 #0005;
+  box-shadow: 0 14px 20px -5px #000d, 0 4px 0 rgba(0, 0, 0, .55), inset 0 -2px 0 #0005;
 }
+#cabinet .plank::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 18px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .58), rgba(0, 0, 0, .18) 48%, transparent 100%);
+}
+#cabinet .slot + .slot::after { box-shadow: none; }
+#cabinet .slot + .slot { border-left: 1px solid color-mix(in srgb, var(--wood-lip) 22%, rgba(0, 0, 0, .28)); }
+#cabinet .slot:empty::before {
+  content: ''; position: absolute; z-index: 2; pointer-events: none; left: 50%; bottom: 2px;
+  width: 5px; height: 5px; border-radius: 50%; transform: translateX(-50%);
+  background: radial-gradient(circle at 35% 30%, #FFE4A8, #9C7242 75%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+  opacity: .52; transition: opacity .15s ease;
+}
+#cabinet .slot:empty::after {
+  bottom: 10px; font-size: 9px; letter-spacing: .14em;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+  opacity: 0; transition: opacity .16s ease;
+}
+body.is-dragging #cabinet .slot:empty::after,
+#cabinet .slot:empty:focus-within::after,
+#cabinet .slot.drop-target:empty::after { opacity: .82; }
+body.is-dragging #cabinet .slot:empty::before { opacity: .12; }
+#cabinet .slot[data-scuffed="1"]:empty {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M18 46l5-10m3 12l6-12m3 11l5-9' stroke='%23E8DFCE' stroke-width='1.1' stroke-linecap='round' opacity='.24'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center bottom 6px; background-size: 46px 46px;
+}
+#cabinet .slot[data-cobweb="1"]:empty {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M0 0L38 0M0 0L32 16M0 0L22 28M0 0L0 36M10 0Q10 8 0 10M22 0Q18 14 0 22M32 0Q24 20 0 32' fill='none' stroke='%23F2E9DC' stroke-width='.9' opacity='.28'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: left top; background-size: 36px 36px;
+}
+#cabinet .slot[data-cobweb="1"]:last-child:empty {
+  background-position: right top;
+}
+/* Local shelf light pools and neighbor spill (suppressed when a lamp is off). */
+#cabinet .slot[data-spill-left="amber"], #cabinet .slot[data-spill-right="amber"] {
+  background-image: radial-gradient(ellipse 90% 80% at 50% 62%, color-mix(in srgb, var(--key) 16%, transparent), transparent 72%);
+}
+#cabinet .slot[data-spill-left="cauldron"], #cabinet .slot[data-spill-right="cauldron"] {
+  background-image: radial-gradient(ellipse 95% 75% at 50% 78%, rgba(143, 224, 122, .22), transparent 74%);
+}
+#cabinet .slot[data-spill-left="cauldron"] .sprite-creature,
+#cabinet .slot[data-spill-right="cauldron"] .sprite-creature {
+  --cr-rim-hi: #D9FFD0; --cr-rim-a: #8FE07A;
+}
+#cabinet .slot[data-spill-left="cauldron"] .sprite-shadow,
+#cabinet .slot[data-spill-right="cauldron"] .sprite-shadow {
+  box-shadow: 0 -4px 12px rgba(143, 224, 122, .28);
+}
+#cabinet .slot[data-spill-left="skull"], #cabinet .slot[data-spill-right="skull"] {
+  background-image: radial-gradient(ellipse 85% 70% at 50% 68%, rgba(232, 224, 206, .16), transparent 72%);
+}
+#cabinet .pet[data-lamp-glare]:not(.asleep) .sl-part[data-part="eye"] { scale: 1 .5; }
+#cabinet .pet[data-lamp-glare]:not(.asleep) .stamp-art.anim-blink { transform: scaleY(.5); }
+#cabinet .pet[data-lamp-glare="right"]:not(.asleep) .sprite.sl2 { --sl-tilt: -5deg; }
+#cabinet .pet[data-lamp-glare="left"]:not(.asleep) .sprite.sl2 { --sl-tilt: 5deg; }
+/* Cabinet ambient micro-life: Geoffrey the woodlouse & a night moth. */
+.cabinet-microlife { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+.micro-woodlouse {
+  position: absolute; left: 8%; top: 38%; width: 10px; height: 5px; border-radius: 50% 50% 35% 35%;
+  background: #5B505A; border: 1px solid #1C121D; opacity: 0;
+  animation: geoffrey-scurry 28s steps(14) infinite;
+}
+.micro-moth {
+  display: none; position: absolute; left: 46px; top: 18px; width: 10px; height: 7px; opacity: .72;
+  background: radial-gradient(ellipse 35% 50% at 25% 50%, #E8DCC4 90%, transparent 100%), radial-gradient(ellipse 35% 50% at 75% 50%, #D9CAB0 90%, transparent 100%);
+  animation: moth-orbit 7.5s steps(15) infinite;
+}
+body:is(.night, [data-time-phase="dusk"]) .micro-moth { display: block; }
+@keyframes geoffrey-scurry {
+  0%, 72%, 100% { opacity: 0; transform: translateX(0); }
+  74% { opacity: .65; transform: translateX(0); }
+  80% { opacity: .7; transform: translateX(64px); }
+  84% { opacity: .65; transform: translateX(64px); }
+  90% { opacity: .7; transform: translateX(138px); }
+  94% { opacity: 0; transform: translateX(158px); }
+}
+@keyframes moth-orbit {
+  0%, 100% { transform: translate(0, 0) rotate(-12deg) scaleX(1); }
+  25% { transform: translate(18px, -10px) rotate(10deg) scaleX(.72); }
+  50% { transform: translate(30px, 6px) rotate(-6deg) scaleX(1); }
+  75% { transform: translate(10px, 12px) rotate(14deg) scaleX(.78); }
+}
+body:is(.dialog-open, .app-hidden, .calm, [data-effects="light"]) .cabinet-microlife i { animation-play-state: paused !important; display: none; }
+@media (prefers-reduced-motion: reduce) { .cabinet-microlife i { display: none !important; } }
 #cabinet .pet .nameplate, #cabinet .prop .nameplate { color: var(--shelf-ink, #F2E9DC); text-shadow: var(--shelf-ink-shadow, none); top: calc(100% + 12px); font-size: 11px; letter-spacing: .025em; text-transform: none; }
 #cabinet .prop .nameplate { color: var(--shelf-ink-prop, var(--shelf-ink, #D4C6B3)); }
 #cabinet .pet:hover .nameplate { color: var(--shelf-ink-hover, #FFF6E6); }
 #cabinet .pet.furious .nameplate, #cabinet .pet.feuding .nameplate { color: var(--shelf-ink-furious, #FF9AA6); }
 #cabinet .pet.scheming .nameplate { color: var(--shelf-ink-scheming, var(--mint)); }
-#cabinet .slot:empty::after { bottom: 8px; font-size: 9px; letter-spacing: .14em; color: color-mix(in srgb, var(--ink) 30%, transparent); }
 :root[data-room-tone="light"] #cabinet .pip.plotting,
 :root[data-room-tone="light"] #cabinet .pip.zzz,
 :root[data-room-tone="light"] #cabinet .pip.packing {
@@ -173,7 +260,8 @@ body[data-tab="notes"] .room-app > .pane-notes { display: block; }
 
 @media (max-width: 720px) {
   :root { --topbar-h: 54px; --tabbar-h: 74px; }
-  body { padding-bottom: calc(var(--tabbar-h) + var(--sab) + 14px); }
+  body { padding-bottom: calc(var(--tabbar-h) + var(--sab) + 34px); }
+  #paneShelf { padding-bottom: calc(var(--tabbar-h) + var(--sab) + 30px); }
   .topbar { padding-inline: max(14px, var(--sal)) max(8px, var(--sar)); gap: 9px; }
   .wordmark { font-size: 23px; min-height: 44px; }
   .topbar .status { margin: 0; }
@@ -283,20 +371,65 @@ body.app-hidden .aftermath-object{animation-play-state:paused!important}
 
 .tabbar.room-nav:has(#tabFriends:not([hidden])){grid-template-columns:repeat(6,minmax(0,1fr))}
 
-/* Shelf chemistry seam cues: subtle kin threads and pair saga seals. */
+/* Shelf chemistry seam cues: knotted friend threads, kin seals, crooked chalk feud borders, tenure clutter, and care tokens. */
 #cabinet .pet .tie-kin{
-  position:absolute;z-index:5;right:-10px;bottom:18px;width:20px;height:2px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,color-mix(in oklab,var(--key,#F2C083) 92%,#fff) 25%,color-mix(in oklab,var(--key,#F2C083) 92%,#fff) 75%,transparent);
-  box-shadow:0 0 0 1px rgba(18,10,16,.65);
+  position:absolute;z-index:5;right:-14px;bottom:17px;width:28px;height:6px;pointer-events:none;border-radius:99px;
+  background:linear-gradient(90deg,transparent,color-mix(in oklab,var(--key,#F2C083) 94%,#fff) 20%,color-mix(in oklab,var(--key,#F2C083) 94%,#fff) 80%,transparent);
+  box-shadow:0 0 0 1px rgba(18,10,16,.65),0 2px 6px rgba(242,192,131,.35);
 }
 #cabinet .pet .tie-kin[data-kind="twin"]{
-  height:5px;border-top:1.5px solid color-mix(in oklab,var(--key,#F2C083) 94%,#fff);border-bottom:1.5px solid color-mix(in oklab,var(--key,#F2C083) 94%,#fff);
-  background:rgba(18,10,16,.45);box-shadow:0 0 0 1px rgba(18,10,16,.55);
+  height:7px;border-top:2px solid color-mix(in oklab,var(--key,#F2C083) 94%,#fff);border-bottom:2px solid color-mix(in oklab,var(--key,#F2C083) 94%,#fff);
+  background:rgba(18,10,16,.45);
+}
+#cabinet .pet .tie-bond{
+  position:absolute;z-index:5;right:-14px;bottom:18px;width:28px;height:10px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 10'%3E%3Cpath d='M1 6q6-5 13 0t13 0' fill='none' stroke='%23F2C083' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='5.5' r='2.4' fill='%23FF8FB8' stroke='%23201529' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#cabinet .pet[data-tie-right="friends"] .sprite.sl2,
+#cabinet .pet[data-tie-right="allies"] .sprite.sl2{--sl-tilt:3.5deg}
+#cabinet .slot:has(>.pet[data-tie-right="friends"])+.slot>.pet .sprite.sl2,
+#cabinet .slot:has(>.pet[data-tie-right="allies"])+.slot>.pet .sprite.sl2{--sl-tilt:-3.5deg}
+#cabinet .pet .tie-chalk{
+  position:absolute;z-index:5;right:-4px;bottom:0;width:8px;height:78%;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 80' preserveAspectRatio='none'%3E%3Cpath d='M5 2L3.6 16L6.4 30L4 46L6.2 62L4.5 79' fill='none' stroke='%23F2E9DC' stroke-width='2.1' stroke-dasharray='6 3' stroke-linecap='round' opacity='.78'/%3E%3C/svg%3E") center/100% 100% no-repeat;
 }
 #cabinet .pet .tie-saga{
-  position:absolute;z-index:5;right:-4px;bottom:26px;width:8px;height:8px;border-radius:2px;transform:rotate(45deg);pointer-events:none;
+  position:absolute;z-index:5;right:-5px;bottom:29px;width:9px;height:9px;border-radius:2px;transform:rotate(45deg);pointer-events:none;
   background:var(--pink,#E66C84);border:1px solid #1C0D16;box-shadow:0 0 0 1px color-mix(in oklab,var(--key,#F2C083) 72%,transparent);
 }
 #cabinet .pet .tie-saga[data-state="complete"]{background:var(--key,#F2C083)}
-body.calm #cabinet .pet :is(.tie-kin,.tie-saga),
-body.ink-contrast #cabinet .pet :is(.tie-kin,.tie-saga){display:none}
+#cabinet .pet .tenure-clutter{
+  position:absolute;z-index:4;left:6%;bottom:-2px;width:28px;height:16px;pointer-events:none;
+}
+#cabinet .pet .tenure-clutter svg{width:100%;height:100%;display:block;overflow:visible}
+#cabinet .prop .prop-care-token{
+  position:absolute;z-index:6;top:12%;right:12%;width:22px;height:22px;border-radius:50%;cursor:grab;
+  border:1.5px solid #201529;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.55);
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+#cabinet .prop .prop-care-token[data-care-token="food"]{background:radial-gradient(circle at 35% 30%,#FFE6A8,#D8942E)}
+#cabinet .prop .prop-care-token[data-care-token="clean"]{background:radial-gradient(circle at 35% 30%,#FFFFFF,#7FD8C0)}
+#cabinet .prop .prop-care-token:hover{transform:scale(1.18);box-shadow:0 0 10px var(--key)}
+.care-drag-ghost{position:fixed;z-index:90;width:36px;height:36px;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.care-drag-ghost svg{width:100%;height:100%;display:block}
+#cabinet .pet.pet-care-target{outline:2px dashed var(--mint);outline-offset:-3px;border-radius:10px;background:color-mix(in srgb,var(--mint) 14%,transparent)}
+body.calm #cabinet .pet :is(.tie-kin,.tie-saga,.tie-bond,.tie-chalk),
+body.ink-contrast #cabinet .pet :is(.tie-kin,.tie-saga,.tie-bond,.tie-chalk){display:none}
+
+/* Prop adjacency combos & dangling mischief */
+#cabinet .slot[data-combo="shrine"] {
+  background-image: radial-gradient(ellipse 90% 72% at 50% 60%, rgba(196, 155, 255, .24), transparent 72%);
+  box-shadow: inset 0 -3px 0 rgba(196, 155, 255, .52);
+}
+#cabinet .slot[data-combo="truce"] {
+  background-image: radial-gradient(ellipse 90% 70% at 50% 65%, rgba(143, 224, 180, .18), transparent 72%);
+  box-shadow: inset 0 -3px 0 rgba(143, 224, 180, .48);
+}
+#cabinet .pet[data-dangle-below="1"]::after {
+  content: ''; position: absolute; z-index: 6; left: 50%; top: calc(100% + 1px);
+  width: 6px; height: 22px; margin-left: -3px; pointer-events: none;
+  border-left: 2px dotted color-mix(in srgb, var(--key) 75%, var(--pink));
+  opacity: .72;
+}
+body.calm #cabinet .pet[data-dangle-below="1"]::after,
+body.ink-contrast #cabinet .pet[data-dangle-below="1"]::after { display: none; }

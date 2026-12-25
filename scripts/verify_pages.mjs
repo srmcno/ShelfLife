@@ -49,7 +49,7 @@ try {
       await expect(page.locator('#arcadeSheet [data-ar-score]')).not.toHaveText('0');
       await page.screenshot({path:'live-check-results/'+label+'-arcade.png'});
       await page.locator('#arcadeSheet [data-ar="close"]').click();await expect(page.locator('#arcadeVeil')).not.toBeVisible();
-      await page.locator('#tabPlay').click();await expect(page.locator('#playroomVeil')).toBeVisible();await page.locator('#playroomVeil [data-activity="outing"]').click();
+      await expect(page.locator('#playroomVeil')).toBeVisible();await page.locator('#playroomVeil [data-activity="outing"]').click();
       await page.locator('[data-life="set-out"]').click();await page.locator('[data-life="outing-choice"][data-choice="0"]').click();
       await expect(page.locator('.expedition-cast')).toHaveCSS('opacity','1');
       await page.screenshot({path:'live-check-results/'+label+'-expedition.png'});

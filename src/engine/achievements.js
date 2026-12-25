@@ -3,7 +3,9 @@ import { VISITORS } from '../content/stories.js';
 import { ARCADE_GAMES } from '../content/arcade.js';
 import { COURT_CASES } from '../content/court.js';
 import { SEASONS } from '../content/seasons.js';
-import { remember } from './stories.js';
+import { remember } from './memory-log.js';
+import { GRUDGE_COOLDOWN_MS, GRUDGE_STAGE_AT, grudgeStageFor, fileGrudge, checkGrudgeEscalation } from './grudges.js';
+export { GRUDGE_COOLDOWN_MS, GRUDGE_STAGE_AT, grudgeStageFor, fileGrudge, checkGrudgeEscalation };
 import { COURT_ACHIEVEMENTS, COURT_INCIDENT_PROGRESS, COURT_INCIDENT_GROUP } from './court-achievements.js';
 import { FEUDS, FEUD_LINES, ESCALATION_LINES, TRUCE_LINES } from '../content/feuds.js';
 import { GRUDGE_LINES, STREAK_LINES } from '../content/copy.js';
@@ -17,23 +19,9 @@ import { legacyLevel } from './legacy.js';
 // A resident files at most one grievance an hour, however many times the
 // player checks the shelf in that hour. Explicit slights (refusing a request,
 // being robbed) bypass the limit with { force: true }: those are earned.
-export const GRUDGE_COOLDOWN_MS = 60 * 60 * 1000;
 // A feud can escalate or settle once per half hour; the rest of the time the
 // pair only trade the ongoing lines.
 export const FEUD_STEP_MS = 30 * 60 * 1000;
-
-export function fileGrudge(state, pet, why, now = Date.now(), opts = {}) {
-  if (!state || !pet) return false;
-  if (!opts.force && now - (pet.lastGrudgeAt || 0) < GRUDGE_COOLDOWN_MS) return false;
-  pet.grudges = (pet.grudges || 0) + 1;
-  // A forced slight is its own matter; it does not use up the hour's neglect.
-  if (!opts.force) pet.lastGrudgeAt = now;
-  if (!Array.isArray(pet.grudgeLog)) pet.grudgeLog = [];
-  pet.grudgeLog.push({ why: String(why || 'unspecified').slice(0, 80), at: now });
-  if (pet.grudgeLog.length > GRUDGE_LOG_MAX) pet.grudgeLog.splice(0, pet.grudgeLog.length - GRUDGE_LOG_MAX);
-  checkGrudgeEscalation(state, pet);
-  return true;
-}
 
 export function activeFeuds(state) {
   const found = [];
@@ -95,43 +83,6 @@ export function stepFeudArc(state, pairKey, a, b, now = Date.now()) {
 const cabinetCount = state => CURIOS.filter(c => state.mayhem?.curios?.[c.id]).length;
 const arcadeRuns = state => Object.values(state.arcade?.plays || {}).reduce((n, v) => n + (Number(v) || 0), 0);
 const topTier = state => ARCADE_GAMES.some(g => (state.arcade?.best?.[g.id] || 0) >= g.tiers[g.tiers.length - 1]);
-
-export const GRUDGE_STAGE_AT = [5, 12, 20];
-
-export function grudgeStageFor(grudges) {
-  let stage = 0;
-  GRUDGE_STAGE_AT.forEach((t, i) => { if (grudges >= t) stage = i + 1; });
-  return stage;
-}
-
-// Called after pet.grudges increments. Fires the escalating "reckoning" the
-// first time a new stage is crossed: a note, a bond hit, and — at stage 2 —
-// the pet relocates itself to a random neighboring slot.
-export function checkGrudgeEscalation(state, pet) {
-  const newStage = grudgeStageFor(pet.grudges);
-  if (newStage <= pet.grudgeStage) return false;
-  pet.grudgeStage = newStage;
-  remember(state, 'A thicker file', pet.name + ' has reached grievance stage ' + newStage + ' with ' + pet.grudges + ' complaints on record.', Date.now(), 'grudge');
-  const lines = GRUDGE_LINES[newStage] || [];
-  if (!lines.length) return false;
-  addNote(state, pick(lines).replace(/\{n\}/g, pet.name), pet.name, 'angry');
-  if (newStage === 1) {
-    pet.bond = clamp(pet.bond - 1, 0, 25);
-  } else if (newStage === 2) {
-    pet.bond = clamp(pet.bond - 2, 0, 25);
-    const i = state.slots.indexOf(pet.id);
-    if (i >= 0) {
-      const nbrs = neighborSlots(i, state.slots.length).filter(x => state.slots[x]);
-      if (nbrs.length) {
-        const j = pick(nbrs);
-        const tmp = state.slots[i]; state.slots[i] = state.slots[j]; state.slots[j] = tmp;
-      }
-    }
-  } else if (newStage === 3) {
-    pet.bond = clamp(pet.bond - 3, 0, 25);
-  }
-  return true;
-}
 
 function dayKey(ts) {
   const d = new Date(ts);

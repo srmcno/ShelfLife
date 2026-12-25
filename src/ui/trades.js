@@ -27,7 +27,8 @@ import { TRADE_LINES, TRADE_LINE_BY_ID } from '../content/trades.js';
 import { TRAIT_BY_ID } from '../content/traits.js';
 import { loadingState } from './fx.js';
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { everyMinute } from '../scheduler.js';
+import { esc } from '../esc.js';
 const MISSING_ART = '<svg class="tr-missing" viewBox="0 0 60 60" aria-hidden="true"><path d="M14 52V27a16 16 0 0 1 32 0v25l-5-4-5 4-5-4-5 4-5-4z" fill="currentColor" opacity=".3"/><circle cx="24" cy="27" r="3" fill="currentColor" opacity=".7"/><circle cx="36" cy="27" r="3" fill="currentColor" opacity=".7"/></svg>';
 const REPORT_REASONS = ['A rude name', 'A rude drawing', 'Bothering me', 'Something else'];
 const STAMPS = { accepted: 'Sealed', declined: 'Declined', cancelled: 'Withdrawn', countered: 'Countered', expired: 'Expired' };
@@ -681,7 +682,7 @@ export function initTrades({ state: live, cloud, social, save, renderAll, toast 
   });
   const kick = force => { if (social.active() && !document.hidden) sync.sync({ force }).catch(() => { /* offline: the next look catches up */ }); };
   setTimeout(() => kick(true), 1500);
-  setInterval(() => kick(false), 60000);
+  everyMinute(() => kick(false));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(false); });
   window.addEventListener('online', () => kick(true));
   // A restored backup or a chosen cloud copy may predate a trade: settle it now.

@@ -35,3 +35,6 @@
 .gz-paper .fx-empty-art .ea-warm-soft{fill:#c28730;opacity:.22}
 .gz-paper .fx-empty-copy b{color:#241c15}
 .gz-paper .fx-empty-copy p{color:#4c3e31}
+body.ink-contrast .gz-paper{background:#fffdf8;color:#120d0a;border-color:#120d0a;box-shadow:none}
+body.ink-contrast .gz-paper :is(h3,h4,p,.gz-kicker,.gz-subtitle,.gz-setting){color:#120d0a}
+:root[data-room-tone="light"] .gz-paper{border-color:color-mix(in srgb,var(--wood) 65%,#6d5b49)}

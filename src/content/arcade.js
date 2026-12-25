@@ -48,6 +48,8 @@ export const FRENZY_ITEMS = {
   raisin: { good: true, points: 2, glyph: 'bug', weight: 22, label: 'a raisin with legs' },
   tooth: { good: true, points: 3, glyph: 'tooth', weight: 14, label: 'a tooth' },
   heart: { good: true, points: 5, glyph: 'heart', weight: 4, label: 'a still-beating heart', frenzy: true },
+  pepper: { good: true, points: 4, glyph: 'pepper', weight: 2.5, label: 'a ghost pepper', pepper: true },
+  plum: { good: true, points: 6, glyph: 'plum', weight: 2, label: 'a fermented plum', plum: true },
   holy: { good: false, glyph: 'bottle', weight: 14, label: 'holy water' },
   soap: { good: false, glyph: 'soap', weight: 10, label: 'a bar of soap' },
   trap: { good: false, glyph: 'trap', weight: 8, label: 'a mousetrap' }

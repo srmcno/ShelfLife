@@ -582,3 +582,18 @@ test('constants stay in sync with the documented convention', () => {
   assert.equal(BASELINE, 42);
   assert.equal(SPAN, 9);
 });
+
+test('dynamic facial expression overlays are emitted inside existing eye and mouth mounts', () => {
+  const svg = renderCreatureSVG(generateCreature({ seed: 'expr-check' }), { idScope: 'ex1' });
+  parseXML(svg);
+  for (const cls of [
+    'cr-expr-eye-glee', 'cr-expr-eye-glare', 'cr-expr-eye-shock',
+    'cr-expr-mouth-chew', 'cr-expr-mouth-glee', 'cr-expr-mouth-glare',
+    'cr-expr-mouth-yawn', 'cr-expr-mouth-snore', 'cr-expr-mouth-shock'
+  ]) {
+    assert.ok(svg.includes(cls), `missing expression overlay ${cls}`);
+  }
+  const parts = [...svg.matchAll(/data-part="([a-z]+)"(?: data-index="(\d+)")?/g)]
+    .map(m => m[1] + (m[2] === undefined ? '' : ':' + m[2]));
+  assert.equal(new Set(parts).size, parts.length, 'expression overlays must not duplicate data-part ids');
+});

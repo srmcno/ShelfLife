@@ -1,7 +1,7 @@
 import { EMERGENCIES, CURIOS, RARITIES, RANKS, OMENS, CHORES, DUPLICATE_LINES } from '../content/mayhem.js';
 import { mayhemState, QUEUE_MAX, LOG_MAX } from '../mayhem-state.js';
 import { addNote, clamp, dayKeyOffset, grantBonusTrust, localDayKey, petById } from '../state.js';
-import { fileGrudge } from './achievements.js';
+import { fileGrudge } from './grudges.js';
 import { SEASON_RARITY, SEASONAL_CURIOS } from '../content/seasons.js';
 import { activeSeason } from './seasons.js';
 import { canBridge, spendFreeze, earnFreeze } from './streaks.js';
@@ -319,13 +319,35 @@ function describeExternal(state, entry) {
   return { entry, template, a, b, external: entry.ext.kind, from, title: fill(template.title, a, b), choices: template.choices.map(c => fill(c.label, a, b)), odds: template.choices.map(c => choiceOdds(c, a)) };
 }
 
+export function interventionFor(state, info) {
+  if (!state || !info || info.external) return null;
+  const m = mayhemState(state);
+  const ownedIds = Object.keys(m.curios || {}).filter(id => m.curios[id] > 0);
+  if (ownedIds.length) {
+    const pickIdx = (String(info.entry?.uid || info.entry?.id || '').length) % ownedIds.length;
+    const curio = CURIO_BY_ID[ownedIds[pickIdx]];
+    if (curio) return { kind: 'curio', id: curio.id, label: 'Deploy ' + curio.name, tone: 'weird', stamp: 'CURIO FILED', bonus: 6,
+      text: 'You hold up the ' + curio.name + '. Nobody in the cabinet knows the rule for this, so everyone calmly retreats. +6 bonus souls.' };
+  }
+  const spec = (state.pets || []).find(p => p.id !== info.a?.id && p.id !== info.b?.id && (p.stats?.mystique >= 7 || p.stats?.menace >= 8));
+  if (spec) {
+    const role = (spec.stats?.mystique >= 7) ? 'mystique' : 'menace';
+    return { kind: 'specialist', id: spec.id, label: 'Send ' + spec.name + ' (' + role + ')', tone: 'good', stamp: 'MEDIATED', bonus: 6,
+      text: spec.name + ' steps in with unbearable confidence and settles the matter before it escalates. +6 bonus souls.' };
+  }
+  return null;
+}
+
 export function describeEmergency(state, entry) {
   if (entry?.ext) return describeExternal(state, entry);
   const template = EMERGENCY_BY_ID[entry?.id];
   if (!template) return null;
   const a = petById(state, entry.a), b = entry.b ? petById(state, entry.b) : null;
   if (!a || (template.pair && !b)) return null;
-  return { entry, template, a, b, title: fill(template.title, a, b), choices: template.choices.map(c => fill(c.label, a, b)), odds: template.choices.map(c => choiceOdds(c, a)) };
+  const info = { entry, template, a, b, title: fill(template.title, a, b), choices: template.choices.map(c => fill(c.label, a, b)), odds: template.choices.map(c => choiceOdds(c, a)) };
+  const intervention = interventionFor(state, info);
+  if (intervention) info.intervention = intervention;
+  return info;
 }
 
 function applyNeeds(pet, delta) {
@@ -345,9 +367,22 @@ export function resolveEmergency(state, uid, choiceIndex, now = Date.now(), rnd 
   // than refilling the moment a card is cleared.
   if (m.nextAt < now) m.nextAt = now + EMERGENCY_EVERY_MS;
   if (!info) return null;
+  const { a, b } = info, outside = !!info.external;
+  // Optional 3rd intervention choice C (curio or specialist) with deterministic outcome & bonus souls.
+  if (choiceIndex === 2 && info.intervention) {
+    const iv = info.intervention;
+    const baseSouls = 10 + iv.bonus;
+    const souls = baseSouls * (omenEffect(state, 'mayhem', now) ? 2 : 1);
+    const rankUp = addSouls(state, souls);
+    m.resolved += 1;
+    m.log.unshift({ at: now, title: info.title, stamp: iv.stamp, tone: iv.tone, text: iv.text, souls });
+    if (m.log.length > LOG_MAX) m.log.length = LOG_MAX;
+    addNote(state, iv.stamp + '. ' + iv.text, 'the incident report', 'note');
+    const chores = deed(state, 'mayhem', 1, now, rnd);
+    return { title: info.title, choice: iv.label, stamp: iv.stamp, tone: iv.tone, text: iv.text, souls, trust: 0, grudge: null, curio: null, fallout: null, rankUp: rankUp || null, chores, a, b };
+  }
   const choice = info.template.choices[choiceIndex];
   if (!choice) return null;
-  const { a, b } = info, outside = !!info.external;
   const outcome = pickOutcome(choice.outcomes, a, rnd);
   const text = fill(outcome.text, a, b);
   const souls = (outcome.souls || 0) * (omenEffect(state, 'mayhem', now) ? 2 : 1);

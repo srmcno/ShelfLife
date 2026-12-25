@@ -127,6 +127,16 @@ body.app-hidden .project-moving,body.app-hidden .project-occupant{animation-play
 .expedition-route-map .has-part small{color:var(--exp-green)}
 .expedition-route-map .tool-match{border-bottom-color:#b9c5a9}
 .expedition-route-map .tool-match small{color:var(--exp-gold)}
+.expedition-diorama-strip{position:relative;margin:14px 0;padding:12px 14px 8px;border-radius:12px;border:1px solid #c8a77944;background:radial-gradient(ellipse at 50% 100%,rgba(223,189,125,.08),transparent 70%),linear-gradient(180deg,rgba(24,36,30,.75),rgba(18,26,22,.88))}
+.expedition-diorama-strip .expedition-route-map{margin:4px 0 0;position:relative;z-index:1}
+.expedition-diorama-strip .expedition-route-map::before{content:'';position:absolute;left:12%;right:12%;top:23px;border-top:2px dashed #dfbd7d55;pointer-events:none;z-index:0}
+.expedition-diorama-strip .expedition-route-node{position:relative;z-index:1;background:#203028}
+.exp-mini-crew{display:flex;align-items:flex-end;gap:2px;margin-bottom:4px;padding-left:6px}
+.exp-mini-pet{width:34px;height:38px;display:inline-block}
+.exp-mini-pet .sprite{width:100%;height:100%;--pet-h:36px}
+.exp-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.exp-badge{font:700 11px/1.2 var(--body);font-style:normal;letter-spacing:.04em;padding:2px 6px;border-radius:99px;border:1px solid #d8bf8e44;background:rgba(0,0,0,.28);color:var(--exp-muted)}
+.exp-badge.match{border-color:var(--exp-gold);background:rgba(223,189,125,.18);color:var(--exp-gold)}
 .expedition-pack-heading{font:24px/1.2 var(--display);margin:27px 0 14px}
 .expedition-packing{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 .expedition-packing article{display:flex;align-items:center;gap:12px;padding:12px;background:#bfb7930a;border:1px solid #bfc6a932;border-radius:8px}

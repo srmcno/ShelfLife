@@ -77,3 +77,6 @@
 #stamps .stamp-chip[aria-pressed="true"] .stamp-thumb{color:var(--mint,#7FD8C0)}
 #drawVoice{margin-top:6px;width:100%}
 #genVoice{min-height:44px}
+.stamp-preview-layer .stamp-draggable{pointer-events:auto;cursor:grab;touch-action:none}
+.stamp-preview-layer .stamp-draggable:active{cursor:grabbing}
+#autoInkBtn{border-color:color-mix(in srgb,var(--key) 50%,transparent);color:var(--key)}

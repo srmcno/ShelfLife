@@ -6,7 +6,7 @@ import { reactTo } from '../art/animator.js';
 import { toast } from './toast.js';
 import { renderPetSprite } from '../art/sprite.js';
 
-const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+import { esc } from '../esc.js';
 const clock = ms => Math.max(0, Math.ceil(ms / 60000)) + ' min';
 const labels = { food: 'Food', fuss: 'Attention', clean: 'Cleanliness' };
 export function renderScheme(state) {

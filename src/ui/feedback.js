@@ -14,7 +14,7 @@ import { isNative } from '../native.js';
 import { toast } from './toast.js';
 
 const $ = id => document.getElementById(id);
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 const KIND_HINTS = {
   bug: 'What you did, what you expected, and what the shelf did instead.',
   confusing: 'What you were looking at, and what you thought it meant.',

@@ -15,11 +15,28 @@ const trayIcons = {
   postcardBtn: 'photo', cloudBtn: 'ghost', exportBtn: 'scroll', importBtn: 'book',
 };
 
+const globeTimers = new WeakMap();
+function swirlGlobe(piece) {
+  if (!piece || document.body.matches('.calm, [data-effects="light"]') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  clearTimeout(globeTimers.get(piece));
+  piece.classList.remove('globe-swirl');
+  void piece.offsetWidth;
+  piece.classList.add('globe-swirl');
+  globeTimers.set(piece, setTimeout(() => {
+    piece.classList.remove('globe-swirl');
+    globeTimers.delete(piece);
+  }, 5000));
+}
+
 function windFurniture(event) {
   const piece = event.target.closest?.('button.piece');
   if (!piece || piece.disabled) return;
   const kind = piece.dataset.prop;
-  if (kind && event.type === 'click') playPropFoley(kind);
+  if (kind && event.type === 'click') {
+    playPropFoley(kind);
+    if (kind === 'globe') swirlGlobe(piece);
+  }
   if (event.type !== 'pointerdown' || !event.isPrimary || event.button !== 0 ||
       document.body.matches('.calm, [data-effects="light"]') ||
       matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -42,6 +59,7 @@ export function initLamplight() {
   const syncAudio = initRoomAudio(preferences);
   function renderSettings() {
     document.body.classList.toggle('ink-contrast', Boolean(preferences.contrast));
+    document.body.classList.toggle('window-rain', Boolean(preferences.ambience));
     for (const [key, [id, name]] of Object.entries(controls)) {
       const button = document.getElementById(id);
       if (!button) continue;

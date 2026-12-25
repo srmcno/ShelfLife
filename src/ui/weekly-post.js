@@ -24,7 +24,8 @@ export function renderPost(state) {
   if (!el) return;
   el.hidden = !state.pets.length || state.life.guide?.status === 'on';
   if (el.hidden) return;
-  const v = postView(state), sig = JSON.stringify(v);
+  const v = postView(state);
+  const sig = [v.claimed ? 1 : 0, v.ready ? 1 : 0, v.reward, v.count, v.mask, v.index, v.goals.map(([d, l]) => (d ? '1' : '0') + l).join(',')].join('|');
   if (el.dataset.post === sig) return;
   el.dataset.post=sig;
   el.querySelector('summary small').textContent = v.claimed ? 'Stamped today' : v.ready ? 'Claim ' + v.reward + ' souls' : Math.min(2,v.count) + '/2 today';

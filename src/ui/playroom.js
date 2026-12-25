@@ -13,8 +13,7 @@ import { playCreatureVoice } from '../audio/sound.js';
 /* The Playroom: pick an accomplice, pick a game. Shelf Court, four arcade
    games and the expedition, each one tap from playing. */
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-
+import { esc } from '../esc.js';
 export function initPlayroom(state, refresh) {
   const veil = document.getElementById('playroomVeil');
   const cards = document.getElementById('activityCards');

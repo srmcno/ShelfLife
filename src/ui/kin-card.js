@@ -1,8 +1,7 @@
 // Kin on the resident card: where a foundling came from, a small family tree
 // across shelves, and the letters this resident has kept. Read only, built
 // from the household's own record (kin-state.js), so it works offline.
-const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
+import { escapeHtml } from '../esc.js';
 const shelfOf = p => (p.shelf ? p.shelf + '’s shelf' : 'a friend’s shelf');
 const dateOf = ms => ms ? new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 

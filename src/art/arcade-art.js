@@ -25,8 +25,43 @@ const GLYPHS = {
   trap: `<rect ${S} ${F} x="5" y="28" width="36" height="13" rx="2.5"/><path ${S} d="M34 28C34 10 13 9 11 26"/><path ${S} d="M37 29c4-5 4-9 0-13"/><path ${S} d="M11 26v2M16 36h14"/><path ${S} ${F} d="M7 39l9-1.5L13.5 33z"/><path ${E} d="M9 31h28M23 28v8M35 33h3M11 33h2"/>`,
   glove: `<path ${S} ${F} d="M13 43V33C9 30 8 25 9 20c1-3 5-2 6 1l1 4V9a3 3 0 0 1 6 0v11-13a3 3 0 0 1 6 0v13-11a3 3 0 0 1 6 0v13l1-4c1-2 5-2 5 1 0 8-2 14-5 19v5z"/><path ${S} stroke-dasharray="2.4 3" d="M16 37h16"/><path ${S} d="M18 43v-5M30 43v-5"/><path ${E} d="M16 30c5-2 11-2 16 0M19 13v2M25 11v2M31 13v2"/>`,
   goldtooth: `<path ${S} ${F} d="M12 12c3-4 8-3 11-1 3-2 8-3 11 1 3 5 1 11-1 15-1 4-1 14-5 14-3 0-2-10-5-10s-2 10-5 10c-4 0-4-10-5-14-2-4-4-10-1-15z"/><path ${S} d="M38 6v8M34 10h8M10 40l3 3M14 37l-4 1"/><path ${E} d="M15 16l5 3 3-2 3 2 5-3M16 22v6M29 22l-2 4"/>`,
-  cross: `<path ${S} ${F} d="M20 5h8v13h13v8H28v18h-8V26H7v-8h13z"/><path ${E} d="M24 9v31M11 22h26M21 8h6M21 41h6M10 19v6M38 19v6"/>`
+  cross: `<path ${S} ${F} d="M20 5h8v13h13v8H28v18h-8V26H7v-8h13z"/><path ${E} d="M24 9v31M11 22h26M21 8h6M21 41h6M10 19v6M38 19v6"/>`,
+  pepper: `<path fill="#ff4d3d" stroke="#1a0a11" stroke-width="2" d="M28 11c9 1 12 12 7 22-4 8-12 11-22 10 3-4 7-6 9-12 2-6 1-14 6-20z"/><path fill="#ff8f4a" fill-opacity=".65" d="M27 16c4 3 4 9 1 15-2 3-4 5-7 6 3-5 5-12 6-21z"/><path fill="none" stroke="#5cc976" stroke-width="2.6" stroke-linecap="round" d="M29 11c1-4 4-6 8-6"/><circle cx="38" cy="18" r="2.2" fill="#ffe17d" opacity=".8"/><circle cx="19" cy="19" r="1.6" fill="#ff9e68" opacity=".7"/>`,
+  plum: `<ellipse cx="24" cy="27" rx="13" ry="14" fill="#8b42a6" stroke="#1a0a11" stroke-width="2"/><path fill="#c882eb" fill-opacity=".45" d="M17 19c-3 5-2 12 2 16-1-7-1-12 1-16z"/><path fill="none" stroke="#1a0a11" stroke-width="1.4" opacity=".5" d="M24 14v25"/><path fill="none" stroke="#7dd18a" stroke-width="2.2" stroke-linecap="round" d="M24 13c0-4 3-7 7-7"/><circle cx="33" cy="13" r="3" fill="#e6c4ff" fill-opacity=".75"/><circle cx="38" cy="20" r="1.8" fill="#e6c4ff" fill-opacity=".6"/>`,
+  wisp: `<path fill="#8af6ff" fill-opacity=".28" d="M24 4c9 10 14 16 14 25a14 14 0 0 1-28 0c0-9 5-15 14-25z"/><path fill="#c8fcff" stroke="#1e5e6e" stroke-width="1.6" d="M24 11c5 6 8 10 8 16a8 8 0 0 1-16 0c0-6 3-10 8-16z"/><circle cx="24" cy="27" r="3.4" fill="#fff"/>`,
+  riserHand: `<path fill="#84b86a" stroke="#1a0a11" stroke-width="2" stroke-linejoin="round" d="M14 44V30c-4-3-5-8-4-12 1-3 5-2 6 1l1 5V10a2.8 2.8 0 0 1 5.6 0v12-14a2.8 2.8 0 0 1 5.6 0v14-12a2.8 2.8 0 0 1 5.6 0v14l2-5c1.5-2.6 5.5-1 5 2-1 8-3 15-6 20v3z"/><path fill="#526e45" opacity=".55" d="M26 24h7v14h-7z"/><path fill="#5c3c28" d="M12 36l4 2-2 4-4-1zm19-2l4 2-1 3-4-1z"/><path fill="none" stroke="#1a0a11" stroke-width="1.3" d="M18 30h12M20 35h8"/>`,
+  riserWidow: `<path fill="#2d2038" stroke="#1a0a11" stroke-width="2" stroke-linejoin="round" d="M24 6c-9 0-14 7-14 18l-2 20h32l-2-20c0-11-5-18-14-18z"/><path fill="#e8d8ca" stroke="#1a0a11" stroke-width="1.5" d="M17 20c0-6 14-6 14 0 0 6-3 11-7 11s-7-5-7-11z"/><path fill="#1a0a11" fill-opacity=".35" d="M15 15h18l2 14H13z"/><path fill="#f5eef8" stroke="#1a0a11" stroke-width="1" d="M22 33l3-5 3 5-3 3zm-5 2l2-4 2 4-2 2z"/><circle cx="25" cy="31" r="1.6" fill="#ffd966"/>`,
+  riserLandlord: `<path fill="#f2e6d0" stroke="#1a0a11" stroke-width="2" d="M12 21c0-9 24-9 24 0v12c0 3-3 5-5 5v5H17v-5c-2 0-5-2-5-5z"/><path fill="#1d1424" stroke="#1a0a11" stroke-width="1.6" d="M14 13h20l-2-9H16zM10 13h28v3H10z"/><circle cx="19" cy="24" r="3.6" fill="#1a0a11"/><circle cx="29" cy="24" r="4.2" fill="#1a0a11"/><circle cx="29" cy="24" r="5" fill="none" stroke="#f5c962" stroke-width="1.6"/><path stroke="#f5c962" stroke-width="1.2" fill="none" d="M33.5 26l3 9"/><path stroke="#1a0a11" stroke-width="1.6" d="M20 38v4M24 38v4M28 38v4"/>`
 };
+
+export function seanceCandlestick(index) {
+  const styles = [
+    // 0: Bone candle (Gold flame)
+    '<svg class="scn-stick" viewBox="0 0 60 88" aria-hidden="true"><ellipse cx="30" cy="80" rx="18" ry="5" fill="#120916"/><path fill="#d9cbb0" stroke="#1a0a11" stroke-width="2" d="M21 76c-4 0-5-6 0-7h3V38h12v31h3c5 1 4 7 0 7z"/><path fill="#f5e8cc" stroke="#1a0a11" stroke-width="1.8" d="M22 28h16v22H22z"/><path fill="#ffe19e" d="M22 28q4 8 8 2t8-2v6H22z"/></svg>',
+    // 1: Red wax pillar (Rose flame)
+    '<svg class="scn-stick" viewBox="0 0 60 88" aria-hidden="true"><ellipse cx="30" cy="80" rx="20" ry="5.5" fill="#120916"/><rect x="14" y="68" width="32" height="10" rx="4" fill="#6b4432" stroke="#1a0a11" stroke-width="2"/><path fill="#b82c42" stroke="#1a0a11" stroke-width="2" d="M20 26h20v44H20z"/><path fill="#e3566d" d="M20 26h20v6c-2 7-5 2-7 8-2 5-5-2-7 4-2 3-4-4-6-1z"/><path fill="#ff8fa3" opacity=".45" d="M23 34h4v26h-4z"/></svg>',
+    // 2: Tallow skull (Mint flame)
+    '<svg class="scn-stick" viewBox="0 0 60 88" aria-hidden="true"><ellipse cx="30" cy="80" rx="18" ry="5" fill="#120916"/><path fill="#c8d4c6" stroke="#1a0a11" stroke-width="2" d="M16 64c0-10 28-10 28 0v8c0 4-4 7-7 7h-3v-4h-8v4h-3c-3 0-7-3-7-7z"/><circle cx="24" cy="64" r="3.4" fill="#1a0a11"/><circle cx="36" cy="64" r="3.4" fill="#1a0a11"/><path fill="#d8e3cd" stroke="#1a0a11" stroke-width="1.8" d="M23 28h14v27H23z"/><path fill="#a3f0d9" d="M23 28q4 9 7 2t7-2v7H23z"/></svg>',
+    // 3: Twisted iron (Violet flame)
+    '<svg class="scn-stick" viewBox="0 0 60 88" aria-hidden="true"><ellipse cx="30" cy="80" rx="19" ry="5" fill="#120916"/><path fill="none" stroke="#362c47" stroke-width="7" stroke-linecap="round" d="M30 78c-10-4-12-10-4-15s12-8 4-13-10-8 0-12"/><path fill="none" stroke="#140d1d" stroke-width="2" d="M18 76h24"/><path fill="#7a5b9c" stroke="#1a0a11" stroke-width="1.8" d="M22 28h16v20H22z"/><path fill="#cfaaff" d="M22 28q3 6 8 1t8-1v5H22z"/></svg>'
+  ];
+  return styles[index % styles.length];
+}
+
+export function headstoneSVG(variant) {
+  const stones = [
+    '<path fill="#6d6074" stroke="#1a0a11" stroke-width="2" d="M11 44V19a13 13 0 0 1 26 0v25z"/><path stroke="#352a3b" stroke-width="1.6" fill="none" d="M17 18h14M20 24h8M19 30l4 4-3 5"/>',
+    '<g transform="rotate(-6 24 42)"><path fill="#5d5366" stroke="#1a0a11" stroke-width="2" d="M19 7h10v9h9v9h-9v19H19V25h-9v-9h9z"/><path stroke="#91869e" stroke-width="1.2" fill="none" d="M24 10v28"/></g>',
+    '<g transform="rotate(5 24 42)"><path fill="#75687b" stroke="#1a0a11" stroke-width="2" d="M16 44L21 9l3-4 3 4 5 35z"/><path stroke="#352a3b" stroke-width="1.4" fill="none" d="M20 20h8M22 26h4"/></g>',
+    '<g transform="rotate(-4 24 42)"><path fill="#635147" stroke="#1a0a11" stroke-width="2" d="M18 44L17 14l7-8 7 8-1 30z"/><path stroke="#3a2920" stroke-width="1.5" fill="none" d="M10 19h28l-2 7H12z"/></g>',
+    '<g transform="rotate(4 24 42)"><path fill="#6b6175" stroke="#1a0a11" stroke-width="2" d="M9 44V20c0-8 7-13 15-13s15 5 15 13v24z"/><circle cx="24" cy="20" r="5" fill="#463e52"/><path stroke="#2c2433" stroke-width="1.5" d="M16 32h16M18 37h12"/></g>',
+    '<g transform="rotate(-7 24 42)"><path fill="#5d645b" stroke="#1a0a11" stroke-width="2" d="M12 44V15h24v29z"/><path fill="#4d7a55" opacity=".55" d="M12 15h14c-3 5-8 3-14 8z"/><path stroke="#2b302a" stroke-width="1.5" d="M17 24h14M17 30h10"/></g>',
+    '<path fill="#706278" stroke="#1a0a11" stroke-width="2" d="M8 44V22c4-3 8-2 10-8 3-5 9-5 12 0 2 6 6 5 10 8v22z"/><path fill="#94879f" opacity=".4" d="M18 16c2 3 10 3 12 0-2 6-10 6-12 0z"/>',
+    '<g transform="rotate(6 24 42)"><path fill="#63576b" stroke="#1a0a11" stroke-width="2" d="M15 44V18l9-12 9 12v26z"/><path stroke="#2f2735" stroke-width="1.5" fill="none" d="M24 14v22M18 22h12"/></g>',
+    '<g transform="rotate(-5 24 42)"><path fill="#6a5e70" stroke="#1a0a11" stroke-width="2" d="M10 44V20q14-12 28 0v24z"/><path stroke="#352a3b" stroke-width="1.5" d="M15 27h18M17 33h14M28 14l-3 8 4 5"/></g>'
+  ];
+  return '<svg class="mh-glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' + stones[variant % stones.length] + '</svg>';
+}
 export const ARCADE_GLYPH_NAMES = Object.keys(GLYPHS);
 export function allGlyphNames() { return [...GLYPH_NAMES, ...ARCADE_GLYPH_NAMES]; }
 // A glyph from the arcade set, falling back to the shared curio glyphs.

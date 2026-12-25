@@ -20,22 +20,64 @@ const trails = [
 function adjacent(a, b, width) {
   return Math.abs(a % width - b % width) + Math.abs(Math.floor(a / width) - Math.floor(b / width)) === 1;
 }
-function toggle(bits, tile, width) {
+function toggle(bits, tile, width, links = null) {
   for (let j = 0; j < width * width; j++) {
     if (j === tile || adjacent(tile, j, width)) bits ^= 1 << j;
   }
+  if (Array.isArray(links)) {
+    for (const [a, b] of links) {
+      if (tile === a) bits ^= 1 << b;
+      else if (tile === b) bits ^= 1 << a;
+    }
+  }
   return bits;
+}
+function daySeed(day, salt = 0) {
+  const [y, m, d] = String(day || '2026-01-01').split('-').map(Number);
+  let s = (((y || 2026) * 372 + (m || 1) * 31 + (d || 1)) * 2654435761 + salt * 1013904223) >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function buildTrail(width, length, rnd) {
+  const size = width * width;
+  const start = Math.floor(rnd() * size);
+  const path = [start];
+  const seen = new Set([start]);
+  let steps = 0;
+  function dfs() {
+    if (path.length >= length) return true;
+    if (++steps > 600) return false;
+    const cur = path.at(-1);
+    const nexts = [];
+    for (let j = 0; j < size; j++) if (!seen.has(j) && adjacent(cur, j, width)) nexts.push(j);
+    for (let i = nexts.length - 1; i > 0; i--) {
+      const k = Math.floor(rnd() * (i + 1));
+      [nexts[i], nexts[k]] = [nexts[k], nexts[i]];
+    }
+    for (const n of nexts) {
+      path.push(n); seen.add(n);
+      if (dfs()) return true;
+      path.pop(); seen.delete(n);
+    }
+    return false;
+  }
+  return dfs() ? path : trails[11].slice(0, Math.min(length, trails[11].length));
 }
 // Once the first row is chosen, each dark candle can only be lit from below.
 // Try at most 16 first rows so a hint always follows a shortest solution.
-function solve(bits, width) {
+function solve(bits, width, links = null) {
   let best;
   for (let first = 0; first < 1 << width; first++) {
     let dark = bits;
     const moves = [];
     for (let i = 0; i < width * width; i++) {
       if (i < width ? first & 1 << i : dark & 1 << (i - width)) {
-        dark = toggle(dark, i, width);
+        dark = toggle(dark, i, width, links);
         moves.push(i);
       }
     }
@@ -126,6 +168,59 @@ export function dailyBoards(day) {
   const serial = Math.floor(Date.UTC(year,month,date) / 86400000);
   return PUZZLES.map((kind,i) => kind + ((serial * [1,5,7][i] + Math.floor(serial / [144,12,8][i]) + i * 3) % LEVELS));
 }
+// Deterministic fresh puzzle generated from the calendar day so Daily Trio
+// stays genuinely new every day instead of cycling the same 36 layouts forever.
+export function dailyBoard(kind, day, saved = null) {
+  const salt = PUZZLES.indexOf(kind) + 1;
+  const rnd = daySeed(day, salt * 31 + 7);
+  const b = { kind, level: 0, day, dailyProcedural: true, moves: 0, hints: 0, won: false, chapter: 2 };
+  if (kind === 'lights') {
+    b.width = 4;
+    b.size = 16;
+    const moves = new Set();
+    const target = 5 + Math.floor(rnd() * 3);
+    while (moves.size < target) moves.add(Math.floor(rnd() * b.size));
+    const seq = [...moves];
+    // Chapter 2 twist: one linked brass channel connecting two distant candles.
+    const a = Math.floor(rnd() * b.size);
+    let c = (a + 5 + Math.floor(rnd() * 7)) % b.size;
+    if (adjacent(a, c, b.width) || c === a) c = (c + 3) % b.size;
+    b.links = [[a, c]];
+    b.dark = seq.reduce((d, i) => toggle(d, i, b.width, b.links), 0);
+    if (!b.dark) b.dark = toggle(0, 5, b.width, b.links);
+    b.solution = seq;
+    b.goal = seq.length;
+    if (Number.isInteger(saved?.dark) && saved.dark > 0 && saved.dark < 2 ** b.size) b.dark = saved.dark;
+  } else if (kind === 'pairs') {
+    const size = 16;
+    const cards = Array.from({ length: size }, (_, i) => i % (size / 2));
+    for (let i = size - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [cards[j], cards[i]] = [cards[i], cards[j]];
+    }
+    b.cards = cards;
+    b.size = size;
+    b.width = 4;
+    b.goal = size / 2 + Math.ceil(size / 4);
+    b.matched = [];
+    b.open = [];
+    // Chapter 2 twist: one Mimic pair that shifts seats after two misses.
+    b.mimicPair = Math.floor(rnd() * (size / 2));
+    b.misses = 0;
+    b.mimicShifted = false;
+  } else {
+    b.width = 4;
+    b.size = 16;
+    b.route = buildTrail(4, 12 + Math.floor(rnd() * 4), rnd);
+    // Chapter 2 twist: a Sub-Key stone unlocks the barred exit gate, and one stone is cracked.
+    b.subkey = b.route[Math.max(1, Math.floor(b.route.length * 0.45))];
+    b.hasSubkey = false;
+    b.cracked = [b.route[Math.max(2, Math.floor(b.route.length * 0.7))]];
+    b.goal = b.route.length - 1;
+    b.steps = [b.route[0]];
+  }
+  return b;
+}
 export function completeDaily(puzzles, id, day) {
   const ids = dailyBoards(day);
   if (!ids.includes(id)) return false;
@@ -136,11 +231,20 @@ export function completeDaily(puzzles, id, day) {
   return done.length === ids.length;
 }
 export function canStep(b, i) {
-  return b.route.includes(i) && !b.steps.includes(i) && adjacent(b.steps.at(-1), i, b.width) &&
-    (i !== b.route.at(-1) || b.steps.length === b.goal);
+  if (!b.route.includes(i) || b.steps.includes(i) || !adjacent(b.steps.at(-1), i, b.width)) return false;
+  if (i === b.route.at(-1)) {
+    if (b.subkey != null && !b.hasSubkey && !b.steps.includes(b.subkey)) return false;
+    return b.steps.length === b.goal;
+  }
+  return true;
 }
 export function hint(b) {
-  if (b.kind === 'lights') return solve(b.dark, b.width)[0];
+  if (b.kind === 'lights') {
+    const solved = solve(b.dark, b.width, b.links);
+    if (solved?.length) return solved[0];
+    if (Array.isArray(b.solution) && b.solution.length) return b.solution[0];
+    return 0;
+  }
   if (b.kind === 'pairs') {
     if (b.open.length !== 1) return b.cards.findIndex(c => !b.matched.includes(c));
     return b.cards.findIndex((c,i) => i !== b.open[0] && c === b.cards[b.open[0]]);
@@ -151,7 +255,7 @@ export function hint(b) {
 export function move(b, i) {
   if (b.won || !Number.isInteger(i) || i < 0 || i >= b.size) return false;
   if (b.kind === 'lights') {
-    b.dark = toggle(b.dark, i, b.width);
+    b.dark = toggle(b.dark, i, b.width, b.links);
     b.moves++;
     b.won = !b.dark;
   } else if (b.kind === 'pairs') {
@@ -163,13 +267,30 @@ export function move(b, i) {
       if (b.cards[b.open[0]] === b.cards[i]) {
         b.matched.push(b.cards[i]);
         b.open = [];
+      } else if (b.mimicPair != null && !b.mimicShifted && !b.matched.includes(b.mimicPair)) {
+        b.misses = (b.misses || 0) + 1;
+        if (b.misses >= 2) {
+          const seats = [];
+          b.cards.forEach((c, idx) => { if (c === b.mimicPair) seats.push(idx); });
+          const other = b.cards.findIndex((c, idx) => c !== b.mimicPair && !b.matched.includes(c) && !b.open.includes(idx));
+          if (seats.length === 2 && other >= 0 && !b.open.includes(seats[0])) {
+            [b.cards[seats[0]], b.cards[other]] = [b.cards[other], b.cards[seats[0]]];
+            b.mimicShifted = true;
+            b.lastMimicShift = [seats[0], other];
+          }
+        }
       }
     }
     b.won = b.matched.length * 2 === b.size;
   } else {
-    if (i === b.steps.at(-2)) b.steps.pop();
-    else if (canStep(b, i)) { b.steps.push(i); b.moves++; }
-    else return false;
+    if (i === b.steps.at(-2)) {
+      b.steps.pop();
+      if (b.subkey != null) b.hasSubkey = b.steps.includes(b.subkey);
+    } else if (canStep(b, i)) {
+      b.steps.push(i);
+      if (b.subkey != null && i === b.subkey) b.hasSubkey = true;
+      b.moves++;
+    } else return false;
     b.won = b.steps.length === b.route.length;
   }
   return true;

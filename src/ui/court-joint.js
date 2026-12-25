@@ -28,7 +28,7 @@ import { currencyRewardId, queueCoopReward, coopRewardReceipt } from '../engine/
 import { glyph } from '../art/mayhem-glyphs.js';
 import { playStar, playAchievement, playError, playCourtCue } from '../audio/sound.js';
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 const nameOf = h => h?.otherName || 'Your friend';
 const titleOf = caseId => COURT_BY_ID[caseId]?.title || 'a case this edition does not know';
 // The right answer by this edition's case file, or null for a case it lacks.

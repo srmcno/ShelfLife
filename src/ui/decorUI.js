@@ -168,4 +168,7 @@ export function initDecorUI(state) {
   decorVeil.addEventListener('click', e => {
     if (e.target === decorVeil) closeIt();
   });
+  window.addEventListener('shelflife:place-prop', e => {
+    if (e.detail?.kind) placeProp(state, e.detail.kind, { nearResident: !!e.detail.nearResident });
+  });
 }

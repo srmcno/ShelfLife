@@ -28,7 +28,8 @@ import { save, Store } from '../state.js';
 import { toast } from './toast.js';
 import { initGhost } from './mischief-ghost.js';
 
-export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
+export { esc };
 const REPORT_REASONS = ['A rude name', 'A rude drawing', 'Bothering me', 'Something else'];
 const NEED_WORDS = { food: 'hungry', fuss: 'ignored', clean: 'grubby' };
 const who = f => f?.name || 'Your friend';

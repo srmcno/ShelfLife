@@ -127,3 +127,72 @@ body[data-effects="light"] .sl2:is(.sl-testifying,.sl-denying,.sl-confessing,.sl
   66% { transform:translateY(-8%) rotate(calc(-5deg * var(--sl-dir,1))) scale(.96,1.05) }
   82% { transform:translateY(0) rotate(calc(3deg * var(--sl-dir,1))) scale(1.04,.96) }
 }
+
+/* ---- dynamic facial expressions (data-expr) ------------------------------ */
+.cr-expr,.st-expr{display:none}
+.sprite.sl2[data-expr="glee"] .cr-eye>:not(.cr-expr),
+.sprite.sl2[data-expr="purr"] .cr-eye>:not(.cr-expr),
+.sprite.sl2[data-expr="shock"] .cr-eye>:not(.cr-expr){display:none}
+.sprite.sl2[data-expr] .cr-mouth>:not(.cr-expr){display:none}
+.sprite.sl2[data-expr="glee"] .sprite-stamp:is([data-kind="eyes"],[data-kind="bigeye"],[data-kind="grin"]) .st-base,
+.sprite.sl2[data-expr="purr"] .sprite-stamp:is([data-kind="eyes"],[data-kind="bigeye"],[data-kind="grin"]) .st-base,
+.sprite.sl2[data-expr="shock"] .sprite-stamp:is([data-kind="eyes"],[data-kind="bigeye"],[data-kind="grin"]) .st-base,
+.sprite.sl2[data-expr="chew"] .sprite-stamp[data-kind="grin"] .st-base,
+.sprite.sl2[data-expr="yawn"] .sprite-stamp[data-kind="grin"] .st-base,
+.sprite.sl2[data-expr="snore"] .sprite-stamp[data-kind="grin"] .st-base,
+.sprite.sl2[data-expr="glare"] .sprite-stamp[data-kind="grin"] .st-base{display:none}
+
+.sprite.sl2:is([data-expr="glee"],[data-expr="purr"]) :is(.cr-expr-eye-glee,.cr-expr-mouth-glee,.st-expr-glee){display:inline}
+.sprite.sl2[data-expr="chew"] :is(.cr-expr-mouth-chew,.st-expr-chew){display:inline;transform-box:fill-box;transform-origin:center;animation:sl-jaw-chew .24s ease-in-out 7}
+.sprite.sl2:is([data-expr="glare"],[data-expr="grudge"]) :is(.cr-expr-eye-glare,.cr-expr-mouth-glare,.st-expr-glare){display:inline}
+.sprite.sl2:is([data-expr="glare"],[data-expr="grudge"]) .cr-pupil{scale:.78 .85}
+.sprite.sl2[data-expr="yawn"] :is(.cr-expr-mouth-yawn,.st-expr-yawn){display:inline;transform-box:fill-box;transform-origin:center;animation:sl-yawn-open 1.6s ease-in-out both}
+.sprite.sl2[data-expr="snore"] :is(.cr-expr-mouth-snore,.st-expr-snore){display:inline;transform-box:fill-box;transform-origin:center;animation:sl-snore-puff 2.2s ease-in-out infinite}
+.sprite.sl2[data-expr="shock"] :is(.cr-expr-eye-shock,.cr-expr-mouth-shock,.st-expr-shock){display:inline}
+
+@keyframes sl-jaw-chew{0%,100%{scale:1 1}45%{scale:1.14 .58}75%{scale:.94 1.24}}
+@keyframes sl-yawn-open{0%,100%{scale:.65 .2}30%,70%{scale:1.12 1.25}}
+@keyframes sl-snore-puff{0%,100%{scale:.85 .8}50%{scale:1.18 1.22}}
+
+/* ---- wet shake after washing & flying droplets --------------------------- */
+@keyframes sl2-wetshake{
+  0%,100%{transform:none}
+  8%{transform:translateY(3%) scale(1.06,.92) rotate(-6deg)}
+  16%{transform:translateX(-4%) rotate(-12deg) scale(1.02,.98)}
+  24%{transform:translateX(4%) rotate(12deg)}
+  32%{transform:translateX(-3.5%) rotate(-11deg)}
+  42%{transform:translateX(3.5%) rotate(10deg)}
+  54%{transform:translateX(-2.5%) rotate(-8deg)}
+  66%{transform:translateX(2%) rotate(6deg)}
+  80%{transform:translateX(-1%) rotate(-3deg)}
+  91%{transform:rotate(1.5deg)}
+}
+.care-motes-droplets i{width:6px;height:9px;border-radius:50% 50% 50% 50% / 65% 65% 35% 35%;background:#B5F0E4;border:1px solid #2C5E56;animation-name:care-droplet;animation-duration:.78s}
+@keyframes care-droplet{0%{opacity:0;transform:translate(0,6px) scale(.35) rotate(0deg)}18%{opacity:.95}100%{opacity:0;transform:translate(calc(var(--mote-x) * 1.45),calc(var(--mote-rise) * .72)) rotate(45deg) scale(.65)}}
+
+/* ---- sweet-spot petting back-foot thump ---------------------------------- */
+.sl2.sl-sweetspot .sl-part[data-part="leg"][data-index="1"],
+.sl2.sl-sweetspot .sprite-stamp[data-kind="legs"] .stamp-art{animation:sl-foot-thump .14s ease-in-out 6;transform-box:view-box;transform-origin:0 0}
+.sl2.sl-sweetspot .sprite-act{rotate:var(--sl-rub-tilt,0deg);transition:rotate .18s ease}
+@keyframes sl-foot-thump{0%,100%{rotate:0deg;translate:0 0}50%{rotate:calc(16deg * var(--sl-mirror,1));translate:0 -2px}}
+
+/* ---- diegetic need postures ---------------------------------------------- */
+.sl2.sl-hungry:not(.sl-asleep) .cr-torso,
+.sl2.sl-hungry:not(.sl-asleep) .sprite-drawing{scale:.94 .985}
+.sl2.sl-lonely:not(.sl-asleep){--sl-sag:3%;opacity:.93}
+.sl2.sl-lonely:not(.sl-asleep) .sl-part:is([data-part="ear"],[data-part="wing"],[data-part="antenna"]),
+.sl2.sl-lonely:not(.sl-asleep) .sprite-stamp:is([data-kind="ears"],[data-kind="wing"]) .stamp-art{rotate:calc(12deg * var(--sl-mirror,1))}
+.sl2.sl-lonely:not(.sl-asleep) .sl-part[data-part="eye"]{scale:1 .62}
+.sl2.sl-lonely:not(.sl-asleep) .stamp-art.anim-blink{transform:scaleY(.62)}
+.pet:is(:hover,:focus-visible) .sl2.sl-lonely{opacity:1;--sl-sag:0%}
+.pet:is(:hover,:focus-visible) .sl2.sl-lonely .sl-part[data-part="eye"]{scale:1 1}
+.sl2.sl-pampered:not(.sl-asleep) [data-part="blush"]{opacity:.9}
+.sl2.sl-pampered:not(.sl-asleep) .sprite-creature .cr-rim{stroke-width:3.1}
+@media (prefers-reduced-motion:no-preference){
+  body:not(.calm,[data-effects="light"],.dialog-open,.app-hidden) .sl2.sl-hungry:not(.sl-asleep) .sprite-figure{animation:hungry-rumble 6.2s ease-in-out var(--sl-phase,0s) infinite}
+}
+@keyframes hungry-rumble{0%,82%,100%{translate:0 0;scale:1 1}85%{scale:1.03 .96;translate:-.6px 0}88%{scale:.98 1.02;translate:.8px 0}91%{scale:1.02 .97;translate:-.4px 0}94%{scale:1 1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){
+  .cr-expr,.st-expr{animation:none!important}
+  .sl2.sl-sweetspot .sl-part[data-part="leg"],.sl2.sl-hungry .sprite-figure{animation:none!important}
+}

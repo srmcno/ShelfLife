@@ -129,6 +129,9 @@ async function finishArcade(page, id, testInfo) {
   await expect.poll(async () => (await saved(page)).arcade.plays[id]).toBe(before + 1);
   expect((await saved(page)).arcade.best[id], id + ' earned a real positive score').toBeGreaterThan(0);
   await capture(page, testInfo, id + '-result');
+  await page.locator('.veil.open .sheet-head button').first().click();
+  await expect(page.locator('#arcadeVeil')).not.toHaveClass(/open/);
+  await expect(page.locator('#playroomVeil')).toHaveClass(/open/);
   await close(page, '#tabPlay');
 }
 
@@ -155,6 +158,9 @@ async function hearDocket(page, testInfo) {
   expect(after.courtroom.docketDay).not.toBe('');
   expect(after.pets[0].courtCases).toBe(1);
   await capture(page, testInfo, 'court-wrap');
+  await page.locator('.veil.open .sheet-head button').first().click();
+  await expect(page.locator('#courtVeil')).not.toHaveClass(/open/);
+  await expect(page.locator('#playroomVeil')).toHaveClass(/open/);
   await close(page, '#tabPlay');
 }
 

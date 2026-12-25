@@ -1,4 +1,4 @@
-/* Shelf shortcuts and the searchable drawer */
+/* Shelf shortcuts, searchable drawer, and tactile Puzzle Cabinet */
 .shelf-shortcuts { display:flex; gap:6px }
 body[data-guide="on"] .shelf-shortcuts, body:not([data-guide="on"]) .shelf-framing .tap-resident,
 #moreTray .search-away, #playroomVeil [hidden] { display:none!important }
@@ -20,7 +20,7 @@ body[data-guide="on"] .shelf-shortcuts, body:not([data-guide="on"]) .shelf-frami
 .pz-art svg:nth-child(2) { left:54%; top:30%; color:var(--mint); rotate:60deg; scale:-1 1 }
 .pz-art svg:last-child { left:20%; top:0; width:60%; color:#ffcf82; filter:drop-shadow(0 0 7px #ffad46a8) }
 #puzzleDoor:focus-visible, #puzzleRoom button:focus-visible { outline:3px solid var(--key); outline-offset:2px }
-@media(min-width:861px) { #playroomVeil.puzzling .sheet { max-width:660px } }
+@media(min-width:861px) { #playroomVeil.puzzling .sheet { max-width:680px } }
 #puzzleRoom {
   min-height:0; overflow:auto; overscroll-behavior:contain; padding:10px 14px max(16px,var(--sab));
   color:var(--ink); font:15px/1.4 var(--body); text-align:center; font-variant-numeric:tabular-nums
@@ -32,58 +32,200 @@ body.dialog-open:not([data-active-dialog="mayhemVeil"]) #mayhemRankUp { visibili
 .lights { --pz:#ffca77 }
 .pairs { --pz:#d3adfe }
 .path { --pz:var(--mint) }
+
+/* Accomplice perks & companion perched on stage */
+.perk-row { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-top:4px }
+.perk-chip {
+  display:inline-flex; align-items:center; gap:4px; font:600 11px/1.2 var(--body); font-style:normal;
+  padding:3px 8px; border-radius:999px; border:1px solid color-mix(in srgb,var(--key) 45%,transparent);
+  background:rgba(246,199,104,.1); color:var(--ink)
+}
+.perk-chip b { color:var(--key) }
+.perk-chip.is-ranked { border-color:var(--hair-lit); background:rgba(255,255,255,.06); color:var(--ink-2) }
+.pz-hub-pet {
+  display:flex; align-items:center; gap:12px; text-align:left; margin:10px auto; padding:8px 12px;
+  border-radius:12px; border:1px solid var(--hair-lit); background:rgba(0,0,0,.22)
+}
+.pz-hub-pet .perk-row { justify-content:flex-start }
+.pz-pet-mini { width:52px; height:58px; flex:none }
+.pz-pet-mini .sprite { width:100%; height:100%; --pet-h:54px }
+.pz-companion-bar {
+  display:flex; align-items:center; gap:10px; text-align:left; margin:8px auto 4px; padding:6px 10px;
+  border-radius:12px; border:1px solid var(--hair-lit); background:rgba(0,0,0,.24)
+}
+.pz-pet-stage { width:60px; height:66px; flex:none }
+.pz-pet-stage .sprite { width:100%; height:100%; --pet-h:62px }
+.pz-companion-meta { flex:1; min-width:0 }
+.pz-companion-meta p { margin:0; font-size:13px; line-height:1.35; text-align:left }
+.pz-companion-meta .perk-row { justify-content:flex-start }
+.pz-say { display:inline-block; margin-top:4px; padding:2px 8px; border-radius:999px; font:600 11.5px var(--body); font-style:normal; color:#1f1422; background:var(--key) }
+
 .pz-daily { margin:12px auto; text-align:left; background:linear-gradient(105deg,#362536,#211b2d); border:1px solid var(--hair-lit); border-radius:12px; padding:10px 12px }
 .pz-daily small { display:block; font-size:13px; color:var(--ink-2) }
 .pz-daily div { display:flex; gap:8px; margin-top:8px }
-#puzzleRoom .pz-daily button { flex:1; display:flex; align-items:center; justify-content:center; gap:5px; background:#130e19; color:var(--pz); font-weight:bold; font-size:16px; border:1px solid var(--hair-lit); border-radius:9px; min-height:44px }
-.pz-daily svg { width:26px; height:26px }
+#puzzleRoom .pz-daily button {
+  flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 8px;
+  background:#130e19; color:var(--pz); font-weight:700; font-size:13px; border:1px solid var(--hair-lit); border-radius:9px; min-height:52px; text-align:left
+}
+#puzzleRoom .pz-daily button span { display:flex; flex-direction:column; line-height:1.2 }
+#puzzleRoom .pz-daily button small { font-size:11px; font-weight:500; color:var(--ink-3) }
+.pz-daily svg { width:24px; height:24px; flex:none }
 .pz-chapter h3 { display:flex; align-items:center; margin:16px 0 7px; color:var(--pz); font:22px var(--display); gap:7px }
 .pz-chapter h3 svg { width:28px; height:28px }
 .pz-chapter>div { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px }
 .pz-chapter button, .pz-grid button {
   min-width:0; min-height:46px; display:grid; place-content:center; font-size:17px; font-weight:700;
   background:color-mix(in srgb,var(--pz) 7%,var(--night-3)); border:1px solid color-mix(in srgb,var(--pz) 26%,transparent);
-  border-radius:10px; box-shadow:0 2px 0 #08060e; padding:2px; transition:background-color .15s
+  border-radius:10px; box-shadow:0 2px 0 #08060e; padding:2px; transition:background-color .15s, border-color .15s, transform .14s
 }
 .pz-chapter small { font-size:11px; color:var(--mint) }
 .pz-stars { display:block; color:var(--key); font:11px/1.25 var(--body) }
 .pz-stars i { color:#ffffff38; font-style:normal }
 #puzzleRoom .hint { margin:16px auto 0; color:var(--ink-2); max-width:42ch }
-.pz-stage { max-width:450px; margin:auto }
-.pz-stage p { margin:10px auto; max-width:44ch; text-wrap:pretty }
-.pz-grid {
-  display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr));
-  width:min(100%, 45dvh, 380px); min-width:min(100%,calc(var(--cols) * 50px)); gap:6px; margin:16px auto;
+.pz-stage { max-width:470px; margin:auto }
+
+/* Tactile table enclosures */
+.pz-table {
+  --lit-ratio:0;
+  position:relative; margin:12px auto; padding:14px; border-radius:16px;
+  box-shadow:inset 0 0 28px rgba(0,0,0,.55), 0 8px 24px rgba(0,0,0,.35)
 }
-.pz-grid button { position:relative; aspect-ratio:1; width:100%; padding:0; place-content:stretch; place-items:center; font-size:24px; color:var(--pz)!important }
-.pz-grid button:active { transform:scale(.96) }
-.pz-grid button.suggested { outline:3px dashed #fff!important; outline-offset:-5px!important }
-.pz-grid svg { width:70%; height:auto; display:block }
+/* 1. Wrought-Iron Candelabrum Altar */
+.pz-altar {
+  border:2px solid #594433;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255,190,82,calc(.08 + var(--lit-ratio) * .32)), transparent 72%),
+    repeating-linear-gradient(135deg, rgba(255,220,160,.02) 0 4px, transparent 4px 12px),
+    #1b141c;
+}
+.pz-altar::before, .pz-altar::after {
+  content:''; position:absolute; width:14px; height:14px; border:2px solid #9d774d; pointer-events:none
+}
+.pz-altar::before { left:6px; top:6px; border-right:0; border-bottom:0; border-radius:4px 0 0 0 }
+.pz-altar::after { right:6px; bottom:6px; border-left:0; border-top:0; border-radius:0 0 4px 0 }
+/* 2. Stitched Plum Velvet Tarot Table */
+.pz-velvet {
+  border:2px solid #7d5b42;
+  background:
+    radial-gradient(circle at 50% 35%, #4a234e 0%, #2a142d 70%, #1a0b1d 100%);
+  box-shadow:inset 0 0 0 4px #241028, inset 0 0 0 5px dashed rgba(246,199,104,.32), inset 0 0 36px rgba(0,0,0,.55), 0 10px 26px rgba(0,0,0,.4)
+}
+/* 3. Moonlit Flagstones & Chasm Fog */
+.pz-chasm {
+  border:2px solid #35544d;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(127,216,192,.12), transparent 60%),
+    linear-gradient(180deg, #0d161b 0%, #132127 55%, #0c1419 100%);
+  overflow:hidden
+}
+
+.pz-grid {
+  position:relative; display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+  width:min(100%, 44dvh, 376px); min-width:min(100%,calc(var(--cols) * 50px)); gap:7px; margin:0 auto
+}
+.pz-overlay-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:visible }
+.pz-chan { stroke:#8d6840; stroke-width:2.4; opacity:.55 }
+.pz-chan-link { fill:none; stroke:#ffd477; stroke-width:1.8; stroke-dasharray:3 2.5; opacity:.85; filter:drop-shadow(0 0 3px #ffb74a) }
+.pz-chain-svg { z-index:2 }
+.pz-chain-glow { fill:none; stroke:#ffd477; stroke-width:4.5; stroke-linecap:round; stroke-linejoin:round; opacity:.35 }
+.pz-chain-line { fill:none; stroke:#ffe79e; stroke-width:1.8; stroke-dasharray:2.4 2.2; stroke-linecap:round; stroke-linejoin:round }
+
+.pz-grid button { position:relative; z-index:1; aspect-ratio:1; width:100%; padding:0; place-content:stretch; place-items:center; font-size:22px; color:var(--pz)!important }
+.pz-grid button:active { transform:scale(.95) }
+.pz-grid button.suggested { outline:3px dashed #fff!important; outline-offset:-5px!important; z-index:3 }
+.pz-grid svg { width:66%; height:auto; display:block }
 .pz-grid span:has(svg) { display:grid; place-items:center; width:100% }
-.pz-grid .covered { background:repeating-linear-gradient(45deg,#4d375d6b 0 1px,transparent 1px 6px), #2b203b; box-shadow:inset 0 0 0 4px #20172a,inset 0 0 0 5px #805a9b }
-.pz-grid .flipped { background:#362344; border-color:var(--pz) }
-.pz-grid .paired { background:#162525; border-color:#47816c; cursor:default }
-.pz-grid .paired::after { content:'✓'; position:absolute; right:5%; bottom:0; color:var(--mint); font-size:13px }
-.pz-grid .visited { background:#1a3936; color:#a3dacf!important; font-size:17px }
-.pz-grid .nearby { background:#255345; border:2px solid var(--mint) }
-.pz-grid .door, .pz-grid .head { color:#ffcf82!important }
-.pz-grid .head { background:#523426; border-color:#dd9553 }
-.pz-grid .lit { background:radial-gradient(ellipse at 50% 28%, #9e5524, #392121 70%); border-color:#e8a34f }
-.pz-grid .unlit { background:#211e2a; border-color:#5b505d }
+
+/* Candlelight cells */
+.pz-grid .lit { background:radial-gradient(ellipse at 50% 28%, #c9732a, #47241e 72%); border-color:#f2b45a; box-shadow:0 0 18px -4px rgba(255,186,74,.65), 0 2px 0 #140b0e }
+.pz-grid .unlit { background:radial-gradient(ellipse at 50% 70%, #2c2535, #18141f); border-color:#5b505d }
+.pz-grid .linked { border-style:double; border-width:2px; border-color:#ffd477 }
+.pz-grid .blast { box-shadow:inset 0 0 0 2px rgba(255,214,122,.78), 0 0 12px rgba(255,190,82,.35) }
+.pz-grid .ember-hit { animation:pz-ember .32s ease-out 1 }
+@keyframes pz-ember { 0% { box-shadow:0 0 0 0 rgba(255,215,102,.9) } 100% { box-shadow:0 0 24px 6px rgba(255,186,74,0) } }
 .pz-wax { display:block; position:relative; width:26%; height:40%; margin-top:26%; background:linear-gradient(90deg,#ab6c48,#ffe4ae 42%,#ebb077); border-radius:40% 40% 22% 22% / 10% }
 .pz-wax::before { content:''; position:absolute; height:26%; width:9%; left:43%; top:-22%; background:#bda48a; rotate:-10deg }
 .pz-wax::after { content:''; position:absolute; width:20%; top:2%; height:42%; left:15%; background:#ffdda2; border-radius:40% }
 .unlit .pz-wax { filter:grayscale(1); opacity:.62 }
-.lit .pz-wax i { position:absolute; bottom:110%; left:16%; width:63%; aspect-ratio:1; rotate:-42deg; background:#fffaaf; border-radius:82% 0 65% 55%; box-shadow:inset -3px 3px 3px #ffa32a,0 0 11px #ffcf68 }
+.lit .pz-wax i { position:absolute; bottom:110%; left:16%; width:63%; aspect-ratio:1; rotate:-42deg; background:#fffaaf; border-radius:82% 0 65% 55%; box-shadow:inset -3px 3px 3px #ffa32a,0 0 12px #ffcf68 }
+.pz-smoke { position:absolute; left:30%; bottom:120%; width:40%; height:40%; border-radius:50%; background:rgba(210,205,220,.5); opacity:0; pointer-events:none }
+.smoke-puff .pz-smoke { animation:pz-smoke .7s ease-out 1 }
+@keyframes pz-smoke { 0% { opacity:.7; transform:translateY(0) scale(.6) } 100% { opacity:0; transform:translateY(-22px) scale(2.1) } }
+
+/* Curio Pairs 3D Tarot flip + Specimen Rail */
+.pz-specimen-rail {
+  display:flex; gap:5px; justify-content:center; flex-wrap:wrap; margin:8px auto 0; padding:6px 10px;
+  border-radius:10px; border:1px solid #6b4e38; background:linear-gradient(180deg,#2a1b24,#180e16)
+}
+.pz-spec {
+  width:28px; height:28px; border-radius:7px; display:grid; place-items:center;
+  border:1px dashed rgba(246,199,104,.22); color:var(--ink-3); font-size:14px
+}
+.pz-spec.got {
+  border-style:solid; border-color:color-mix(in srgb,var(--sp) 70%,transparent);
+  background:color-mix(in srgb,var(--sp) 14%,#170d1d); color:var(--sp);
+  animation:pz-spec-in .35s cubic-bezier(.2,1.5,.4,1) 1
+}
+.pz-spec svg { width:80%; height:80% }
+@keyframes pz-spec-in { from { transform:scale(.5) translateY(8px); opacity:.3 } to { transform:none; opacity:1 } }
+.pz-grid .covered, .pz-grid .flipped, .pz-grid .paired {
+  background:transparent; border:0; box-shadow:none; perspective:420px; padding:0
+}
+.pz-card-inner {
+  position:relative; width:100%; height:100%; display:block;
+  transform-style:preserve-3d; transition:transform .38s cubic-bezier(.25,1.25,.45,1)
+}
+.pz-grid .flipped .pz-card-inner, .pz-grid .paired .pz-card-inner { transform:rotateY(180deg) }
+.pz-card-back, .pz-card-front {
+  position:absolute; inset:0; border-radius:9px; backface-visibility:hidden; display:grid; place-items:center
+}
+.pz-card-back {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(246,199,104,.18), transparent 62%),
+    repeating-linear-gradient(45deg,#4d326066 0 1px,transparent 1px 6px), #281b38;
+  border:1.5px solid #9670b0; box-shadow:inset 0 0 0 3px #1d1228, inset 0 0 0 4px rgba(246,199,104,.28)
+}
+.pz-card-back i { font-style:normal; font-size:20px; color:#f2cf84; opacity:.8; line-height:1 }
+.pz-card-back b { position:absolute; bottom:5px; font-size:10px; color:#c8a4eb; opacity:.7 }
+.pz-card-front {
+  transform:rotateY(180deg);
+  background:radial-gradient(circle at 50% 35%, #4a2d5a, #24152e);
+  border:1.5px solid #e6be6c; box-shadow:0 3px 8px rgba(0,0,0,.4)
+}
+.pz-grid .paired .pz-card-front { background:radial-gradient(circle at 50% 40%, #1c3a34, #102120); border-color:#5fa891; opacity:.72 }
+.pz-mimic-dot { position:absolute; right:5px; top:5px; width:6px; height:6px; border-radius:50%; background:#ff88a8; box-shadow:0 0 6px #ff88a8 }
+.pz-grid .mimic-shift { animation:pz-mimic .45s ease-in-out 1 }
+@keyframes pz-mimic { 0%,100% { transform:none } 35% { transform:rotate(-7deg) scale(1.06) } 70% { transform:rotate(6deg) scale(.94) } }
+
+/* Key Trail flagstones & chasm fog */
+.pz-gap { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden }
+.pz-gap i { position:absolute; inset:15% -20%; border-radius:50%; background:radial-gradient(closest-side,rgba(150,200,195,.14),transparent); animation:pz-fog-drift 8s steps(16) infinite alternate }
+@keyframes pz-fog-drift { from { transform:translateX(-10%) } to { transform:translateX(12%) } }
+.pz-grid .visited { background:linear-gradient(180deg,#254d47,#17312e); border-color:#4b8f7e; color:#ffd477!important; z-index:1 }
+.pz-grid .nearby { background:linear-gradient(180deg,#2d6552,#1d4036); border:2px solid var(--mint); box-shadow:0 0 12px rgba(127,216,192,.32) }
+.pz-grid .door, .pz-grid .head { color:#ffcf82!important }
+.pz-grid .head { background:linear-gradient(180deg,#6c4329,#3e2519); border-color:#f2b562; box-shadow:0 0 14px rgba(246,199,104,.45); z-index:3 }
+.pz-grid .door.barred { background:linear-gradient(180deg,#3b222a,#201116); border-color:#b8586d; color:#f29aa8!important }
+.pz-grid .door.unlocked { background:linear-gradient(180deg,#8c6626,#463013); border-color:#ffe08c; box-shadow:0 0 18px rgba(255,214,102,.65) }
+.pz-grid .subkey { background:linear-gradient(180deg,#34455d,#1d2838); border-color:#98c8ff; color:#ffd87a!important }
+.pz-grid .cracked::after { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(128deg,transparent 46%,rgba(10,14,16,.7) 48% 51%,transparent 53%) }
+.pz-lock-pip { position:absolute; right:4px; bottom:3px; font-style:normal; font-size:12px; color:#ff96ab }
+.pz-living-key svg, .pz-gate svg, .pz-subkey svg { width:72%; height:auto }
+.pz-living-key { animation:pz-key-hop .35s cubic-bezier(.2,1.6,.4,1) 1 }
+@keyframes pz-key-hop { from { transform:translateY(-8px) scale(1.12) } to { transform:none } }
+.pz-stone-mark { font-size:16px; opacity:.7 }
+
 .pz-foot .btn { flex:1 }
-#pzStatus { color:var(--ink-2); font-size:14px }
-.pz-win { max-width:360px; margin:5% auto; text-align:center }
+#pzStatus { color:var(--ink-2); font-size:14px; min-height:1.4em }
+.pz-win { max-width:360px; margin:4% auto; text-align:center }
+.pz-win-pet { display:inline-block; width:82px; height:92px; margin-bottom:-12px }
+.pz-win-pet .sprite { width:100%; height:100%; --pet-h:84px }
 .pz-win .pz-art { width:156px; height:92px }
 .pz-win h3 { font:30px var(--display); margin:0 0 12px }
 .pz-win .pz-stars { font-size:32px; letter-spacing:6px }
 .pz-win .pz-bar { margin:12px auto; justify-content:center }
 @media(hover:hover) {
-  .pz-chapter button:hover, .pz-grid button:enabled:hover, #puzzleDoor:hover { border-color:var(--pz,var(--key)); filter:brightness(1.18) }
+  .pz-chapter button:hover, .pz-grid button:enabled:hover, #puzzleDoor:hover { border-color:var(--pz,var(--key)); filter:brightness(1.15) }
 }
 @media(max-width:420px) {
   #puzzleDoor { gap:5px; padding:8px }
@@ -92,6 +234,8 @@ body.dialog-open:not([data-active-dialog="mayhemVeil"]) #mayhemRankUp { visibili
   #puzzleDoor .pz-art { width:66px; height:44px }
   .pz-chapter>div { gap:4px }
   #puzzleRoom { padding-inline:10px }
+  .pz-table { padding:10px }
+  .pz-daily div { flex-direction:column }
 }
 @media(max-width:350px) {
   .pz-chapter>div { grid-template-columns:repeat(4,1fr) }
@@ -100,16 +244,17 @@ body.dialog-open:not([data-active-dialog="mayhemVeil"]) #mayhemRankUp { visibili
 @media(max-height:630px) {
   #playroomVeil.puzzling .eyebrow { display:none }
   #playroomVeil.puzzling .sheet-head h2 { font-size:22px }
-  .pz-stage p { margin:6px auto; font-size:14px }
-  .pz-grid { margin:9px auto }
+  .pz-stage p { margin:4px auto; font-size:13px }
+  .pz-grid { margin:6px auto }
   #puzzleRoom { padding-top:6px }
 }
 @media(min-width:560px) and (max-height:520px) {
   .pz-stage { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:8px 16px; max-width:630px }
-  .pz-grid { grid-column:2; grid-row:1/3; margin:auto; width:min(100%,calc(100dvh - 90px)) }
+  .pz-table { grid-column:2; grid-row:1/3; margin:auto; width:min(100%,calc(100dvh - 100px)) }
   .pz-stage .btn { padding-inline:8px }
 }
 @media(prefers-reduced-motion:reduce) {
-  .pz-grid button, .pz-chapter button { transition:none }
-  .pz-grid button:active { transform:none }
+  .pz-grid button, .pz-chapter button, .pz-card-inner { transition:none!important }
+  .pz-grid button:active, .pz-gap i, .pz-living-key, .pz-smoke, .pz-spec.got, .pz-grid .ember-hit, .pz-grid .mimic-shift { animation:none!important; transform:none!important }
 }
+body:is([data-effects="light"],.calm,.app-hidden) :is(.pz-gap i,.pz-living-key,.pz-smoke,.pz-spec.got) { animation:none!important }

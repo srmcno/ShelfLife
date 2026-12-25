@@ -5,7 +5,6 @@ import './ui/calm.js';
 import { initLife } from './ui/life.js';
 import { initCounts } from './ui/device-counts.js';
 import { initMysteries } from './ui/mysteries.js';
-import { initAlbum } from './ui/album.js';
 import { initPost } from './ui/weekly-post.js';
 import { initWelcome } from './ui/welcome.js';
 import { initEscapades } from './ui/escapades.js';
@@ -15,12 +14,8 @@ import { cloud, sync, social, postbox, connectCloud } from './cloud/index.js';
 import { initStore } from './ui/store.js';
 import { initCloudUI } from './ui/cloud.js';
 import { initFriends } from './ui/friends.js';
-import './ui/gazette.js';
-import './ui/discovery.js';
-import './ui/parlour.js';
 import { initTrades } from './ui/trades.js';
 import { initSocialInbox } from './ui/social-inbox.js';
-import { initTesters } from './ui/testers.js';
 import { initInstall } from './ui/install.js';
 import { createPush } from './cloud/push.js';
 import { DEPLOYED_VAPID_PUBLIC_KEY } from './cloud/deployment-config.js';
@@ -81,6 +76,7 @@ import { setRoomAudioContext } from './audio/lamplight.js';
 import { initSoundNoteHook, isMuted, toggleMuted } from './audio/sound.js';
 import { initNarrator, initNarratorUI, isNarratorOn, toggleNarrator, stopSpeech } from './audio/narrator.js';
 import { isNative, initNative, saveFile, hideSplash, watchAccountLinks } from './native.js';
+import { everyMinute } from './scheduler.js';
 
 // ---------- studio (pet creation) ----------
 
@@ -511,12 +507,27 @@ initCalm(state, { save, onChange: () => renderAll(state) });
 initArcade(state, () => renderAll(state), { social });
 initCourt(state, () => renderAll(state), { social, cloud });
 initSocialInbox({ cloud, social, postbox });
-initTesters({ state, cloud, save, refresh: () => renderAll(state) });
+// Non-boot secondary UI sheets load after first paint (or immediately on interaction).
+let secondaryPromise = null;
+function loadSecondary() {
+  if (secondaryPromise) return secondaryPromise;
+  secondaryPromise = Promise.all([
+    import('./ui/testers.js').then(m => m.initTesters({ state, cloud, save, refresh: () => renderAll(state) })),
+    import('./ui/album.js').then(m => m.initAlbum(state, cloud, social, sync)),
+    import('./ui/gazette.js'),
+    import('./ui/discovery.js'),
+    import('./ui/parlour.js')
+  ]).catch(() => { secondaryPromise = null; });
+  return secondaryPromise;
+}
+for (const id of ['tabMore', 'tabFriends', 'museumBtn', 'helpBtn', 'quickHelp']) {
+  document.getElementById(id)?.addEventListener('pointerdown', () => { void loadSecondary(); }, { once: true });
+}
+requestAnimationFrame(() => { setTimeout(() => { void loadSecondary(); }, 0); });
 initSchemeUI(state, () => renderAll(state));
 initLife(state, () => renderAll(state));
 initWelcome(state, () => renderAll(state));
 initPost(state, () => renderAll(state));
-initAlbum(state,cloud,social,sync);
 initMysteries(state, () => renderAll(state));
 initEscapades(state, () => renderAll(state));
 initPlayroom(state, () => renderAll(state));
@@ -551,27 +562,24 @@ function syncNight() {
   const phase = timePhase();
   if (document.body.dataset.timePhase !== phase) document.body.dataset.timePhase = phase;
   setRoomAudioContext({ timePhase: phase });
+  const now = new Date();
+  const cab = document.getElementById('cabinet');
+  if (cab) {
+    const mins = now.getMinutes();
+    const hrs = now.getHours() % 12;
+    cab.style.setProperty('--clock-hr', (hrs * 30 + mins * 0.5).toFixed(1) + 'deg');
+    cab.style.setProperty('--clock-min', (mins * 6).toFixed(1) + 'deg');
+    cab.dataset.witching = (now.getHours() === 3 || phase === 'witching') ? '1' : '';
+  }
 }
 syncNight();
-setInterval(syncNight, 60000);
+everyMinute(syncNight);
 initAnimator({ getPet: id => state.pets.find(p => p.id === id) || null });
 const shelfTheatre = initTheatreControls({ getState: () => state, refresh: () => renderAll(state) });
 initNarrator();
 initNarratorUI();
 initSoundNoteHook();
 initLamplight();
-
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  closeCard();
-  studio.close();
-  document.getElementById('helpVeil').classList.remove('open');
-  document.getElementById('restoreVeil').classList.remove('open');
-  closeIncidents();
-  document.getElementById('decorVeil').classList.remove('open');
-  document.getElementById('voiceVeil').classList.remove('open');
-  document.body.style.overflow = '';
-});
 
 // ---------- boot ----------
 

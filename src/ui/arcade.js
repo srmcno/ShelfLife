@@ -21,6 +21,7 @@ import {
 } from './arcade-fx.js';
 import { VIEWS } from './arcade-games.js';
 import { createDuelRun, duelKicker } from './duel-run.js';
+import { accomplicePerks, perkBadgesHTML } from '../engine/accomplices.js';
 
 /* The arcade sheet. One screen per phase: the hub, an intro card with a single
    line of instructions, the live playfield, and a result card with "Again"
@@ -32,8 +33,7 @@ import { createDuelRun, duelKicker } from './duel-run.js';
    art/arcade-art.js. This file is the shell around them. */
 
 const byId = id => document.getElementById(id);
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
+import { esc } from '../esc.js';
 let S = null, refresh = () => {};
 const veil = byId('arcadeVeil'), sheet = byId('arcadeSheet');
 let run = null;           // the live run, or null
@@ -75,11 +75,13 @@ function showIntro() {
   stop();
   const g = ARCADE_BY_ID[gameId], a = arcadeState(S), p = pet();
   const ch = challengeToday(S), today = ch && ch.game === gameId ? ch : null;
+  const perks = accomplicePerks(p, gameId, { ranked: false });
   sheet.className = 'sheet sheet-arcade ar-' + gameId;
   sheet.style.cssText = '--ar-accent:' + g.accent + ';' + themeVars(theme());
   sheet.innerHTML = head(g.title, g.kind + ' · with ' + (p ? p.name : 'nobody')) +
     '<div class="ar-intro"><div class="ar-intro-art"><span class="ar-intro-glyph">' + arcadeGlyph(g.glyph) + '</span><span class="ar-intro-pet"></span></div>' +
     '<p class="ar-hook">' + esc(g.hook) + '</p><p class="ar-howto">' + esc(g.howto) + '</p>' +
+    perkBadgesHTML(perks, esc) +
     '<div class="ar-records"><span><b>' + (a.best[gameId] || 0) + '</b><small>best</small></span><span><b>' + (a.plays[gameId] || 0) + '</b><small>runs</small></span><span><b>' + purseLeft() + '</b><small>souls left today</small></span></div>' +
     '<div class="ar-skullrow" aria-label="Skull targets">' + g.tiers.map((t, k) => '<span class="' + ((a.medals[gameId] || 0) > k ? 'got' : '') + '"><i>' + arcadeGlyph('skull') + '</i><b>' + t + '</b><small>' + esc(g.ranks[k]) + '</small></span>').join('') + '</div>' +
     recordsMarkup(gameId) +
@@ -218,7 +220,9 @@ function startRun(daily = false, duel = null) {
   stop();
   const ch = daily && !duel ? challengeToday(S) : null;
   const challenge = ch && ch.game === gameId ? ch : null;
-  const game = startGame(gameId, duel ? seededRandom(duel.seed) : Math.random, challenge ? challenge.mod : null);
+  const ranked = !!challenge || !!duel;
+  const perks = accomplicePerks(pet(), gameId, { ranked });
+  const game = startGame(gameId, duel ? seededRandom(duel.seed) : Math.random, challenge ? challenge.mod : null, perks);
   const a = arcadeState(S), def = ARCADE_BY_ID[gameId];
   const reduced = prefersReducedMotion();
   run = {
@@ -560,8 +564,9 @@ export function initArcade(state, onRefresh, { social } = {}) {
     }
     const pad = e.target.closest('[data-pad]');
     if (pad && run?.id === 'seance') {
+      const pv = pad.dataset.pad === 'skip' ? 'skip' : Number(pad.dataset.pad);
       // A touch already played this candle on pointer down; a key press or a click does it here.
-      if (performance.now() - run.padDownAt > 500) press(Number(pad.dataset.pad));
+      if (performance.now() - run.padDownAt > 500) press(pv);
       return;
     }
     const grave = e.target.closest('[data-hole]');
@@ -575,6 +580,7 @@ export function initArcade(state, onRefresh, { social } = {}) {
     else if (action === 'pause') pause(true);
     else if (action === 'resume') pause(false);
     else if (action === 'drop') dropCoffin();
+    else if (action === 'lunge' && run?.id === 'frenzy') { beginPlay(); run.view.lunge?.(run.A); }
   });
   sheet.addEventListener('pointerdown', e => {
     if (!run || run.paused) return;
@@ -587,7 +593,10 @@ export function initArcade(state, onRefresh, { social } = {}) {
     }
     if (run.id === 'seance') {
       const pad = e.target.closest('[data-pad]');
-      if (pad) { e.preventDefault(); run.padDownAt = performance.now(); press(Number(pad.dataset.pad)); }
+      if (pad) {
+        e.preventDefault(); run.padDownAt = performance.now();
+        press(pad.dataset.pad === 'skip' ? 'skip' : Number(pad.dataset.pad));
+      }
       else if (field && run.phase === 'ready' && !e.target.closest('.ar-paused')) beginPlay();
       return;
     }
@@ -609,6 +618,7 @@ export function initArcade(state, onRefresh, { social } = {}) {
     if (e.key === 'p' || e.key === 'P') { e.preventDefault(); pause(!run.paused); return; }
     if (run.paused || run.phase === 'dying') return;
     if (run.id === 'frenzy' && frenzyDirection(e.key) !== null) { e.preventDefault(); beginPlay(); run.game.target = null; run.game.dir = frenzyDirection(e.key); }
+    else if (run.id === 'frenzy' && e.key === ' ' && !e.repeat) { e.preventDefault(); beginPlay(); run.view.lunge?.(run.A); }
     else if (run.id === 'stack' && (e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); dropCoffin(); }
     else if (run.id === 'seance' && /^[1-4]$/.test(e.key) && !e.repeat) { e.preventDefault(); press(Number(e.key) - 1); }
     else if (run.id === 'whack' && /^[1-9]$/.test(e.key) && !e.repeat) {

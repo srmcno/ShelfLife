@@ -736,6 +736,11 @@ export function isSpent(state, propId, now = Date.now()) {
   return !!(rec && rec.emptyUntil > now);
 }
 
+export function propUsageCount(state, propId) {
+  const rec = state?.behavior?.props?.[propId];
+  return rec && Number.isFinite(rec.uses) ? rec.uses : 0;
+}
+
 // True while this pet has recently had its turn with this prop — stops one
 // pet narrating the same bowl every pass.
 export function usedRecently(state, pet, propId, now = Date.now()) {

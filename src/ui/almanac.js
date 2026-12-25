@@ -14,6 +14,7 @@ import { glyph } from '../art/mayhem-glyphs.js';
 import { isTester } from '../access.js';
 import { mayhemState } from '../mayhem-state.js';
 import { save } from '../state.js';
+import { setsHTML } from './collections.js';
 import { esc, plural, byId, num, say, celebrate, chime, openSheet, closeSheet } from './retention-kit.js';
 
 const CHAPTER_COUNT = CHAPTERS.length;
@@ -27,6 +28,7 @@ const CHAPTER_COUNT = CHAPTERS.length;
 let S = null, refresh = () => {};
 let lastResults = [];     // what the last tap paid, shown at the top of the sheet until the next one
 let retentionStarted = false;
+let sheetTab = 'almanac'; // 'almanac' | 'collections'
 
 /* ---------- the quiet work done on every render ---------- */
 // Reads the counters, notices a return, checks the new achievements and says what happened.
@@ -146,14 +148,27 @@ function titlesHTML(state) {
   return '<section class="alm-section"><h3>Titles <small>' + owned.length + '</small></h3><div class="alm-chips">' + chips + '</div></section>';
 }
 
+function compendiumTabsHTML(active) {
+  return '<div class="compendium-tabs" role="tablist" aria-label="Household ledger">' +
+    '<button type="button" role="tab" aria-selected="' + (active === 'almanac') + '" data-alm="tab-almanac">Almanac</button>' +
+    '<button type="button" role="tab" aria-selected="' + (active === 'collections') + '" data-alm="tab-collections">Collections</button>' +
+    '<button type="button" role="tab" aria-selected="' + (active === 'exchange') + '" data-alm="exchange" data-tab="back">Exchange</button>' +
+  '</div>';
+}
+
 function renderSheet(state, now = Date.now()) {
   const el = sheet();
   if (!el) return;
   const view = chapterView(state, now), a = state.almanac;
-  const head = chapter => '<div class="sheet-head"><div><span class="eyebrow">' + (chapter ? (chapter.encore ? 'Almanac · Encore' : 'Almanac · Chapter ' + chapter.no + ' of ' + CHAPTER_COUNT) : 'The Almanac') + '</span><h2>' + esc(chapter ? chapter.name : 'Not yet open') + '</h2></div><button class="btn btn-ghost btn-sm" type="button" data-alm="close">Close</button></div>';
+  const head = chapter => '<div class="sheet-head"><div><span class="eyebrow">' + (sheetTab === 'collections' ? 'Household Ledger · Collections' : chapter ? (chapter.encore ? 'Almanac · Encore' : 'Almanac · Chapter ' + chapter.no + ' of ' + CHAPTER_COUNT) : 'The Almanac') + '</span><h2>' + esc(sheetTab === 'collections' ? 'Collections' : chapter ? chapter.name : 'Not yet open') + '</h2></div><button class="btn btn-ghost btn-sm" type="button" data-alm="close">Close</button></div>';
+  if (sheetTab === 'collections') {
+    el.className = 'sheet sheet-almanac';
+    el.innerHTML = head(view.chapter) + compendiumTabsHTML('collections') + setsHTML(state);
+    return;
+  }
   if (!view.chapter) {
     el.className = 'sheet sheet-almanac';
-    el.innerHTML = head(null) + '<p class="alm-blurb">The first chapter opens on 1 October 2026. The calendar is already written, all fifteen months of it. It is waiting for you to be there.</p>';
+    el.innerHTML = head(null) + compendiumTabsHTML('almanac') + '<p class="alm-blurb">The first chapter opens on 1 October 2026. The calendar is already written, all fifteen months of it. It is waiting for you to be there.</p>';
     return;
   }
   const c = view.chapter, pct = view.next ? Math.round(view.next.have / view.next.need * 100) : 100;
@@ -161,7 +176,7 @@ function renderSheet(state, now = Date.now()) {
   const legacy = legacyInfo(state);
   el.className = 'sheet sheet-almanac' + (c.flagship ? ' flagship' : '');
   el.style.setProperty('--alm-a', c.colors.a); el.style.setProperty('--alm-b', c.colors.b); el.style.setProperty('--alm-glow', c.colors.glow);
-  el.innerHTML = head(c) +
+  el.innerHTML = head(c) + compendiumTabsHTML('almanac') +
     resultHTML(lastResults) +
     (a.settled ? '<div class="alm-notice settled"><p>' + esc(a.settled.text) + '</p><button class="btn btn-ghost btn-sm" type="button" data-alm="settled">Noted</button></div>' : '') +
     '<section class="alm-hero"><div class="alm-banner">' + chapterBannerSVG(c) + '<div class="alm-banner-text"><span class="alm-month">' + esc(c.month) + (c.flagship ? ' · Halloween' : '') + '</span><span class="alm-countdown"><b>' + esc(left) + '</b></span></div></div>' +
@@ -222,12 +237,19 @@ export function initAlmanac(state, onRefresh) {
     }
     if (action === 'title') { equipTitle(S, control.dataset.id); save(); renderSheet(S); refresh(); return; }
     if (action === 'settled') { dismissSettled(S); save(); renderSheet(S); return; }
-    if (action === 'exchange') window.dispatchEvent(new CustomEvent('shelflife:almanac', { detail: { view: 'exchange', tab: control.dataset.tab } }));
-    if (action === 'collections') window.dispatchEvent(new CustomEvent('shelflife:almanac', { detail: { view: 'collections' } }));
+    if (action === 'tab-almanac') { sheetTab = 'almanac'; renderSheet(S); return; }
+    if (action === 'tab-collections') { sheetTab = 'collections'; renderSheet(S); return; }
+    if (action === 'exchange') { closeSheet('almanacVeil'); window.dispatchEvent(new CustomEvent('shelflife:almanac', { detail: { view: 'exchange', tab: control.dataset.tab } })); return; }
+    if (action === 'collections') { sheetTab = 'collections'; renderSheet(S); return; }
   });
   // Anything that wants the Almanac, the Collections or the Exchange asks by event.
-  window.addEventListener('shelflife:almanac', event => { if ((event.detail?.view || 'almanac') === 'almanac') openAlmanac(S); });
-  byId('almanacBtn')?.addEventListener('click', () => openAlmanac(S));
+  window.addEventListener('shelflife:almanac', event => {
+    const view = event.detail?.view || 'almanac';
+    if (view === 'almanac') { sheetTab = 'almanac'; openAlmanac(S); }
+    else if (view === 'collections-tab') { sheetTab = 'collections'; openAlmanac(S); }
+  });
+  byId('almanacBtn')?.addEventListener('click', () => { sheetTab = 'almanac'; openAlmanac(S); });
+  byId('collectionsBtn')?.addEventListener('click', () => { sheetTab = 'collections'; openAlmanac(S); });
   byId('almanacVeil')?.addEventListener('click', event => { if (event.target === byId('almanacVeil')) { closeSheet('almanacVeil'); refresh(); } });
   const veil = byId('almanacVeil');
   if (veil) { veil.setAttribute('aria-label', 'The Almanac'); }

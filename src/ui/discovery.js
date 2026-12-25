@@ -1,7 +1,7 @@
 // The directory shows only people who explicitly choose to be listed.
 import { registerFriendsSection, registerSocialView } from './social-registry.js';
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+import { esc } from '../esc.js';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PAGE = 20;
 let owner = null, serial = 0;

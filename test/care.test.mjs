@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { careFor, previewCare, doRounds, CARE_GAIN } from '../src/engine/care.js';
+import { careFor, previewCare, doRounds, careCraving, CARE_GAIN } from '../src/engine/care.js';
 import { blankState, defaultNeeds } from '../src/state.js';
 
 function localHour(h) { return new Date(2024, 0, 1, h, 0, 0).getTime(); }
@@ -36,15 +36,22 @@ test('careFor grants reduced gain for a sleeping nocturnal pet', () => {
 
 test('careFor awards bond exactly every third care below the 72 threshold', () => {
   const s = blankState();
-  const pet = makePet({ needs: { food: 10, fuss: 40, clean: 40 } });
+  const pet = makePet({ needs: { food: 10, fuss: 10, clean: 10 } });
   s.pets.push(pet); s.slots[0] = pet.id; s.lastTick = localHour(12);
+  const craving = careCraving(pet, localHour(12)).need;
+  const plain = ['food', 'fuss', 'clean'].find(n => n !== craving);
   let gains = [];
   for (let i = 0; i < 3; i++) {
-    pet.needs.food = 10;
-    gains.push(careFor(s, pet, 'food', localHour(12)).bondGained);
+    pet.needs[plain] = 10;
+    gains.push(careFor(s, pet, plain, localHour(12)).bondGained);
   }
   assert.deepEqual(gains, [false, false, true]);
   assert.equal(pet.bond, 1);
+  // Matching the resident's rotating craving grants double bond credit.
+  pet.needs[craving] = 10;
+  const met = careFor(s, pet, craving, localHour(12));
+  assert.equal(met.cravingMet, true);
+  assert.equal(pet.cared, 5);
 });
 
 test('doRounds returns null with no pets, otherwise bumps every need and adds a note', () => {
@@ -64,12 +71,14 @@ test('care at full trust still helps needs without announcing an impossible trus
   const s = blankState();
   const pet = makePet({ needs: { food: 40, fuss: 40, clean: 40 }, bond: 25, cared: 2 });
   s.pets.push(pet); s.slots[0] = pet.id; s.lastTick = localHour(12);
-  assert.equal(previewCare(pet, 'food', localHour(12)).reason, 'Trust is full');
-  const result = careFor(s, pet, 'food', localHour(12));
+  const craving = careCraving(pet, localHour(12)).need;
+  const plain = ['food', 'fuss', 'clean'].find(n => n !== craving);
+  assert.equal(previewCare(pet, plain, localHour(12)).reason, 'Trust is full');
+  const result = careFor(s, pet, plain, localHour(12));
   assert.equal(result.bondGained, false);
   assert.equal(pet.bond, 25);
   assert.equal(pet.cared, 3);
-  assert.equal(result.gain, CARE_GAIN.food);
+  assert.equal(result.gain, Math.round(CARE_GAIN[plain] * (plain === 'fuss' ? 1 + ((pet.stats?.cute ?? 5) - 5) * 0.03 : 1)));
 });
 
 test('care previews never promise trust for a top-up at or above the useful-care boundary', () => {

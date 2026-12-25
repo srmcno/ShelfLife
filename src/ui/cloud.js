@@ -1,3 +1,4 @@
+import { everyMinute } from '../scheduler.js';
 import { isNative } from '../native.js';
 import { initSignIn } from './signin.js';
 
@@ -272,7 +273,7 @@ export function initCloudUI({ cloud, sync, getState, onChange = () => {} }) {
   sync.subscribe(() => { if (!busy) render(); });
   window.addEventListener('shelflife:storage', () => { if (!busy) renderNudge(sync.info()); });
   // Keeps "Saved 3 minutes ago" honest while the game sits open.
-  setInterval(() => { traySub.textContent = cloudTrayLabel(sync.info()); }, MINUTE);
+  everyMinute(() => { traySub.textContent = cloudTrayLabel(sync.info()); });
   render();
   return { refresh: render, nudge: () => renderNudge(sync.info()), covers: () => cloudCovers(sync.info()), open, showError(error) { open(); message = actionText(error); render(); } };
 }

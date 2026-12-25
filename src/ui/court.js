@@ -32,7 +32,7 @@ import { playCreatureVoice, playCourtBlip, playCourtGavel, playCourtCue, playAch
    itself is one async script that waits on your taps and choices. */
 
 const byId = id => document.getElementById(id);
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { esc } from '../esc.js';
 const veil = byId('courtVeil'), sheet = byId('courtSheet');
 const TYPE_MS = 20;
 const HEADS = 9;
@@ -317,13 +317,13 @@ function studioMarkup(dress) {
     const regular = dress.audience === 'regulars' ? REGULAR_SEATS.indexOf(i) : -1;
     return '<span class="sc-head' + (regular >= 0 ? ' sc-reg' : '') + '" style="--i:' + i + '">' + (regular >= 0 ? GALLERY_REGULARS[regular] : COURT_PROPS.galleryGhost) + '</span>';
   }).join('');
-  return '<div class="sc-stage ' + dressClasses(dress) + '" data-sc-stage data-speaker="">' +
+  return '<div class="sc-stage ' + dressClasses(dress) + '" data-sc-stage data-speaker="" data-cam="wide">' +
     '<div class="sc-set"><span class="sc-curtain l"></span><span class="sc-curtain r"></span><span class="sc-beam l"></span><span class="sc-beam r"></span></div>' + stageDressing(dress) +
-    '<span class="sc-applause">APPLAUSE</span><span class="sc-onair">ON AIR</span>' +
+    '<span class="sc-applause">APPLAUSE</span><span class="sc-onair">ON AIR</span><span class="sc-cam-tag" data-sc-cam>CAM 1</span>' +
     '<span class="sc-bug"><b>SHELF COURT</b><i></i>LIVE</span>' +
     '<div class="sc-jury" data-actor="jury"><span class="sc-jury-label">Jury</span><div class="sc-seats">' + ep.jury.map(seat).join('') + '</div></div>' +
     '<div class="sc-actor sc-judge" data-actor="judge">' + castSvg('judge') + '</div>' +
-    '<div class="sc-bench"><span>' + glyph('skull') + '</span>' + benchDressing(dress) + '</div>' +
+    '<div class="sc-bench"><span>' + glyph('skull') + '</span>' + benchDressing(dress) + '<span class="sc-bench-pins" data-sc-pins aria-hidden="true"></span></div>' +
     '<div class="sc-actor sc-bailiff" data-actor="bailiff">' + castSvg('rat') + '</div>' +
     '<div class="sc-actor sc-podium p" data-actor="p"><span class="sc-party">' + portrait(ep.p) + '</span>' + party('p') + '</div>' +
     '<div class="sc-actor sc-podium d" data-actor="d"><span class="sc-party">' + portrait(ep.d) + '</span>' + party('d') + '</div>' +
@@ -366,7 +366,11 @@ function fx() { return $('[data-sc-fx]'); }
 function meters() {
   for (const key of ['ratings', 'respect']) {
     const bar = $('[data-sc-meter="' + key + '"]');
-    if (bar) { bar.style.width = ep[key] + '%'; bar.parentElement.parentElement.setAttribute('aria-label', (key === 'ratings' ? 'Ratings ' : 'Jury respect ') + ep[key] + ' of 100'); }
+    if (bar) {
+      bar.style.width = ep[key] + '%';
+      bar.style.setProperty('--val', ep[key] + '%');
+      bar.parentElement.parentElement.setAttribute('aria-label', (key === 'ratings' ? 'Ratings ' : 'Jury respect ') + ep[key] + ' of 100');
+    }
   }
 }
 
@@ -410,6 +414,10 @@ function nameFor(line) {
 function setSpeaker(who) {
   const st = stage(); if (!st) return;
   st.dataset.speaker = who;
+  const cam = who === 'p' ? 'closeup-p' : who === 'd' ? 'closeup-d' : who === 'judge' ? 'bench' : who === 'jury' ? 'jury-pan' : 'wide';
+  st.dataset.cam = cam;
+  const camTag = $('[data-sc-cam]');
+  if (camTag) camTag.textContent = ({ wide: 'CAM 1', 'closeup-p': 'CAM 2 · P', 'closeup-d': 'CAM 3 · D', bench: 'CAM 4', 'jury-pan': 'CAM 5' })[cam] || 'CAM 1';
   st.querySelectorAll('.talking').forEach(el => el.classList.remove('talking'));
   st.classList.toggle('sc-applauding', who === 'audience');
 }
@@ -833,6 +841,13 @@ async function objectionFlow(final) {
 function noteClue(note) {
   const flag = noteFlag(note);
   layer('sc-clue' + (note.shaky ? ' shaky' : ''), '<small>' + (flag || 'Noted') + '</small>' + esc(note.text), 2400);
+  const pins = $('[data-sc-pins]');
+  if (pins) {
+    const pin = document.createElement('i');
+    pin.className = 'sc-pin' + (note.shaky ? ' shaky' : '');
+    pin.style.setProperty('--r', ((Math.random() * 14) - 7).toFixed(1) + 'deg');
+    pins.appendChild(pin);
+  }
   playUnlock();
 }
 function pickRuling() {

@@ -71,7 +71,8 @@ const PREVIEW_ID = 'studio-preview';
 
 const BLURB = {
   generate: 'Choose a feature and browse its variations. Keep your favourites, then remix everything else.',
-  draw: 'Draw it, stamp it, name it. It takes over from there.'
+  draw: 'Draw it, stamp it, name it. It takes over from there.',
+  identity: 'Give them a name, choose their quirks, and decide where they came from.'
 };
 
 export function initStudio({ onSave }) {
@@ -239,8 +240,25 @@ export function initStudio({ onSave }) {
   steps.className = 'studio-steps'; steps.setAttribute('aria-label', 'Create your resident');
   steps.innerHTML = '<button class="studio-step" type="button" id="studioLooks" aria-controls="studioAppearance" aria-current="step"><span>1</span> Appearance</button><button class="studio-step" type="button" id="studioIdentityStep" aria-controls="studioIdentity"><span>2</span> Name &amp; personality</button>';
   appearancePanel.before(steps);
+  // Two-column desktop split inside #genPanel: sticky live stage left, controls right.
+  const genStageCol = document.createElement('div');
+  genStageCol.className = 'gen-stage-col';
+  const genControlsCol = document.createElement('div');
+  genControlsCol.className = 'gen-controls-col';
+  const genStageEl = genPanel.querySelector('.gen-stage');
+  const genToolBlocks = [...genPanel.querySelectorAll(':scope > .tool-block')];
+  if (genStageEl && genToolBlocks.length) {
+    genStageCol.append(genStageEl, genDesc, genToolBlocks[0]);
+    genToolBlocks.slice(1).forEach(tb => genControlsCol.append(tb));
+    genPanel.prepend(genStageCol, genControlsCol);
+  }
+
+  function syncBlurb() {
+    studioBlurb.textContent = (!editingId && creationStep === 'identity') ? BLURB.identity : BLURB[mode];
+  }
+
   const quickResident=document.createElement('section');quickResident.className='quick-resident';
-  quickResident.innerHTML='<div><b>Ready to cause trouble</b><small class="quick-identity"></small><small>Keep this character now. You can change its appearance and name later.</small></div><button type="button" class="btn btn-primary" id="quickAdopt">Meet this resident</button>';
+  quickResident.innerHTML='<div><b>Ready to cause trouble</b><small class="quick-identity"></small><small>Keep this character now. You can change its appearance and name later.</small></div><button type="button" class="btn quick-adopt-btn" id="quickAdopt">Meet this resident</button>';
   steps.after(quickResident);
   const quickAdopt=quickResident.querySelector('button');
   function syncQuickResident(){
@@ -275,6 +293,7 @@ export function initStudio({ onSave }) {
     looksButton.toggleAttribute('aria-current', !identity); identityButton.toggleAttribute('aria-current', identity);
     (identity ? identityButton : looksButton).setAttribute('aria-current', 'step');
     savePet.textContent = editingId ? 'Save appearance' : identity ? 'Move it in' : 'Next: personality';
+    syncBlurb();
     if (identity) identityPortrait.replaceChildren(renderPetSprite({ id: 'identity-preview', look: currentLook(), art: mode === 'generate' ? { creature } : drawingArt() }));
     else identityPortrait.replaceChildren();
     const sheet = studioVeil.querySelector('.sheet');
@@ -283,7 +302,13 @@ export function initStudio({ onSave }) {
     if (!identity) showDrawingWorkspace();
   }
   steps.querySelector('#studioLooks').addEventListener('click', () => setCreationStep('appearance', true));
-  steps.querySelector('#studioIdentityStep').addEventListener('click', () => setCreationStep('identity', true));
+  steps.querySelector('#studioIdentityStep').addEventListener('click', () => {
+    if (mode === 'draw' && isEmpty() && !stamps.length) {
+      toast('Draw a body or place a stamp first. It needs something to inhabit.');
+      return;
+    }
+    setCreationStep('identity', true);
+  });
   backToLooks.addEventListener('click', () => setCreationStep('appearance', true));
 
   const originInput = personalityEditor.querySelector('#petOrigin');
@@ -514,9 +539,9 @@ export function initStudio({ onSave }) {
     tabDraw.tabIndex = gen ? -1 : 0;
     genPanel.hidden = !gen;
     drawPanel.hidden = gen;
-    studioBlurb.textContent = BLURB[mode];
+    syncBlurb();
     if (gen) {
-      genDesc.before(outfits);
+      genDesc.after(outfits);
       if (creature && isOpen()) renderPreview();
     } else {
       drawPreview.closest('.drawing-workbench').after(outfits);
@@ -544,6 +569,11 @@ export function initStudio({ onSave }) {
     return { x: (e.clientX - r.left) * (pad.width / r.width), y: (e.clientY - r.top) * (pad.height / r.height) };
   }
 
+  let mirrorOn = false, eyedropperOn = false, dragStampIdx = -1;
+  const mirrorChip = document.getElementById('mirrorChip');
+  const eyedropperChip = document.getElementById('eyedropperChip');
+  const autoInkBtn = document.getElementById('autoInkBtn');
+
   function strokeTo(a, b) {
     ctx.globalCompositeOperation = brush.erase ? 'destination-out' : 'source-over';
     ctx.strokeStyle = brush.color;
@@ -554,6 +584,48 @@ export function initStudio({ onSave }) {
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(b.x, b.y);
     ctx.stroke();
+    if (mirrorOn) {
+      ctx.beginPath();
+      ctx.moveTo(pad.width - a.x, a.y);
+      ctx.lineTo(pad.width - b.x, b.y);
+      ctx.stroke();
+    }
+  }
+
+  function applyAutoInk() {
+    if (isEmpty()) { toast('Draw something first before inking.'); return; }
+    pushStrokeUndo();
+    const w = pad.width, h = pad.height;
+    const src = document.createElement('canvas');
+    src.width = w; src.height = h;
+    src.getContext('2d').drawImage(pad, 0, 0);
+    const out = document.createElement('canvas');
+    out.width = w; out.height = h;
+    const octx = out.getContext('2d');
+    const offsets = [[-3,0],[3,0],[0,-3],[0,3],[-2,-2],[2,-2],[-2,2],[2,2]];
+    for (const [dx, dy] of offsets) octx.drawImage(src, dx, dy);
+    octx.globalCompositeOperation = 'source-in';
+    octx.fillStyle = '#201529';
+    octx.fillRect(0, 0, w, h);
+    octx.globalCompositeOperation = 'source-over';
+    octx.drawImage(src, 0, 0);
+    // Soft underside wax bounce shadow inside the silhouette.
+    const shade = document.createElement('canvas');
+    shade.width = w; shade.height = h;
+    const sctx = shade.getContext('2d');
+    sctx.drawImage(src, 0, 0);
+    sctx.globalCompositeOperation = 'source-in';
+    const grad = sctx.createLinearGradient(0, h * 0.45, 0, h);
+    grad.addColorStop(0, 'rgba(32,21,41,0)');
+    grad.addColorStop(1, 'rgba(32,21,41,0.28)');
+    sctx.fillStyle = grad;
+    sctx.fillRect(0, 0, w, h);
+    octx.drawImage(shade, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(out, 0, 0);
+    previewDrawing();
+    toast('Auto-ink & wax shading applied.');
   }
 
   function pushStrokeUndo() {
@@ -563,9 +635,10 @@ export function initStudio({ onSave }) {
 
   // Same left/top/width/height/transform math art/sprite.js uses to place a stamp on the
   // shelf, so a stamp previewed here lands in the same relative spot once rendered small.
-  function renderStampEl(s) {
+  function renderStampEl(s, idx = -1) {
     const el = document.createElement('div');
-    el.className = 'sprite-stamp';
+    el.className = 'sprite-stamp stamp-draggable';
+    if (idx >= 0) el.dataset.stampIdx = String(idx);
     el.style.left = (s.x / CANVAS_SIZE * 100) + '%';
     el.style.top = (s.y / CANVAS_SIZE * 100) + '%';
     const wh = (s.size * STAMP_SCALE / CANVAS_SIZE * 100) + '%';
@@ -582,16 +655,79 @@ export function initStudio({ onSave }) {
     stamps.push(s);
     undoStack.push({ type: 'stamp' });
     if (undoStack.length > 12) undoStack.shift();
-    const el = renderStampEl(s);
+    const el = renderStampEl(s, stamps.length - 1);
     stampEls.push(el);
     stampLayer.appendChild(el);
     previewDrawing();
   }
 
+  mirrorChip?.addEventListener('click', () => {
+    mirrorOn = !mirrorOn;
+    mirrorChip.setAttribute('aria-pressed', String(mirrorOn));
+    toast(mirrorOn ? 'Mirror symmetry on.' : 'Mirror symmetry off.');
+  });
+  eyedropperChip?.addEventListener('click', () => {
+    eyedropperOn = !eyedropperOn;
+    if (eyedropperOn) brush.stamp = null;
+    eyedropperChip.setAttribute('aria-pressed', String(eyedropperOn));
+    toast(eyedropperOn ? 'Tap the canvas to pick a color.' : 'Eyedropper off.');
+  });
+  autoInkBtn?.addEventListener('click', applyAutoInk);
+
+  // Post-placement stamp drag (move) and wheel (scale).
+  stampLayer.addEventListener('pointerdown', e => {
+    const target = e.target.closest?.('.stamp-draggable');
+    if (!target || brush.stamp || eyedropperOn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragStampIdx = Number(target.dataset.stampIdx);
+    stampLayer.setPointerCapture(e.pointerId);
+  });
+  stampLayer.addEventListener('pointermove', e => {
+    if (dragStampIdx < 0 || !stamps[dragStampIdx]) return;
+    const p = padPos(e);
+    const s = stamps[dragStampIdx];
+    s.x = Math.max(0, Math.min(CANVAS_SIZE, p.x));
+    s.y = Math.max(0, Math.min(CANVAS_SIZE, p.y));
+    const el = stampEls[dragStampIdx];
+    if (el) {
+      el.style.left = (s.x / CANVAS_SIZE * 100) + '%';
+      el.style.top = (s.y / CANVAS_SIZE * 100) + '%';
+    }
+  });
+  ['pointerup', 'pointercancel'].forEach(ev => stampLayer.addEventListener(ev, () => {
+    if (dragStampIdx >= 0) { dragStampIdx = -1; previewDrawing(); }
+  }));
+  stampLayer.addEventListener('wheel', e => {
+    const target = e.target.closest?.('.stamp-draggable');
+    if (!target) return;
+    const idx = Number(target.dataset.stampIdx);
+    const s = stamps[idx];
+    if (!s) return;
+    e.preventDefault();
+    s.size = Math.max(10, Math.min(110, s.size + (e.deltaY < 0 ? 4 : -4)));
+    const wh = (s.size * STAMP_SCALE / CANVAS_SIZE * 100) + '%';
+    target.style.width = wh;
+    target.style.height = wh;
+    previewDrawing();
+  }, { passive: false });
+
   pad.addEventListener('pointerdown', e => {
     e.preventDefault();
     pad.setPointerCapture(e.pointerId);
     const p = padPos(e);
+    if (eyedropperOn) {
+      const px = ctx.getImageData(Math.max(0, Math.min(pad.width - 1, Math.round(p.x))), Math.max(0, Math.min(pad.height - 1, Math.round(p.y))), 1, 1).data;
+      if (px[3] > 0) {
+        const hex = '#' + [px[0], px[1], px[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+        brush.color = hex;
+        brush.erase = false;
+        toast('Picked ' + hex);
+      }
+      eyedropperOn = false;
+      eyedropperChip?.setAttribute('aria-pressed', 'false');
+      return;
+    }
     if (brush.stamp) { placeStamp(p); return; }
     pushStrokeUndo();
     drawing = true;
@@ -608,10 +744,12 @@ export function initStudio({ onSave }) {
 
   sizeWrap.addEventListener('click', e => {
     const chip = e.target.closest('.chip');
-    if (!chip) return;
+    if (!chip || chip.id === 'mirrorChip' || chip.id === 'eyedropperChip' || chip.id === 'autoInkBtn') return;
     brush.stamp = null;
+    eyedropperOn = false;
+    eyedropperChip?.setAttribute('aria-pressed', 'false');
     stampPickerWrap.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
-    sizeWrap.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+    sizeWrap.querySelectorAll('.chip[data-size], #eraserChip').forEach(c => c.setAttribute('aria-pressed', 'false'));
     chip.setAttribute('aria-pressed', 'true');
     if (chip.dataset.erase) brush.erase = true;
     else { brush.erase = false; brush.size = Number(chip.dataset.size); }
@@ -818,7 +956,7 @@ export function initStudio({ onSave }) {
 
   const blueprintBar=document.createElement('div');blueprintBar.className='blueprint-tools';
   blueprintBar.innerHTML='<button class="btn btn-sm" id="keepBlueprint">Keep this design</button><select id="blueprintPicker" aria-label="Saved creature designs"><option value="">Saved designs</option></select><button class="btn btn-ghost btn-sm" id="forgetBlueprint">Remove selected design</button>';
-  genPanel.appendChild(blueprintBar);
+  (genControlsCol.parentElement ? genControlsCol : genPanel).appendChild(blueprintBar);
   function syncBlueprints(){
     const picker=document.getElementById('blueprintPicker');picker.replaceChildren(new Option('Saved designs · '+(state.life?.blueprints?.length||0)+'/6',''));
     (state.life?.blueprints||[]).forEach((b,i)=>picker.add(new Option(b.name,String(i))));

@@ -116,32 +116,46 @@ document.addEventListener('click', e => {
 // Close handler runs first, so timers, rewards and pending input are cleaned up.
 // Dialogs.js remains the single owner of focus trapping and background inertness.
 let gameReturn = null;
-const gameVeils = [...document.querySelectorAll('#lifeVeil')];
-const closeLabels = new Map(gameVeils.map(veil => {
-  const button = veil.querySelector('.sheet-head button');
-  return [veil.id, { button, text: button?.textContent || 'Close', label: button?.getAttribute('aria-label') }];
-}));
-function resetGameReturn() {
-  for (const { button, text, label } of closeLabels.values()) {
-    if (!button) continue;
-    button.textContent = text;
-    if (label == null) button.removeAttribute('aria-label'); else button.setAttribute('aria-label', label);
+const gameVeils = ['lifeVeil', 'courtVeil', 'arcadeVeil']
+  .map(id => document.getElementById(id))
+  .filter(Boolean);
+const originalCloseMeta = new WeakMap();
+const patchedButtons = new Set();
+function applyBackToGames(veil) {
+  const button = veil?.querySelector('.sheet-head button');
+  if (!button) return;
+  if (!originalCloseMeta.has(button)) {
+    originalCloseMeta.set(button, { text: button.textContent || 'Close', label: button.getAttribute('aria-label') });
   }
+  patchedButtons.add(button);
+  if (button.textContent !== 'Back to games') button.textContent = 'Back to games';
+  if (button.getAttribute('aria-label') !== 'Back to games') button.setAttribute('aria-label', 'Back to games');
+}
+function resetGameReturn() {
+  for (const button of patchedButtons) {
+    const meta = originalCloseMeta.get(button);
+    if (!meta) continue;
+    button.textContent = meta.text;
+    if (meta.label == null) button.removeAttribute('aria-label');
+    else button.setAttribute('aria-label', meta.label);
+  }
+  patchedButtons.clear();
   gameReturn = null;
 }
 document.addEventListener('click', e => {
-  const activity = e.target.closest('[data-activity]');
+  const activity = e.target.closest?.('[data-activity],[data-court],[data-game]');
   if (!activity || activity.disabled || !activity.closest('#playroomVeil.open')) return;
   resetGameReturn();
-  gameReturn = { id: 'lifeVeil', entered: false };
+  const ds = activity.dataset || {};
+  const targetId = 'court' in ds ? 'courtVeil' : ds.game ? 'arcadeVeil' : 'lifeVeil';
+  gameReturn = { id: targetId, entered: false };
 }, true);
 function syncGameReturn() {
   if (!gameReturn) return;
   const veil = gameVeils.find(item => item.id === gameReturn.id);
   if (veil?.classList.contains('open')) {
     gameReturn.entered = true;
-    const button = closeLabels.get(veil.id)?.button;
-    if (button) { button.textContent = 'Back to games'; button.setAttribute('aria-label', 'Back to games'); }
+    applyBackToGames(veil);
     return;
   }
   if (!gameReturn.entered) return;
@@ -149,7 +163,7 @@ function syncGameReturn() {
   resetGameReturn();
   if (returnToGames) playroomButton?.click();
 }
-gameVeils.forEach(veil => new MutationObserver(syncGameReturn).observe(veil, { attributes: true, attributeFilter: ['class'] }));
+gameVeils.forEach(veil => new MutationObserver(syncGameReturn).observe(veil, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true }));
 
 // ---------------------------------------------------------------------------
 // The More tray
