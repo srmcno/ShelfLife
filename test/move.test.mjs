@@ -222,3 +222,43 @@ test('anonymous Friends players stay at their original address until email is li
   assert.equal(gate(win), true);
   assert.equal(win.went, 'https://shelflife-game.vercel.app/move.html');
 });
+
+test('GitHub Pages and Vercel preview hosts forward directly to Netlify while local hosts stay untouched', async () => {
+  const { runMovePage } = await import('../src/move.js');
+  const pagesStale = fakeWin('https://srmcno.github.io/ShelfLife/?invite=XYZ', {
+    entries: { [DONE_KEY]: JSON.stringify({ to: 'https://shelflife-game.netlify.app/', sha: 'x' }) }
+  });
+  assert.equal(gate(pagesStale, { to: 'https://shelflife-game.vercel.app/' }), true);
+  assert.equal(pagesStale.went, 'https://shelflife-game.netlify.app/?invite=XYZ');
+
+  const pagesDefault = fakeWin('https://srmcno.github.io/ShelfLife/');
+  assert.equal(gate(pagesDefault), true);
+  assert.equal(pagesDefault.went, 'https://srmcno.github.io/ShelfLife/move.html');
+
+  const preview = fakeWin('https://shelf-life-abc123-srmcnos-projects.vercel.app/?invite=PRV', { entries: { [SAVE_KEY]: shelf(['Mabel']) } });
+  assert.equal(gate(preview), true);
+  assert.equal(preview.went, 'https://shelf-life-abc123-srmcnos-projects.vercel.app/move.html');
+  const previewDone = fakeWin('https://shelf-life-abc123-srmcnos-projects.vercel.app/?invite=PRV', {
+    entries: { [DONE_KEY]: JSON.stringify({ to: 'https://shelflife-game.netlify.app/', sha: 'x' }) }
+  });
+  assert.equal(gate(previewDone), true);
+  assert.equal(previewDone.went, 'https://shelflife-game.netlify.app/?invite=PRV');
+
+  assert.equal(gate(fakeWin('http://localhost:4173/'), { to: '' }), false);
+  assert.equal(gate(fakeWin('http://127.0.0.1:4302/'), { to: '' }), false);
+
+  const payload = await encodePayload({ v: 1, keys: { [SAVE_KEY]: shelf(['Mabel']) } });
+  const sha = await sha256Hex(payload);
+  const hash = '#m=1&sha=' + sha + '&i=0&n=1&d=' + encodeURIComponent(payload);
+  const fromPreview = Object.assign(fakeWin('https://shelflife-game.netlify.app/move.html' + hash), {
+    document: { referrer: 'https://shelf-life-abc123-srmcnos-projects.vercel.app/move.html' }
+  });
+  await runMovePage(fromPreview, { to: '', from: ['https://shelflife-game.vercel.app/'] });
+  assert.equal(fromPreview.went, 'https://shelf-life-abc123-srmcnos-projects.vercel.app/move.html#done=1&sha=' + sha);
+
+  const fromEvil = Object.assign(fakeWin('https://shelflife-game.netlify.app/move.html' + hash), {
+    document: { referrer: 'https://evil.vercel.app/move.html' }
+  });
+  await runMovePage(fromEvil, { to: '', from: ['https://shelflife-game.vercel.app/'] });
+  assert.equal(fromEvil.went, './');
+});

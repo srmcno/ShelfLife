@@ -68,7 +68,7 @@ export function almanacCurioSVG(curio, chapter, { locked = false } = {}) {
   const p = palette(chapter), g = gid(), form = FORMS[curio.form] || FORMS.medal;
   const { svg, mark } = form(p, g);
   const defs = `<defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.body}"/><stop offset="1" stop-color="${p.deep}"/></linearGradient></defs>`;
-  const inner = locked ? `<g opacity=".22" style="filter:grayscale(1)">${svg}</g>` : `<g stroke="${INK}" stroke-width="1.6" stroke-linejoin="round">${svg}</g>${nested(curio.mark, mark, p)}`;
+  const inner = locked ? `<g opacity=".22">${svg}</g>` : `<g stroke="${INK}" stroke-width="1.6" stroke-linejoin="round">${svg}</g>${nested(curio.mark, mark, p)}`;
   return `<svg viewBox="0 0 80 80" class="alm-curio-art${locked ? ' locked' : ''}" aria-hidden="true" focusable="false">${defs}${inner}</svg>`;
 }
 

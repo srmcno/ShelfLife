@@ -182,7 +182,16 @@ function makeView(title,phase,crew,body,actions) {
  return {title,phase,crew,html:'<section class="adventure-workspace trail-workspace expedition-view phase-'+phase+'"><div class="adventure-scroll expedition-reading-pane">'+body+'</div><footer class="adventure-actions expedition-action-dock">'+actions+'</footer></section>'};
 }
 
+let expMountSeq = 0;
+
 export function mountExpedition(host,view) {
+ for(const svg of host.querySelectorAll('svg.expedition-set')){
+  for(const grad of svg.querySelectorAll('radialGradient[id]')){
+   const oldId=grad.id,newId=oldId+'-'+(++expMountSeq);
+   grad.id=newId;
+   for(const el of svg.querySelectorAll('[fill="url(#'+oldId+')"]'))el.setAttribute('fill','url(#'+newId+')');
+  }
+ }
  const row=host.querySelector('[data-expedition-cast]');
  row?.replaceChildren();
  for(const [i,pet] of view.crew.entries()){

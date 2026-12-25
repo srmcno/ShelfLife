@@ -1,12 +1,12 @@
 .household-page{display:grid;gap:8px;margin:10px 0;overflow-wrap:anywhere;text-align:left;line-height:1.45}
-.household-page details,.household-page .house-party{min-width:0;border:1px solid var(--line);border-radius:14px;padding:0 13px;color:var(--bone);background:var(--field)}
+.household-page details,.household-page .house-party{min-width:0;border:1px solid var(--hair-lit);border-radius:14px;padding:0 13px;color:var(--ink);background:var(--night-2)}
 .household-page summary{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 0;cursor:pointer;list-style:none;font-size:15px}
 .household-page summary::-webkit-details-marker{display:none}
 .household-page summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 3px auto;flex-shrink:0}
 .household-page details[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}
 .household-page summary:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .household-page svg{flex-shrink:0;color:var(--mint)}
-.household-page small{display:block;font-size:13px;color:var(--bone-dim);font-weight:500;line-height:1.4;letter-spacing:normal;text-transform:none}
+.household-page small{display:block;font-size:13px;color:var(--ink-2);font-weight:500;line-height:1.4;letter-spacing:normal;text-transform:none}
 .household-page p{font-size:14px;margin:4px 0 10px}
 .household-page .house-event,.household-page .house-party{background:linear-gradient(112deg,#543042,#2c1b30);border-color:#976754;color:#ffdfad}
 .household-page .house-event summary{display:grid;grid-template-columns:1fr auto;gap:0 10px}
@@ -17,13 +17,13 @@
 .household-page .btn{white-space:normal;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:10px 12px;min-height:48px;text-align:left}
 .house-choices .btn{background:#281a32;color:#ffefd3;border-color:#986478}
 .house-choices .btn:hover{border-color:#f7c499}
-.house-dream{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:14px;padding:10px 0 12px;border-top:1px solid var(--rule)}
+.house-dream{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:14px;padding:10px 0 12px;border-top:1px solid var(--hair)}
 .house-dream strong,.house-history b{color:var(--mint)}
 .house-dream progress,.house-dream small{grid-column:1/-1;width:100%}
 .house-dream progress{accent-color:var(--mint);height:10px}
 .house-history{margin:3px 0 10px;padding:0;font-size:13px;list-style:none}
-.house-history li{display:flex;align-items:baseline;gap:8px;border-top:1px solid var(--rule);padding:7px 0}
-.house-history time{color:var(--bone-dim);min-width:48px;font-variant-numeric:tabular-nums}
+.house-history li{display:flex;align-items:baseline;gap:8px;border-top:1px solid var(--hair);padding:7px 0}
+.house-history time{color:var(--ink-2);min-width:48px;font-variant-numeric:tabular-nums}
 .house-lineage{display:grid;gap:5px;font-size:13px;padding-bottom:10px}
 .house-lineage span{padding-left:10px;border-left:2px solid var(--room-key)}
 

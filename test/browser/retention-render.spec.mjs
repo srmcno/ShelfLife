@@ -29,10 +29,11 @@ async function settledShelf(page) {
   await page.goto('/');
   await expect(page.locator('#cabinet .piece.pet')).toHaveCount(snapshot.pets.length);
   await page.evaluate(async () => {
-    const { state, localDayKey } = await import('/src/state.js');
+    const { state, localDayKey, save } = await import('/src/state.js');
     const { challengeToday } = await import('/src/engine/arcade.js');
     const { syncAlmanac } = await import('/src/engine/almanac.js');
     const { ensureChores } = await import('/src/engine/mayhem.js');
+    const { occasion } = await import('/src/engine/household.js');
     const { renderAll } = await import('/src/ui/render.js');
     const now = Date.now(), day = localDayKey(now);
     state.pets.forEach(pet => { pet.needs = { food: 65, fuss: 90, clean: 90 }; });
@@ -51,8 +52,24 @@ async function settledShelf(page) {
     state.almanac.init = 0;
     state.almanac.xp = 0;
     state.almanac.by = {};
+    if (state.household) {
+      state.household.gathering = null;
+      state.household.lastMeeting = now;
+      state.household.residents ||= {};
+      for (const pet of state.pets) {
+        const due = occasion(state, pet, now);
+        if (due) {
+          const existing = state.household.residents[pet.id] || {
+            recent: [], learned: null, worry: null, confidence: 0, gifts: 0, celebrated: 0, earned: [], memories: []
+          };
+          existing.celebrated = Math.max(existing.celebrated || 0, due.marker);
+          state.household.residents[pet.id] = existing;
+        }
+      }
+    }
     syncAlmanac(state, now);
     renderAll(state);
+    save();
   });
   await expect(page.locator('#nextStep')).toHaveAttribute('data-step', 'play');
 }

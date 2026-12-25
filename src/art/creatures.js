@@ -1910,38 +1910,39 @@ function inkColor(colors) {
 function shadingId(colors) {
   return 'crg' + colors.body.slice(1) + colors.bodyDark.slice(1);
 }
-function shadingDefs(colors) {
-  const id = shadingId(colors);
+function shadingDefs(colors, shadeId = shadingId(colors), rimId = 'cr-rim') {
   const ink = inkColor(colors);
-  return `<defs><radialGradient id="${id}" cx="0.33" cy="0.25" r="0.88" fx="0.28" fy="0.19">`
+  return `<defs><radialGradient id="${shadeId}" cx="0.33" cy="0.25" r="0.88" fx="0.28" fy="0.19">`
     + `<stop offset="0" stop-color="${mixHex(colors.bodyLight, '#F5E8CF', 0.22)}"/>`
     + `<stop offset="0.22" stop-color="${mixHex(colors.bodyLight, colors.body, 0.34)}"/>`
     + `<stop offset="0.52" stop-color="${colors.body}"/>`
     + `<stop offset="0.8" stop-color="${mixHex(colors.body, colors.bodyDark, 0.56)}"/>`
     + `<stop offset="1" stop-color="${mixHex(colors.bodyDark, ink, 0.34)}"/>`
     + `</radialGradient>`
-    + `<linearGradient id="${id}ao" x1="0" y1="0" x2="0" y2="1">`
+    + `<linearGradient id="${shadeId}ao" x1="0" y1="0" x2="0" y2="1">`
     + `<stop offset="0" stop-color="${colors.bodyDark}" stop-opacity="0"/>`
     + `<stop offset="0.46" stop-color="${colors.bodyDark}" stop-opacity="0.1"/>`
     + `<stop offset="0.78" stop-color="${colors.bodyDark}" stop-opacity="0.28"/>`
     + `<stop offset="1" stop-color="${ink}" stop-opacity="0.56"/>`
     + `</linearGradient>`
-    + `<linearGradient id="${id}sc" x1="0" y1="0" x2="0" y2="1">`
+    + `<linearGradient id="${shadeId}sc" x1="0" y1="0" x2="0" y2="1">`
     + `<stop offset="0" stop-color="${mixHex(colors.bone, colors.bodyDark, 0.42)}"/>`
     + `<stop offset="0.4" stop-color="${colors.bone}"/>`
     + `<stop offset="1" stop-color="${colors.bone}"/>`
     + `</linearGradient>`
-    + `${RIM_DEF}</defs>`;
+    + `${rimDef(rimId)}</defs>`;
 }
 /* The rim light. One warm edge on the side the key light is on, drawn as a
    gradient stroke over the ink line, fading out across the form. It replaces
    the filter chain that used to wrap every sprite: it is plain vector, so it
    costs nothing per frame and survives Light effects. css/fx.css retints the
    stops from the room's own bulb (--key) and for furious or sleeping moods. */
-const RIM_DEF = `<linearGradient id="cr-rim" gradientUnits="userSpaceOnUse" x1="-34" y1="-44" x2="22" y2="22">`
-  + `<stop class="cr-rim-hi" offset="0" stop-color="#FFE2B0"/>`
-  + `<stop class="cr-rim-a" offset="0.42" stop-color="#F2C083" stop-opacity="0.78"/>`
-  + `<stop class="cr-rim-a" offset="0.8" stop-color="#F2C083" stop-opacity="0"/></linearGradient>`;
+function rimDef(id = 'cr-rim') {
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="-34" y1="-44" x2="22" y2="22">`
+    + `<stop class="cr-rim-hi" offset="0" stop-color="#FFE2B0"/>`
+    + `<stop class="cr-rim-a" offset="0.42" stop-color="#F2C083" stop-opacity="0.78"/>`
+    + `<stop class="cr-rim-a" offset="0.8" stop-color="#F2C083" stop-opacity="0"/></linearGradient>`;
+}
 // Set for the duration of one renderCreatureSVG call; paint() reads it.
 let SHADE_ID = null;
 
@@ -2024,7 +2025,11 @@ function mount(o, inner) {
 export function renderCreatureSVG(creature, opts = {}) {
   const c = normalizeCreature(creature);
   const colors = resolveColors(c);
-  SHADE_ID = shadingId(colors);
+  const idScope = opts.idScope ? String(opts.idScope).replace(/[^a-zA-Z0-9_-]/g, '') : '';
+  const rimId = idScope ? 'cr-rim-' + idScope : 'cr-rim';
+  const prevShadeId = SHADE_ID;
+  SHADE_ID = idScope ? shadingId(colors) + '-' + idScope : shadingId(colors);
+  try {
   const body = BODIES[c.body];
   const a = body.anchors;
   const P = c.parts;
@@ -2126,10 +2131,10 @@ export function renderCreatureSVG(creature, opts = {}) {
   bodyInner += `<path d="M ${num(hxN - 2.2)} ${num(hyN + 2.4)} L ${num(hxN + 1.8)} ${num(hyN + 4.8)} M ${num(hxN - 3.6)} ${num(hyN + 5.8)} L ${num(hxN + 0.4)} ${num(hyN + 8.2)}" fill="none" stroke="${ink}" stroke-width="0.68" stroke-linecap="round" opacity="0.18"/>`;
   if (backUsesRim) {
     bodyInner += `<path d="${body.path}" fill="none" stroke="${ink}" stroke-width="${num(OUTLINE_SW * 0.7)}" opacity="0.16" stroke-linejoin="round"/>`;
-    bodyInner += `<path class="cr-rim" d="${body.back}" fill="none" stroke="url(#cr-rim)" stroke-width="${num(OUTLINE_SW * 1.05)}" stroke-linejoin="round"/>`;
+    bodyInner += `<path class="cr-rim" d="${body.back}" fill="none" stroke="url(#${rimId})" stroke-width="${num(OUTLINE_SW * 1.05)}" stroke-linejoin="round"/>`;
   } else {
     bodyInner += `<path d="${body.path}" fill="none" stroke="${ink}" stroke-width="${num(OUTLINE_SW * 1.25)}" stroke-linejoin="round"/>`;
-    bodyInner += `<path class="cr-rim" d="${body.path}" fill="none" stroke="url(#cr-rim)" stroke-width="${num(OUTLINE_SW * 1.15)}" stroke-linejoin="round"/>`;
+    bodyInner += `<path class="cr-rim" d="${body.path}" fill="none" stroke="url(#${rimId})" stroke-width="${num(OUTLINE_SW * 1.15)}" stroke-linejoin="round"/>`;
   }
   const bodyMarkup = mount({ part:'body', x:0, y:0 }, bodyInner);
 
@@ -2180,8 +2185,7 @@ export function renderCreatureSVG(creature, opts = {}) {
   const torsoScale = torsoScaleFor(c);
   // Make room for the full stride below the belly, keeping the head in frame.
   const standingTorso = `<g transform="translate(0 -40) scale(1 ${num(torsoScale)}) translate(0 40)">${torso}</g>`;
-  const figure = `<g class="cr-figure">${shadingDefs(colors)}${legMarkup}${standingTorso}</g>`;
-  SHADE_ID = null;
+  const figure = `<g class="cr-figure">${shadingDefs(colors, SHADE_ID, rimId)}${legMarkup}${standingTorso}</g>`;
 
   if (opts.inner) return figure;
 
@@ -2190,6 +2194,9 @@ export function renderCreatureSVG(creature, opts = {}) {
   if (opts.size) attrs.push(`width="${num(opts.size)}"`, `height="${num(opts.size)}"`);
   const title = opts.title ? `<title>${esc(opts.title)}</title>` : '';
   return `<svg ${attrs.join(' ')}>${title}${figure}</svg>`;
+  } finally {
+    SHADE_ID = prevShadeId;
+  }
 }
 
 /**

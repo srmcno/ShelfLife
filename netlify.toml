@@ -5,7 +5,7 @@
 
 [build.environment]
   SHELFLIFE_PUBLIC_URL = "https://shelflife-game.netlify.app/"
-  SHELFLIFE_MOVE_FROM = "https://shelflife-game.vercel.app/,https://srmcno.github.io/ShelfLife/"
+  SHELFLIFE_MOVE_FROM = "https://shelflife-game.vercel.app/,https://srmcno.github.io/ShelfLife/,https://shelf-life-five-ebon.vercel.app/,https://shelf-life-srmcnos-projects.vercel.app/,https://shelf-life-git-main-srmcnos-projects.vercel.app/"
 
 [build.processing]
   skip_processing = true

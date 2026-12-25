@@ -26,6 +26,7 @@ import { SHELF_SCENES } from '../content/shelf-theatre.js';
 import { lampIsOn, toggleLamp, sceneAvailability, availableShelfScenes } from '../engine/shelf-theatre.js';
 import { kinCardHTML } from './kin-card.js';
 import { helpLineFor, displayHelpNote } from '../engine/mischief.js';
+import { haptic } from './fx.js';
 
 const cardVeil = document.getElementById('cardVeil');
 const cardSheet = document.getElementById('cardSheet');
@@ -123,6 +124,178 @@ function grievanceReasons(pet) {
   return '<ul class="grievance-list">' + log.map(g => '<li>' + escapeHtml(g.why) + ', ' + ago(g.at) + '</li>').join('') + '</ul>';
 }
 
+const CARE_NAMES = { food: 'Feed it', fuss: 'Fuss over it', clean: 'Clean it up' };
+const MOOD_MOTION_PREFIXES = ['motion-', 'sl-mood-', 'sl-asleep', 'sl-feud-'];
+
+function escapadeNoteHTML(ourAdventure) {
+  if (!ourAdventure) return '';
+  return '<div class="escapade-care-note"><p><b>' + escapeHtml(ourAdventure.episode.title) + '</b>' +
+    escapeHtml(ourAdventure.ready ? 'Our story is ready for its ending.' : ourAdventure.careDone ? 'Our personal moment is saved. Next, a game together.' : ourAdventure.episode.care.label + ': a personal moment for our adventure.') +
+    '</p><button type="button" class="btn btn-ghost" data-escapade="open">' + (ourAdventure.ready ? 'Choose the ending' : 'Our adventure') + ' ↗</button></div>';
+}
+
+function nextCareCandidate(state, id) {
+  return state.pets.filter(p => p.id !== id && p.needs[worstNeed(p)] < 72)
+    .sort((a, b) => a.needs[worstNeed(a)] - b.needs[worstNeed(b)])[0] || null;
+}
+
+function nextCareLabelHTML(next) {
+  const need = worstNeed(next), label = { food: 'Food', clean: 'Cleanliness', fuss: 'Attention' }[need];
+  return '<span>Next · ' + escapeHtml(next.name) + '</span><span>' + label + ' ' + Math.round(next.needs[need]) + '/100 ›</span>';
+}
+
+function bindNextCare(btn, state) {
+  btn.addEventListener('click', () => {
+    const next = petById(state, btn.dataset.nextPetId);
+    if (!next) return;
+    openCard(state, next.id);
+    const target = cardSheet.querySelector('[data-care="' + worstNeed(next) + '"]');
+    target?.setAttribute('aria-label', next.name + ' · ' + target.textContent);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+function bindOnFileMore(state, pet) {
+  document.getElementById('onFileMore')?.addEventListener('click', () => {
+    closeCard();
+    setPetFilter(state, pet.name);
+    window.dispatchEvent(new CustomEvent('shelflife:goto', { detail: { tab: 'notes', target: '#noteFilters' } }));
+  });
+}
+
+function careExplainerText(pet, asleep) {
+  return (pet.bond >= 25 ? 'Bond is full. The attachment is permanent.' : (3 - (pet.cared % 3)) + ' useful care actions until +1 bond. Care below 72 counts.') + (asleep ? ' Asleep: care has half effect.' : '');
+}
+
+function careButtonState(pet, need, ourAdventure, asleep) {
+  const preview = previewCare(pet, need);
+  const storyMoment = !!(ourAdventure && !ourAdventure.careDone && ourAdventure.episode.care.need === need);
+  return {
+    storyMoment,
+    disabled: preview.gain <= .01 && !storyMoment,
+    small: storyMoment && preview.gain <= .01 ? 'A moment together' : '+' + Math.round(preview.gain) + ' · ' + (preview.useful ? 'trust care' : asleep ? 'sleepy' : 'top-up')
+  };
+}
+
+function updateCardCareInPlace(state, pet) {
+  const mood = moodOf(pet);
+  const asleep = isAsleep(pet);
+  const stage = grudgeStageFor(pet.grudges);
+  const slot = state.slots.indexOf(pet.id);
+  const dateStr = new Date(pet.born).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const focusedCare = cardSheet.contains(document.activeElement) ? document.activeElement.dataset.care : null;
+
+  const meta = cardSheet.querySelector('.card-meta');
+  if (meta) meta.textContent = 'Moved in ' + dateStr + (slot >= 0 ? ' · slot ' + slotName(slot) : '') + (asleep ? ' · asleep right now' : '');
+  const moodTag = cardSheet.querySelector('.mood-tag');
+  if (moodTag) { moodTag.className = 'mood-tag mood-' + mood; moodTag.textContent = MOOD_WORD[mood]; }
+
+  for (const key of ['food', 'fuss', 'clean']) {
+    const row = cardSheet.querySelector('.need.' + key);
+    if (!row) continue;
+    const v = Math.round(pet.needs[key]);
+    row.classList.toggle('low', v < 30);
+    const fill = row.querySelector('.bar span');
+    if (fill) fill.style.width = v + '%';
+    const num = row.querySelector('.num');
+    if (num) num.textContent = String(v);
+  }
+
+  const bondline = cardSheet.querySelector('.bondline');
+  if (bondline) {
+    const bold = bondline.querySelector('b');
+    const bar = bondline.querySelector('.bond-bar');
+    const barFill = bar?.querySelector('span');
+    if (bold && bar && barFill) {
+      bold.textContent = 'Bond ' + pet.bond + ' of 25.';
+      const grievanceText = ' ' + grievanceLine(pet) + (stage ? ' Grudge stage ' + stage + ' of ' + GRUDGE_STAGE_AT.length + '.' : '');
+      const textNode = bold.nextSibling;
+      if (textNode && textNode.nodeType === Node.TEXT_NODE) textNode.nodeValue = grievanceText;
+      else bondline.insertBefore(document.createTextNode(grievanceText), bar);
+      barFill.style.width = (pet.bond / 25 * 100) + '%';
+      bondline.querySelectorAll('.grievance-list').forEach(el => el.remove());
+      const reasons = grievanceReasons(pet);
+      if (reasons) bar.insertAdjacentHTML('afterend', reasons);
+    }
+  }
+
+  const adventure = escapadeView(state).active;
+  const ourAdventure = adventure?.petId === pet.id ? adventure : null;
+  const existingNote = cardSheet.querySelector('.escapade-care-note');
+  const noteHTML = escapadeNoteHTML(ourAdventure);
+  if (noteHTML) {
+    if (existingNote) {
+      const tpl = document.createElement('div');
+      tpl.innerHTML = noteHTML;
+      existingNote.replaceWith(tpl.firstElementChild);
+    } else {
+      cardSheet.querySelector('.care-row')?.insertAdjacentHTML('beforebegin', noteHTML);
+    }
+  } else if (existingNote) {
+    existingNote.remove();
+  }
+
+  Object.keys(CARE_NAMES).forEach(need => {
+    const btn = cardSheet.querySelector('[data-care="' + need + '"]');
+    if (!btn) return;
+    const nextState = careButtonState(pet, need, ourAdventure, asleep);
+    btn.classList.toggle('escapade-care-action', nextState.storyMoment);
+    btn.disabled = nextState.disabled;
+    const small = btn.querySelector('small');
+    if (small) small.textContent = nextState.small;
+  });
+
+  if (focusedCare) {
+    const careButton = cardSheet.querySelector('[data-care="' + focusedCare + '"]');
+    if (careButton?.disabled) {
+      (cardSheet.querySelector('.escapade-care-note button') || document.getElementById('playPet'))?.focus({ preventScroll: true });
+    }
+  }
+
+  const explainer = cardSheet.querySelector('.care-explainer');
+  if (explainer) explainer.textContent = careExplainerText(pet, asleep);
+
+  const next = nextCareCandidate(state, pet.id);
+  const nextBtn = document.getElementById('nextCare');
+  if (next) {
+    if (nextBtn) {
+      nextBtn.dataset.nextPetId = next.id;
+      nextBtn.innerHTML = nextCareLabelHTML(next);
+    } else if (explainer) {
+      explainer.insertAdjacentHTML('afterend', '<button type="button" id="nextCare" class="btn btn-ghost" data-next-pet-id="' + escapeHtml(next.id) + '">' + nextCareLabelHTML(next) + '</button>');
+      const added = document.getElementById('nextCare');
+      if (added) bindNextCare(added, state);
+    }
+  } else if (nextBtn) {
+    nextBtn.remove();
+  }
+
+  const careRecord = document.getElementById('careRecord');
+  if (careRecord) {
+    const ps = careRecord.querySelectorAll('p');
+    if (ps[0]) ps[0].textContent = 'Fed ' + (pet.careLog?.food || 0) + ' · Fussed ' + (pet.careLog?.fuss || 0) + ' · Cleaned ' + (pet.careLog?.clean || 0);
+    if (ps[1]) ps[1].textContent = 'Arcade runs together: ' + (pet.arcadeRuns || 0) + ' · Court appearances: ' + (pet.courtCases || 0) + '.';
+  }
+
+  const portraitHost = document.getElementById('cardPortraitHost');
+  const liveSprite = portraitHost?.querySelector('.sprite');
+  if (liveSprite) {
+    [...liveSprite.classList].forEach(cls => {
+      if (MOOD_MOTION_PREFIXES.some(prefix => cls.startsWith(prefix))) liveSprite.classList.remove(cls);
+    });
+    liveSprite.classList.add(...moodMotionClasses(pet, { mood, asleep }));
+  }
+  const petMotion = document.getElementById('petMotion');
+  if (petMotion) petMotion.disabled = asleep;
+
+  const onFileHost = document.getElementById('cardOnFile');
+  if (onFileHost) {
+    onFileHost.innerHTML = onFile(state, pet);
+    bindOnFileMore(state, pet);
+  }
+}
+
 export function openCard(state, id, keepScroll) {
   const pet = petById(state, id);
   if (!pet) return;
@@ -143,33 +316,28 @@ export function openCard(state, id, keepScroll) {
     '<div class="card-meta">Moved in ' + dateStr + (slot >= 0 ? ' · slot ' + slotName(slot) : '') + (asleep ? ' · asleep right now' : '') + '</div>' +
     '<span class="mood-tag mood-' + mood + '">' + MOOD_WORD[mood] + '</span></div>' +
     '<button class="btn btn-ghost btn-sm" id="cardClose">Close</button></div>';
-  html += '<div class="card-hero"><div class="portrait-stage"><div class="card-portrait" id="cardPortraitHost"></div><button class="btn btn-ghost btn-sm motion-preview" id="petMotion" aria-label="See this resident move">See it move</button></div><div class="needs">' +
+  html += '<div class="card-hero"><div class="portrait-stage"><div class="card-portrait" id="cardPortraitHost"></div><div class="portrait-fx" id="cardPortraitFx" aria-hidden="true"></div><button class="btn btn-ghost btn-sm motion-preview" id="petMotion" aria-label="See this resident move">See it move</button></div><div class="needs">' +
     needRow(pet, 'food', 'Fed') + needRow(pet, 'fuss', 'Fussed') + needRow(pet, 'clean', 'Clean') +
     '<div class="bondline"><b>Bond ' + pet.bond + ' of 25.</b> ' + grievanceLine(pet) +
     (stage ? ' Grudge stage ' + stage + ' of ' + GRUDGE_STAGE_AT.length + '.' : '') +
     '<span class="bond-bar"><span style="width:' + (pet.bond / 25 * 100) + '%"></span></span>' + grievanceReasons(pet) + '</div>' +
     '</div></div>';
-  const careNames = { food: 'Feed it', fuss: 'Fuss over it', clean: 'Clean it up' };
   const adventure = escapadeView(state).active;
   const ourAdventure = adventure?.petId === pet.id ? adventure : null;
   html += tradeCardNote(state, pet);
-  if (ourAdventure) html += '<div class="escapade-care-note"><p><b>' + escapeHtml(ourAdventure.episode.title) + '</b>' + escapeHtml(ourAdventure.ready ? 'Our story is ready for its ending.' : ourAdventure.careDone ? 'Our personal moment is saved. Next, a game together.' : ourAdventure.episode.care.label + ': a personal moment for our adventure.') + '</p><button type="button" class="btn btn-ghost" data-escapade="open">' + (ourAdventure.ready ? 'Choose the ending' : 'Our adventure') + ' ↗</button></div>';
-  html += '<div class="care-row">' + Object.keys(careNames).map(need => {
-    const preview = previewCare(pet, need);
-    const storyMoment = ourAdventure && !ourAdventure.careDone && ourAdventure.episode.care.need === need;
-    return '<button class="btn care-' + need + (storyMoment ? ' escapade-care-action' : '') + '" data-care="' + need + '"' + (preview.gain <= .01 && !storyMoment ? ' disabled' : '') + '>' + careNames[need] + '<small>' + (storyMoment && preview.gain <= .01 ? 'A moment together' : '+' + Math.round(preview.gain) + ' · ' + (preview.useful ? 'trust care' : asleep ? 'sleepy' : 'top-up')) + '</small></button>';
+  html += escapadeNoteHTML(ourAdventure);
+  html += '<div class="care-row">' + Object.keys(CARE_NAMES).map(need => {
+    const s = careButtonState(pet, need, ourAdventure, asleep);
+    return '<button class="btn care-' + need + (s.storyMoment ? ' escapade-care-action' : '') + '" data-care="' + need + '"' + (s.disabled ? ' disabled' : '') + '>' + CARE_NAMES[need] + '<small>' + s.small + '</small></button>';
   }).join('') + '</div>';
   const helpedLine = helpLineFor(state, pet); // a friend's help while you were out (engine/mischief.js)
   if (helpedLine) html += '<p class="care-helped">' + escapeHtml(helpedLine) + '</p>';
-  html += '<p class="care-explainer">' + (pet.bond >= 25 ? 'Bond is full. The attachment is permanent.' : (3 - (pet.cared % 3)) + ' useful care actions until +1 bond. Care below 72 counts.') + (asleep ? ' Asleep: care has half effect.' : '') + '</p>';
+  html += '<p class="care-explainer">' + careExplainerText(pet, asleep) + '</p>';
   // Recalculate after each action. Don't spend care on a comfortable
   // resident or grant any rewards for navigating to another card.
-  const next = state.pets.filter(p => p.id !== id && p.needs[worstNeed(p)] < 72)
-    .sort((a, b) => a.needs[worstNeed(a)] - b.needs[worstNeed(b)])[0];
+  const next = nextCareCandidate(state, id);
   if (next) {
-    const need = worstNeed(next), label = { food: 'Food', clean: 'Cleanliness', fuss: 'Attention' }[need];
-    html += '<button type="button" id="nextCare" class="btn btn-ghost"><span>Next · ' + escapeHtml(next.name) +
-      '</span><span>' + label + ' ' + Math.round(next.needs[need]) + '/100 ›</span></button>';
+    html += '<button type="button" id="nextCare" class="btn btn-ghost" data-next-pet-id="' + escapeHtml(next.id) + '">' + nextCareLabelHTML(next) + '</button>';
   }
   html += '<button class="play-invite" id="playPet"><span><b>Play together</b><small>Feeding Frenzy, Coffin Stack, the Séance or Grave Whack</small></span><span aria-hidden="true">↗</span></button>';
   html += wardrobeButton(state,pet) + householdHTML(state,pet);
@@ -180,7 +348,7 @@ export function openCard(state, id, keepScroll) {
   if(memories.length)html+='<details class="resident-memories" id="residentMemories"><summary>What it remembers about you</summary><ul>'+memories.slice(0,6).map(memory=>'<li>'+escapeHtml(memory.text)+'<small>'+escapeHtml(memory.evidence)+'</small></li>').join('')+'</ul></details>';
   html += residentLifeHTML(pet) + residentStory(state, pet) + kinCardHTML(state, pet);
   html += '<p class="bio">' + escapeHtml(pet.bio) + '</p>';
-  html += '<div class="card-section-title">On file</div>' + onFile(state, pet);
+  html += '<div class="card-section-title">On file</div><div id="cardOnFile">' + onFile(state, pet) + '</div>';
   html += '<div class="card-section-title">Particulars</div>';
   html += statRow('Cute', 'cute', pet.stats.cute) + statRow('Menace', 'menace', pet.stats.menace) +
     statRow('Damp', 'damp', pet.stats.damp) + statRow('Mystique', 'mystique', pet.stats.mystique);
@@ -214,6 +382,7 @@ export function openCard(state, id, keepScroll) {
   const portrait = renderPetSprite(pet);
   portrait.classList.add(...moodMotionClasses(pet, { mood, asleep }));
   const portraitHost = document.getElementById('cardPortraitHost');
+  const portraitFx = document.getElementById('cardPortraitFx');
   portraitHost.appendChild(portrait);
 
   // Tactile petting rub: dragging back-and-forth over the portrait elicits a
@@ -226,12 +395,13 @@ export function openCard(state, id, keepScroll) {
     rubActive = false;
     rubReversals = 0;
     rubDist = 0;
-    if (navigator.vibrate) navigator.vibrate(8);
+    haptic('tick');
     const liveSprite = portraitHost.querySelector('.sprite');
     if (liveSprite) {
       liveSprite.classList.add('sl-care-fuss');
       setTimeout(() => liveSprite.classList.remove('sl-care-fuss'), 900);
-      liveSprite.querySelectorAll('.care-motes').forEach(node => node.remove());
+      const moteHost = portraitFx || liveSprite;
+      moteHost.querySelectorAll('.care-motes').forEach(node => node.remove());
       const motes = document.createElement('span');
       motes.className = 'care-motes care-motes-fuss';
       motes.setAttribute('aria-hidden', 'true');
@@ -243,7 +413,7 @@ export function openCard(state, id, keepScroll) {
         mote.style.setProperty('--mote-size', (.72 + (j % 3) * .24));
         motes.appendChild(mote);
       }
-      liveSprite.appendChild(motes);
+      moteHost.appendChild(motes);
       setTimeout(() => motes.remove(), 1300);
     }
     window.dispatchEvent(new CustomEvent('shelflife:voice', { detail: { pet, kind: 'purr' } }));
@@ -291,14 +461,8 @@ export function openCard(state, id, keepScroll) {
   }
   else if (focused?.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
 
-  document.getElementById('nextCare')?.addEventListener('click', () => {
-    if (!next || !petById(state, next.id)) return;
-    openCard(state, next.id);
-    const target = cardSheet.querySelector('[data-care="' + worstNeed(next) + '"]');
-    target?.setAttribute('aria-label', next.name + ' · ' + target.textContent);
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: 'nearest' });
-  });
+  const nextCareBtn = document.getElementById('nextCare');
+  if (nextCareBtn) bindNextCare(nextCareBtn, state);
   document.getElementById('petMotion').disabled = asleep;
   document.getElementById('residentScene').addEventListener('click',()=>{closeCard();window.dispatchEvent(new CustomEvent('shelflife:scene',{detail:{petId:pet.id}}));});
   document.getElementById('residentMugshot')?.addEventListener('click', () => {
@@ -331,7 +495,7 @@ export function openCard(state, id, keepScroll) {
     btn.addEventListener('click', () => {
       const need = btn.dataset.care;
       const result = careFor(state, pet, need);
-      if (navigator.vibrate) navigator.vibrate(need === 'clean' ? [8, 30, 8] : 10);
+      haptic(need === 'clean' ? 'success' : 'tap');
       toast(result.message);
       if (need === 'food') playFeed();
       else if (need === 'fuss') playFuss();
@@ -339,10 +503,13 @@ export function openCard(state, id, keepScroll) {
       window.dispatchEvent(new CustomEvent('shelflife:voice', { detail: { pet, kind: need } }));
       checkUnlocks(state);
       checkAchievements(state);
-      renderAll(state);
+      // Update the open card in place before renderAll so bar transitions play
+      // smoothly, the portrait sprite keeps breathing, and nextstep sees fresh
+      // button disabled states.
       if (cardVeil.classList.contains('open') && openPetId === pet.id) {
-        openCard(state, pet.id, true);
+        updateCardCareInPlace(state, pet);
       }
+      renderAll(state);
       // After the update: resolve the portrait or shelf element the reaction
       // has to play on. reactTo finds the pet again by id, on the shelf and in
       // the portrait at once.
@@ -350,16 +517,12 @@ export function openCard(state, id, keepScroll) {
       const feedback = document.createElement('span');
       feedback.className = 'care-float ' + need;
       feedback.textContent = '+' + Math.round(result.gain) + (result.bondGained ? ' · +1 bond' : '') + (result.souls ? ' · +' + result.souls + ' souls' : '');
-      document.getElementById('cardPortraitHost')?.appendChild(feedback);
+      (document.getElementById('cardPortraitFx') || document.getElementById('cardPortraitHost'))?.appendChild(feedback);
       setTimeout(() => feedback.remove(), 1400);
     });
   });
   document.getElementById('playPet')?.addEventListener('click', () => { closeCard(); window.dispatchEvent(new CustomEvent('shelflife:play', { detail: { petId: pet.id } })); });
-  document.getElementById('onFileMore')?.addEventListener('click', () => {
-    closeCard();
-    setPetFilter(state, pet.name);
-    window.dispatchEvent(new CustomEvent('shelflife:goto', { detail: { tab: 'notes', target: '#noteFilters' } }));
-  });
+  bindOnFileMore(state, pet);
   document.getElementById('cardClose').addEventListener('click', closeCard);
   // Rename and Rehome deliberately do NOT use the native prompt()/confirm():
   // Chrome silently suppresses them after "Prevent this page from creating

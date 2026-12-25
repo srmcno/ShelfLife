@@ -27,17 +27,24 @@ const ALIAS_HOMES = [
   'https://shelf-life-srmcnos-projects.vercel.app/',
   'https://shelf-life-git-main-srmcnos-projects.vercel.app/'
 ];
+const VERCEL_HOST = /^https:\/\/[a-z0-9-]+\.vercel\.app$/i;
+const SHELFLIFE_VERCEL_HOST = /^https:\/\/(?:shelflife-game|shelf-life)(?:-[a-z0-9-]+)?\.vercel\.app$/i;
 // Lock the production path even if an older build variable names Vercel.
 // Other hosts (including staging and local tests) use their own build config.
-function target(win, to) {
+function target(win, to, explicitTo = false) {
   const origin = win.location.origin;
   if (origin === originOf(CANONICAL_HOME)) return '';
   if ([VERCEL, ...ALIAS_HOMES].some(url => originOf(url) === origin)) return CANONICAL_HOME;
+  if (VERCEL_HOST.test(origin) && (!explicitTo || originOf(to) !== origin)) return CANONICAL_HOME;
+  if (origin === originOf(PAGES) && (!explicitTo || !to || [VERCEL, ...ALIAS_HOMES].some(url => originOf(url) === originOf(to)))) return CANONICAL_HOME;
   return to;
 }
 function acceptedSources(win, sources) {
   const origin = win.location.origin;
-  if (origin === originOf(CANONICAL_HOME)) return [VERCEL, PAGES, ...ALIAS_HOMES];
+  if (origin === originOf(CANONICAL_HOME)) {
+    const extra = Array.isArray(sources) ? sources.filter(url => originOf(url) && originOf(url) !== origin) : [];
+    return [...new Set([VERCEL, PAGES, ...ALIAS_HOMES, ...extra])];
+  }
   if (origin === originOf(VERCEL)) return [PAGES, ...ALIAS_HOMES];
   return sources;
 }
@@ -256,9 +263,10 @@ function needsEmail(storage) {
 
 // Runs before the game on the old address's index page. True means the page is
 // on its way somewhere else.
-export function gate(win = globalThis, { to = MOVE_TO } = {}) {
+export function gate(win = globalThis, opts = {}) {
+  const toOpt = Object.hasOwn(opts, 'to') ? opts.to : MOVE_TO;
   if (isNative(win)) return false;
-  to = target(win, to);
+  const to = target(win, toOpt, Object.hasOwn(opts, 'to'));
   // Moving to another path on the same site: storage is already shared, so only redirect.
   if (to && originOf(to) === win.location.origin) {
     const home = new URL(to);
@@ -351,7 +359,9 @@ async function runOld(win, to) {
 async function runNew(win, from) {
   const storage = win.localStorage;
   const p = hashParams(win);
-  const base = from.find(f => originOf(f) && originOf(f) === originOf(win.document.referrer));
+  const refOrigin = originOf(win.document.referrer);
+  const base = from.find(f => originOf(f) && originOf(f) === refOrigin)
+    || (win.location.origin === originOf(CANONICAL_HOME) && SHELFLIFE_VERCEL_HOST.test(refOrigin) ? refOrigin + '/' : '');
   const sha = p.get('sha') || '', i = Number(p.get('i')), n = Number(p.get('n')), d = p.get('d');
   if (!base || p.get('m') !== '1' || !SHA.test(sha) || !Number.isInteger(n) || n < 1 || n > MAX_PARTS
       || !Number.isInteger(i) || i < 0 || i >= n || typeof d !== 'string' || d.length > PART) return go(win, './');
@@ -386,9 +396,12 @@ async function runNew(win, from) {
 }
 
 // move.html on either address.
-export async function runMovePage(win = globalThis, { to = MOVE_TO, from = MOVE_FROM } = {}) {
+export async function runMovePage(win = globalThis, opts = {}) {
+  const explicitTo = Object.hasOwn(opts, 'to');
+  let to = explicitTo ? opts.to : MOVE_TO;
+  let from = Object.hasOwn(opts, 'from') ? opts.from : MOVE_FROM;
   if (isNative(win)) return go(win, './');
-  to = target(win, to);
+  to = target(win, to, explicitTo);
   from = acceptedSources(win, from);
   const r = role({ to, from, origin: win.location.origin });
   // One address can be both: it takes shelves from where the game used to be

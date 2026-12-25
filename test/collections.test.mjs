@@ -8,7 +8,7 @@ import { VISITORS } from '../src/content/stories.js';
 import { LEGACY_RANKS, LEGACY_LEVELS, legacyAt, LEGACY_START } from '../src/content/legacy.js';
 import { SETS, SET_BY_ID, CABINET_FRAMES, PORTRAIT_FRAMES, COMMISSIONS, EXCHANGE_DECOR, TITLE_IDS, titleText, CURIO_SET } from '../src/content/collections.js';
 import { CHAPTERS, ALMANAC_CURIOS } from '../src/content/almanac.js';
-import { FREE_DECOR, NEW_DECOR, ROOMS, WOODS, WALLS, ACCENTS } from '../src/content/decor.js';
+import { FREE_DECOR, NEW_DECOR, ROOMS, WOODS, WALLS, ACCENTS, shelfWoodInk } from '../src/content/decor.js';
 import { OUTINGS } from '../src/content/life.js';
 import {
   setProgress, allSets, completedSetCount, claimSet, claimableSets, buyFrame, equipFrame, activeFrame, buyPortraitFrame, equipPortraitFrame,
@@ -273,4 +273,22 @@ test('the thirteen long-game achievements exist, are grouped and unlock from the
   for (const set of SETS.filter(x => x.group === 'cabinet').slice(0, 5)) own(s, ...set.members.map(m => m.slice(2)));
   const got = checkAchievements(s).map(a => a.id);
   for (const id of ids) assert.ok(got.includes(id), id + ' did not unlock; got ' + got.join());
+});
+
+test('shelfWoodInk keeps default, prop, hover, furious, and scheming nameplates at WCAG AA contrast on every wood', () => {
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const lum = rgb => {
+    const lin = c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+  };
+  const cr = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  for (const [id, wood] of Object.entries(WOODS)) {
+    const plankLum = lum(hex(wood.wood).map(c => c * 0.75));
+    const palette = shelfWoodInk(wood.wood);
+    for (const role of ['ink', 'prop', 'hover', 'furious', 'scheming']) {
+      const value = palette[role] === 'var(--mint)' ? '#8DE8D0' : palette[role];
+      const ratio = cr(plankLum, lum(hex(value)));
+      assert.ok(ratio >= 4.5, `${id} ${role} (${value}) contrast ${ratio.toFixed(2)} < 4.5`);
+    }
+  }
 });

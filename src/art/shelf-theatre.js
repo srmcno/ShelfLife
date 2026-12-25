@@ -231,11 +231,11 @@ export function initShelfTheatre({ getState = () => null, onCaption = () => {}, 
       propClone.style.width = size + 'px'; propClone.style.height = size + 'px';
       propClone.style.left = (center - size / 2) + 'px'; propClone.style.top = (floor - size) + 'px';
       propClone.appendChild(cleanClone(prop.querySelector('svg')));
-      if(event.action === 'meal') {
-        // The amber ellipse is the bowl's food. The scene uses an empty plate
-        // plus real traveling crumbs, and shows no food during an empty scene.
-        [...propClone.querySelectorAll('ellipse')].at(-1)?.setAttribute('fill', 'var(--wood-lip)');
-        if(event.meal !== 'empty') for(let i=0;i<actors.length;i++) crumbs.push(element('i','shelf-theatre-crumb',root));
+      if (event.action === 'meal') {
+        // Hide the food mound inside the cloned bowl; meal scenes either toss
+        // traveling crumbs or show the empty dark interior.
+        propClone.querySelectorAll('.prop-food').forEach(el => el.remove());
+        if (event.meal !== 'empty') for (let i = 0; i < actors.length; i++) crumbs.push(element('i', 'shelf-theatre-crumb', root));
       }
     }
     if (event.action === 'tug' && actors.length === 2) rope = element('div', 'shelf-theatre-rope', root);

@@ -71,10 +71,12 @@ export function envelopeSVG({ seed = 0, traits = [], to = '', open = false, clas
 // Enough of the sprite's layout for a postbox row or a preview: the creature
 // SVG, or the drawing in its frame with its stamps. Every value has already
 // been read through social.js (PNG data URLs, hex colours, known stamps).
+let kinSvgSeq = 0;
+
 export function portraitHTML(art, { label = '' } = {}) {
   const a = record(art) ? art : {};
   const title = label ? ' role="img" aria-label="' + esc(label) + '"' : ' aria-hidden="true"';
-  if (record(a.creature)) return '<span class="kin-portrait"' + title + '>' + renderCreatureSVG(normalizeCreature(a.creature), { className: 'kin-creature' }) + '</span>';
+  if (record(a.creature)) return '<span class="kin-portrait"' + title + '>' + renderCreatureSVG(normalizeCreature(a.creature), { className: 'kin-creature', idScope: 'k' + (++kinSvgSeq) }) + '</span>';
   const frame = drawingFrame(a.bounds) || { scale: 1, left: 0, top: 0 };
   const stamps = (Array.isArray(a.stamps) ? a.stamps : []).filter(s => record(s) && Object.hasOwn(STAMP_SVG, s.kind) && [s.x, s.y, s.size].every(Number.isFinite)).slice(0, 48).map(s => {
     const w = s.size * STAMP_SCALE / CANVAS_SIZE * 100;

@@ -7,7 +7,7 @@
 .personality-quirks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
 .personality-quirk{min-width:0}
 .personality-quirk .tool-label{display:block;margin:0 0 7px;font-size:12px;letter-spacing:.04em}
-.personality-editor select,.personality-editor textarea{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid var(--edge);border-radius:7px;background:var(--field);color:var(--ink);font:400 16px/1.4 var(--body);padding:10px}
+.personality-editor select,.personality-editor textarea{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid var(--edge);border-radius:7px;background:var(--case-mid);color:var(--ink);font:400 16px/1.4 var(--body);padding:10px}
 .personality-editor select:focus-visible,.personality-editor textarea:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .personality-quirk-info{margin:9px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
 .personality-preview{padding:16px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}

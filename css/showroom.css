@@ -7,7 +7,7 @@
 .show-editions,.show-tools,#showFields{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .show-editions{margin:0 0 14px}
 #storeVeil button:not(.btn),#showFields select{
-  min-height:44px;min-width:0;background:var(--field);color:var(--ink);
+  min-height:44px;min-width:0;background:var(--case-mid);color:var(--ink);
   border:1px solid var(--hair-lit);border-radius:12px;cursor:pointer;font:600 15px/1.25 var(--body)
 }
 #storeVeil button:not(.btn):disabled{cursor:default;opacity:.65}

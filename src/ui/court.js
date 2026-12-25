@@ -17,7 +17,7 @@ import { shareVerdictCard } from './verdict-card.js';
 import { initWeeklyCase, weeklyLobbyMarkup, weeklyRuled, weeklyCase } from './weekly-case.js';
 import { castSvg, COURT_PROPS } from '../art/court-cast.js';
 import { dressClasses, benchDressing, stageDressing, GALLERY_REGULARS, LAUREL, ROLE_ICONS } from '../art/court-dress.js';
-import { HALL_SET, HALL_PROPS } from '../art/court-hallway.js';
+import { hallSet, HALL_PROPS } from '../art/court-hallway.js';
 import { glyph } from '../art/mayhem-glyphs.js';
 import { escapadeView } from '../engine/escapades.js';
 import { guestPet } from '../cloud/social.js';
@@ -597,7 +597,7 @@ function hallTitle(side) {
 }
 function hallMarkup(losers, walker, boom) {
   const loser = side => '<div class="sc-hall-loser ' + side + '" data-actor="' + side + '"><span class="sc-hall-art">' + portrait(ep[side]) + '</span></div>';
-  return '<div class="sc-hall' + (losers.length > 1 ? ' both' : '') + '" aria-hidden="true"><div class="sc-hall-cam">' + HALL_SET +
+  return '<div class="sc-hall' + (losers.length > 1 ? ' both' : '') + '" aria-hidden="true"><div class="sc-hall-cam">' + hallSet() +
     '<span class="sc-hall-onair">ON AIR</span><span class="sc-hall-plate">COURT 1</span>' +
     '<span class="sc-hall-prop board">' + HALL_PROPS.noticeboard + '</span><span class="sc-hall-prop portrait">' + HALL_PROPS.portrait + '</span>' +
     '<span class="sc-hall-prop bench">' + HALL_PROPS.bench + '</span><span class="sc-hall-prop vend">' + HALL_PROPS.vending + '</span>' +

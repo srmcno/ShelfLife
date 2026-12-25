@@ -92,10 +92,12 @@ export function creatureFootDrop(creature) {
 // layers. Everything else about the sprite — the nested boxes, the personality
 // constants, the classes the director reads — is identical to the raster path,
 // which is what lets one animation director drive both.
+let spriteSvgSeq = 0;
+
 function appendCreature(figure, creature) {
   const c = normalizeCreature(creature);
   const flatJoints = typeof document !== 'undefined' && document.documentElement.classList.contains('native-app');
-  figure.insertAdjacentHTML('beforeend', renderCreatureSVG(c, { className: 'sprite-creature', flatJoints }));
+  figure.insertAdjacentHTML('beforeend', renderCreatureSVG(c, { className: 'sprite-creature', flatJoints, idScope: 's' + (++spriteSvgSeq) }));
   const svg = figure.lastElementChild;
   if (svg) {
     svg.setAttribute('aria-hidden', 'true');

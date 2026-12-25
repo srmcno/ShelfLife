@@ -923,7 +923,6 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
         ' and registers the referral if eligible. ' + inviteTerms(state) : '';
       signin.resume({invitation:!!guestInvitation}); render(); return;
     }
-    if (sync.info().conflict || sync.info().repairable) { close(); openCloud(); return; }
     signin.suspend();
     guestInvitation = '';
     const pending = cloud.meta().inviteArrival;
@@ -946,7 +945,9 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     });
     if (epoch !== accountEpoch || user !== cloud.userId()) return;
     // Friends see the shelf as it is now. Quietly: a failure here changes nothing.
-    social.publish({ force: true }).catch(() => {});
+    if (!sync.info().conflict && !sync.info().repairable) {
+      social.publish({ force: true }).catch(() => {});
+    }
     await finishArrival();
     if ((cloud.meta().openPostbox || wantPostbox) && isOpen() && !cloud.meta().inviteArrival?.needsConsent) await openPostbox();
   }

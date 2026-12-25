@@ -49,14 +49,16 @@ function scatter(n, seed, w, h, size, cls = 'dot') {
   return out;
 }
 
+let arcadeSceneSeq = 0;
+
 /* ---------- Feeding Frenzy: the larder ---------- */
-function frenzyScene() {
+function frenzyScene(p) {
   const jars = [[8, 0], [20, 1], [31, 0], [66, 1], [78, 0], [90, 1]].map(([x, k]) =>
     '<g class="a-jar"><rect x="' + (x - 4) + '" y="' + (31 - 8 - k * 2) + '" width="8" height="' + (8 + k * 2) + '" rx="2"/><rect class="a-lid" x="' + (x - 3) + '" y="' + (31 - 10 - k * 2) + '" width="6" height="2.4" rx="1"/></g>').join('');
   const jars2 = [[14, 0], [26, 1], [72, 1], [85, 0]].map(([x, k]) =>
     '<g class="a-jar"><rect x="' + (x - 4.5) + '" y="' + (52 - 9 - k * 2) + '" width="9" height="' + (9 + k * 2) + '" rx="2.4"/><rect class="a-lid" x="' + (x - 3.5) + '" y="' + (52 - 11 - k * 2) + '" width="7" height="2.4" rx="1"/></g>').join('');
-  const back = '<defs>' + sky('af-wall') + '<pattern id="af-brick" width="14" height="7" patternUnits="userSpaceOnUse"><path d="M0 0h14M0 3.5h14M3.5 0v3.5M10.5 3.5v3.5" class="a-mortar"/></pattern></defs>' +
-    '<rect width="100" height="115" fill="url(#af-wall)"/><rect width="100" height="115" fill="url(#af-brick)" opacity=".5"/>' +
+  const back = '<defs>' + sky(p + 'af-wall') + '<pattern id="' + p + 'af-brick" width="14" height="7" patternUnits="userSpaceOnUse"><path d="M0 0h14M0 3.5h14M3.5 0v3.5M10.5 3.5v3.5" class="a-mortar"/></pattern></defs>' +
+    '<rect width="100" height="115" fill="url(#' + p + 'af-wall)"/><rect width="100" height="115" fill="url(#' + p + 'af-brick)" opacity=".5"/>' +
     '<g class="a-window" transform="translate(16 0)"><path d="M40 52V28a10 10 0 0 1 20 0v24z" class="a-glass"/><circle cx="53" cy="24" r="4.2" class="a-moon"/><path d="M50 18v34M40 34h20M45 20v32M55 20v32" class="a-bars"/><path d="M38 52h24v3H38z" class="a-sill"/></g>' +
     '<rect x="2" y="31" width="30" height="2.4" class="a-plank"/><rect x="62" y="31" width="36" height="2.4" class="a-plank"/>' +
     '<rect x="6" y="52" width="26" height="2.4" class="a-plank"/><rect x="66" y="52" width="30" height="2.4" class="a-plank"/>' + jars + jars2;
@@ -70,20 +72,20 @@ function frenzyScene() {
 }
 
 /* ---------- Coffin Stack: the hill, and the sky above it ---------- */
-function stackScene() {
+function stackScene(p) {
   const stars = scatter(46, 11, 100, 90, 0.5, 'a-star');
-  const night = '<defs>' + sky('as-night', '--ar-sky-b', '--ar-sky-a') + '</defs><rect width="100" height="115" fill="url(#as-night)"/>' + stars +
+  const night = '<defs>' + sky(p + 'as-night', '--ar-sky-b', '--ar-sky-a') + '</defs><rect width="100" height="115" fill="url(#' + p + 'as-night)"/>' + stars +
     '<circle cx="76" cy="26" r="10" class="a-halo"/><circle cx="76" cy="26" r="6.2" class="a-moon"/><circle cx="73.8" cy="24.5" r="1.4" class="a-crater"/><circle cx="78.2" cy="28.2" r="1.9" class="a-crater"/>' +
     '<g class="a-bat b1"><path d="M20 40c3-3 5-1 6 1 1-2 3-4 6-1-2 0-4 1-6 4-2-3-4-4-6-4z"/></g><g class="a-bat b2"><path d="M54 62c3-3 5-1 6 1 1-2 3-4 6-1-2 0-4 1-6 4-2-3-4-4-6-4z"/></g>';
-  const dusk = '<defs><linearGradient id="as-dusk" x1="0" y1="0" x2="0" y2="1">' + stop(0, '--ar-sky-a') + stop(0.7, '--ar-fog', 0.55) + stop(1, '--ar-glow', 0.45) + '</linearGradient></defs>' +
-    '<rect width="100" height="115" fill="url(#as-dusk)"/><circle cx="24" cy="84" r="9" class="a-sun"/>' +
+  const dusk = '<defs><linearGradient id="' + p + 'as-dusk" x1="0" y1="0" x2="0" y2="1">' + stop(0, '--ar-sky-a') + stop(0.7, '--ar-fog', 0.55) + stop(1, '--ar-glow', 0.45) + '</linearGradient></defs>' +
+    '<rect width="100" height="115" fill="url(#' + p + 'as-dusk)"/><circle cx="24" cy="84" r="9" class="a-sun"/>' +
     '<g class="a-pigeon p1"><path d="M60 34c2-2 4-1 5 1 1-2 3-3 5-1-2 0-4 1-5 3-1-2-3-3-5-3z"/></g><g class="a-pigeon p2"><path d="M30 52c2-2 4-1 5 1 1-2 3-3 5-1-2 0-4 1-5 3-1-2-3-3-5-3z"/></g>';
-  const clouds = '<defs>' + sky('as-cloud', '--ar-sky-a', '--ar-fog') + '</defs><rect width="100" height="115" fill="url(#as-cloud)" opacity=".92"/>' +
+  const clouds = '<defs>' + sky(p + 'as-cloud', '--ar-sky-a', '--ar-fog') + '</defs><rect width="100" height="115" fill="url(#' + p + 'as-cloud)" opacity=".92"/>' +
     [[16, 30, 20], [70, 18, 24], [48, 62, 28], [86, 84, 18], [10, 96, 22]].map(([x, y, r]) => '<ellipse class="a-cloud" cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="' + (r * 0.32).toFixed(1) + '"/><ellipse class="a-cloud" cx="' + (x + r * 0.35) + '" cy="' + (y - r * 0.12).toFixed(1) + '" rx="' + (r * 0.6).toFixed(1) + '" ry="' + (r * 0.26).toFixed(1) + '"/>').join('');
-  const heaven = '<defs><linearGradient id="as-heaven" x1="0" y1="0" x2="0" y2="1">' + stop(0, '--ar-glow', 0.9) + stop(1, '--ar-sky-a') + '</linearGradient></defs><rect width="100" height="115" fill="url(#as-heaven)"/>' +
+  const heaven = '<defs><linearGradient id="' + p + 'as-heaven" x1="0" y1="0" x2="0" y2="1">' + stop(0, '--ar-glow', 0.9) + stop(1, '--ar-sky-a') + '</linearGradient></defs><rect width="100" height="115" fill="url(#' + p + 'as-heaven)"/>' +
     '<g class="a-rays">' + [0, 1, 2, 3, 4, 5].map(i => '<path d="M50 -4L' + (i * 20 - 14) + ' 120h10z"/>').join('') + '</g>' +
     '<g class="a-gate"><path d="M30 118V74a20 20 0 0 1 40 0v44z" class="a-arch"/><path d="M40 118V80a10 10 0 0 1 20 0v38z" class="a-arch-in"/></g>' + scatter(24, 5, 100, 100, 0.7, 'a-star');
-  const hill = '<defs>' + sky('as-hill', '--ar-ground', '--ar-sky-b') + '</defs>' +
+  const hill = '<defs>' + sky(p + 'as-hill', '--ar-ground', '--ar-sky-b') + '</defs>' +
     '<path d="M0 115V88c14-8 30-10 48-6 20 5 36 2 52-4v37z" class="a-hill"/>' +
     '<g class="a-church"><path d="M70 82V62h14v20z" /><path d="M68 62l9-12 9 12z"/><path d="M76 50V42M73.5 45h5" class="a-spire"/><rect x="75" y="68" width="4" height="8" rx="2" class="a-lit"/></g>' +
     '<g class="a-stones">' + [[8, 90, 7], [20, 92, 6], [34, 90, 7], [88, 88, 6], [96, 90, 5]].map(([x, y, w]) => '<path d="M' + (x - w / 2) + ' ' + (y + 12) + 'V' + y + 'a' + w / 2 + ' ' + w / 2 + ' 0 0 1 ' + w + ' 0v12z"/>').join('') + '</g>' +
@@ -93,9 +95,9 @@ function stackScene() {
 }
 
 /* ---------- The Séance: the parlour ---------- */
-function seanceScene() {
-  const wall = '<defs>' + sky('ac-wall') + '<pattern id="ac-damask" width="14" height="18" patternUnits="userSpaceOnUse"><path d="M7 2c2 3 3 5 0 8-3-3-2-5 0-8zM0 11c2 2 3 4 0 7M14 11c-2 2-3 4 0 7M7 12c1 2 1 3 0 5" class="a-motif"/></pattern></defs>' +
-    '<rect width="100" height="115" fill="url(#ac-wall)"/><rect width="100" height="115" fill="url(#ac-damask)" opacity=".5"/>' +
+function seanceScene(p) {
+  const wall = '<defs>' + sky(p + 'ac-wall') + '<pattern id="' + p + 'ac-damask" width="14" height="18" patternUnits="userSpaceOnUse"><path d="M7 2c2 3 3 5 0 8-3-3-2-5 0-8zM0 11c2 2 3 4 0 7M14 11c-2 2-3 4 0 7M7 12c1 2 1 3 0 5" class="a-motif"/></pattern></defs>' +
+    '<rect width="100" height="115" fill="url(#' + p + 'ac-wall)"/><rect width="100" height="115" fill="url(#' + p + 'ac-damask)" opacity=".5"/>' +
     '<path d="M0 0h22c-4 14-4 40 0 76-8 8-14 18-22 24z" class="a-curtain"/><path d="M100 0H78c4 14 4 40 0 76 8 8 14 18 22 24z" class="a-curtain"/>' +
     '<path d="M6 2c2 30 2 56 0 80M13 2c1 26 1 48-1 70" class="a-fold"/><path d="M94 2c-2 30-2 56 0 80M87 2c-1 26-1 48 1 70" class="a-fold"/>';
   const table = '<ellipse cx="50" cy="66" rx="47" ry="42" class="a-table"/><ellipse cx="50" cy="66" rx="43" ry="38" class="a-table-in"/>' +
@@ -106,8 +108,8 @@ function seanceScene() {
 }
 
 /* ---------- Grave Whack: the cemetery ---------- */
-function whackScene() {
-  const sk = '<defs>' + sky('aw-sky') + '</defs><rect width="100" height="115" fill="url(#aw-sky)"/>' + scatter(34, 3, 100, 48, 0.45, 'a-star') +
+function whackScene(p) {
+  const sk = '<defs>' + sky(p + 'aw-sky') + '</defs><rect width="100" height="115" fill="url(#' + p + 'aw-sky)"/>' + scatter(34, 3, 100, 48, 0.45, 'a-star') +
     '<circle cx="78" cy="16" r="13" class="a-halo"/><circle cx="78" cy="16" r="7.4" class="a-moon"/><circle cx="75.6" cy="14.4" r="1.5" class="a-crater"/><circle cx="80.4" cy="18.4" r="2" class="a-crater"/>';
   const far = '<path d="M0 64c8-3 14-2 22 0 10 3 18 2 28-1s18-2 28 1c8 2 16 1 22-1v52H0z" class="a-ridge"/>' +
     '<g class="a-fence">' + Array.from({ length: 22 }, (_, i) => '<path d="M' + (i * 4.7 + 1) + ' 72V58l1.6-3 1.6 3v14z"/>').join('') + '<path d="M0 62h100M0 68h100"/></g>' +
@@ -121,7 +123,7 @@ function whackScene() {
 }
 
 const SCENES = { frenzy: frenzyScene, stack: stackScene, seance: seanceScene, whack: whackScene };
-export function sceneMarkup(gameId) { return (SCENES[gameId] || (() => ''))(); }
+export function sceneMarkup(gameId) { return (SCENES[gameId] || (() => ''))('ar' + (++arcadeSceneSeq) + '-'); }
 
 /* ---------- Brother Aldous, who throws the holy water ---------- */
 export function bossMarkup() {

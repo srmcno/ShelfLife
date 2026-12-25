@@ -507,6 +507,25 @@ test('rendered markup only contains resolved hex colours, never role names', () 
   }
 });
 
+test('renderCreatureSVG idScope isolates rim and shading gradient IDs per instance', () => {
+  const c = generateCreature({ seed: 'scoped-rim' });
+  const a = renderCreatureSVG(c, { idScope: 's1' });
+  const b = renderCreatureSVG(c, { idScope: 's2' });
+  assert.ok(a.includes('id="cr-rim-s1"') && a.includes('stroke="url(#cr-rim-s1)"'));
+  assert.ok(b.includes('id="cr-rim-s2"') && b.includes('stroke="url(#cr-rim-s2)"'));
+  assert.ok(!a.includes('id="cr-rim"') && !b.includes('id="cr-rim"'));
+  const idsA = [...a.matchAll(/<(?:radial|linear)Gradient id="([^"]+)"/g)].map(m => m[1]);
+  const idsB = new Set([...b.matchAll(/<(?:radial|linear)Gradient id="([^"]+)"/g)].map(m => m[1]));
+  assert.ok(idsA.length >= 4);
+  for (const id of idsA) assert.ok(!idsB.has(id), `gradient id "${id}" collided across scopes`);
+  for (const svg of [a, b]) {
+    const grads = new Set([...svg.matchAll(/<(?:radial|linear)Gradient id="([^"]+)"/g)].map(m => m[1]));
+    const clips = new Set([...svg.matchAll(/<clipPath id="([^"]+)"/g)].map(m => m[1]));
+    [...svg.matchAll(/(?:fill|stroke|stop-color)="url\(#([^)]+)\)"/g)].forEach(m => assert.ok(grads.has(m[1]), `missing gradient ${m[1]}`));
+    [...svg.matchAll(/clip-path="url\(#([^)]+)\)"/g)].forEach(m => assert.ok(clips.has(m[1]), `missing clipPath ${m[1]}`));
+  }
+});
+
 test('renderCreatureSVG(..., {inner:true}) returns just the figure', () => {
   const c = generateCreature({ seed: 'inner' });
   const inner = renderCreatureSVG(c, { inner: true });

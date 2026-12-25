@@ -22,6 +22,37 @@ export const WOODS = {
   gilt: { name: 'Gilt', wood: '#8A6B22', lip: '#C4972F' }
 };
 
+function hexRgb(hex) {
+  const clean = String(hex || '').trim().replace(/^#/, '');
+  const full = clean.length === 3 ? clean.split('').map(ch => ch + ch).join('') : clean;
+  if (!/^[0-9a-f]{6}$/i.test(full)) return [92, 58, 71];
+  return [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16) / 255);
+}
+function relLum(rgb) {
+  const lin = c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+}
+function contrast(a, b) {
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+// Matches css/room.css's rendered plank face: color-mix(in srgb, var(--wood) 75%, #000).
+export function shelfWoodInk(woodHex) {
+  const plankLum = relLum(hexRgb(woodHex).map(c => c * 0.75));
+  const crDark = contrast(plankLum, relLum(hexRgb('#1B1411')));
+  const crLight = contrast(plankLum, relLum(hexRgb('#FFF9EE')));
+  if (crDark >= crLight) {
+    return { tone: 'light', ink: '#1B1411', prop: '#2D221C', hover: '#0D0907', furious: '#500714', scheming: '#042B21', shadow: 'none' };
+  }
+  if (plankLum >= 0.07) {
+    return { tone: 'mid', ink: '#FFF9EE', prop: '#F5ECDE', hover: '#FFFFFF', furious: '#FFE8EC', scheming: '#D4FFF2', shadow: '0 1px 2px rgba(14, 9, 13, .72)' };
+  }
+  return { tone: 'dark', ink: '#F2E9DC', prop: '#D4C6B3', hover: '#FFF6E6', furious: '#FF9AA6', scheming: 'var(--mint)', shadow: 'none' };
+}
+
+export function roomTone(roomHex) {
+  return relLum(hexRgb(roomHex)) >= 0.25 ? 'light' : 'dark';
+}
+
 export const ACCENTS = {
   bubblegum: { name: 'Bubblegum', c: '#FF8FB8' },
   mint: { name: 'Mint', c: '#7FD8C0' },

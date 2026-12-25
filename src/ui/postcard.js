@@ -21,6 +21,7 @@ import { moodOf, isAsleep } from '../engine/tick.js';
 import { totalBond } from '../engine/unlocks.js';
 import { toast } from './toast.js';
 import { isNative, saveFile, shareFile } from '../native.js';
+import { displayHelpNote } from '../engine/mischief.js';
 
 const W = 1080, H = 1350;
 const COLS = 6;
@@ -347,9 +348,11 @@ export async function renderPostcard(caption) {
 
   // a note, pinned under the case
   // A short note reads on a postcard; a filled-in document does not.
-  const residents=new Set(state.pets.map(p=>p.name));
-  const recent = state.notes.filter(n=>['note','angry','happy'].includes(n.kind) &&
-    residents.has(n.from) && !['beyond the shelf','a neighbour'].includes(n.from)).slice(0,8);
+  const residents = new Set(state.pets.map(p => p.name));
+  const recent = state.notes.filter(n => ['note', 'angry', 'happy'].includes(n.kind) &&
+    (residents.has(n.from) || n.from === 'a neighbour') && n.from !== 'beyond the shelf')
+    .slice(0, 8)
+    .map(displayHelpNote);
   const short = recent.filter(n => n.form !== 'doc' && n.form !== 'list' && n.text.length <= 170);
   const pool = short.length ? short : recent;
   const note = pool.length ? pool[Math.floor(Math.random() * Math.min(4, pool.length))] : null;

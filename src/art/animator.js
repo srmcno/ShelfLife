@@ -1281,7 +1281,8 @@ export function reactTo(id, need, delay) {
       gazeFor(el, r.gaze);
       holdClass(el, 'sl-care-' + need, r.ms);
       if (need !== 'rounds' && need !== 'notice') {
-        el.querySelectorAll('.care-motes').forEach(node => node.remove());
+        const moteHost = el.closest('.portrait-stage')?.querySelector('.portrait-fx') || el;
+        moteHost.querySelectorAll('.care-motes').forEach(node => node.remove());
         const motes = document.createElement('span');
         motes.className = 'care-motes care-motes-' + need;
         motes.setAttribute('aria-hidden', 'true');
@@ -1293,7 +1294,7 @@ export function reactTo(id, need, delay) {
           mote.style.setProperty('--mote-size', (.7 + (j % 3) * .25));
           motes.appendChild(mote);
         }
-        el.appendChild(motes);
+        moteHost.appendChild(motes);
         setTimeout(() => motes.remove(), 1300);
       }
       const c = clocks.get(id);

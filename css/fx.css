@@ -205,10 +205,12 @@ body .shelf-theatre-actor .sprite-figure,
 body[data-effects="light"] .guest-portrait .sprite{filter:none!important}
 
 /* the rim, retinted */
+.sprite-creature{--cr-rim-hi:color-mix(in srgb,var(--key) 48%,#fff);--cr-rim-a:var(--key)}
 .sprite-creature .cr-rim{stroke-width:2.5;stroke-linecap:round;transition:opacity .3s}
-.sprite-creature .cr-rim-hi{stop-color:color-mix(in srgb,var(--key) 48%,#fff)}
-.sprite-creature .cr-rim-a{stop-color:var(--key)}
+.sprite-creature .cr-rim-hi{stop-color:var(--cr-rim-hi)}
+.sprite-creature .cr-rim-a{stop-color:var(--cr-rim-a)}
 .pet:hover .sprite-creature .cr-rim,.pet:focus-visible .sprite-creature .cr-rim{stroke-width:3.3}
+.pet.furious .sprite-creature{--cr-rim-hi:#FFA0AA;--cr-rim-a:#FF4A57}
 .pet.furious .sprite-creature .cr-rim-hi{stop-color:#FFA0AA}
 .pet.furious .sprite-creature .cr-rim-a{stop-color:#FF4A57}
 .pet.asleep .sprite-creature .cr-rim{opacity:.45}

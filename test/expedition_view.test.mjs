@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {blankState,normalizeState} from '../src/state.js';
 import {startOuting,chooseOuting,outingSnapshot,returnFromMission,finishOuting} from '../src/engine/life.js';
 import {expeditionView} from '../src/ui/expeditions.js';
+import {expeditionSet} from '../src/art/expedition-stage.js';
 import {PROJECTS} from '../src/content/projects.js';
 import {GEAR,OUTINGS} from '../src/content/life.js';
 
@@ -99,4 +100,14 @@ test('legacy unfinished expeditions keep two real choices and can complete and r
  const result=render(s);assert.equal(result.phase,'result');assert.match(result.html,/situations supported by your equipment or crew/);assert.match(result.html,/Display your curiosity/);
  assert.doesNotMatch(result.html,/data-life="outing-retry"/);assert.equal(s.pets[0].expeditions,1);
  const xp=s.life.xp;render(s);assert.equal(s.life.xp,xp);assert.ok(finishOuting(s));assert.equal(render(s).phase,'planning');
+});
+
+test('expeditionSet is deterministic by default and scopes gradient IDs when asked',()=>{
+ const d1=expeditionSet('drawer'),d2=expeditionSet('drawer');
+ assert.equal(d1,d2);
+ assert.ok(d1.includes('id="expedition-drawer-light"')&&d1.includes('url(#expedition-drawer-light)'));
+ const a=expeditionSet('drawer','a'),b=expeditionSet('drawer','b');
+ assert.ok(a.includes('id="expedition-drawer-light-a"')&&a.includes('url(#expedition-drawer-light-a)'));
+ assert.ok(b.includes('id="expedition-drawer-light-b"')&&b.includes('url(#expedition-drawer-light-b)'));
+ assert.ok(!a.includes('expedition-drawer-light"')&&!b.includes('expedition-drawer-light"'));
 });

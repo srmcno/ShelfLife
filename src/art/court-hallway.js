@@ -72,41 +72,47 @@ function floor() {
 }
 // Courtroom 1: the door stands ajar, the studio light spilling through.
 const DOOR = { x1: 43.5, x2: 55.5, top: 0.64, leaf: 49.4 };
-function door() {
+function door(p) {
   const { x1, x2, top, leaf } = DOOR;
   const leafPath = 'M' + x1 + ' ' + at(x1, 0) + 'L' + x1 + ' ' + at(x1, top) + 'L' + leaf + ' ' + r1(at(leaf, top) + 1.4) + 'L' + leaf + ' ' + r1(at(leaf, 0) - 0.9) + 'Z';
   const spillTop = at(leaf, 0), spillEnd = at(x2, 0);
-  return '<path class="sc-hall-spill" d="M' + leaf + ' ' + spillTop + 'L' + x2 + ' ' + spillEnd + 'L' + (x2 + 18) + ' 103L' + (leaf - 3) + ' 103Z" fill="url(#hallSpill)"/>' +
+  return '<path class="sc-hall-spill" d="M' + leaf + ' ' + spillTop + 'L' + x2 + ' ' + spillEnd + 'L' + (x2 + 18) + ' 103L' + (leaf - 3) + ' 103Z" fill="url(#' + p + 'hallSpill)"/>' +
     '<path d="' + quad(x1 - 1.3, x2 + 1.3, 0, top + 0.05) + '" fill="#3a1c14" ' + thin(INK, 1.4) + '/>' +
-    '<path d="' + quad(x1, x2, 0, top) + '" fill="url(#hallDoorway)" ' + thin(INK, 1.2) + '/>' +
-    '<path d="M' + leaf + ' ' + at(leaf, top) + 'L' + x2 + ' ' + at(x2, top) + 'L' + x2 + ' ' + at(x2, 0) + 'L' + leaf + ' ' + at(leaf, 0) + 'Z" fill="url(#hallGlow)" opacity=".85"/>' +
+    '<path d="' + quad(x1, x2, 0, top) + '" fill="url(#' + p + 'hallDoorway)" ' + thin(INK, 1.2) + '/>' +
+    '<path d="M' + leaf + ' ' + at(leaf, top) + 'L' + x2 + ' ' + at(x2, top) + 'L' + x2 + ' ' + at(x2, 0) + 'L' + leaf + ' ' + at(leaf, 0) + 'Z" fill="url(#' + p + 'hallGlow)" opacity=".85"/>' +
     '<path d="' + leafPath + '" fill="#5a3122" ' + thin(INK, 1.2) + '/>' +
     '<path d="M' + (x1 + 0.9) + ' ' + at(x1 + 0.9, 0.36) + 'L' + (leaf - 0.8) + ' ' + r1(at(leaf, 0.36) + 0.3) + 'L' + (leaf - 0.8) + ' ' + r1(at(leaf, top - 0.05) + 1.2) + 'L' + (x1 + 0.9) + ' ' + at(x1 + 0.9, top - 0.05) + 'Z' +
       'M' + (x1 + 0.9) + ' ' + at(x1 + 0.9, 0.06) + 'L' + (leaf - 0.8) + ' ' + r1(at(leaf, 0.06) - 0.6) + 'L' + (leaf - 0.8) + ' ' + r1(at(leaf, 0.3)) + 'L' + (x1 + 0.9) + ' ' + at(x1 + 0.9, 0.3) + 'Z" fill="#4a2619" ' + thin('#2a120c', 1) + '/>' +
     '<ellipse cx="' + (leaf - 1.3) + '" cy="' + at(leaf - 1.3, 0.33) + '" rx=".55" ry=".85" fill="#e2b04a" ' + thin(INK, 0.8) + '/>';
 }
 // A fluorescent tube hanging from the ceiling, and the light it throws.
-const tube = '<g class="sc-hall-tube"><ellipse cx="36" cy="' + at(36, 0.8) + '" rx="30" ry="26" fill="url(#hallPool)"/>' +
+const tube = p => '<g class="sc-hall-tube"><ellipse cx="36" cy="' + at(36, 0.8) + '" rx="30" ry="26" fill="url(#' + p + 'hallPool)"/>' +
   '<path d="M22 3H50L49 5.6H23Z" fill="#cfc8b8" ' + thin(INK, 1.2) + '/><path d="M24 5.5H48" ' + thin('#fffbe6', 3) + '/></g>' +
   '<path d="M25 -1V3M47 -1V3" ' + thin('#6b5f58', 1) + '/>';
 
-export const HALL_SET = '<svg class="sc-hall-set" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
-  '<defs>' +
-    '<radialGradient id="hallPool" cx=".5" cy=".3" r=".6"><stop offset="0" stop-color="#fff2cf" stop-opacity=".3"/><stop offset="1" stop-color="#fff2cf" stop-opacity="0"/></radialGradient>' +
-    '<linearGradient id="hallDoorway" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#3a1c14"/></linearGradient>' +
-    '<linearGradient id="hallGlow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#f2a94c"/></linearGradient>' +
-    '<linearGradient id="hallSpill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".42"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>' +
-    '<linearGradient id="hallDepth" x1="0" y1="0" x2="1" y2="0"><stop offset=".45" stop-color="#12070e" stop-opacity="0"/><stop offset="1" stop-color="#12070e" stop-opacity=".5"/></linearGradient>' +
-  '</defs>' +
-  '<path d="M-3 -3H103V' + at(103, 1) + 'L-3 ' + at(-3, 1) + 'Z" fill="#1b0d17"/>' +
-  band(0.405, 0.955, '#401d39') + wallpaper() +
-  band(0.955, 1, '#55283f') + along(0.955, '#2a1020') + along(0.975, '#7a3d5c', 0.8) +
-  band(0.37, 0.405, '#5c3324') + along(0.4, '#8a5a44', 1) + along(0.37, '#2a140f', 1) +
-  band(0.055, 0.37, '#2a1421') + wainscot() +
-  band(0, 0.055, '#140910') + along(0.055, '#3a2030', 1) +
-  floor() + door() + tube +
-  '<rect x="-3" y="-3" width="106" height="106" fill="url(#hallDepth)"/>' +
-  '</svg>';
+let hallSeq = 0;
+export function hallSet() {
+  const p = 'hc' + (++hallSeq) + '-';
+  return '<svg class="sc-hall-set" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+    '<defs>' +
+      '<radialGradient id="' + p + 'hallPool" cx=".5" cy=".3" r=".6"><stop offset="0" stop-color="#fff2cf" stop-opacity=".3"/><stop offset="1" stop-color="#fff2cf" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + p + 'hallDoorway" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#3a1c14"/></linearGradient>' +
+      '<linearGradient id="' + p + 'hallGlow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#f2a94c"/></linearGradient>' +
+      '<linearGradient id="' + p + 'hallSpill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".42"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="' + p + 'hallDepth" x1="0" y1="0" x2="1" y2="0"><stop offset=".45" stop-color="#12070e" stop-opacity="0"/><stop offset="1" stop-color="#12070e" stop-opacity=".5"/></linearGradient>' +
+    '</defs>' +
+    '<path d="M-3 -3H103V' + at(103, 1) + 'L-3 ' + at(-3, 1) + 'Z" fill="#1b0d17"/>' +
+    band(0.405, 0.955, '#401d39') + wallpaper() +
+    band(0.955, 1, '#55283f') + along(0.955, '#2a1020') + along(0.975, '#7a3d5c', 0.8) +
+    band(0.37, 0.405, '#5c3324') + along(0.4, '#8a5a44', 1) + along(0.37, '#2a140f', 1) +
+    band(0.055, 0.37, '#2a1421') + wainscot() +
+    band(0, 0.055, '#140910') + along(0.055, '#3a2030', 1) +
+    floor() + door(p) + tube(p) +
+    '<rect x="-3" y="-3" width="106" height="106" fill="url(#' + p + 'hallDepth)"/>' +
+    '</svg>';
+}
+
+export const HALL_SET = hallSet();
 
 // ---- props ----
 const tooth = (x, y) => '<path d="M' + (x - 3) + ' ' + (y - 3) + 'h6v3l-1 3.4-1.4-2.2-.6 2.2-.6-2.2-1.4 2.2-1-3.4z" fill="#fbf3e3" ' + ol(0.9) + '/>';

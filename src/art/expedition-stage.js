@@ -85,10 +85,13 @@ const CUPBOARD = `
  <path fill="#454b3e" d="M0 466h1000v34H0z"/>
  <path stroke="#c0ab7d" stroke-width="6" d="M0 468h1000"/>`;
 
-export function expeditionSet(route) {
+export function expeditionSet(route, scope = '') {
  const key=['drawer','fridge','cupboard'].includes(route)?route:'drawer';
+ const baseId='expedition-'+key+'-light';
+ const lightId=scope?baseId+'-'+scope:baseId;
  const glow=key==='drawer'?'#edcb8e':key==='fridge'?'#f0f4c6':'#f3dba3';
- return '<svg class="expedition-set" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="expedition-'+key+'-light"><stop stop-color="'+glow+'" stop-opacity=".22"/><stop offset="1" stop-color="'+glow+'" stop-opacity="0"/></radialGradient></defs>'+(key==='drawer'?DRAWER:key==='fridge'?FRIDGE:CUPBOARD)+'</svg>';
+ const body=scope?(key==='drawer'?DRAWER:key==='fridge'?FRIDGE:CUPBOARD).replaceAll('url(#'+baseId+')','url(#'+lightId+')'):(key==='drawer'?DRAWER:key==='fridge'?FRIDGE:CUPBOARD);
+ return '<svg class="expedition-set" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="'+lightId+'"><stop stop-color="'+glow+'" stop-opacity=".22"/><stop offset="1" stop-color="'+glow+'" stop-opacity="0"/></radialGradient></defs>'+body+'</svg>';
 }
 
 export function expeditionTool(gear) {

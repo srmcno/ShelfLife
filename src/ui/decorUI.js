@@ -2,7 +2,7 @@
 // veil open/close lifecycle (mirrors art/studio.js's self-contained-widget
 // pattern) rather than leaving that wiring to main.js.
 import { isTester } from '../access.js';
-import { ROOMS, WALLS, WOODS, ACCENTS } from '../content/decor.js';
+import { ROOMS, WALLS, WOODS, ACCENTS, shelfWoodInk, roomTone } from '../content/decor.js';
 import { PROPS, PROP_ART } from '../content/props.js';
 import { totalBond } from '../engine/unlocks.js';
 import { effectiveDecor, mountFounder } from './showroom.js';
@@ -31,10 +31,18 @@ export function applyDecor(state) {
   const root = document.documentElement.style;
   const room = ROOMS[d.room] || ROOMS.aubergine;
   for (const k in room.vars) root.setProperty(k, room.vars[k]);
+  document.documentElement.dataset.roomTone = roomTone(room.vars['--room-a']);
   const wood = WOODS[d.wood] || WOODS.rosewood;
   root.setProperty('--wood', wood.wood);
   root.setProperty('--wood-lip', wood.lip);
-  root.setProperty('--shelf-ink', d.wood === 'bone' ? '#211a16' : '#F2E9DC');
+  const shelfInk = shelfWoodInk(wood.wood);
+  root.setProperty('--shelf-ink', shelfInk.ink);
+  root.setProperty('--shelf-ink-prop', shelfInk.prop);
+  root.setProperty('--shelf-ink-hover', shelfInk.hover);
+  root.setProperty('--shelf-ink-furious', shelfInk.furious);
+  root.setProperty('--shelf-ink-scheming', shelfInk.scheming);
+  root.setProperty('--shelf-ink-shadow', shelfInk.shadow);
+  document.documentElement.dataset.shelfTone = shelfInk.tone;
   root.setProperty('--pink', (ACCENTS[d.accent] || ACCENTS.bubblegum).c);
   // Swap only the wall class. Assigning className here used to wipe body.night
   // (and anything else on the body) on every decor change and at boot.

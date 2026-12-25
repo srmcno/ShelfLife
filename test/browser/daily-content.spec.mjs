@@ -78,7 +78,7 @@ test('the calm strip carries the longest ambient line without leaving the screen
   const longest = QUIET_LINES.reduce((a, b) => (b.length > a.length ? b : a));
   const index = QUIET_LINES.indexOf(longest);
   // The strip picks a line by the minute, so pin the clock to a minute that picks the longest.
-  let at = Date.now();
+  let at = Math.floor(Date.now() / 60000) * 60000;
   while (Math.floor(at / 60000) % QUIET_LINES.length !== index) at += 60000;
   await page.clock.install({ time: new Date(at) });
   await openHousehold(page, 'wet-hand', ['feed', 'fuss', 'wash'], null, new Date(at));
@@ -90,7 +90,7 @@ test('a new case file reads cleanly in the case card at 320px', async ({ page })
   await page.setViewportSize({ width: 320, height: 700 });
   await openHousehold(page, 'wet-hand', ['feed', 'fuss', 'wash'], 'slippers');
   await page.locator('button.tab[data-tab="plots"]').click();
-  await page.locator('#correspondenceFolder summary').click();
+  await page.locator('#correspondenceFolder > summary').click();
   const card = page.locator('#caseCard');
   await expect(card.locator('h2')).toHaveText('The footprints too big to be real');
   await expect(card).toContainText('The giant is you.');
