@@ -64,6 +64,20 @@ export function wireWardrobe(state,pet,refresh) {
     if (session.section !== 'sets') return { ...session.draft, [session.section]:value };
     return trySet(session.draft,value);
   }
+  function stripLockedDraft(next) {
+    const base = saved();
+    const clean = { ...next };
+    for (const k of Object.keys(clean)) {
+      if (clean[k] && goal(liveState, livePet, clean[k])) {
+        clean[k] = base[k] && !goal(liveState, livePet, base[k]) ? base[k] : '';
+      }
+    }
+    return clean;
+  }
+  function firstLockedLabel(raw) {
+    const id = Object.values(safeLook(raw)).find(v => v && goal(liveState, livePet, v));
+    return id ? labels[id] || id : '';
+  }
   function drawerItem(value) {
     const slot = session.section;
     const set = slot === 'sets';
@@ -79,21 +93,29 @@ export function wireWardrobe(state,pet,refresh) {
   }
 
   function draw(focus='', strut=false) {
+    const currentPet = liveState.pets.find(p => p.id === livePet.id);
+    if (currentPet) livePet = currentPet;
     const {draft,section,message} = session;
     const curSaved = saved();
     const locked = lockedGoal(liveState,livePet,draft);
+    const lockedPiece = locked ? firstLockedLabel(draft) : '';
     const dirty = Object.keys(curSaved).some(k=>curSaved[k]!==draft[k]);
+    const hasSavedLook = Object.values(curSaved).some(Boolean);
+    const saveLabel = locked ? 'Preview only' : dirty ? 'Save look' : hasSavedLook ? 'Look saved' : 'Pick a piece';
     const list = Object.keys(pieces[section==='sets'?'hat':section]);
     const active = draft.furniture && activities[draft.furniture];
     const set = section === 'sets' && sets.find(s=>s.hat===draft.hat && s.wear===draft.wear && s.charm===draft.charm);
     const matched = set && set.room===draft.room && set.furniture===draft.furniture;
     const journal = safeTailor(livePet.tailor);
     const scene = description(draft) || 'No outfit';
+    const statusText = locked
+      ? 'Preview only' + (lockedPiece ? ' (' + lockedPiece + ')' : '') + ' · ' + locked
+      : message ? escapeHtml(message) : scene;
     host.innerHTML =
       '<div class="wd-stage" role="img" aria-label="'+escapeHtml(livePet.name)+' · '+scene+'">'+roomScene(draft)+'</div>'+
-      '<div class="wd-status" role="status">'+ (locked ? 'Preview only · '+locked : message ? escapeHtml(message) : scene)+'</div>'+
+      '<div class="wd-status" role="status">'+ statusText +'</div>'+
       '<div class="wd-buttons"><button type="button" class="btn" id="wdReset" '+(dirty?'':'disabled')+'>Undo</button>'+
-      '<button type="button" class="btn btn-primary" id="wdSave" '+(!dirty||locked?'disabled':'')+'>Save look</button>'+
+      '<button type="button" class="btn btn-primary" id="wdSave" '+(!dirty||locked?'disabled':'')+'>'+saveLabel+'</button>'+
       (active && !dirty?'<button type="button" class="btn" id="wdUse">'+active.verb+'</button>':'')+'</div>'+
       '<div class="wd-tabs" role="group" aria-label="Wardrobe sections">'+Object.entries(drawers).map(([slot,name])=>
         '<button type="button" id="wdTab-'+slot+'" aria-pressed="'+(section===slot)+'" data-wd-section="'+slot+'">'+name+'</button>').join('')+'</div>'+
@@ -111,16 +133,23 @@ export function wireWardrobe(state,pet,refresh) {
 
   host.addEventListener('click',event=>{
     const button = event.target.closest('button');
+    const currentPet = liveState.pets.find(p => p.id === livePet.id);
+    if (currentPet) livePet = currentPet;
     if (!button || button.disabled || !session || !liveState.pets.includes(livePet)) return;
     const id = button.id;
     session.message = '';
     if (button.dataset.wdSection) session.section=button.dataset.wdSection;
     else if (button.hasAttribute('data-wd-pick')) {
-      session.draft=nextLook(button.dataset.wdPick);
+      const pick = button.dataset.wdPick;
+      let next = nextLook(pick);
+      if (!pick || !goal(liveState, livePet, pick)) next = stripLockedDraft(next);
+      session.draft = next;
       draw(id, true);
       return;
     } else if (id==='wdMatchRoom') {
-      session.draft=trySet(session.draft,session.draft.hat,true);
+      let next = trySet(session.draft,session.draft.hat,true);
+      if (!goal(liveState, livePet, next.room) && !goal(liveState, livePet, next.furniture)) next = stripLockedDraft(next);
+      session.draft = next;
       draw('wdPick-'+session.draft.hat, true);
       host.querySelector('.wd-stage').scrollIntoView({block:'nearest'});
       return;

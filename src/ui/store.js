@@ -1,5 +1,6 @@
 import { cloudConfig } from '../cloud/config.js';
 import { setAccess, hasStyles, hasFounder, isTester } from '../access.js';
+import { refreshWardrobe } from './wardrobe.js';
 import { isNative } from '../native.js';
 import { hasNativeBilling, queryNativeOffers, purchaseNativeSku, restoreNativePurchases } from '../native-billing.js';
 import { applyDecor, buildDecor } from './decorUI.js';
@@ -98,6 +99,7 @@ export function initStore({cloud,state,sync}) {
     if (changed) {
       applyDecor(state);
       if ($('decorVeil').classList.contains('open')) buildDecor(state);
+      refreshWardrobe(state);
       if (opened()) studio.refresh();
     }
   }

@@ -67,3 +67,35 @@ test('a complete room and an earned face marking can be previewed and undone ind
   await expect(pet.locator('.wd-hat')).toHaveCount(1);
   await expect(page.locator('#wdUse')).toHaveText('Watch the sky');
 });
+
+test('previewing locked pieces across tabs never traps Save look when picking unlocked items', async ({ page }) => {
+  const fixture = householdFixture('established');
+  fixture.pets[0].cared = 0;
+  fixture.lastBackup = Date.now();
+  await page.addInitScript(save => localStorage.setItem('shelflife.v4', JSON.stringify(save)), fixture);
+  await page.goto('/');
+  const pet = page.locator('#cabinet .pet[data-id="qa0"]');
+  await pet.click();
+  await page.locator('#wdSummary').click();
+  await expect(page.locator('#wdSave')).toBeDisabled();
+
+  // Preview locked outfit + matching locked room + locked marking + locked rare aura
+  await page.locator('#wdPick-beakmask').click();
+  await page.locator('#wdMatchRoom').click();
+  await page.locator('#wdTab-mark').click();
+  await page.locator('#wdPick-constellation').click();
+  await page.locator('#wdTab-aura').click();
+  await page.locator('#wdPick-fireflies').click();
+  await expect(page.locator('#wdSave')).toBeDisabled();
+  await expect(page.locator('#wdSave')).toHaveText('Preview only');
+
+  // Switching to Hats and picking an unlocked hat drops the unsaveable previews and enables Save look
+  await page.locator('#wdTab-hat').click();
+  await page.locator('#wdPick-stovepipe').click();
+  await expect(page.locator('#wdSave')).toBeEnabled();
+  await expect(page.locator('#wdSave')).toHaveText('Save look');
+  await page.locator('#wdSave').click();
+  await expect(pet.locator('.wd-hat')).toHaveCount(1);
+  await expect(page.locator('#wdSave')).toBeDisabled();
+  await expect(page.locator('#wdSave')).toHaveText('Look saved');
+});

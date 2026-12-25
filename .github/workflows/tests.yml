@@ -30,100 +30,108 @@ jobs:
           - project: desktop-chromium
             browser: chromium
             os: ubuntu-latest
-            workers: 2
-            shard: 1/3
+            workers: 4
             part: 1
+            total: 5
           - project: desktop-chromium
             browser: chromium
             os: ubuntu-latest
-            workers: 2
-            shard: 2/3
+            workers: 4
             part: 2
+            total: 5
           - project: desktop-chromium
             browser: chromium
             os: ubuntu-latest
-            workers: 2
-            shard: 3/3
+            workers: 4
             part: 3
-          - project: mobile-chromium
+            total: 5
+          - project: desktop-chromium
             browser: chromium
             os: ubuntu-latest
-            workers: 2
-            shard: 1/3
-            part: 1
-          - project: mobile-chromium
-            browser: chromium
-            os: ubuntu-latest
-            workers: 2
-            shard: 2/3
-            part: 2
-          - project: mobile-chromium
-            browser: chromium
-            os: ubuntu-latest
-            workers: 2
-            shard: 3/3
-            part: 3
-          - project: desktop-firefox
-            browser: firefox
-            os: ubuntu-latest
-            workers: 1
-            shard: 1/2
-            part: 1
-          - project: desktop-firefox
-            browser: firefox
-            os: ubuntu-latest
-            workers: 1
-            shard: 2/2
-            part: 2
-          # macOS WebKit most closely matches the Safari engine used on iPhones.
-          - project: mobile-webkit
-            browser: webkit
-            os: macos-latest
-            workers: 1
-            shard: 1/8
-            part: 1
-          - project: mobile-webkit
-            browser: webkit
-            os: macos-latest
-            workers: 1
-            shard: 2/8
-            part: 2
-          - project: mobile-webkit
-            browser: webkit
-            os: macos-latest
-            workers: 1
-            shard: 3/8
-            part: 3
-          - project: mobile-webkit
-            browser: webkit
-            os: macos-latest
-            workers: 1
-            shard: 4/8
+            workers: 4
             part: 4
-          - project: mobile-webkit
-            browser: webkit
-            os: macos-latest
-            workers: 1
-            shard: 5/8
+            total: 5
+          - project: desktop-chromium
+            browser: chromium
+            os: ubuntu-latest
+            workers: 4
             part: 5
+            total: 5
+          - project: mobile-chromium
+            browser: chromium
+            os: ubuntu-latest
+            workers: 4
+            part: 1
+            total: 5
+          - project: mobile-chromium
+            browser: chromium
+            os: ubuntu-latest
+            workers: 4
+            part: 2
+            total: 5
+          - project: mobile-chromium
+            browser: chromium
+            os: ubuntu-latest
+            workers: 4
+            part: 3
+            total: 5
+          - project: mobile-chromium
+            browser: chromium
+            os: ubuntu-latest
+            workers: 4
+            part: 4
+            total: 5
+          - project: mobile-chromium
+            browser: chromium
+            os: ubuntu-latest
+            workers: 4
+            part: 5
+            total: 5
+          - project: desktop-firefox
+            browser: firefox
+            os: ubuntu-latest
+            workers: 2
+            part: 1
+            total: 2
+          - project: desktop-firefox
+            browser: firefox
+            os: ubuntu-latest
+            workers: 2
+            part: 2
+            total: 2
+          # macOS WebKit most closely matches the Safari engine used on iPhones.
+          # Capped at 5 shards to match GitHub Actions' 5-VM macOS concurrency limit
+          # (zero queue wait), using all 3 Apple Silicon cores per runner.
           - project: mobile-webkit
             browser: webkit
             os: macos-latest
-            workers: 1
-            shard: 6/8
-            part: 6
+            workers: 3
+            part: 1
+            total: 5
           - project: mobile-webkit
             browser: webkit
             os: macos-latest
-            workers: 1
-            shard: 7/8
-            part: 7
+            workers: 3
+            part: 2
+            total: 5
           - project: mobile-webkit
             browser: webkit
             os: macos-latest
-            workers: 1
-            shard: 8/8
-            part: 8
+            workers: 3
+            part: 3
+            total: 5
+          - project: mobile-webkit
+            browser: webkit
+            os: macos-latest
+            workers: 3
+            part: 4
+            total: 5
+          - project: mobile-webkit
+            browser: webkit
+            os: macos-latest
+            workers: 3
+            part: 5
+            total: 5
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.0.0
@@ -150,7 +158,11 @@ jobs:
         run: npx playwright install --with-deps "${{ matrix.browser }}"
         env:
           PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '120000'
-      - run: npx playwright test --project="${{ matrix.project }}" --workers=${{ matrix.workers }} --shard=${{ matrix.shard }}
+      - name: Run balanced Playwright shard
+        run: |
+          SPECS=$(node scripts/playwright_shard.mjs "${{ matrix.project }}" ${{ matrix.part }} ${{ matrix.total }})
+          echo "Running ${{ matrix.project }} shard ${{ matrix.part }}/${{ matrix.total }}: ${SPECS}"
+          npx playwright test --project="${{ matrix.project }}" --workers=${{ matrix.workers }} ${SPECS}
       - name: Keep browser review evidence
         if: always()
         uses: actions/upload-artifact@v7.0.1
