@@ -292,3 +292,12 @@ test('shelfWoodInk keeps default, prop, hover, furious, and scheming nameplates 
     }
   }
 });
+
+test('postcard wood fallback always resolves to an existing WOODS key', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/ui/postcard.js', import.meta.url), 'utf8');
+  assert.ok(WOODS.rosewood, 'WOODS.rosewood must exist');
+  for (const [, key] of src.matchAll(/WOODS\.([a-zA-Z0-9_]+)/g)) {
+    assert.ok(Object.hasOwn(WOODS, key), `postcard.js references unknown WOODS.${key}`);
+  }
+});

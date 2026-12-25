@@ -79,12 +79,25 @@
   -webkit-user-select:none;user-select:none;border:2px solid #1a0a11;border-bottom:0}
 .sc-set{position:absolute;inset:0;z-index:0;
   background:
-    repeating-linear-gradient(90deg,rgba(0,0,0,.2) 0 2px,transparent 2px 44px) 0 0/100% 58% no-repeat,
-    linear-gradient(180deg,#3b1a28 0%,#4b2233 58%,#5c3a47 58.4%,#2d1a22 100%)}
-.sc-curtain{position:absolute;top:0;height:64%;width:12%;background:repeating-linear-gradient(90deg,#8a1a2c 0 10px,#6b1422 10px 20px);border-radius:0 0 40% 40%;box-shadow:inset 0 -8px 0 #f2c94c}
+    radial-gradient(62% 52% at 50% 6%,rgba(255,222,152,.18),transparent 72%),
+    radial-gradient(12% 18% at 22% 28%,rgba(255,232,178,.12),transparent 70%),
+    radial-gradient(10% 14% at 74% 24%,rgba(255,232,178,.1),transparent 70%),
+    repeating-linear-gradient(90deg,rgba(18,8,16,.28) 0 2px,rgba(255,226,184,.03) 2px 3px,transparent 3px 44px) 0 0/100% 58% no-repeat,
+    linear-gradient(180deg,transparent 0 56%,rgba(24,10,16,.75) 56% 57.5%,#6e4332 57.5% 58.6%,#3b1f18 58.6% 60%,transparent 60%),
+    linear-gradient(180deg,#2c1220 0%,#461d2f 58%,#52303c 58.4%,#1f1019 100%)}
+.sc-set::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 31% 34%,rgba(255,240,196,.42) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 67% 41%,rgba(255,240,196,.36) 0 1px,transparent 1.5px),
+    radial-gradient(circle at 49% 22%,rgba(255,240,196,.32) 0 .9px,transparent 1.5px),
+    radial-gradient(circle at 58% 49%,rgba(255,240,196,.28) 0 1px,transparent 1.6px);
+  opacity:.75;animation:sc-motes 9s steps(12) infinite alternate}
+@keyframes sc-motes{from{transform:translateY(0);opacity:.48}to{transform:translateY(-8px);opacity:.88}}
+.sc-curtain{position:absolute;top:0;height:66%;width:12.5%;
+  background:repeating-linear-gradient(90deg,#7c1528 0 6px,#9b2238 6px 10px,#4b0a17 10px 16px);
+  border-radius:0 0 40% 40%;box-shadow:inset 0 -8px 0 #e2b04a,inset 0 -10px 0 #6e4810,0 8px 18px rgba(0,0,0,.45)}
 .sc-curtain.l{left:0;border-radius:0 0 60% 0}
 .sc-curtain.r{right:0;border-radius:0 0 0 60%}
-.sc-beam{position:absolute;top:-6%;width:28%;height:100%;background:linear-gradient(180deg,rgba(255,232,178,.2),rgba(255,232,178,0) 85%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+.sc-beam{position:absolute;top:-6%;width:28%;height:100%;background:linear-gradient(180deg,rgba(255,232,178,.22),rgba(255,232,178,.04) 55%,rgba(255,232,178,0) 88%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
 .sc-beam.l{left:14%;transform:rotate(-14deg)}
 .sc-beam.r{right:14%;transform:rotate(14deg)}
 .sc-applause,.sc-onair{position:absolute;top:3%;z-index:8;padding:2px 7px;border-radius:4px;border:2px solid #1a0a11;font:900 clamp(8px,1.9vw,11px)/1.3 var(--body);letter-spacing:.14em;background:#3a1a22;color:#6b3a44}
@@ -680,9 +693,30 @@ body[data-effects="light"] .sc-hall-prop.mic svg{animation:none}
   .sc-nb-case header{grid-template-columns:1fr auto}
   .sc-nb-case header .sc-ep-no{grid-column:1 / -1}
 }
+/* Personality-matched witness idle cues (steps() throttled, zero live CSS filter). */
+.cc-woodlouse .cc-bob{animation:sc-wit-scurry 3.6s steps(4) infinite}
+.cc-woodlouse2 .cc-bob{animation:sc-wit-haughty 4.6s steps(4) infinite}
+.cc-lamp .cc-bob{animation:sc-wit-hum 3.2s steps(3) infinite}
+.cc-cat .cc-bob{animation:sc-wit-prowl 4.2s steps(4) infinite}
+.cc-ghost .cc-bob{animation:sc-wit-drift 3.8s steps(6) infinite}
+.cc-uncle .cc-bob{animation:sc-wit-nod 5.2s steps(4) infinite}
+.cc-raven .cc-bob{animation:sc-wit-cock 4.4s steps(4) infinite}
+.cc-widow .cc-bob{animation:sc-wit-sob 3.4s steps(4) infinite}
+.cc-susan .cc-bob{animation:sc-wit-tilt 4.8s steps(4) infinite}
+@keyframes sc-wit-scurry{0%,100%{transform:translate(0,0)}35%{transform:translate(1.5px,-1px)}70%{transform:translate(-1.5px,0)}}
+@keyframes sc-wit-haughty{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(1.6deg) translateY(-2px)}}
+@keyframes sc-wit-hum{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes sc-wit-prowl{0%,100%{transform:rotate(-1deg) translateY(0)}50%{transform:rotate(1.2deg) translateY(-1.5px)}}
+@keyframes sc-wit-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+@keyframes sc-wit-nod{0%,60%,100%{transform:rotate(0)}75%{transform:rotate(-2.4deg) translateY(1.2px)}}
+@keyframes sc-wit-cock{0%,55%,100%{transform:rotate(0)}65%,85%{transform:rotate(-4deg) translateY(-1px)}}
+@keyframes sc-wit-sob{0%,100%{transform:translateY(0)}45%{transform:translateY(1.4px)}55%{transform:translateY(-.6px)}}
+@keyframes sc-wit-tilt{0%,100%{transform:rotate(0)}40%,65%{transform:rotate(3deg) translateY(-1px)}}
+body:is([data-effects="light"],.calm,.dialog-open,.ink-contrast,.app-hidden) .sc-set::after,
+body:is(.calm,.app-hidden) .cc-bob{animation:none!important}
 body[data-effects="light"] .sc-flame,body[data-effects="light"] .sc-spot,body[data-effects="light"] .sc-promo{animation:none}
 @media (prefers-reduced-motion:reduce){
-  .sc-flame,.sc-spot,.sc-promo{animation:none}
+  .sc-flame,.sc-spot,.sc-promo,.sc-set::after,.cc-bob{animation:none!important}
   .sc-bar i{transition:none}
 }
 

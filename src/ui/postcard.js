@@ -448,7 +448,7 @@ export async function renderPostcard(caption) {
         if (image) { const s = pitch * 0.62; ctx.drawImage(image, cx - s / 2, plankY - s * 0.86, s, s); }
       }
     }
-    const woodDef = WOODS[decor?.wood] || WOODS.mahogany;
+    const woodDef = WOODS[decor?.wood] || WOODS.rosewood;
     const plankInk = shelfWoodInk(woodDef.wood);
     const bevelGrad = ctx.createLinearGradient(0, plankY, 0, plankY + 4);
     bevelGrad.addColorStop(0, lip); bevelGrad.addColorStop(1, woodDef.wood);

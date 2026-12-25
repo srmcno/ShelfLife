@@ -90,7 +90,7 @@ const CURIO_ART = {
 export function covenCurioSVG(id, { locked = false } = {}) {
   const art = CURIO_ART[id];
   if (!art || locked) return '<svg class="cv-curio-art locked" viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect x="12" y="12" width="36" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" opacity=".4"/><text x="30" y="37" text-anchor="middle" font-size="16" fill="currentColor" opacity=".45" font-family="Georgia,serif">?</text></svg>';
-  return '<svg class="cv-curio-art" viewBox="0 0 60 60" aria-hidden="true" focusable="false">' + art + '</svg>';
+  return '<svg class="cv-curio-art" viewBox="0 0 60 60" aria-hidden="true" focusable="false"><ellipse cx="30" cy="53" rx="18" ry="3.2" fill="#170e27" opacity=".28"/>' + art + '</svg>';
 }
 
 /* ---------- trophies ---------- */
@@ -98,22 +98,30 @@ export function covenCurioSVG(id, { locked = false } = {}) {
 export function trophySVG(awardId) {
   const stat = AWARD_BY_ID[awardId]?.stat || 'zero';
   if (stat === 'least') {
-    return '<svg class="cv-trophy spoon" viewBox="0 0 60 70" aria-hidden="true" focusable="false"><ellipse cx="30" cy="18" rx="10" ry="13" fill="#b07a4a" ' + T + '/><path d="M27 30h6l2 28h-10z" fill="#b07a4a" ' + T + '/><rect x="14" y="58" width="32" height="8" rx="2" fill="#4a3a2e" ' + T + '/><path d="M26 14q3-5 7-5" ' + L + ' opacity=".4"/></svg>';
+    return '<svg class="cv-trophy spoon" viewBox="0 0 60 70" aria-hidden="true" focusable="false"><ellipse cx="30" cy="65" rx="18" ry="3" fill="#170e27" opacity=".32"/><ellipse cx="30" cy="18" rx="10" ry="13" fill="#b07a4a" ' + T + '/><path d="M27 30h6l2 28h-10z" fill="#b07a4a" ' + T + '/><rect x="14" y="58" width="32" height="8" rx="2" fill="#4a3a2e" ' + T + '/><rect x="20" y="60.5" width="20" height="3" rx=".6" fill="#e8c77a" stroke="' + INK + '" stroke-width=".9"/><path d="M26 14q3-5 7-5" ' + L + ' stroke="#fff0d0" opacity=".55"/></svg>';
   }
-  const metal = stat === 'support' ? ['#cfd3da', '#9aa0aa'] : stat === 'zero' ? ['#a9a39b', '#77716a'] : ['#e8c77a', '#b8923e'];
+  const metal = stat === 'support' ? ['#cfd3da', '#8e96a3'] : stat === 'zero' ? ['#a9a39b', '#6d675f'] : ['#e8c77a', '#a87d2e'];
   return '<svg class="cv-trophy" viewBox="0 0 60 70" aria-hidden="true" focusable="false">' +
+    '<ellipse cx="30" cy="65" rx="20" ry="3" fill="#170e27" opacity=".34"/>' +
     '<path d="M16 8h28v12c0 10-6 18-14 18S16 30 16 20z" fill="' + metal[0] + '" ' + T + '/>' +
+    '<path d="M36 9h7v11c0 8-4 14-10 16 4-4 5-11 3-27z" fill="' + metal[1] + '" opacity=".45"/>' +
     '<path d="M16 12H8c0 8 4 12 10 12M44 12h8c0 8-4 12-10 12" fill="none" ' + T + '/>' +
     '<path d="M26 38h8v10h-8z" fill="' + metal[1] + '" ' + T + '/><rect x="16" y="48" width="28" height="8" rx="2" fill="' + metal[1] + '" ' + T + '/>' +
-    '<rect x="12" y="56" width="36" height="9" rx="2" fill="#4a3a2e" ' + T + '/><path d="M22 14q2 8 4 12" ' + L + ' stroke="#fff" opacity=".45"/></svg>';
+    '<rect x="12" y="56" width="36" height="9" rx="2" fill="#4a3a2e" ' + T + '/><rect x="20" y="59" width="20" height="3.2" rx=".6" fill="#e8c77a" stroke="' + INK + '" stroke-width=".9"/><path d="M21 13q2 8 4 12" ' + L + ' stroke="#fff" opacity=".55"/></svg>';
 }
 
-// The Shelfies' stage: curtains, a sign, a spotlight. The host and the gallery are laid over it.
+// The Shelfies' stage: curtains, tiebacks, carved planks, footlights and a spotlight.
 export const STAGE_SVG = '<svg class="cv-stage-set" viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
   '<rect width="320" height="170" fill="#140d1a"/>' +
-  '<path d="M90 0h140l40 170H50z" fill="#ffe8a8" opacity=".09"/>' +
-  '<rect y="128" width="320" height="42" fill="#3a2418"/><path d="M0 128h320" stroke="#6b4a36" stroke-width="3"/>' +
-  '<path d="M0 0h58c-6 40-4 90 6 170H0z" fill="#6b1422"/><path d="M14 0c-2 60 2 120 8 170M32 0c-3 60 0 120 10 170" stroke="#4a0d18" stroke-width="5" fill="none"/>' +
-  '<path d="M320 0h-58c6 40 4 90-6 170h64z" fill="#6b1422"/><path d="M306 0c2 60-2 120-8 170M288 0c3 60 0 120-10 170" stroke="#4a0d18" stroke-width="5" fill="none"/>' +
-  '<path d="M0 0h320v14c-26 8-54 8-80 0-26 8-54 8-80 0-26 8-54 8-80 0-26 8-54 8-80 0z" fill="#8a1c2c"/>' +
+  '<path d="M90 0h140l46 170H44z" fill="#ffe8a8" opacity=".1"/>' +
+  '<path d="M116 0h88l26 170H90z" fill="#ffe8a8" opacity=".06"/>' +
+  '<rect y="128" width="320" height="42" fill="#3a2418"/><path d="M0 128h320" stroke="#7d563f" stroke-width="3"/><path d="M0 140h320M0 154h320" stroke="#20120c" stroke-width="1" opacity=".55"/>' +
+  '<path d="M0 126h320" stroke="#e2b04a" stroke-width="1.2" opacity=".45"/>' +
+  '<g fill="#ffd98a" stroke="' + INK + '" stroke-width="1.2"><circle cx="76" cy="129" r="3"/><circle cx="160" cy="129" r="3"/><circle cx="244" cy="129" r="3"/></g>' +
+  '<path d="M0 0h58c-6 40-4 90 6 170H0z" fill="#6b1422" stroke="' + INK + '" stroke-width="1.8"/><path d="M14 0c-2 60 2 120 8 170M32 0c-3 60 0 120 10 170" stroke="#420a14" stroke-width="5" fill="none"/><path d="M46 0c-2 50-1 100 4 166" stroke="#9e2a3c" stroke-width="2" opacity=".45" fill="none"/>' +
+  '<path d="M0 84q26 12 52 2" stroke="#e2b04a" stroke-width="3.2" fill="none"/><circle cx="52" cy="86" r="3.5" fill="#e2b04a" stroke="' + INK + '" stroke-width="1.2"/>' +
+  '<path d="M320 0h-58c6 40 4 90-6 170h64z" fill="#6b1422" stroke="' + INK + '" stroke-width="1.8"/><path d="M306 0c2 60-2 120-8 170M288 0c3 60 0 120-10 170" stroke="#420a14" stroke-width="5" fill="none"/><path d="M274 0c2 50 1 100-4 166" stroke="#9e2a3c" stroke-width="2" opacity=".45" fill="none"/>' +
+  '<path d="M320 84q-26 12-52 2" stroke="#e2b04a" stroke-width="3.2" fill="none"/><circle cx="268" cy="86" r="3.5" fill="#e2b04a" stroke="' + INK + '" stroke-width="1.2"/>' +
+  '<path d="M0 0h320v14c-26 8-54 8-80 0-26 8-54 8-80 0-26 8-54 8-80 0-26 8-54 8-80 0z" fill="#8a1c2c" stroke="' + INK + '" stroke-width="1.6"/>' +
+  '<path d="M0 14c26 8 54 8 80 0 26 8 54 8 80 0 26 8 54 8 80 0 26 8 54 8 80 0" stroke="#e2b04a" stroke-width="2" fill="none"/>' +
   '</svg>';

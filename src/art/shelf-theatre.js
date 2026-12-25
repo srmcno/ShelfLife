@@ -109,13 +109,22 @@ let cloneSerial = 0;
 
 function bathArt(root, side) {
   const el = element('div', 'shelf-theatre-tub shelf-theatre-tub-' + side, root);
-  // The water/back and opaque front are distinct planes. The actor sits between
-  // them; this is a bath entered by a body, rather than a bath icon being poked.
+  // Match PROP_ART.tub's inked clawfoot gothic enamel craft while preserving
+  // distinct back/front planes so the bathing resident sits between them.
   el.innerHTML = side === 'back'
-    ? '<svg viewBox="0 0 60 60"><rect x="8" y="25" width="44" height="22" rx="10" fill="#788F99"/><ellipse cx="30" cy="29" rx="20" ry="6" fill="#B9EEE0"/><ellipse cx="30" cy="29" rx="16" ry="3" fill="#83CBBF"/></svg>'
-    : '<svg viewBox="0 0 60 60"><path d="M8 30Q30 38 52 30V37Q52 48 42 48H18Q8 48 8 37Z" fill="#B9C6CC"/><path d="M9 30Q30 37 51 30" fill="none" stroke="#E1EBED" stroke-width="3"/><path d="M15 48V52M45 48V52" stroke="#8A979D" stroke-width="5" stroke-linecap="round"/><path d="M16 38Q27 43 40 39" fill="none" stroke="#D6E2E5" stroke-width="2"/></svg>';
+    ? '<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="30" cy="52" rx="20" ry="3.4" fill="#170e27" opacity=".46"/><path d="M45 26V14.5c0-5-8.5-4.5-8.5 0" stroke="#201529" stroke-width="4.4" stroke-linecap="round" fill="none"/><path d="M45 26V14.5c0-5-8.5-4.5-8.5 0" stroke="#d9a661" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M34 15h5" stroke="#201529" stroke-width="1.8" stroke-linecap="round"/><rect x="8" y="25" width="44" height="22" rx="10" fill="#6b7888" stroke="#201529" stroke-width="1.8"/><ellipse cx="30" cy="29" rx="21.5" ry="5.6" fill="#bcebe9" stroke="#201529" stroke-width="1.6"/><ellipse cx="30" cy="29" rx="16.5" ry="3" fill="#7fc4b8"/><path d="M18 28.5q6-2 12 0m6 1q4-1.4 8 0" fill="none" stroke="#fff6e6" stroke-width="1.1" stroke-linecap="round" opacity=".7"/></svg>'
+    : '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M17 45l-3.5 7h6.5l2-6.5m16 0 3 6.5h5.5l-3.5-7.5" fill="#cf964f" stroke="#201529" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 50h5m23 0h5" stroke="#201529" stroke-width=".9" opacity=".45"/><path d="M8.5 30Q30 38 51.5 30V37Q51.5 48 41.5 48H18.5Q8.5 48 8.5 37Z" fill="#8b99ac" stroke="#201529" stroke-width="2" stroke-linejoin="round"/><path d="M12 33Q21 44 40 44H19Q12 43 12 33Z" fill="#c9d6dd" opacity=".68"/><path d="M38 46.5Q47 45 50 32.5L51 32Q49 46 38 47.5Z" fill="#140b1d" opacity=".28"/><path d="M14 34v6m4-5v7m21 1 5-6" stroke="#201529" stroke-width=".9" stroke-linecap="round" opacity=".3"/><path d="M9 30Q30 37 51 30" fill="none" stroke="#fff0dc" stroke-width="2.2" stroke-linecap="round"/><circle cx="15" cy="33" r=".9" fill="#201529"/><circle cx="45" cy="33" r=".9" fill="#201529"/><circle cx="17" cy="45" r=".9" fill="#201529"/><circle cx="43" cy="45" r=".9" fill="#201529"/></svg>';
   return el;
 }
+
+const THEATRE_ICONS = {
+  dance: '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 20V8l12-3v12" fill="none" stroke="#201529" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20V8l12-3v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="7.5" cy="20.5" rx="3.8" ry="2.8" transform="rotate(-18 7.5 20.5)" fill="currentColor" stroke="#201529" stroke-width="1.6"/><ellipse cx="19.5" cy="17.5" rx="3.8" ry="2.8" transform="rotate(-18 19.5 17.5)" fill="currentColor" stroke="#201529" stroke-width="1.6"/></svg>',
+  comfort: '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 24C6 18 3.5 13 4.8 9.2 6 5.6 10.6 5.2 14 9.2c3.4-4 8-3.6 9.2 0C24.5 13 22 18 14 24z" fill="currentColor" stroke="#201529" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.5 10.5q1.5-2 3.5-1.5" fill="none" stroke="#fff6ea" stroke-width="1.3" stroke-linecap="round" opacity=".7"/></svg>',
+  makeup: '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 24C6 18 3.5 13 4.8 9.2 6 5.6 10.6 5.2 14 9.2c3.4-4 8-3.6 9.2 0C24.5 13 22 18 14 24z" fill="currentColor" stroke="#201529" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.5 10.5q1.5-2 3.5-1.5" fill="none" stroke="#fff6ea" stroke-width="1.3" stroke-linecap="round" opacity=".7"/></svg>',
+  argument: '<svg viewBox="0 0 32 28" aria-hidden="true"><path d="M8 5l1.2 11M8 21.5v.2" fill="none" stroke="#201529" stroke-width="5.2" stroke-linecap="round"/><path d="M8 5l1.2 11M8 21.5v.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M17.5 8.5c0-3.2 7.5-3.2 7.5 0 0 2.6-3.8 3.2-3.8 6.4M21.2 21.5v.2" fill="none" stroke="#201529" stroke-width="5" stroke-linecap="round"/><path d="M17.5 8.5c0-3.2 7.5-3.2 7.5 0 0 2.6-3.8 3.2-3.8 6.4M21.2 21.5v.2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  phone: '<svg viewBox="0 0 32 20" aria-hidden="true"><g fill="currentColor" stroke="#201529" stroke-width="1.5"><circle cx="7" cy="10" r="3.2"/><circle cx="16" cy="10" r="3.2"/><circle cx="25" cy="10" r="3.2"/></g></svg>',
+  question: '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M7.5 9c0-4 9-4 9 0 0 3-4.5 3.6-4.5 7.2M12 22v.2" fill="none" stroke="#201529" stroke-width="5.2" stroke-linecap="round"/><path d="M7.5 9c0-4 9-4 9 0 0 3-4.5 3.6-4.5 7.2M12 22v.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>'
+};
 
 /**
  * Plays an already-committed engine event. Never awards care or mutates saves.
@@ -241,7 +250,7 @@ export function initShelfTheatre({ getState = () => null, onCaption = () => {}, 
     if (event.action === 'tug' && actors.length === 2) rope = element('div', 'shelf-theatre-rope', root);
     if (['dance', 'comfort', 'makeup', 'argument', 'phone', 'meal'].includes(event.action)) {
       effect = element('div', 'shelf-theatre-symbol', root);
-      effect.textContent = ({ dance: '♫', comfort: '♡', makeup: '♡', argument: '! ?', phone: '…', meal: event.meal === 'empty' ? '?' : '' })[event.action];
+      effect.innerHTML = event.action === 'meal' ? (event.meal === 'empty' ? THEATRE_ICONS.question : '') : (THEATRE_ICONS[event.action] || '');
       effect.style.left = center + 'px'; effect.style.top = Math.max(3, floor - maxSize * .86) + 'px';
     }
     const current = scene = { event, root, actors, prop, release, abort, raf: 0, observer: null, resize: null, caption: -1 };

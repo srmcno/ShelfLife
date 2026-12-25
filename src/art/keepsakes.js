@@ -51,8 +51,8 @@ const illustrations = {
     <path d="m43 83 16 10m-15-5 10 6" stroke="#d6a58c" stroke-dasharray="1 3"/>
     <path d="m43 70 44-10 29 14-44 13Z" fill="#d5bdba"/>
     <path d="M47 69q13-14 26-5l9 7-22 8Z" fill="#f3e7d1"/>
-    <path d="M60 58c-4-25 30-33 32-11l5 17-8-2-6 6-8-4-7 6Z" fill="${p('glass')}"/>
-    <path d="M68 48q3 3 6 0m8-1q3 3 6-1" fill="none" stroke="#62717c"/>
+    <g class="ks-float"><path d="M60 58c-4-25 30-33 32-11l5 17-8-2-6 6-8-4-7 6Z" fill="${p('glass')}"/>
+    <path d="M68 48q3 3 6 0m8-1q3 3 6-1" fill="none" stroke="#201529" stroke-width="1.6"/></g>
     <path d="m62 77 26-7 29 6-44 12Z" fill="${p('plum')}"/>
     <path d="m73 76 26 5m-20-7 26 4" stroke="#dab1b8" opacity=".7"/>
     <path d="M39 32h7l-7 8h7m58-13h10l-10 11h10" fill="none" stroke="#b28a8d"/>
@@ -139,8 +139,8 @@ const illustrations = {
     <ellipse cx="80" cy="42" rx="14" ry="5" fill="#fff2cd"/>
     <path d="M66 44v11q4 8 7 1V46m13-2v19q5 7 7-1V44" fill="#fce8b9" stroke="#cfa67d"/>
     <path d="M80 41v-9" stroke="#60434a" stroke-width="2"/>
-    <path d="M80 14c3 10 11 14 7 24-3 7-12 7-16 0-4-8 7-17 9-24Z" fill="${p('gold')}" stroke="#c59155"/>
-    <path d="M80 27c-3 5-6 8-3 11 3 4 9 0 6-4Z" fill="#fff6d1" stroke="none"/>
+    <g class="ks-flame"><path d="M80 14c3 10 11 14 7 24-3 7-12 7-16 0-4-8 7-17 9-24Z" fill="${p('gold')}" stroke="#201529" stroke-width="1.8"/>
+    <path d="M80 27c-3 5-6 8-3 11 3 4 9 0 6-4Z" fill="#fff6d1" stroke="none"/></g>
     <path d="M58 25l-5-3m5 15h-8m50-12 5-3m-4 15h8" stroke="#d7b879"/>
     <path d="M63 79q17-8 35 0" fill="none" stroke="#ba7182" stroke-width="4"/>
     <path d="m78 77-11-4-2 8 14-2 12 8 3-8-15-2" fill="${p('rose')}"/>
@@ -252,6 +252,6 @@ export function keepsakeSvg(key) {
   const defs = [...used].map(name => '<linearGradient id="' + prefix + '-' + name +
     '" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="' + PAINTS[name][0] +
     '"/><stop offset="1" stop-color="' + PAINTS[name][1] + '"/></linearGradient>').join('');
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" class="keepsake-art" aria-hidden="true" focusable="false" fill="none" stroke="#493943" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
-    '<defs>' + defs + '</defs><ellipse cx="80" cy="109" rx="45" ry="5" fill="#241e2b" opacity=".13" stroke="none"/>' + drawing + '</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" class="keepsake-art" aria-hidden="true" focusable="false" fill="none" stroke="#201529" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<defs>' + defs + '</defs><ellipse cx="80" cy="109" rx="46" ry="5.6" fill="#170e27" opacity=".26" stroke="none"/>' + drawing + '</svg>';
 }

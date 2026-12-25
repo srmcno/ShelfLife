@@ -51,7 +51,14 @@ const GLYPHS = {
   key: `<circle ${S} ${F} cx="15" cy="15" r="8"/><circle ${S} cx="15" cy="15" r="3"/><path ${S} d="M21 21l19 19M32 32l4-4M36 36l4-4"/><path ${E} d="M15 7v3M15 20v3M7 15h3M20 15h3M25 25l3-3"/>`,
   book: `<path ${S} ${F} d="M8 10c6-2 12-2 16 2v30c-4-4-10-4-16-2z"/><path ${S} ${F} d="M40 10c-6-2-12-2-16 2v30c4-4 10-4 16-2z"/><path ${S} d="M12 18h8M12 23h8M28 18h8"/><path ${E} d="M12 28h8M28 23h8M28 28h6M12 33l3 2 3-2"/>`,
   heart: `<path ${S} ${F} d="M24 42C12 33 6 26 6 18a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 8-6 15-18 24z"/><path ${S} d="M24 15v-8M20 9h8"/><path ${S} d="M13 22h6l2-4 3 8 2-4h9"/><path ${E} d="M14 29l4 4M34 29l-4 4M11 16a5 5 0 0 1 5-4"/>`,
-  soul: `<path ${S} ${F} d="M24 4c5 7 11 12 11 21a11 11 0 0 1-22 0c0-4 2-7 4-9 0 4 2 6 4 6-1-7 1-12 3-18z"/><circle cx="20" cy="27" r="1.8" fill="currentColor"/><circle cx="28" cy="27" r="1.8" fill="currentColor"/><path ${S} d="M21 33c2 1 4 1 6 0"/><path ${E} d="M28 16c2 3 3 6 3 9M17 31l3 3"/>`
+  soul: `<path ${S} ${F} d="M24 4c5 7 11 12 11 21a11 11 0 0 1-22 0c0-4 2-7 4-9 0 4 2 6 4 6-1-7 1-12 3-18z"/><circle cx="20" cy="27" r="1.8" fill="currentColor"/><circle cx="28" cy="27" r="1.8" fill="currentColor"/><path ${S} d="M21 33c2 1 4 1 6 0"/><path ${E} d="M28 16c2 3 3 6 3 9M17 31l3 3"/>`,
+  /* Thin Season bespoke gothic glyphs */
+  pumpkin: `<path ${S} d="M23 13c0-4 2-7 5-8l-1 8"/><path ${S} ${F} d="M13 15c-6 3-8 10-6 17 2 7 9 10 17 10s15-3 17-10c2-7 0-14-6-17-4-2-8-1-11 1-3-2-7-3-11-1z"/><path ${E} d="M17 15c-3 7-3 18 0 26M31 15c3 7 3 18 0 26M24 16v26"/><path fill="currentColor" d="M14 25l6-2-2 5zM34 25l-6-2 2 5z"/><path ${S} d="M15 33l3 2 3-2 3 2 3-2 3 2 3-2"/>`,
+  sheet: `<path ${S} ${F} d="M24 6c-9 0-14 8-14 19l-2 17 6-3 5 3 5-3 5 3 5-3 6 3-2-17c0-11-5-19-14-19z"/><ellipse cx="19" cy="21" rx="2.4" ry="3.2" fill="currentColor"/><ellipse cx="29" cy="21" rx="2.4" ry="3.2" fill="currentColor"/><path ${E} d="M13 38h22M16 14c-1 7-1 15-2 22M32 14c1 7 1 15 2 22"/>`,
+  candy: `<path ${S} ${F} d="M14 18h20v12H14z"/><path ${S} ${F} d="M14 21L6 15l2 9-2 9 8-6zM34 21l8-6-2 9 2 9-8-6z"/><path ${E} d="M17 21h14M17 27h14M9 19l3 3M39 19l-3 3"/><circle cx="24" cy="24" r="1.8" fill="currentColor"/><path ${S} d="M19 36c3 2 7 2 10 0"/>`,
+  broom: `<path ${S} d="M37 6L21 26"/><path ${S} ${F} d="M16 25l9 4 1 14-11-2-7-4 8-12z"/><path ${S} d="M15 27l8 4"/><path ${E} d="M15 32l-4 7M19 33l-2 8M23 34l0 8M35 8l-2 2"/>`,
+  bat: `<path ${S} ${F} d="M24 21l-4-6-1 6c-6-4-12-3-15 3 4 1 5 4 5 7 3-2 6-1 8 2 2-3 4-3 7-1 3-2 5-2 7 1 2-3 5-4 8-2 0-3 1-6 5-7-3-6-9-7-15-3l-1-6z"/><circle cx="21.5" cy="24" r="1.2" fill="currentColor"/><circle cx="26.5" cy="24" r="1.2" fill="currentColor"/><path ${E} d="M11 26l4 2M37 26l-4 2M24 38v3M20 40v2"/>`,
+  lantern: `<path ${S} d="M19 10a5 5 0 0 1 10 0"/><path ${S} ${F} d="M14 14h20l-3 5H17zM16 19h16l-2 19H18z"/><path ${S} d="M13 38h22v4H13z"/><path fill="currentColor" d="M24 23c2.4 3 3.2 4.6 3.2 6.6a3.2 3.2 0 0 1-6.4 0c0-2 .8-3.6 3.2-6.6z"/><path ${E} d="M20 19l-1 19M28 19l1 19M18 12h12"/>`
 };
 
 export const GLYPH_NAMES = Object.keys(GLYPHS);

@@ -143,28 +143,36 @@ body[data-effects="light"] .fx-banner{box-shadow:0 18px 36px -18px #000}
 .fx-empty-copy b{font:400 22px/1.15 var(--display);color:var(--ink);text-wrap:balance}
 .fx-empty-copy p{font:20px/1.3 var(--hand);color:var(--ink-2);text-wrap:balance}
 .fx-empty-action{margin-top:6px}
-.empty-art .ea-line{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.empty-art .ea-line.faint{opacity:.45}
+.empty-art .ea-line{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.empty-art .ea-line.faint{opacity:.48}
 .empty-art .ea-line.dotted{stroke-dasharray:.1 5.2;stroke-width:2.2}
-.empty-art .ea-fill{fill:color-mix(in srgb,currentColor 11%,transparent)}
+.empty-art .ea-fill{fill:color-mix(in srgb,currentColor 13%,transparent)}
+.empty-art .ea-paper{fill:color-mix(in srgb,var(--paper-lit,#efe2c9) 18%,transparent);stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.empty-art .ea-ink-fill{fill:color-mix(in srgb,currentColor 72%,transparent);stroke:#170e27;stroke-width:1.2}
+.empty-art .ea-shadow{fill:#140a18;opacity:.28;stroke:none}
 .empty-art .ea-acc{stroke:var(--fx-accent)}
-.empty-art .ea-warm{fill:var(--key);stroke:none}
-.empty-art .ea-pin{fill:#B8414F;stroke:#000;stroke-opacity:.4;stroke-width:1}
+.empty-art .ea-warm{fill:var(--key);stroke:#1a0a11;stroke-width:.8}
+.empty-art .ea-warm-soft{fill:var(--key);opacity:.18;stroke:none}
+.empty-art .ea-pin{fill:#B8414F;stroke:#1a0a11;stroke-width:1.2}
 .empty-art .ea-dot{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 .empty-art .ea-moth,.empty-art .ea-dangle,.empty-art .ea-flame,.empty-art .ea-twinkle,.empty-art .ea-knock,.empty-art .ea-bunny{transform-box:fill-box;transform-origin:50% 0}
 .empty-art .ea-flame{transform-origin:50% 100%}
 .empty-art .ea-twinkle,.empty-art .ea-win{transform-origin:50% 50%}
-body:not([data-effects="light"]) .empty-art .ea-dangle{animation:fx-dangle 5.5s ease-in-out infinite}
-body:not([data-effects="light"]) .empty-art .ea-flame{animation:fx-flame 1.8s ease-in-out infinite}
-body:not([data-effects="light"]) .empty-art .ea-twinkle{animation:fx-twinkle 3.4s ease-in-out infinite}
-body:not([data-effects="light"]) .empty-art .ea-moth{animation:fx-moth 4.2s ease-in-out infinite}
-body:not([data-effects="light"]) .empty-art .ea-knock{animation:fx-knock 6s ease-in-out infinite}
+.keepsake-art .ks-flame{transform-box:fill-box;transform-origin:50% 100%}
+.keepsake-art .ks-float{transform-box:fill-box;transform-origin:50% 50%}
+body:not([data-effects="light"],.calm,.ink-contrast,.app-hidden) .empty-art .ea-dangle{animation:fx-dangle 5.5s steps(8) infinite}
+body:not([data-effects="light"],.calm,.ink-contrast,.app-hidden) .empty-art .ea-flame{animation:fx-flame 1.8s steps(4) infinite}
+body:not([data-effects="light"],.calm,.ink-contrast,.app-hidden) .empty-art .ea-twinkle{animation:fx-twinkle 3.4s steps(6) infinite}
+body:not([data-effects="light"],.calm,.ink-contrast,.app-hidden) .empty-art .ea-moth{animation:fx-moth 4.2s steps(6) infinite}
+body:not([data-effects="light"],.calm,.ink-contrast,.app-hidden) .empty-art .ea-knock{animation:fx-knock 6s steps(8) infinite}
+body:not([data-effects="light"],.calm,.ink-contrast,.app-hidden) .keepsake-art .ks-flame{animation:fx-flame 2s steps(4) infinite}
+body:not([data-effects="light"],.calm,.ink-contrast,.app-hidden) .keepsake-art .ks-float{animation:fx-moth 4.4s steps(6) infinite}
 @keyframes fx-dangle{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 @keyframes fx-flame{0%,100%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.92,1.1) rotate(3deg)}}
 @keyframes fx-twinkle{0%,100%{opacity:.5;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
 @keyframes fx-moth{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
 @keyframes fx-knock{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-14deg)}96%{transform:rotate(8deg)}}
-@media (prefers-reduced-motion:reduce){.empty-art *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.empty-art *,.keepsake-art *{animation:none!important}}
 
 .fx-loading{display:flex;align-items:center;gap:10px;padding:10px 2px;color:var(--ink-3);font:20px/1.3 var(--hand)}
 .fx-loading-dots{display:inline-flex;gap:5px}
@@ -217,9 +225,9 @@ body[data-effects="light"] .guest-portrait .sprite{filter:none!important}
 body.night .sprite-creature .cr-rim{opacity:.85}
 
 /* Grudge stages 1-3: distinct non-color-only posture and scowl marks (zero live CSS filter). */
-#cabinet .pet[data-grudge="1"] .sprite-figure{transform:rotate(-2.5deg)}
-#cabinet .pet[data-grudge="2"] .sprite-figure{transform:rotate(-3.5deg) scale(1.03,.96)}
-#cabinet .pet[data-grudge="3"] .sprite-figure{transform:rotate(2deg) scale(1.04,.95)}
+#cabinet .pet[data-grudge="1"] .sprite-figure{rotate:-2.5deg}
+#cabinet .pet[data-grudge="2"] .sprite-figure{rotate:-3.5deg;scale:1.03 .96}
+#cabinet .pet[data-grudge="3"] .sprite-figure{rotate:2deg;scale:1.04 .95}
 #cabinet .pet[data-grudge="1"] .sprite-creature{--cr-rim-hi:#C4B8D4;--cr-rim-a:#8A7C9E}
 #cabinet .pet[data-grudge="2"] .sprite-creature{--cr-rim-hi:#FF9AA6;--cr-rim-a:#E05D72}
 #cabinet .pet[data-grudge="3"] .sprite-creature{--cr-rim-hi:#FF3B5C;--cr-rim-a:#E01E42}

@@ -48,22 +48,25 @@ export function sealSVG(seal) {
     return (i ? '' : 'M' + num(x) + ' ' + num(y)) + 'Q' + num(x * 1.12) + ' ' + num(y * 1.12) + ' ' + num((x + nx) / 2) + ' ' + num((y + ny) / 2);
   }).join('') + 'Z';
   const sigil = SIGILS[seal.sigil].replace(/VAR/g, seal.wax);
-  return '<g class="kin-seal"><path d="' + d + '" fill="' + seal.wax + '"/><path d="M5 9.8q1 3.8-.4 5.2-1.6-1-.9-4.7z" fill="' + seal.wax + '"/>' +
-    '<circle r="7.6" fill="none" stroke="' + seal.rim + '" stroke-width="1.1" opacity=".75"/><g fill="' + seal.rim + '" color="' + seal.rim + '">' + sigil + '</g>' +
-    '<path d="M-6.5-6.8a9.4 9.4 0 0 1 6-2.6" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.4" stroke-linecap="round"/></g>';
+  return '<g class="kin-seal"><path d="' + d + '" transform="translate(0 1.4)" fill="#170e27" opacity=".32"/><path d="' + d + '" fill="' + seal.wax + '" stroke="#201529" stroke-width=".9"/><path d="M5 9.8q1 3.8-.4 5.2-1.6-1-.9-4.7z" fill="' + seal.wax + '" stroke="#201529" stroke-width=".7"/>' +
+    '<circle r="7.6" fill="none" stroke="' + seal.rim + '" stroke-width="1.2" opacity=".82"/><g fill="' + seal.rim + '" color="' + seal.rim + '">' + sigil + '</g>' +
+    '<path d="M-6.5-6.8a9.4 9.4 0 0 1 6-2.6" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1.5" stroke-linecap="round"/></g>';
 }
 // An envelope addressed in the game's own hand. `open` lifts the flap.
 export function envelopeSVG({ seed = 0, traits = [], to = '', open = false, className = 'kin-envelope' } = {}) {
   const seal = sealFor(seed, traits);
   const flap = open ? 'M6 22 L60 2 L114 22' : 'M6 22 L60 58 L114 22';
   return '<svg class="' + esc(className) + '" viewBox="0 0 120 96" aria-hidden="true" focusable="false">' +
-    '<rect x="6" y="22" width="108" height="68" rx="4" fill="#E8DBC2" stroke="#8E7A5E" stroke-width="1.4"/>' +
-    '<path d="M6 90 L50 54 M114 90 L70 54" stroke="#BCA884" stroke-width="1.2" fill="none"/>' +
-    (open ? '<rect x="18" y="8" width="84" height="44" rx="2" fill="#F6EEDD" stroke="#C9B89C"/><path d="M28 20h52M28 28h60M28 36h40" stroke="#9A8A74" stroke-width="1.4" stroke-linecap="round"/>' : '') +
-    '<path d="' + flap + '" fill="#DCCBAE" stroke="#8E7A5E" stroke-width="1.4" stroke-linejoin="round"/>' +
-    '<g transform="translate(94 66)"><rect x="-8" y="-9" width="16" height="18" fill="#F6EEDD" stroke="#A8957A" stroke-dasharray="1.6 1.2"/><circle cy="-1" r="3.6" fill="#A32C3C" opacity=".75"/><path d="M-5 6h10" stroke="#A8957A"/></g>' +
-    '<g transform="translate(26 74) rotate(-14)" fill="none" stroke="#6E5F53" stroke-opacity=".55"><circle r="8" stroke-dasharray="2 1.4"/><path d="M10-3q6-3 12 0t12 0M10 2q6-3 12 0t12 0"/></g>' +
-    (to ? '<text x="60" y="84" text-anchor="middle" font-family="Caveat, Bradley Hand, cursive" font-size="9" fill="#3A2A47">' + esc(to) + '</text>' : '') +
+    '<rect x="8" y="25" width="108" height="68" rx="4" fill="#170e27" opacity=".28"/>' +
+    '<rect x="6" y="22" width="108" height="68" rx="4" fill="#E8DBC2" stroke="#201529" stroke-width="1.8"/>' +
+    '<path d="M6 80h108v6a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#cbb796" opacity=".45"/>' +
+    '<path d="M6 90 L50 54 M114 90 L70 54" stroke="#9e8766" stroke-width="1.3" fill="none"/>' +
+    (open ? '<rect x="18" y="8" width="84" height="44" rx="2" fill="#F6EEDD" stroke="#201529" stroke-width="1.4"/><path d="M28 20h52M28 28h60M28 36h40" stroke="#7d6e58" stroke-width="1.4" stroke-linecap="round"/>' : '') +
+    '<path d="' + flap + '" fill="#DCCBAE" stroke="#201529" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="' + (open ? 'M12 21 L60 4' : 'M12 23 L60 54') + '" stroke="#fff8e8" stroke-width="1.2" opacity=".45" fill="none"/>' +
+    '<g transform="translate(94 66)"><rect x="-8" y="-9" width="16" height="18" fill="#F6EEDD" stroke="#201529" stroke-width="1.1" stroke-dasharray="1.8 1.2"/><circle cy="-1" r="3.6" fill="#A32C3C" stroke="#201529" stroke-width=".7" opacity=".88"/><path d="M-5 6h10" stroke="#7d6a52"/></g>' +
+    '<g transform="translate(26 74) rotate(-14)" fill="none" stroke="#57473c" stroke-opacity=".62"><circle r="8" stroke-dasharray="2 1.4"/><path d="M10-3q6-3 12 0t12 0M10 2q6-3 12 0t12 0"/></g>' +
+    (to ? '<text x="60" y="84" text-anchor="middle" font-family="Caveat, Bradley Hand, cursive" font-size="9" fill="#201529">' + esc(to) + '</text>' : '') +
     '<g transform="translate(60 ' + (open ? 22 : 56) + ')">' + sealSVG(seal) + '</g></svg>';
 }
 

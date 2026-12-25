@@ -67,17 +67,18 @@ function nested(mark, [x, y, size], p) {
 export function almanacCurioSVG(curio, chapter, { locked = false } = {}) {
   const p = palette(chapter), g = gid(), form = FORMS[curio.form] || FORMS.medal;
   const { svg, mark } = form(p, g);
-  const defs = `<defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.body}"/><stop offset="1" stop-color="${p.deep}"/></linearGradient></defs>`;
-  const inner = locked ? `<g opacity=".22">${svg}</g>` : `<g stroke="${INK}" stroke-width="1.6" stroke-linejoin="round">${svg}</g>${nested(curio.mark, mark, p)}`;
+  const defs = `<defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.light}" stop-opacity=".95"/><stop offset=".35" stop-color="${p.body}"/><stop offset="1" stop-color="${p.deep}"/></linearGradient></defs>`;
+  const shadow = locked ? '' : `<ellipse cx="40" cy="73" rx="22" ry="3.8" fill="#120816" opacity=".32"/>`;
+  const inner = locked ? `<g opacity=".24">${svg}</g>` : `${shadow}<g stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${svg}</g>${nested(curio.mark, mark, p)}`;
   return `<svg viewBox="0 0 80 80" class="alm-curio-art${locked ? ' locked' : ''}" aria-hidden="true" focusable="false">${defs}${inner}</svg>`;
 }
 
-// The chapter’s badge: a rosette in its colours with its number.
+// The chapter’s badge: an engraved gothic rosette medallion with its number.
 export function badgeSVG(chapter, { earned = true } = {}) {
   const p = palette(chapter), g = gid();
-  const petals = Array.from({ length: 12 }, (_, i) => `<ellipse cx="40" cy="14" rx="5" ry="11" transform="rotate(${i * 30} 40 40)" fill="${i % 2 ? p.glow : p.trim}"/>`).join('');
-  return `<svg viewBox="0 0 80 80" class="alm-badge-art${earned ? '' : ' locked'}" aria-hidden="true" focusable="false"><defs><radialGradient id="${g}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="${p.light}"/><stop offset="1" stop-color="${p.deep}"/></radialGradient></defs>` +
-    `<g opacity="${earned ? 1 : 0.25}">${petals}<circle cx="40" cy="40" r="19" fill="url(#${g})" stroke="${INK}" stroke-width="1.6"/><circle cx="40" cy="40" r="14" fill="none" stroke="${p.glow}" stroke-width="1"/>` +
+  const petals = Array.from({ length: 12 }, (_, i) => `<ellipse cx="40" cy="14" rx="5.2" ry="11" transform="rotate(${i * 30} 40 40)" fill="${i % 2 ? p.glow : p.trim}" stroke="${INK}" stroke-width="1.2"/>`).join('');
+  return `<svg viewBox="0 0 80 80" class="alm-badge-art${earned ? '' : ' locked'}" aria-hidden="true" focusable="false"><defs><radialGradient id="${g}" cx=".36" cy=".32" r=".82"><stop offset="0" stop-color="${p.light}"/><stop offset=".65" stop-color="${p.body}"/><stop offset="1" stop-color="${p.deep}"/></radialGradient></defs>` +
+    `<g opacity="${earned ? 1 : 0.25}"><ellipse cx="40" cy="73" rx="20" ry="3.2" fill="#120816" opacity=".3"/>${petals}<circle cx="40" cy="40" r="20" fill="url(#${g})" stroke="${INK}" stroke-width="2"/><circle cx="40" cy="40" r="15" fill="none" stroke="${p.light}" stroke-width="1.2" stroke-dasharray="2.4 2"/>` +
     `<text x="40" y="46" text-anchor="middle" font-family="Georgia,serif" font-size="${String(chapter.no).length > 1 ? 16 : 19}" font-weight="700" fill="${INK}">${chapter.no}</text></g></svg>`;
 }
 
@@ -103,8 +104,14 @@ const MOTIFS = {
 function stars(r, p, n) { return Array.from({ length: n }, () => `<circle cx="${r() * 360}" cy="${r() * 80}" r="${0.7 + r() * 1.4}" fill="${p.light}" opacity="${0.4 + r() * 0.5}"/>`).join(''); }
 
 export function chapterBannerSVG(chapter) {
-  const p = palette(chapter), g = gid(), r = rng(hashText(chapter.id));
+  const p = palette(chapter), g = gid(), g2 = gid(), r = rng(hashText(chapter.id));
   const motif = (MOTIFS[chapter.motif] || MOTIFS.moon)(r, p);
-  return `<svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" class="alm-banner-art" aria-hidden="true" focusable="false"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${chapter.colors.a}"/><stop offset="1" stop-color="${chapter.colors.b}"/></linearGradient></defs>` +
-    `<rect width="360" height="120" fill="url(#${g})"/>${motif}<rect y="96" width="360" height="24" fill="${chapter.colors.b}" opacity=".55"/></svg>`;
+  const frame = `<rect x="6" y="6" width="348" height="108" rx="4" fill="none" stroke="${p.glow}" stroke-width="1.2" opacity=".42"/>` +
+    `<path d="M6 22l16-16M354 22L338 6M6 98l16 16M354 98l-16 16" stroke="${p.light}" stroke-width="1.4" opacity=".5"/>` +
+    `<path d="M0 100q30-8 60 0t60 0t60 0t60 0t60 0t60 0v20H0z" fill="${chapter.colors.b}" opacity=".62"/>` +
+    `<path d="M0 98h360" stroke="${INK}" stroke-width="1.4" opacity=".5"/>`;
+  return `<svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" class="alm-banner-art" aria-hidden="true" focusable="false"><defs>` +
+    `<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${chapter.colors.a}"/><stop offset="1" stop-color="${chapter.colors.b}"/></linearGradient>` +
+    `<radialGradient id="${g2}" cx=".75" cy=".35" r=".7"><stop offset="0" stop-color="${p.glow}" stop-opacity=".22"/><stop offset="1" stop-color="${INK}" stop-opacity=".34"/></radialGradient>` +
+    `</defs><rect width="360" height="120" fill="url(#${g})"/>${motif}<rect width="360" height="120" fill="url(#${g2})"/>${frame}</svg>`;
 }

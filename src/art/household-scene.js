@@ -41,7 +41,7 @@ export function scenePropSVG(shape) {
   // Size the self-contained art to the director's existing responsive prop box.
   return keepsakeSvg(shape.slice(9)).replace('<svg ','<svg width="100%" height="100%" ');
  }
- return drawings[shape] ? '<svg class="curio-art" viewBox="0 0 80 80" fill="none" stroke="#302638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+drawings[shape]+'</svg>' : curioSVG(shape,{literal:true});
+ return drawings[shape] ? '<svg class="curio-art" viewBox="0 0 80 80" fill="none" stroke="#201529" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="40" cy="70" rx="22" ry="4" fill="#170e27" opacity=".28" stroke="none"/>'+drawings[shape]+'<path d="M22 18q6-4 14-4" stroke="#fff2dc" stroke-width="1.4" opacity=".28"/></svg>' : curioSVG(shape,{literal:true});
 }
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
 const finite=(value,fallback)=>Number.isFinite(value)?value:fallback;

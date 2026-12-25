@@ -787,6 +787,13 @@ body:has(.empty-shelf) .btn-check{opacity:.75}
 .sl-care-food .sprite-stamp[data-kind="grin"] .stamp-art{animation:chew .18s ease-in-out 4}
 .sl-care-fuss .stamp-art.anim-blink{transform:scaleY(.18);transition:transform .2s}
 .sl-care-fuss .sl-part[data-part="eye"]{scale:1 .25;transition:scale .2s}
+.sl2.sl-care-asleep .sprite-figure{rotate:-1.5deg;scale:1.02 .97;transition:rotate .26s ease,scale .26s ease}
+.sl2.sl-care-asleep .stamp-art.anim-blink{animation:care-sleep-flutter .55s steps(3) 1}
+.sl2.sl-care-asleep .sl-part[data-part="eye"]{animation:care-sleep-eye .55s steps(3) 1}
+@keyframes care-sleep-flutter{0%,100%{transform:scaleY(.14)}40%{transform:scaleY(.34)}70%{transform:scaleY(.08)}}
+@keyframes care-sleep-eye{0%,100%{scale:1 .18}40%{scale:1 .38}70%{scale:1 .1}}
+body:is(.calm,[data-effects="light"],.app-hidden) .sl2.sl-care-asleep :is(.stamp-art.anim-blink,.sl-part[data-part="eye"]){animation:none}
+@media(prefers-reduced-motion:reduce){.sl2.sl-care-asleep .sprite-figure{rotate:0deg;scale:1;transition:none}.sl2.sl-care-asleep :is(.stamp-art.anim-blink,.sl-part[data-part="eye"]){animation:none}}
 .sl-care-clean .sprite-stamp[data-kind="ears"] .stamp-art{animation:earflick .3s ease-in-out 3}
 .sl-care-fuss .sl-part[data-part="arm"]{animation:armswing .45s ease-in-out 2}
 .sl-care-food .sl-part[data-part="arm"]{animation:armswing .3s ease-in-out 3}

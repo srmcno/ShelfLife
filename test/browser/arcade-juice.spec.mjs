@@ -440,12 +440,15 @@ test('each game has a quiet bed that ducks on pause, stops when the page is hidd
   expect((await bed()).playing).toBe(false);
 });
 
-test('Playroom cards show the new casket, not the old stand-in', async ({ page }) => {
+test('Playroom cards show the bespoke gothic vignettes, not bare stand-ins', async ({ page }) => {
   await open(page);
   await page.locator('#playroomBtn:visible, #tabPlay:visible').first().click();
-  const card = page.locator('#activityCards [data-game="stack"] .play-card-glyph svg');
-  await expect(card).toHaveCount(1);
-  expect(await card.innerHTML()).toContain('M17 4h14l9 12-6 28H14L8 16z');
+  const stackCard = page.locator('#activityCards [data-game="stack"] .play-card-art svg.hub-stack');
+  await expect(stackCard).toHaveCount(1);
+  await expect(stackCard.locator('.h-block')).toHaveCount(2);
+  await expect(stackCard.locator('.h-mover')).toHaveCount(1);
+  const outingCard = page.locator('#activityCards [data-activity="outing"] .play-card-art svg.play-card-vignette');
+  await expect(outingCard).toHaveCount(1);
 });
 
 test('every screen of the arcade fits a 320px phone', async ({ page }) => {

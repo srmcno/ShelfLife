@@ -22,7 +22,8 @@
 @keyframes theatre-splash{0%{translate:0 0;scale:.5;opacity:0}18%{opacity:1}50%{translate:var(--drop-x) var(--drop-rise);scale:1;opacity:.9}100%{translate:var(--drop-x) 9px;scale:.65;opacity:0}}
 .shelf-theatre-rope{position:absolute;z-index:4;height:5px;border-radius:50%;background:repeating-linear-gradient(110deg,#BCA77C 0 3px,#E7D4A7 3px 5px);box-shadow:0 2px 2px #0008;rotate:-2deg;transform-origin:left center}
 .shelf-theatre-rope::after{content:'';position:absolute;left:47%;top:-4px;width:12px;height:12px;border-radius:50%;border:3px solid #DAC497;background:#B39D77}
-.shelf-theatre-symbol{position:absolute;z-index:7;color:var(--mint);font:700 clamp(18px,3vw,30px)/1 var(--body);translate:-50% -50%;text-shadow:0 2px 4px #000;animation:theatre-symbol 1.5s ease-in-out infinite}
+.shelf-theatre-symbol{position:absolute;z-index:7;width:clamp(24px,4vw,34px);height:clamp(24px,4vw,34px);display:grid;place-items:center;color:var(--mint);translate:-50% -50%;animation:theatre-symbol 1.5s steps(4) infinite}
+.shelf-theatre-symbol svg{display:block;width:100%;height:100%;overflow:visible}
 .shelf-theatre-speech{position:absolute;z-index:9;box-sizing:border-box;max-width:calc(100% - 16px);padding:9px 12px;border:1px solid #D8C7A44D;border-radius:12px 12px 12px 3px;background:#211D1AF5;color:#F3E9DA;box-shadow:0 5px 16px #0008;font:500 12px/1.4 var(--body);overflow-wrap:anywhere}
 .shelf-theatre-speaker{display:block;margin-bottom:3px;color:var(--mint);font-size:10px;letter-spacing:.04em}
 .shelf-theatre-spoken{display:block}
@@ -55,4 +56,5 @@
 
 .shelf-theatre-still *, .shelf-theatre-still *::before,.shelf-theatre-still *::after{animation:none!important;transition:none!important}
 .shelf-theatre-still .shelf-theatre-actor{will-change:auto}
+body:is(.calm,[data-effects="light"],.ink-contrast,.app-hidden) .shelf-theatre-symbol{animation:none!important}
 @media(prefers-reduced-motion:reduce){.shelf-theatre *, .shelf-theatre *::before,.shelf-theatre *::after{animation:none!important;transition:none!important}.shelf-theatre-splash{display:none}}

@@ -12,6 +12,7 @@ import { COURT_BY_ID } from '../engine/court.js';
 import { SET_BY_ID } from '../content/collections.js';
 import { ARCADE_BY_ID } from '../content/arcade.js';
 import { weeklyGazetteMarkup } from './weekly-case.js';
+import { emptyState } from './fx.js';
 
 const STICKERS = [['candle','Candle'],['skull','Skull'],['lily','Sympathy lily'],['popcorn','Popcorn'],['rude','Rude'],['moth','Moth']];
 const HEADLINES = GAZETTE_HEADLINES;
@@ -73,7 +74,7 @@ function home(ctx) {
     '<div class="gz-setting"><span>Print my news</span><button class="fr-switch" type="button" role="switch" data-sx="gazette-sharing" aria-label="Print my news" aria-checked="' + sharing + '"><i></i></button></div>' +
     weeklyGazetteMarkup() +
     (problem ? '<p role="status">The paper could not be delivered. <button type="button" class="btn btn-sm" data-sx="gazette-retry">Try again</button></p>' : '') +
-    (loading && !events ? '<p>Checking the presses.</p>' : shown?.length ? shown.map(article).join('') : '<p class="gz-empty">No news. The neighbours insist this is normal.</p>') +
+    (loading && !events ? '<p>Checking the presses.</p>' : shown?.length ? shown.map(article).join('') : emptyState({ kind: 'notes', compact: true, line: 'No news. The neighbours insist this is normal.', lineClass: 'gz-empty' })) +
     (hiddenCount ? '<div class="gz-more"><button class="btn btn-sm" type="button" data-sx="gazette-expand">Read ' + hiddenCount + ' more ' + (hiddenCount === 1 ? 'story' : 'stories') + '</button></div>' : '') +
     ((expanded || !hiddenCount) && hasMore ? '<div class="gz-more"><button class="btn btn-sm" type="button" data-sx="gazette-older">Older news</button></div>' : '') + '</div>';
 }

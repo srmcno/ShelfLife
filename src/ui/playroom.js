@@ -2,7 +2,7 @@ import { initPuzzles } from './puzzles.js';
 import { ARCADE_GAMES } from '../content/arcade.js';
 import { arcadeState } from '../arcade-state.js';
 import { renderPetSprite } from '../art/sprite.js';
-import { arcadeGlyph as glyph } from '../art/arcade-art.js';
+import { playCardArt } from '../art/arcade-art.js';
 import { escapadeView } from '../engine/escapades.js';
 import { courtroomState } from '../court-state.js';
 import { COURT_CASES } from '../content/court.js';
@@ -43,10 +43,10 @@ export function initPlayroom(state, refresh) {
         '<span class="court-card-judge" aria-hidden="true">' + castSvg('judge') + '</span><span class="activity-kind">Daytime TV · live' + (wanted === 'court' ? ' · for our adventure' : '') + '</span><strong>Shelf Court</strong><span class="activity-hook">' + esc(pet?.name || 'Your resident') + ' is suing a shelf-mate. You are the judge. The shelf is the jury. The audience is dead.</span>' +
         '<span class="activity-bottom"><span>' + aired + ' of ' + COURT_CASES.length + ' episodes aired' + (docket.done ? '' : ' · docket open, +' + DOCKET_SOULS) + '</span><b class="activity-action" aria-hidden="true">Roll tape</b></span></button>' +
       ARCADE_GAMES.map(g => '<button type="button" class="activity-card play-card' + (wanted === 'arcade:' + g.id ? ' for-adventure' : '') + '" data-game="' + g.id + '" style="--ar-accent:' + g.accent + '" ' + (pet ? '' : 'disabled') + ' aria-label="Play ' + esc(g.title) + '. ' + esc(g.hook) + ' Best ' + (best[g.id] || 0) + '.">' +
-        '<span class="play-card-glyph" aria-hidden="true">' + glyph(g.glyph) + '</span><span class="activity-kind">' + esc(g.kind) + (wanted === 'arcade:' + g.id ? ' · for our adventure' : '') + '</span><strong>' + esc(g.title) + '</strong><span class="activity-hook">' + esc(g.hook) + '</span>' +
+        '<span class="play-card-art" aria-hidden="true">' + playCardArt(g.id) + '</span><span class="activity-kind">' + esc(g.kind) + (wanted === 'arcade:' + g.id ? ' · for our adventure' : '') + '</span><strong>' + esc(g.title) + '</strong><span class="activity-hook">' + esc(g.hook) + '</span>' +
         '<span class="activity-bottom"><span>Best ' + (best[g.id] || 0) + '</span><b class="activity-action" aria-hidden="true">Play</b></span></button>').join('') +
       '<button type="button" class="activity-card play-card expedition-card' + (wanted === 'outing' ? ' for-adventure' : '') + '" data-activity="outing" style="--ar-accent:#7FD8C0" ' + (pet ? '' : 'disabled') + ' aria-label="Expeditions. Three stops beyond the shelf to recover parts for household projects.">' +
-        '<span class="play-card-glyph" aria-hidden="true">' + glyph('key') + '</span><span class="activity-kind">Adventure' + (wanted === 'outing' ? ' · for our adventure' : '') + '</span><strong>Expeditions</strong><span class="activity-hook">Three stops beyond the shelf. Bring back parts. Build something.</span>' +
+        '<span class="play-card-art is-wide" aria-hidden="true">' + playCardArt('outing') + '</span><span class="activity-kind">Adventure' + (wanted === 'outing' ? ' · for our adventure' : '') + '</span><strong>Expeditions</strong><span class="activity-hook">Three stops beyond the shelf. Bring back parts. Build something.</span>' +
         '<span class="activity-bottom"><span>' + (state.life?.outing ? 'Trip in progress' : (state.life?.outings || 0) + ' trips') + '</span><b class="activity-action" aria-hidden="true">' + (state.life?.outing ? 'Resume' : 'Go') + '</b></span></button>';
   }
   function open() {

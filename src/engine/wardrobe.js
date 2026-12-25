@@ -79,7 +79,7 @@ export function goal(state,pet,id) {
   if (id === 'freckles') return target(care,3,'Useful care');
   if (id === 'vines') return target(journal.days,3,'Use furniture on different days');
   if (id === 'constellation') return target(care,36,'Useful care');
-  if (id === 'monarch') return target(journal.found.length,5,'Find all room keepsakes');
+  if (id === 'monarch') return target(journal.found.length,5,'Find 5 room keepsakes');
   if (id === 'lunar') return target(journal.days,7,'Use furniture on different days');
   if (id === 'fireflies') return target(care,24,'Useful care');
   if (['petals','leaves','beetle','glade'].includes(id)) return target(care,6,'Useful care');

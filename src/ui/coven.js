@@ -18,6 +18,7 @@ import { createCovenClient, covenText } from '../cloud/coven.js';
 import { coopText, coopCode } from '../cloud/coop.js';
 import { CloudError } from '../cloud/client.js';
 import { formatCode, cleanCode } from '../cloud/social.js';
+import { emptyState } from './fx.js';
 import { state as liveState, save, Store, onBeforeSave } from '../state.js';
 import {
   syncCoven, setCoven, pendingReports, markReported, covenWeek, daysLeft, thresholds, tierReached, goalLine, counterWord, planChest, chestPaid,
@@ -415,7 +416,7 @@ function startComposer(s) {
 /* ---------- the Shelfies ---------- */
 function ceremonyHTML() {
   const s = current();
-  if (!s?.last || !ceremony) return '<p>No ceremony this week. The audience has gone home.</p>';
+  if (!s?.last || !ceremony) return emptyState({ kind: 'board', compact: true, line: 'No ceremony this week. The audience has gone home.' });
   const { script, step } = ceremony, total = script.steps.length;
   const ghosts = Array.from({ length: 7 }, (_, i) => '<span class="cv-ghost" style="--i:' + i + '">' + COURT_PROPS.galleryGhost + '</span>').join('');
   const award = step >= 0 && step < total ? script.steps[step] : null;
