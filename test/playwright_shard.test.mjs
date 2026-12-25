@@ -4,8 +4,8 @@ import { specsForProject, shardSpecs } from '../scripts/playwright_shard.mjs';
 
 test('playwright_shard covers 100% of browser specs with zero duplicates or omissions across all projects', () => {
   for (const [project, total] of [
-    ['desktop-chromium', 5],
-    ['mobile-chromium', 5],
+    ['desktop-chromium', 6],
+    ['mobile-chromium', 6],
     ['mobile-webkit', 5],
     ['desktop-firefox', 2]
   ]) {
