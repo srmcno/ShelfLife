@@ -21,7 +21,7 @@ import { notePlayerMove } from '../engine/behavior.js';
 import { moodOf, isAsleep } from '../engine/tick.js';
 import { grudgeStageFor } from '../engine/achievements.js';
 import { emote } from '../art/animator.js';
-import { playCreatureVoice } from '../audio/sound.js';
+import { playCreatureVoice, playShelfThud } from '../audio/sound.js';
 import { haptic, classifyPetRub, spawnRubMotes } from './fx.js';
 import { renderAll } from './render.js';
 import { openCard, openPropCard } from './card.js';
@@ -339,6 +339,7 @@ export function initDrag(state) {
     notePlayerMove(state, d.id, from, to);
     if (tmp) notePlayerMove(state, tmp, to, from);
     haptic(tmp ? 'tick' : 'thud');
+    playShelfThud({ swapped: !!tmp });
     renderAll(state);
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (!reduced && !document.body.classList.contains('calm')) {

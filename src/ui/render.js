@@ -35,6 +35,7 @@ import { displayHelpNote } from '../engine/mischief.js';
 import { activeSeason } from '../engine/seasons.js';
 import { isSpent, claimantOf, residentIntention } from '../engine/behavior.js';
 import { pairSagaView, areRivals } from '../engine/pair-sagas.js';
+import { setRoomAudioContext } from '../audio/lamplight.js';
 
 const cabinet = document.getElementById('cabinet');
 const notesEl = document.getElementById('notes');
@@ -119,6 +120,7 @@ export function renderStatus(state) {
   document.body.dataset.moon = moon.kind;
   document.body.style.setProperty('--moon-lit', moon.lit.toFixed(2));
   document.body.dataset.season = activeSeason()?.id || '';
+  setRoomAudioContext({ moon: moon.kind, season: activeSeason()?.id || '', unrest: unrest + (state.mayhem?.queue?.length || 0) });
   syncRounds(state);
   updateMarkup(statusBar,
     '<span class="day">Day <b>' + days + '</b></span>' +

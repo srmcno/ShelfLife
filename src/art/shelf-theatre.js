@@ -131,7 +131,7 @@ const THEATRE_ICONS = {
  * onDone(event, {cancelled, reason}) also fires on cancellation, so UI cannot
  * remain busy after a resize, drag, visibility change or a replaced resident.
  */
-export function initShelfTheatre({ getState = () => null, onCaption = () => {}, onDone = () => {} } = {}) {
+export function initShelfTheatre({ getState = () => null, onCaption = () => {}, onBeat = () => {}, onDone = () => {} } = {}) {
   let scene = null;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   function stop(reason = 'stopped') {
@@ -253,7 +253,7 @@ export function initShelfTheatre({ getState = () => null, onCaption = () => {}, 
       effect.innerHTML = event.action === 'meal' ? (event.meal === 'empty' ? THEATRE_ICONS.question : '') : (THEATRE_ICONS[event.action] || '');
       effect.style.left = center + 'px'; effect.style.top = Math.max(3, floor - maxSize * .86) + 'px';
     }
-    const current = scene = { event, root, actors, prop, release, abort, raf: 0, observer: null, resize: null, caption: -1 };
+    const current = scene = { event, root, actors, prop, release, abort, raf: 0, observer: null, resize: null, caption: -1, beats: new Set(), lastLit: null };
     const slotSignature = JSON.stringify(getState()?.slots || positions);
     const stillValid = () => !document.hidden && cabinet.getClientRects().length > 0 && !cabinet.closest('[hidden]') && !document.querySelector('.veil.open,.piece.dragging') &&
       actors.every(a => a.original.isConnected && a.piece.dataset.slot === a.slot && a.piece.querySelector('.sprite.sl2') === a.original) &&
@@ -359,7 +359,19 @@ export function initShelfTheatre({ getState = () => null, onCaption = () => {}, 
         a.carrier.style.clipPath = i === 0 && frame.bathInside ? 'inset(-100% -50% ' + bathSeat.clip.toFixed(2) + 'px -50%)' : '';
         drawn.push({ x, y: a.floor - a.size * .37 });
       });
-      if (splash) splash.hidden = !frame.splash;
+      if (frame.active && !current.beats.has('active')) {
+        current.beats.add('active');
+        onBeat({ phase: 'active', action: event.action, event });
+        if (scene !== current) return;
+      }
+      if (splash) {
+        splash.hidden = !frame.splash;
+        if (frame.splash && !current.beats.has('splash')) {
+          current.beats.add('splash');
+          onBeat({ phase: 'splash', action: event.action, event });
+          if (scene !== current) return;
+        }
+      }
       if (rope) {
         const left = Math.min(drawn[0].x, drawn[1].x), right = Math.max(drawn[0].x, drawn[1].x);
         rope.hidden = !frame.active; rope.style.left = left + 'px'; rope.style.width = (right - left) + 'px'; rope.style.top = Math.min(drawn[0].y, drawn[1].y) + 'px';
@@ -367,6 +379,11 @@ export function initShelfTheatre({ getState = () => null, onCaption = () => {}, 
       if (effect) effect.hidden = !frame.active;
       if(crumbs.length) {
         const serving = shelfMealFrame(event,time-started,isReduced);
+        if (serving.visible && !current.beats.has('meal')) {
+          current.beats.add('meal');
+          onBeat({ phase: 'meal', action: event.action, event });
+          if (scene !== current) return;
+        }
         crumbs.forEach((crumb,i)=>{
           crumb.hidden=!serving.visible;
           const target=drawn[i], actor=actors[i];
@@ -379,6 +396,11 @@ export function initShelfTheatre({ getState = () => null, onCaption = () => {}, 
         const before = event.before?.lit !== false, after = event.after?.lit !== false;
         const lit = isReduced ? after : frame.lampBeat === 0 ? before : frame.lampBeat === 1 && actors.length === 2 ? !after : after;
         prop.dataset.theatreLit = String(lit);
+        if (current.lastLit !== null && current.lastLit !== lit) {
+          onBeat({ phase: 'lamp', action: event.action, event, lit });
+          if (scene !== current) return;
+        }
+        current.lastLit = lit;
       }
       if (frame.done) { stop('complete'); return; }
       current.raf = requestAnimationFrame(draw);

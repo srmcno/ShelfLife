@@ -7,6 +7,17 @@ import { save } from '../state.js';
 import { isDragging } from './drag.js';
 import { placeProp } from './decorUI.js';
 import { visibleSceneCandidates } from './theatre-visibility.js';
+import { playCreatureVoice, playPropFoley } from '../audio/sound.js';
+
+const THEATRE_PROPS = { bath: 'tub', lamp: 'lamp', dance: 'musicbox', tug: 'yarn', mirror: 'mirror', meal: 'bowl', phone: 'phone' };
+function voiceKindForScene(event) {
+  if (!event) return 'tap';
+  if (event.action === 'argument') return 'annoyed';
+  if (event.action === 'comfort' || event.action === 'makeup' || event.action === 'dance') return 'happy';
+  if (event.action === 'meal') return event.meal === 'empty' ? 'fuss' : 'food';
+  if (event.action === 'bath') return 'clean';
+  return 'tap';
+}
 
 let update = () => {};
 export function renderTheatreControls(state) { update(state); }
@@ -17,11 +28,20 @@ export function initTheatreControls({ getState, refresh }) {
   const caption=document.getElementById('theatreCaption'), auto=document.getElementById('theatreAuto');
   const availability=document.getElementById('theatreAvailability'), repertoire=document.getElementById('theatreRepertoire');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let nextAt=Date.now()+15000, lastEvent=null, repertoireKey='';
+  let nextAt=Date.now()+15000, lastEvent=null, repertoireKey='', lastTheatreVoiceAt=0;
   const visible=() => !document.hidden && document.getElementById('paneShelf').getClientRects().length>0 && !document.querySelector('.veil.open,#moreTray.open') && !isDragging();
   const director=initShelfTheatre({getState,onCaption(text,actorId){
-    const name=getState().pets.find(p=>p.id===actorId)?.name;
+    const pet=getState().pets.find(p=>p.id===actorId);
+    const name=pet?.name;
     caption.textContent=(name?name+': ':'')+text;
+    const now=Date.now();
+    if(pet&&visible()&&!reduced.matches&&now-lastTheatreVoiceAt>=900){
+      lastTheatreVoiceAt=now;
+      playCreatureVoice(pet,voiceKindForScene(lastEvent),{gainScale:0.55});
+    }
+  },onBeat({action}){
+    const prop=THEATRE_PROPS[action];
+    if(prop&&visible()&&!reduced.matches)playPropFoley(prop,{gainScale:0.5});
   },onDone(event,{cancelled}={}){
     if(lastEvent)caption.textContent=cancelled?'The cast has dispersed. Their small household changes are saved.':lastEvent.title+'. '+lastEvent.summary;
     nextAt=Date.now()+24000+Math.random()*12000;

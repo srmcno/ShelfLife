@@ -1,8 +1,10 @@
+import { playDrawerLatch } from '../audio/sound.js';
+
 // One focus boundary for every sheet, including the responsive More drawer.
 export function initDialogs({ onOpen } = {}) {
   const panels = [...document.querySelectorAll('.veil'), document.getElementById('moreTray')].filter(Boolean);
   let active = null, returnTo = null, returnPet = null, returnId = null, pendingTrigger = null;
-  let triggerGeneration = 0;
+  let triggerGeneration = 0, keyClosing = false;
   let locked = [];
   // The Back button (a phone's hardware key, a browser's arrow) closes the open
   // sheet instead of leaving the game. One history entry stands for "a sheet is
@@ -71,6 +73,10 @@ export function initDialogs({ onOpen } = {}) {
       panels.find(el => el.classList.contains('open')) || null;
     if (next === active) return;
     trackHistory(next);
+    if (pendingTrigger || keyClosing) {
+      keyClosing = false;
+      try { playDrawerLatch(!!next); } catch { /* audio is optional */ }
+    }
     // Shelf remarks belong to the previous screen. Fresh messages produced
     // inside the active sheet remain visible through its ordinary redraws.
     if (next) onOpen?.();
@@ -125,7 +131,7 @@ export function initDialogs({ onOpen } = {}) {
       e.stopImmediatePropagation();
       if (e.defaultPrevented || e.isComposing || e.repeat || e.target.closest?.('select,[aria-expanded="true"][role="combobox"]')) return;
       const close = closeControl(active);
-      if (close && !close.disabled) { e.preventDefault(); close.click(); }
+      if (close && !close.disabled) { e.preventDefault(); keyClosing = true; close.click(); }
       return;
     }
     if (e.key !== 'Tab' || e.defaultPrevented || e.isComposing) return;

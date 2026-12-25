@@ -5,7 +5,7 @@ import { sets, trySet, labels, activities, goal, lockedGoal, safeTailor, equip, 
 import { householdProfile } from '../engine/household.js';
 import { recordScene } from '../engine/life.js';
 import { renderAll, escapeHtml } from './render.js';
-import { playTone, playUnlock } from '../audio/sound.js';
+import { playRoomFurniture, playUnlock } from '../audio/sound.js';
 
 const drawers = { sets:'Outfits', hat:'Hats', wear:'Clothes', charm:'Pins', room:'Rooms', furniture:'Furniture', mark:'Markings', aura:'Rare' };
 const drafts = new WeakMap();
@@ -140,7 +140,7 @@ export function wireWardrobe(state,pet,refresh) {
       session.message = result.line + (result.gain?' +'+Math.round(result.gain)+' '+need+'.':'') +
         (result.found?' Found: '+result.found+'.':!result.firstToday?' Today’s room bonus is already claimed.':'');
       if (result.found) recordScene(liveState,'household',result.found,livePet.name+' · '+result.line,[livePet.id]);
-      playTone({harp:740,scope:622,stove:330,basin:880,cabinet:440,alembic:523,jarcase:392,bier:294}[result.key],{gain:.09,duration:.55});
+      playRoomFurniture(result.key);
       if (result.firstToday) { renderAll(liveState); refresh(); }
       else draw(id);
       requestAnimationFrame(()=>{

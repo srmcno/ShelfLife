@@ -26,7 +26,7 @@ import { save, Store } from '../state.js';
 import { courtroomState } from '../court-state.js';
 import { currencyRewardId, queueCoopReward, coopRewardReceipt } from '../engine/coop-money.js';
 import { glyph } from '../art/mayhem-glyphs.js';
-import { playStar, playAchievement, playError, playTone } from '../audio/sound.js';
+import { playStar, playAchievement, playError, playCourtCue } from '../audio/sound.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const nameOf = h => h?.otherName || 'Your friend';
@@ -402,7 +402,7 @@ export function initJointBench({ state, social, cloud, stage } = {}) {
       head?.classList.add('jc-stir');
       stage.later(() => head?.classList.remove('jc-stir'), 900);
     }
-    playTone(m.r === 'gavel' ? 160 : m.r === 'gasp' ? 520 : 340, { duration: 0.08, type: 'triangle', gain: 0.04 });
+    playCourtCue('gallery-' + m.r);
   }
   function react(ctx, r) {
     const line = stage.current();

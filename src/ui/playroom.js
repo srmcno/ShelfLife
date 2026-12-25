@@ -8,6 +8,7 @@ import { courtroomState } from '../court-state.js';
 import { COURT_CASES } from '../content/court.js';
 import { docketToday, DOCKET_SOULS } from '../engine/court.js';
 import { castSvg } from '../art/court-cast.js';
+import { playCreatureVoice } from '../audio/sound.js';
 
 /* The Playroom: pick an accomplice, pick a game. Shelf Court, four arcade
    games and the expedition, each one tap from playing. */
@@ -67,7 +68,12 @@ export function initPlayroom(state, refresh) {
   window.addEventListener('shelflife:state-replacing', close);
   document.getElementById('playroomBtn').addEventListener('click', open);
   document.getElementById('playroomClose').addEventListener('click', close);
-  resident.addEventListener('change', () => { selected = resident.value; render(); });
+  resident.addEventListener('change', () => {
+    selected = resident.value;
+    const picked = state.pets.find(p => p.id === selected);
+    if (picked) playCreatureVoice(picked, 'tap', { gainScale: 0.72 });
+    render();
+  });
   veil.addEventListener('click', e => { if (e.target === veil) close(); });
   document.getElementById('playroomCreate').addEventListener('click', () => { close(); document.getElementById('newPetBtn').click(); });
   cards.addEventListener('click', e => {

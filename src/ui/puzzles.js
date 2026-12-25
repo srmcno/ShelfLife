@@ -3,7 +3,7 @@ import { dailyActivity } from '../engine/life.js';
 import { rewardGame, payGameSouls } from '../engine/mayhem.js';
 import { glyph } from '../art/mayhem-glyphs.js';
 import { save, addNote, grantBonusTrust, localDayKey } from '../state.js';
-import { playStar, playTone, playAchievement } from '../audio/sound.js';
+import { playStar, playStoneTap, playAchievement, playCreatureVoice } from '../audio/sound.js';
 
 const themes = {
   lights: ['Candlelight', 'candle', 'Light every candle. A tap switches that candle and its neighbours above, below and to each side.'],
@@ -142,6 +142,7 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     }
     refresh();
     playAchievement();
+    if (pet) setTimeout(() => playCreatureVoice(pet, rating >= 3 ? 'purr' : 'happy', { gainScale: 0.75 }), 240);
     const wonText = (paid ? '+' + paid + ' souls' : first || trio ? 'Daily soul limit reached' : 'Best score · ' + best[id] + (best[id] === 1 ? ' star' : ' stars')) +
       (trust ? ' · +1 trust' : '') + (trio ? '<br>Daily trio complete' : '');
     const next = b.level + 1 < LEVELS ? button(b.kind + (b.level + 1), 'Next level ›', true) : '';
@@ -181,7 +182,7 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
       if (b.won) return finish();
       const pair = b.kind === 'pairs' && !b.open.length;
       if (pair) playStar();
-      else playTone(300 + (i % b.width) * 70, { duration: 0.09, gain: 0.05 });
+      else playStoneTap(i % b.width, b.kind);
       paint(pair ? 'Pair found. ' + b.matched.length + ' of ' + b.size / 2 + '.' : '', i);
     }
     state.puzzles.runs[id] = snapshot(b);

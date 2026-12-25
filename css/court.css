@@ -712,7 +712,7 @@ body[data-effects="light"] .sc-hall-prop.mic svg{animation:none}
 @keyframes sc-wit-cock{0%,55%,100%{transform:rotate(0)}65%,85%{transform:rotate(-4deg) translateY(-1px)}}
 @keyframes sc-wit-sob{0%,100%{transform:translateY(0)}45%{transform:translateY(1.4px)}55%{transform:translateY(-.6px)}}
 @keyframes sc-wit-tilt{0%,100%{transform:rotate(0)}40%,65%{transform:rotate(3deg) translateY(-1px)}}
-body:is([data-effects="light"],.calm,.dialog-open,.ink-contrast,.app-hidden) .sc-set::after,
+body:is([data-effects="light"],.calm,.ink-contrast,.app-hidden) .sc-set::after,
 body:is(.calm,.app-hidden) .cc-bob{animation:none!important}
 body[data-effects="light"] .sc-flame,body[data-effects="light"] .sc-spot,body[data-effects="light"] .sc-promo{animation:none}
 @media (prefers-reduced-motion:reduce){

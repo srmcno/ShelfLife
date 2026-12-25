@@ -16,7 +16,7 @@ import { deskReveal } from '../engine/guide.js';
 import { renderPetSprite } from '../art/sprite.js';
 import { glyph } from '../art/mayhem-glyphs.js';
 import { reactTo } from '../art/animator.js';
-import { playAchievement, playPowerUp, playStar, playStomp, playFeud, playUnlock } from '../audio/sound.js';
+import { playAchievement, playPowerUp, playStar, playStomp, playFeud, playUnlock, playCreatureVoice } from '../audio/sound.js';
 import { save } from '../state.js';
 import { toast } from './toast.js';
 import { nudgesAvailable, enableNudges, nudgePromptDue, notePrompted } from '../notify.js';
@@ -191,6 +191,7 @@ function showEmergency(state) {
   if (info.b) scene.appendChild(sprite(info.b, 'mh-actor-b'));
   scene.classList.toggle('pair', !!info.b);
   window.dispatchEvent(new CustomEvent('shelflife:emergency', { detail: { info, sheet } })); // a friend's hex adds its extras (ui/mischief.js)
+  playCreatureVoice(info.a, 'fuss', { gainScale: 0.7 });
   open();
   sheet.querySelector('.mh-choice')?.focus({ preventScroll: true });
 }
@@ -251,6 +252,7 @@ function choose(state, index) {
   card.querySelector('.mh-fineprint')?.remove();
   window.dispatchEvent(new CustomEvent('shelflife:emergency-result', { detail: { result, card } }));
   (result.tone === 'bad' ? playFeud : result.tone === 'good' ? playStar : playStomp)();
+  if (result.a) setTimeout(() => playCreatureVoice(result.a, result.tone === 'bad' ? (result.grudge ? 'furious' : 'annoyed') : result.tone === 'good' ? (result.trust ? 'purr' : 'happy') : 'fuss', { gainScale: 0.78 }), 220);
   if (result.curio && !result.curio.duplicate) setTimeout(() => playUnlock(), 450);
   card.querySelectorAll('.mh-actor').forEach(el => el.classList.add(result.tone === 'bad' ? 'recoil' : 'bounce'));
   reactTo(result.a.id, result.tone === 'bad' ? 'food' : 'fuss');
@@ -288,6 +290,7 @@ function pry(state) {
     sheet.querySelector('.mh-coffin-stage').innerHTML = curioCard(result);
     sheet.querySelector('.mh-coffin-note').innerHTML = '<span class="mh-next"><button class="btn btn-primary" type="button" data-mh="coffin"' + (again ? '' : ' disabled') + '>' + (again ? 'Open another · ' + cost : 'Need ' + (cost - m.souls) + ' more souls') + '</button><button class="btn btn-ghost" type="button" data-mh="cabinet">See the cabinet</button></span>';
     (['cursed', 'unholy', 'rare'].includes(result.rarity.id) ? playAchievement : result.duplicate ? playStar : playUnlock)();
+    if (state.pets.length) setTimeout(() => playCreatureVoice(state.pets[0], ['cursed', 'unholy', 'rare'].includes(result.rarity.id) ? 'happy' : 'tap', { gainScale: 0.68 }), 240);
     sheet.querySelector('.mh-next .btn')?.focus({ preventScroll: true });
     refresh();
   }, reduce ? 60 : 900);

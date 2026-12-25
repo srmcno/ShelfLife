@@ -12,6 +12,7 @@ import { renderAll, escapeHtml } from './render.js';
 import { renderPetSprite } from '../art/sprite.js';
 import { SHELF_SCENES } from '../content/shelf-theatre.js';
 import { decorOwned } from '../engine/collections.js';
+import { setRoomAudioContext } from '../audio/lamplight.js';
 
 // Ported verbatim from ~/Documents/shelf-life.html's optButton (~line 1339).
 // Not part of the module's export contract — only buildDecor needs it.
@@ -29,9 +30,12 @@ export function applyDecor(state) {
   mountFounder(state);
   const d = effectiveDecor(state);
   const root = document.documentElement.style;
-  const room = ROOMS[d.room] || ROOMS.aubergine;
+  const roomId = ROOMS[d.room] ? d.room : 'aubergine';
+  const room = ROOMS[roomId];
   for (const k in room.vars) root.setProperty(k, room.vars[k]);
   document.documentElement.dataset.roomTone = roomTone(room.vars['--room-a']);
+  document.body.dataset.room = roomId;
+  setRoomAudioContext({ room: roomId });
   const wood = WOODS[d.wood] || WOODS.rosewood;
   root.setProperty('--wood', wood.wood);
   root.setProperty('--wood-lip', wood.lip);

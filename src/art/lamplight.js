@@ -1,5 +1,5 @@
 import { initRoomAudio } from '../audio/lamplight.js';
-import { isMuted, onMuteChange, playTone } from '../audio/sound.js';
+import { isMuted, onMuteChange, playPropFoley } from '../audio/sound.js';
 import { glyph } from './mayhem-glyphs.js';
 
 const DEVICE = 'shelflife.lamplight';
@@ -19,13 +19,7 @@ function windFurniture(event) {
   const piece = event.target.closest?.('button.piece');
   if (!piece || piece.disabled) return;
   const kind = piece.dataset.prop;
-  if (kind && event.type === 'click') {
-    const strike = { bell: 880, clock: 440, tub: 740, yarn: 165, bowl: 523, lamp: 330, candle: 293 };
-    if (kind === 'musicbox') {
-      for (const [index, pitch] of [440, 587, 698, 880].entries())
-        setTimeout(() => playTone(pitch, { gain: 0.053, duration: 0.43 }), index * 115);
-    } else playTone(strike[kind] || 246, { gain: 0.047, duration: 0.21, type: 'sine' });
-  }
+  if (kind && event.type === 'click') playPropFoley(kind);
   if (event.type !== 'pointerdown' || !event.isPrimary || event.button !== 0 ||
       document.body.matches('.calm, [data-effects="light"]') ||
       matchMedia('(prefers-reduced-motion: reduce)').matches) return;

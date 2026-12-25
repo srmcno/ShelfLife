@@ -23,7 +23,7 @@ import { escapadeView } from '../engine/escapades.js';
 import { guestPet } from '../cloud/social.js';
 import { guestPortrait, collectVerdicts, verdictLine } from './friends.js';
 import { initJointBench } from './court-joint.js';
-import { playTone, playStomp, playAchievement, playError, playStar, playUnlock } from '../audio/sound.js';
+import { playCreatureVoice, playCourtBlip, playCourtGavel, playCourtCue, playAchievement, playError, playStar, playUnlock } from '../audio/sound.js';
 
 /* Shelf Court, the daytime TV show. You are Judge Mortis. The sheet is a
    studio: your bench at the back, the plaintiff and defendant at their
@@ -34,8 +34,6 @@ import { playTone, playStomp, playAchievement, playError, playStar, playUnlock }
 const byId = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const veil = byId('courtVeil'), sheet = byId('courtSheet');
-const VOICES = { judge: 110, bailiff: 640, announcer: 180, reporter: 540, p: 470, d: 380, audience: 220, jury: 300 };
-const NPC_VOICES = { woodlouse: 440, geoffrey2: 470, moth: 560, lamp: 250, cat: 180, ghost: 330, uncle: 150, raven: 240, widow: 380, susan: 600 };
 const TYPE_MS = 20;
 const HEADS = 9;
 const REGULAR_SEATS = [1, 6];   // which gallery heads the bench career's regulars take
@@ -415,6 +413,29 @@ function setSpeaker(who) {
   st.querySelectorAll('.talking').forEach(el => el.classList.remove('talking'));
   st.classList.toggle('sc-applauding', who === 'audience');
 }
+function speakerPet(line) {
+  if (!ep || !line) return null;
+  if (line.s === 'p' || line.s === 'd') {
+    const who = ep[line.s];
+    if (!who) return null;
+    if (who.kind === 'guest') return hearing?.pet ? guestPet(hearing.pet) : null;
+    if (who.kind === 'visitor') return who.resident ? guestPet(who.resident) : null;
+    return S?.pets?.find(p => p.id === who.id) || null;
+  }
+  if (line.s === 'w') {
+    const who = ep.witnesses?.[line.who];
+    if (!who) return null;
+    if (who.kind === 'visitor') return who.resident ? guestPet(who.resident) : null;
+    return S?.pets?.find(p => p.id === who.id) || null;
+  }
+  return null;
+}
+function moodForCourtLine(line) {
+  const t = String(line?.t || '');
+  if ((t.match(/\b[A-Z]{3,}\b/g) || []).length >= 2 || t.includes('!')) return 'annoyed';
+  if (/\b(sorry|thank|kind|lovely|fair|please)\b/i.test(t)) return 'happy';
+  return 'tap';
+}
 function showWitness(who, guest = null) {
   const spot = $('.sc-witness'); if (!spot) return;
   if (!who) { spot.hidden = true; spot.dataset.who = ''; return; }
@@ -424,7 +445,7 @@ function showWitness(who, guest = null) {
   spot.querySelector('.sc-witness-tag').textContent = guest ? 'Character witness' : 'Surprise witness';
   spot.hidden = false;
   spot.classList.remove('enter'); void spot.offsetWidth; spot.classList.add('enter');
-  playTone(660, { duration: 0.1, type: 'square', gain: 0.05 });
+  playCourtCue('witness');
 }
 function speak(line) {
   clearInterval(typer);
@@ -448,11 +469,18 @@ function speak(line) {
   let typed = 0;
   text.textContent = '';
   const full = line.t;
-  const voice = line.s === 'npc' ? NPC_VOICES[line.who] || 400 : line.s === 'w' ? 420 : VOICES[line.s];
+  const pet = speakerPet(line);
+  const role = line.s === 'npc' ? (line.who || 'woodlouse') : line.s;
+  const lineMood = moodForCourtLine(line);
+  if (pet && (line.s === 'p' || line.s === 'd' || line.s === 'w')) {
+    playCreatureVoice(pet, lineMood, { gainScale: 0.62 });
+  }
   typer = setInterval(() => {
     typed = Math.min(full.length, typed + 1);
     text.textContent = full.slice(0, typed);
-    if (voice && typed % 3 === 1 && /\w/.test(full[typed - 1])) playTone(voice * (0.94 + Math.random() * 0.12), { duration: 0.045, type: 'square', gain: 0.022 });
+    if (typed % 5 === 1 && /\w/.test(full[typed - 1]) && line.s !== 'narrator') {
+      playCourtBlip(role, { pet, kind: lineMood });
+    }
     if (typed >= full.length) finishTyping();
   }, TYPE_MS);
 }
@@ -501,7 +529,7 @@ function gavel(word = 'ORDER!') {
   const judge = $('.sc-judge'); if (!judge) return;
   judge.classList.remove('banging', 'jm-nogavel'); void judge.offsetWidth; judge.classList.add('banging');
   // 240ms is when the gavel head meets the block in css/court.css (jm-swing).
-  later(() => { playStomp(); shake(); bubble(word, 'sc-bang'); react('bailiff', 'rb-jumped', 650); }, 240);
+  later(() => { playCourtGavel(); shake(); bubble(word, 'sc-bang'); react('bailiff', 'rb-jumped', 650); }, 240);
   later(() => judge?.classList.remove('banging'), 900);
 }
 
@@ -541,9 +569,9 @@ function idle(tok) {
   }, 9000 + Math.random() * 9000);
 }
 function sting() {
-  [392, 523.3, 659.3, 784].forEach((f, i) => later(() => playTone(f, { duration: 0.22, type: 'triangle', gain: 0.07 }), i * 130));
+  playCourtCue('verdict');
 }
-function tvStatic(ms = 700) { layer('sc-static', '', ms); playTone(90, { duration: 0.25, type: 'sawtooth', gain: 0.03 }); }
+function tvStatic(ms = 700) { layer('sc-static', '', ms); playCourtCue('static'); }
 function applause(ms = 1800) {
   const st = stage(); if (!st) return;
   st.classList.add('sc-cheer', 'sc-applauding');
@@ -556,7 +584,7 @@ function happeningStart(h) {
   const heads = st.querySelectorAll('.sc-head');
   if (JUDGE_TAKES[h.anim]) later(() => judgeMood(JUDGE_TAKES[h.anim]), h.anim === 'throw' ? 650 : h.anim === 'cat' ? 2000 : 0);
   switch (h.anim) {
-    case 'outburst': podium(h.x)?.classList.add('sc-rant'); shake(true); playTone(150, { duration: 0.3, type: 'sawtooth', gain: 0.06 }); break;
+    case 'outburst': podium(h.x)?.classList.add('sc-rant'); shake(true); playCourtCue('outburst'); break;
     case 'sleep': $('.sc-seat[data-seat="' + ep.jury.indexOf(h.juror) + '"]')?.classList.add('asleep'); break;
     case 'throw':
       layer('sc-thrown', glyph('tooth'), 1300);
@@ -564,7 +592,7 @@ function happeningStart(h) {
       break;
     case 'heckle': heads[5]?.classList.add('standing'); break;
     case 'faint': heads[2]?.classList.add('fainted'); heads[6]?.classList.add('fainted'); break;
-    case 'dark': st.classList.add('sc-dark'); playTone(70, { duration: 0.4, type: 'sawtooth', gain: 0.05 }); break;
+    case 'dark': st.classList.add('sc-dark'); playCourtCue('dark'); break;
     case 'cat': layer('sc-walker cat', castSvg('cat'), 3400); later(() => $('.sc-judge')?.classList.add('jm-nogavel'), 1800); break;
     case 'applause': applause(3200); break;
     case 'eat': $('.sc-bailiff')?.classList.add('chomping', 'rb-caught'); break;
@@ -704,6 +732,7 @@ async function runEpisode() {
   const ruling = await pickRuling(); if (!alive()) return;
   const result = episodeRule(ep, ruling, R(BEATS.rule(ruling)));
   gavel(ruling === 'both' ? 'BOTH IDIOTS!' : 'JUDGMENT!');
+  later(() => playCourtCue('verdict'), 280);
   if (ruling === 'both') later(() => judgeMood('sigh'), 950);
   await wait(700); if (!alive()) return;
   await play(result.ruling, BEATS.rule(ruling)); if (!alive()) return;
@@ -831,7 +860,7 @@ async function commercial() {
   tvStatic(600);
   await wait(300); if (tok !== session) return;
   const ad = layer('sc-ad', '<span class="sc-ad-tag">Advertisement</span><b>' + esc(br.ad.brand) + '</b>', 0);
-  [523.3, 659.3, 784, 1046.5].forEach((f, i) => later(() => playTone(f, { duration: 0.14, type: 'square', gain: 0.04 }), i * 110));
+  playCourtCue('ad');
   await play(br.ad.lines.map(t => ({ s: 'announcer', t })), 'ad'); if (tok !== session) return;
   ad?.remove();
   tvStatic(500);
@@ -845,7 +874,7 @@ async function juryVote(result) {
     if (!absent) seats[i].classList.remove('asleep');
     seats[i].classList.add(absent ? 'absent' : result.votes[i] ? 'agree' : 'disagree');
     seats[i].querySelector('.sc-vote').textContent = absent ? '💤' : result.votes[i] ? '👍' : '👎';
-    playTone(absent ? 110 : result.votes[i] ? 660 : 180, { duration: 0.1, type: 'square', gain: 0.05 });
+    playCourtCue(absent ? 'vote-absent' : result.votes[i] ? 'vote-agree' : 'vote-disagree');
     await wait(260); if (tok !== session) return;
   }
 }

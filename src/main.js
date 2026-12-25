@@ -77,6 +77,7 @@ import { initReturns } from './ui/returns.js';
 import { initNudgeSettings } from './ui/nudge-settings.js';
 import { openCard, closeCard, getOpenPetId } from './ui/card.js';
 import { initLamplight } from './art/lamplight.js';
+import { setRoomAudioContext } from './audio/lamplight.js';
 import { initSoundNoteHook, isMuted, toggleMuted } from './audio/sound.js';
 import { initNarrator, initNarratorUI, isNarratorOn, toggleNarrator, stopSpeech } from './audio/narrator.js';
 import { isNative, initNative, saveFile, hideSplash, watchAccountLinks } from './native.js';
@@ -545,7 +546,12 @@ initDrag(state);
 initPostcard();
 initCounts();
 
-function syncNight() { document.body.classList.toggle('night', isNight()); document.body.dataset.timePhase = timePhase(); }
+function syncNight() {
+  document.body.classList.toggle('night', isNight());
+  const phase = timePhase();
+  document.body.dataset.timePhase = phase;
+  setRoomAudioContext({ timePhase: phase });
+}
 syncNight();
 setInterval(syncNight, 60000);
 initAnimator({ getPet: id => state.pets.find(p => p.id === id) || null });

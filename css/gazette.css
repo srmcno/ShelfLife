@@ -28,3 +28,10 @@
 .gz-profile h3{font-size:21px;text-align:left;padding-bottom:8px;border-bottom:2px solid #9d8e79;margin-bottom:8px}
 .gz-paper .btn{color:#2d241c;border-color:#8a7965;background:#f7efe0;min-height:44px}
 .gz-paper .btn:hover{background:#fffaf0}
+.gz-paper .fx-empty{border-color:#9d8e79;background:rgba(45,36,28,.04);color:#4c3e31}
+.gz-paper .fx-empty-art{color:#4c3e31}
+.gz-paper .fx-empty-art .ea-paper{fill:#f7efe0;stroke:#241c15}
+.gz-paper .fx-empty-art .ea-warm{fill:#c28730;stroke:#241c15}
+.gz-paper .fx-empty-art .ea-warm-soft{fill:#c28730;opacity:.22}
+.gz-paper .fx-empty-copy b{color:#241c15}
+.gz-paper .fx-empty-copy p{color:#4c3e31}

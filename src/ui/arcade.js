@@ -14,7 +14,7 @@ import { renderPetSprite } from '../art/sprite.js';
 import { createPuppet } from '../art/animator.js';
 import { escapadeView } from '../engine/escapades.js';
 import { arcadeGlyph, sceneMarkup, hubArt } from '../art/arcade-art.js';
-import { playStar, playAchievement, playFeed } from '../audio/sound.js';
+import { playStar, playAchievement, playArcadeLoss } from '../audio/sound.js';
 import { sfx, startBed, stopBed, duckBed } from '../audio/arcade-audio.js';
 import {
   createFx, createGovernor, countUp, fxLevelFor, rememberLevel, rememberedLevel, prefersReducedMotion, currentEffectsMode, buzz, FX_CAPS
@@ -456,7 +456,7 @@ function gameOver() {
     (escapadeView(S).active?.ready ? '<div class="ar-actions"><button class="btn btn-primary" type="button" data-escapade="open">Our story’s ending ↗</button></div>' : '') +
     '<div class="ar-actions"><button class="btn btn-primary ar-again" type="button" data-ar="' + (wasDaily ? 'challenge' : 'play') + '" disabled>Again</button>' + (scoreCard ? '<button class="btn" type="button" data-ar="card">Share the score</button>' : '') + '<button class="btn" type="button" data-ar="menu">Other games</button><button class="btn btn-ghost" type="button" data-ar="close">Back to the shelf</button></div></div>';
   // The sound for the result: a record is a fanfare, a good run a bell for each skull.
-  if (result.newBest) playAchievement(); else if (result.tier >= 1) playStar({ step: result.tier, priority: 'high' }); else playFeed();
+  if (result.newBest) playAchievement(); else if (result.tier >= 1) playStar({ step: result.tier, priority: 'high' }); else playArcadeLoss();
   buzz(result.newBest ? 'best' : result.tier >= 1 ? 'skull' : 'tick', hapticsOn());
   const stage = sheet.querySelector('.ar-over-stage'), p = pet();
   if (p) {
