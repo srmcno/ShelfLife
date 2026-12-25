@@ -143,7 +143,7 @@ test('every trait fidget names a real trait and a real behaviour', () => {
   }
   assert.ok(Object.keys(TRAIT_FIDGETS).length >= 15, 'enough temperaments are covered to be noticed');
   assert.equal(fidgetBias(''), null);
-  assert.equal(fidgetBias('nocturnal'), null, 'a trait without fidgets adds nothing');
+  assert.equal(fidgetBias('nonexistent'), null, 'a trait without fidgets adds nothing');
   assert.deepEqual(fidgetBias('paranoid cryptid').doubletake, 7, 'biases add up across traits');
 });
 

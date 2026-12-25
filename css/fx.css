@@ -216,6 +216,44 @@ body[data-effects="light"] .guest-portrait .sprite{filter:none!important}
 .pet.asleep .sprite-creature .cr-rim{opacity:.45}
 body.night .sprite-creature .cr-rim{opacity:.85}
 
+/* Grudge stages 1-3: distinct non-color-only posture and scowl marks (zero live CSS filter). */
+#cabinet .pet[data-grudge="1"] .sprite-figure{transform:rotate(-2.5deg)}
+#cabinet .pet[data-grudge="2"] .sprite-figure{transform:rotate(-3.5deg) scale(1.03,.96)}
+#cabinet .pet[data-grudge="3"] .sprite-figure{transform:rotate(2deg) scale(1.04,.95)}
+#cabinet .pet[data-grudge="1"] .sprite-creature{--cr-rim-hi:#C4B8D4;--cr-rim-a:#8A7C9E}
+#cabinet .pet[data-grudge="2"] .sprite-creature{--cr-rim-hi:#FF9AA6;--cr-rim-a:#E05D72}
+#cabinet .pet[data-grudge="3"] .sprite-creature{--cr-rim-hi:#FF3B5C;--cr-rim-a:#E01E42}
+#cabinet .pet[data-grudge="2"] .sprite-creature .cr-rim-hi{stop-color:#FF9AA6}
+#cabinet .pet[data-grudge="2"] .sprite-creature .cr-rim-a{stop-color:#E05D72}
+#cabinet .pet[data-grudge="3"] .sprite-creature .cr-rim-hi{stop-color:#FF3B5C}
+#cabinet .pet[data-grudge="3"] .sprite-creature .cr-rim-a{stop-color:#E01E42}
+#cabinet .pet[data-grudge="2"]:not(.asleep) .sl-part[data-part="eye"]{scale:1 .78}
+#cabinet .pet[data-grudge="3"]:not(.asleep) .sl-part[data-part="eye"]{scale:1 .64}
+#cabinet .pet[data-grudge] .grudge-mark{
+  position:absolute;z-index:6;top:4px;left:12%;pointer-events:none;
+  display:grid;place-items:center;min-width:16px;height:16px;padding:0 3px;
+  border-radius:4px;font:800 11px/1 var(--body);letter-spacing:-.05em;
+  color:#FFF6E6;background:#2A1624;border:1px solid #C4B8D4;
+  box-shadow:0 2px 4px rgba(0,0,0,.5);
+}
+#cabinet .pet[data-grudge="1"] .grudge-mark::before{content:'\2212'}
+#cabinet .pet[data-grudge="2"] .grudge-mark{min-width:19px;border-color:#FF8B99;color:#FFE4E8;background:#3D1220}
+#cabinet .pet[data-grudge="2"] .grudge-mark::before{content:'><';font-size:11px;letter-spacing:-.14em}
+#cabinet .pet[data-grudge="3"] .grudge-mark{border-color:#FF3B5C;color:#FFF0F2;background:#590B1C}
+#cabinet .pet[data-grudge="3"] .grudge-mark::before{content:'\2726'}
+@media (max-width:720px){
+  #cabinet .pet[data-grudge] .grudge-mark{top:2px;left:2%;min-width:14px;height:14px;padding:0 2px}
+  #cabinet .pet[data-grudge="2"] .grudge-mark{min-width:17px}
+}
+@media (prefers-reduced-motion:no-preference){
+  body:not(.calm,[data-effects="light"],.dialog-open,.app-hidden) #cabinet .pet[data-grudge="3"] .grudge-mark{
+    animation:grudge-pulse 2.2s steps(6) infinite;
+  }
+}
+@keyframes grudge-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.68;transform:scale(1.12)}}
+body.calm #cabinet .pet .grudge-mark{display:none}
+body.ink-contrast #cabinet .pet[data-grudge] .grudge-mark{background:#120C16;border-color:#FFF;color:#FFF}
+
 /* a drawn creature has no vector edge to light; Full mode gives it one cheaply
    (the filter sits on the still image, not on the breathing figure around it) */
 body:not([data-effects="light"]) .sl-handdrawn .sprite-body{filter:drop-shadow(-1.5px -1.5px 0 var(--key-hi))}

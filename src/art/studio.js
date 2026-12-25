@@ -132,6 +132,28 @@ export function initStudio({ onSave }) {
     drawPreview.replaceChildren(sprite);
   }
   document.getElementById('drawWiggle').addEventListener('click', () => reactTo('drawing-preview', 'fuss'));
+  function auditionVoice(isDraw) {
+    const draftPet = {
+      id: editingId || (isDraw ? 'drawing-preview' : PREVIEW_ID),
+      name: petName.value.trim() || 'Draft',
+      traits: Array.isArray(personalityDraft?.traits) ? personalityDraft.traits.filter(Boolean) : [],
+      art: isDraw ? drawingArt() : { body: '', stamps: [], creature }
+    };
+    window.dispatchEvent(new CustomEvent('shelflife:voice', { detail: { pet: draftPet, kind: 'tap' } }));
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      const host = isDraw ? drawPreview : genMount;
+      const act = host?.querySelector('.sprite-act');
+      if (act) {
+        act.style.animation = 'none';
+        void act.offsetWidth;
+        act.style.animation = 'sl2-perk 560ms cubic-bezier(.2,1.4,.4,1) 1';
+        setTimeout(() => { if (act.style.animation.startsWith('sl2-perk')) act.style.animation = ''; }, 600);
+      }
+    }
+  }
+  document.getElementById('genVoice')?.addEventListener('click', () => auditionVoice(false));
+  document.getElementById('drawVoice')?.addEventListener('click', () => auditionVoice(true));
 
 
   let drawing = false;
@@ -679,10 +701,12 @@ export function initStudio({ onSave }) {
 
   function rebuildStamps(unlockedBond) {
     stampPickerWrap.innerHTML = '';
+    const stampMarkup = key => '<span class="stamp-thumb" aria-hidden="true">' + (STAMP_SVG[key] || '') + '</span><span class="stamp-label">' + STAMP_LABELS[key] + '</span>';
     unlockedStampKinds().forEach(key => {
       const b = document.createElement('button');
-      b.className = 'chip';
-      b.textContent = STAMP_LABELS[key];
+      b.className = 'chip stamp-chip';
+      b.type = 'button';
+      b.innerHTML = stampMarkup(key);
       b.setAttribute('aria-pressed', brush.stamp === key ? 'true' : 'false');
       b.addEventListener('click', () => {
         const on = brush.stamp === key;
@@ -694,9 +718,9 @@ export function initStudio({ onSave }) {
     });
     UNLOCK_STAMPS.filter(u => bondNow() < u.at).forEach(u => u.stamps.forEach(key => {
       const b = document.createElement('button');
-      b.className = 'chip chip-locked';
+      b.className = 'chip stamp-chip chip-locked';
       b.type = 'button';
-      b.textContent = STAMP_LABELS[key];
+      b.innerHTML = stampMarkup(key);
       b.setAttribute('aria-disabled', 'true');
       b.setAttribute('aria-label', 'Locked stamp: ' + STAMP_LABELS[key] + '. ' + unlockLine(u));
       b.addEventListener('click', () => sayUnlock('stampUnlock', unlockLine(u)));

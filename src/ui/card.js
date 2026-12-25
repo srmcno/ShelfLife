@@ -1,4 +1,4 @@
-import { wardrobeButton, wireWardrobe } from './wardrobe.js';
+import { wardrobeButton, wireWardrobe, refreshWardrobe } from './wardrobe.js';
 import { householdHTML, wireHousehold } from './household.js';
 import { residentLifeHTML } from './life.js';
 import { residentStory } from './stories.js';
@@ -26,7 +26,7 @@ import { SHELF_SCENES } from '../content/shelf-theatre.js';
 import { lampIsOn, toggleLamp, sceneAvailability, availableShelfScenes } from '../engine/shelf-theatre.js';
 import { kinCardHTML } from './kin-card.js';
 import { helpLineFor, displayHelpNote } from '../engine/mischief.js';
-import { haptic } from './fx.js';
+import { haptic, classifyPetRub, spawnRubMotes } from './fx.js';
 
 const cardVeil = document.getElementById('cardVeil');
 const cardSheet = document.getElementById('cardSheet');
@@ -307,6 +307,7 @@ function updateCardCareInPlace(state, pet) {
       const freshSummary = tpl.querySelector('#wdSummary');
       const liveSummary = wdPanel.querySelector('#wdSummary');
       if (freshSummary && liveSummary) liveSummary.innerHTML = freshSummary.innerHTML;
+      refreshWardrobe(state, pet);
     } else {
       wdPanel.replaceWith(tpl.firstElementChild);
       wireWardrobe(state, pet, () => openCard(state, pet.id, true));
@@ -468,48 +469,77 @@ export function openCard(state, id, keepScroll) {
   portraitHost.appendChild(portrait);
 
   // Tactile petting rub: dragging back-and-forth over the portrait elicits a
-  // brief purr, heart motes, and care-fuss wiggle without interfering with taps.
-  let rubActive = false, rubLastX = 0, rubDir = 0, rubReversals = 0, rubDist = 0, rubStart = 0;
-  function triggerPetPurr() {
+  // mood-, trait-, and grudge-aware reaction without interfering with taps or vertical scroll.
+  let rubActive = false, rubPointerId = null, rubCaptured = false;
+  let rubStartX = 0, rubStartY = 0, rubLastX = 0, rubDir = 0, rubReversals = 0, rubDist = 0, rubStart = 0;
+  function releaseRubCapture(pointerId) {
+    if (rubCaptured && pointerId != null) {
+      try { if (portraitHost.hasPointerCapture?.(pointerId)) portraitHost.releasePointerCapture(pointerId); } catch {}
+    }
+    rubCaptured = false;
+  }
+  function triggerPetRub() {
     const now = Date.now();
     if (now - lastPurrAt < 2200) return;
     lastPurrAt = now;
+    const pid = rubPointerId;
     rubActive = false;
     rubReversals = 0;
     rubDist = 0;
-    haptic('tick');
+    portraitHost.classList.remove('is-rubbing');
+    releaseRubCapture(pid);
+    rubPointerId = null;
+    const liveMood = moodOf(pet);
+    const liveAsleep = isAsleep(pet);
+    const liveGrudge = grudgeStageFor(pet.grudges || 0);
+    const rx = classifyPetRub(pet, { mood: liveMood, asleep: liveAsleep, grudgeStage: liveGrudge, now });
+    haptic(rx.haptic);
     const liveSprite = portraitHost.querySelector('.sprite');
     if (liveSprite) {
-      liveSprite.classList.add('sl-care-fuss');
-      setTimeout(() => liveSprite.classList.remove('sl-care-fuss'), 900);
-      const moteHost = portraitFx || liveSprite;
-      moteHost.querySelectorAll('.care-motes').forEach(node => node.remove());
-      const motes = document.createElement('span');
-      motes.className = 'care-motes care-motes-fuss';
-      motes.setAttribute('aria-hidden', 'true');
-      for (let j = 0; j < 5; j++) {
-        const mote = document.createElement('i');
-        mote.style.setProperty('--mote-x', ((j - 2) * 18) + 'px');
-        mote.style.setProperty('--mote-delay', (j * 55) + 'ms');
-        mote.style.setProperty('--mote-rise', (-46 - (j % 3) * 14) + 'px');
-        mote.style.setProperty('--mote-size', (.72 + (j % 3) * .24));
-        motes.appendChild(mote);
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced && !document.body.classList.contains('calm')) {
+        liveSprite.classList.add(rx.cls);
+        setTimeout(() => liveSprite.classList.remove(rx.cls), rx.ms);
+        const act = liveSprite.querySelector('.sprite-act');
+        if (act) {
+          act.style.animation = 'none';
+          void act.offsetWidth;
+          act.style.animation = `${rx.anim} ${rx.ms}ms cubic-bezier(.25,.8,.3,1) 1`;
+          setTimeout(() => { if (act.style.animation.startsWith(rx.anim)) act.style.animation = ''; }, rx.ms + 40);
+        }
       }
-      moteHost.appendChild(motes);
-      setTimeout(() => motes.remove(), 1300);
+      spawnRubMotes(portraitFx || liveSprite, rx.motes);
     }
-    window.dispatchEvent(new CustomEvent('shelflife:voice', { detail: { pet, kind: 'purr' } }));
+    window.dispatchEvent(new CustomEvent('shelflife:voice', { detail: { pet, kind: rx.voice } }));
   }
   portraitHost.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     rubActive = true;
+    rubPointerId = e.pointerId;
+    rubCaptured = false;
+    rubStartX = e.clientX;
+    rubStartY = e.clientY;
     rubLastX = e.clientX;
     rubDir = 0;
     rubReversals = 0;
     rubDist = 0;
     rubStart = Date.now();
+    portraitHost.classList.add('is-rubbing');
+    if (e.pointerType !== 'touch') {
+      try { portraitHost.setPointerCapture(e.pointerId); rubCaptured = true; } catch {}
+    }
   });
   portraitHost.addEventListener('pointermove', e => {
-    if (!rubActive) return;
+    if (!rubActive || (rubPointerId != null && e.pointerId !== rubPointerId)) return;
+    const dxTotal = Math.abs(e.clientX - rubStartX);
+    const dyTotal = Math.abs(e.clientY - rubStartY);
+    if (e.pointerType === 'touch' && dyTotal > 14 && dyTotal > dxTotal) {
+      stopRub(e);
+      return;
+    }
+    if (e.pointerType === 'touch' && !rubCaptured && dxTotal > 10 && dxTotal > dyTotal * 1.25) {
+      try { portraitHost.setPointerCapture(e.pointerId); rubCaptured = true; } catch {}
+    }
     const now = Date.now();
     if (now - rubStart > 1000) {
       rubStart = now;
@@ -526,12 +556,17 @@ export function openCard(state, id, keepScroll) {
     if (rubDir && dir !== rubDir) rubReversals++;
     rubDir = dir;
     rubLastX = e.clientX;
-    if (rubReversals >= 3 || rubDist > 70) triggerPetPurr();
+    if (rubReversals >= 2 || rubDist > 58) triggerPetRub();
   });
-  const stopRub = () => { rubActive = false; };
+  const stopRub = e => {
+    rubActive = false;
+    portraitHost.classList.remove('is-rubbing');
+    releaseRubCapture(e?.pointerId ?? rubPointerId);
+    rubPointerId = null;
+  };
   portraitHost.addEventListener('pointerup', stopRub);
   portraitHost.addEventListener('pointercancel', stopRub);
-  portraitHost.addEventListener('pointerleave', stopRub);
+  portraitHost.addEventListener('lostpointercapture', stopRub);
 
   cardVeil.classList.add('open');
   document.body.style.overflow = 'hidden';

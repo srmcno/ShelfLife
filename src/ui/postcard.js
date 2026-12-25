@@ -6,7 +6,7 @@ import { wardrobeSVG } from '../art/wardrobe.js';
 import { albumCast, momentCaption } from '../album-state.js';
 import { PLAY_URL } from '../backup.js';
 import { effectiveDecor } from './showroom.js';
-import { ROOMS, WOODS, ACCENTS, WALLS, roomTone } from '../content/decor.js';
+import { ROOMS, WOODS, ACCENTS, WALLS, roomTone, shelfWoodInk } from '../content/decor.js';
 import { storyState } from '../engine/stories.js';
 import { state, save } from '../state.js';
 import { PROPS, PROP_ART } from '../content/props.js';
@@ -448,21 +448,33 @@ export async function renderPostcard(caption) {
         if (image) { const s = pitch * 0.62; ctx.drawImage(image, cx - s / 2, plankY - s * 0.86, s, s); }
       }
     }
-    const plankGrad = ctx.createLinearGradient(0, plankY, 0, plankY + 24);
-    plankGrad.addColorStop(0, lip); plankGrad.addColorStop(0.3, wood); plankGrad.addColorStop(1, '#0A0508');
-    ctx.fillStyle = plankGrad; ctx.fillRect(caseX + 8, plankY, caseW - 16, 24);
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(caseX + 8, plankY + 24, caseW - 16, 10);
-    // nameplates
+    const woodDef = WOODS[decor?.wood] || WOODS.mahogany;
+    const plankInk = shelfWoodInk(woodDef.wood);
+    const bevelGrad = ctx.createLinearGradient(0, plankY, 0, plankY + 4);
+    bevelGrad.addColorStop(0, lip); bevelGrad.addColorStop(1, woodDef.wood);
+    ctx.fillStyle = bevelGrad; ctx.fillRect(caseX + 8, plankY, caseW - 16, 4);
+    // Match css/room.css rendered plank face: 75% wood mixed with 25% black.
+    ctx.fillStyle = woodDef.wood; ctx.fillRect(caseX + 8, plankY + 4, caseW - 16, 30);
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(caseX + 8, plankY + 4, caseW - 16, 30);
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(caseX + 8, plankY + 32, caseW - 16, 2);
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(caseX + 8, plankY + 34, caseW - 16, 10);
+    // nameplates engraved onto the plank front face
     ctx.font = '700 15px Karla'; ctx.textAlign = 'center';
     if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '2px';
+    if (plankInk.tone === 'mid') {
+      ctx.shadowColor = 'rgba(14, 9, 13, .72)'; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1;
+    }
     for (let c = 0; c < COLS; c++) {
       const id = state.slots[r * COLS + c];
       if (!id) continue;
       const pet = state.pets.find(p => p.id === id);
       const pr = pet ? null : (state.props || []).find(x => x.id === id);
       const name = pet ? pet.name : (pr && PROPS[pr.kind] ? PROPS[pr.kind].name : '');
-      ctx.fillStyle = pet ? (moodOf(pet) === 'furious' ? '#FF9AA6' : '#EFE2CE') : '#C4B7A4';
-      ctx.fillText(name.toUpperCase().slice(0, 16), innerX + c * pitch + pitch / 2, plankY + 50, pitch - 12);
+      ctx.fillStyle = pet ? (moodOf(pet) === 'furious' ? plankInk.furious : plankInk.ink) : plankInk.prop;
+      ctx.fillText(name.toUpperCase().slice(0, 16), innerX + c * pitch + pitch / 2, plankY + 25, pitch - 12);
+    }
+    if (plankInk.tone === 'mid') {
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
     }
     if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
   }

@@ -122,7 +122,10 @@ body[data-moon="full"] #haze::before{
     radial-gradient(50% 45% at 50% 30%,color-mix(in oklab,var(--key,var(--mh-candle,#F6C768)) 12%,transparent),transparent 70%);
 }
 body[data-moon="full"] #cabinet .pet[data-moon-mood="full"] .nameplate{
-  text-shadow:0 0 8px rgba(212,228,250,.55),var(--shelf-ink-shadow,none);
+  text-shadow:0 0 8px rgba(212,228,250,.55);
+}
+:root[data-shelf-tone="mid"] body[data-moon="full"] #cabinet .pet[data-moon-mood="full"] .nameplate{
+  text-shadow:0 0 8px rgba(212,228,250,.55),0 1px 2px rgba(14,9,13,.72);
 }
 body[data-moon="new"] .haze-vignette{opacity:.52}
 body[data-moon="new"] #haze::before{
@@ -162,18 +165,18 @@ body[data-season="thin-season"] .cabinet-sign{
 /* ---- asleep behind a sheet or hidden app ------------------------------------------------
    An open sheet blurs whatever is behind it; blurring a moving room every frame
    is the most expensive thing this page could do, so the room holds still. */
-body.dialog-open #haze::before,body.dialog-open #haze::after,body.dialog-open .haze-fog,
+body.dialog-open #wall::before,body.dialog-open #haze::before,body.dialog-open #haze::after,body.dialog-open .haze-fog,
 body.dialog-open .candle i,body.dialog-open .candle i::after,body.dialog-open .mayhem-alert *,body.dialog-open .mayhem-alert *::after,
 body.dialog-open .mayhem-desk *,body.dialog-open .souls-icon,body.dialog-open #cabinet .pet.mh-trouble::before,
 body.dialog-open #cabinet .prop :is(.prop-flame,.prop-steam,.prop-bubble,.prop-swing,.prop-snow,.prop-halo,.shade,.soap,.prop-hand-min,.prop-hand-hr,.prop-planchette,.prop-sand,.prop-glint,.prop-socket-glow,.prop-brew,.prop-crank),
-body.app-hidden #haze::before,body.app-hidden #haze::after,body.app-hidden .haze-fog,
+body.app-hidden #wall::before,body.app-hidden #haze::before,body.app-hidden #haze::after,body.app-hidden .haze-fog,
 body.app-hidden .candle i,body.app-hidden .candle i::after,
 body.app-hidden #cabinet .prop :is(.prop-flame,.prop-steam,.prop-bubble,.prop-swing,.prop-snow,.prop-halo,.shade,.soap,.prop-hand-min,.prop-hand-hr,.prop-planchette,.prop-sand,.prop-glint,.prop-socket-glow,.prop-brew,.prop-crank){animation-play-state:paused!important}
 
 /* ---- light effects and reduced motion --------------------------------------------------- */
-body[data-effects="light"] #haze::before,body[data-effects="light"] #haze::after,body[data-effects="light"] .haze-fog,
+body[data-effects="light"] #wall::before,body[data-effects="light"] #haze::before,body[data-effects="light"] #haze::after,body[data-effects="light"] .haze-fog,
 body[data-effects="light"] .candle i,body[data-effects="light"] .candle i::after{animation:none}
-body[data-effects="light"] #haze::after{display:none}
+body[data-effects="light"] #wall::before,body[data-effects="light"] #haze::after{display:none}
 @media (prefers-reduced-motion:reduce){
-  #haze::before,#haze::after,.haze-fog,.candle i,.candle i::after{animation:none!important}
+  #wall::before,#haze::before,#haze::after,.haze-fog,.candle i,.candle i::after{animation:none!important}
 }

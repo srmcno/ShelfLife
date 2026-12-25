@@ -199,7 +199,46 @@ export const TRAIT_FIDGETS = {
   martyr:     { sigh: 4, wobble: 1, mutter: 2 },
   landlord:   { stomp: 2, stare: 2, thump: 1 },
   witness:    { look: 3, doubletake: 2 },
-  critic:     { stare: 2, sigh: 2, leanaway: 2, mutter: 3 }
+  critic:     { stare: 2, sigh: 2, leanaway: 2, mutter: 3 },
+  management: { look: 3, mutter: 2, thump: 1, stomp: 1 },
+  loadbearing:{ stare: 3, sigh: 2, rattle: 1 },
+  nocturnal:  { perk: 3, stare: 3, headtilt: 3, creep: 2 },
+  complaints: { mutter: 4, stomp: 2, sigh: 3, look: 1 },
+  taxidermy:  { stare: 5, headtilt: 3, preen: 1 },
+  amnesiac:   { doubletake: 4, headtilt: 4, look: 2, wobble: 1 },
+  glitter:    { hop: 3, perk: 3, preen: 3, sway: 1 },
+  litigious:  { stare: 3, mutter: 3, stomp: 2, look: 2 },
+  revisionist:{ look: 3, mutter: 3, leanaway: 2, headtilt: 2 },
+  closer:     { perk: 3, stomp: 2, snatch: 2, stare: 1 },
+  freegan:    { snatch: 4, creep: 2, skitter: 2, look: 2 },
+  astrology:  { headtilt: 4, sway: 2, stare: 2, doubletake: 2 },
+  steward:    { look: 3, stretch: 2, sway: 2, preen: 1 },
+  prophet:    { stare: 4, sway: 3, shiver: 2, mutter: 2 },
+  cursed:     { shiver: 4, rattle: 3, creep: 2, doubletake: 2 },
+  socialite:  { sway: 3, perk: 3, preen: 2, look: 2 },
+  minimalist: { stare: 3, leanaway: 3, sigh: 2 },
+  timeshare:  { saunter: 3, skitter: 2, look: 2, wobble: 2 },
+  nihilist:   { sigh: 5, stare: 3, leanaway: 2 },
+  method:     { stare: 3, creep: 3, headtilt: 2, mutter: 2 },
+  undertaker: { stare: 3, sigh: 3, creep: 2, stretch: 1 },
+  mourner:    { sigh: 5, sway: 2, shiver: 1, wobble: 1 },
+  understudy: { perk: 3, look: 3, doubletake: 2, preen: 2 },
+  executor:   { stomp: 2, look: 3, mutter: 2, thump: 1 },
+  heirloom:   { stretch: 3, sway: 2, stare: 2, rattle: 1 },
+  bones:      { rattle: 5, shiver: 2, stretch: 2 },
+  swarm:      { skitter: 4, rattle: 3, wobble: 3, shiver: 2 },
+  fullname:   { perk: 3, stomp: 2, preen: 2, mutter: 2 },
+  auditor:    { look: 4, headtilt: 3, doubletake: 2, mutter: 2 },
+  insomniac:  { doubletake: 4, shiver: 3, stare: 3, rattle: 2 },
+  reflection: { headtilt: 4, stare: 4, doubletake: 2, leanaway: 1 },
+  etiquette:  { preen: 4, sway: 2, stretch: 2, leanaway: 1 },
+  hummer:     { sway: 4, wobble: 2, mutter: 3, perk: 1 },
+  lifecoach:  { hop: 3, perk: 3, stretch: 3, stomp: 1 },
+  sleepwalker:{ sway: 3, creep: 3, saunter: 2, wobble: 2 },
+  bitey:      { snatch: 3, rattle: 3, thump: 2, stomp: 2 },
+  fungal:     { shiver: 2, sway: 3, wobble: 3, sigh: 2 },
+  porcelain:  { preen: 4, headtilt: 3, leanaway: 2, shiver: 1 },
+  physician:  { look: 3, headtilt: 3, stretch: 2, mutter: 2 }
 };
 const fidgetCache = new Map();
 export function fidgetBias(traitString) {
@@ -754,6 +793,8 @@ function chooseAct(el, mood) {
     if (drowsy && !a.drowsy) w = ['hop', 'skitter', 'stomp', 'flutter', 'saunter', 'snatch', 'wave'].includes(a.id) ? w * 0.3 : a.id === 'sigh' ? w + 2 : w;
     if (mood === 'asleep' && !w) continue;
     if (mood !== 'asleep' && el.classList.contains('sl-plotting') && ['sneak', 'snatch', 'look'].includes(a.id)) w += 9;
+    const grudge = Number(data?.grudge || 0);
+    if (mood !== 'asleep' && grudge >= 2 && ['stomp', 'shiver', 'leanaway', 'look'].includes(a.id)) w += grudge === 3 ? 6 : 3;
     if (a.t) {
       for (const flag in a.t) if (el.classList.contains('sl-t-' + flag)) w += a.t[flag];
     }
@@ -787,8 +828,10 @@ function neighboursOf(el) {
     const pet = s.querySelector('.pet .sprite.sl2[data-pet]');
     if (pet) {
       if (!pet.dataset.slReserved && !pet.classList.contains('sl-offscreen')) {
-        const tie = (dir > 0 ? el : pet).closest('.piece')?.dataset.tieRight;
-        out.push({ kind: 'pet', el: pet, slot: s, dir, tie });
+        const leftPiece = (dir > 0 ? el : pet).closest('.piece');
+        const tie = leftPiece?.dataset.tieRight;
+        const kin = leftPiece?.dataset.kinRight || '';
+        out.push({ kind: 'pet', el: pet, slot: s, dir, tie, kin });
       }
       return;
     }
@@ -803,11 +846,11 @@ function chooseDuet(el, mood, nb, now) {
   const bAsleep = bMood === 'asleep';
   const bc = clocks.get(nb.el.dataset.pet);
   if (bc && bc.busy > now) return null;
-  // A grudge means avoiding contact. Close companions let sleepers rest.
+  // A grudge means avoiding contact. Close companions and kin let sleepers rest.
   // Keep their older whispers and mirror games in rotation when awake.
-  const close = nb.tie === 'friends' || nb.tie === 'allies';
-  if (nb.tie === 'grudge' || (close && (bAsleep || chance(0.62)))) {
-    return householdDuet(nb.tie, mood, bMood);
+  const close = nb.tie === 'friends' || nb.tie === 'allies' || !!nb.kin;
+  if (nb.tie === 'grudge' || (close && nb.tie !== 'rivals' && (bAsleep || chance(0.62)))) {
+    return householdDuet(nb.tie || (nb.kin ? 'friends' : ''), mood, bMood);
   }
   // A resident between two neighbours can feud with only one of them.
   const partner = nb.tie === 'rivals' || (nb.tie === undefined && feudDir(el) === nb.dir);
@@ -1040,14 +1083,35 @@ function pass() {
       // Mostly sideways (at a neighbour), sometimes up, occasionally straight
       // out at whoever is holding the phone.
       const r = Math.random();
+      const pieceData = el.closest('.piece')?.dataset;
+      const covetDir = pieceData?.covetDir === 'right' ? 1 : pieceData?.covetDir === 'left' ? -1 : 0;
+      const rivalDir = pieceData?.rivalDir === 'right' ? 1 : pieceData?.rivalDir === 'left' ? -1 : 0;
       const friends = r < 0.55 ? neighboursOf(el).filter(n => n.kind === 'pet') : [];
       // Mostly at whoever is actually next door, rather than a random side.
-      if (friends.length) {
+      if (covetDir && chance(0.38)) {
+        gaze(el, covetDir * rand(0.75, 1), rand(-0.1, 0.2), rand(1000, 2100));
+      } else if (rivalDir && chance(0.35)) {
+        gaze(el, rivalDir * rand(0.8, 1), 0.12, rand(900, 1800));
+      } else if (friends.length) {
         const other = pickOne(friends);
         gaze(el, other.dir * (other.tie === 'grudge' ? -1 : 1) * rand(0.7, 1), rand(-0.1, 0.35), rand(900, 2200));
       } else if (r < 0.55) gaze(el, pickOne([-1, -0.6, 0.6, 1]), rand(-0.2, 0.4), rand(900, 2200));
       else if (r < 0.8) gaze(el, rand(-0.5, 0.5), -0.9, rand(700, 1600));
       else gaze(el, 0, 0.3, rand(1200, 2600));
+    }
+
+    if (mood !== 'asleep' && el.closest('.piece')?.dataset.grudge === '3' && !document.body.classList.contains('calm') && document.body.dataset.effects !== 'light' && chance(0.03) && !el.querySelector('.care-motes')) {
+      const spark = document.createElement('span');
+      spark.className = 'care-motes care-motes-spark';
+      spark.setAttribute('aria-hidden', 'true');
+      const m = document.createElement('i');
+      m.style.setProperty('--mote-x', Math.round(rand(-16, 16)) + 'px');
+      m.style.setProperty('--mote-delay', '0ms');
+      m.style.setProperty('--mote-rise', '-36px');
+      m.style.setProperty('--mote-size', '0.78');
+      spark.appendChild(m);
+      el.appendChild(spark);
+      setTimeout(() => spark.remove(), 900);
     }
 
     if (now >= c.act && c.busy <= now) {

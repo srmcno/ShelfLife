@@ -7,9 +7,9 @@ export const sets = [
   { name:'Night baker', hat:'toque', wear:'apron', charm:'spoon', room:'bakery', furniture:'stove' },
   { name:'Hedge keeper', hat:'petals', wear:'leaves', charm:'beetle', room:'glade', furniture:'basin' },
   { name:'Moth royalty', hat:'coronet', wear:'ermine', charm:'star', room:'royal', furniture:'cabinet' },
-  { name:'Plague doctor', hat:'beakmask', wear:'greatcoat', charm:'vial', room:'bakery', furniture:'stove' },
-  { name:'Bound specimen', hat:'hoodwrap', wear:'straitwrap', charm:'tag', room:'attic', furniture:'harp' },
-  { name:'Mourning veil', hat:'veilhat', wear:'mourning', charm:'locket', room:'royal', furniture:'cabinet' },
+  { name:'Plague doctor', hat:'beakmask', wear:'greatcoat', charm:'vial', room:'apothecary', furniture:'alembic' },
+  { name:'Bound specimen', hat:'hoodwrap', wear:'straitwrap', charm:'tag', room:'vault', furniture:'jarcase' },
+  { name:'Mourning veil', hat:'veilhat', wear:'mourning', charm:'locket', room:'parlour', furniture:'bier' },
 ];
 export const labels = {
   stovepipe:'Top hat', cap:'Sea cap', toque:'Chef’s hat', petals:'Wild rose', coronet:'Coronet',
@@ -19,7 +19,9 @@ export const labels = {
   bow:'Bow tie', shell:'Scallop', spoon:'Spoon pin', beetle:'Beetle', star:'Star clasp',
   vial:'Specimen vial', tag:'Specimen tag', locket:'Cameo locket',
   attic:'Attic', pier:'Lighthouse', bakery:'Bakery', glade:'Forest', royal:'Ballroom',
+  apothecary:'Apothecary', vault:'Specimen vault', parlour:'Mourning parlour',
   harp:'Harp', scope:'Telescope', stove:'Stove', basin:'Basin', cabinet:'Curios',
+  alembic:'Alembic', jarcase:'Jar vitrine', bier:'Mourning bier',
   freckles:'Gilt freckles', vines:'Fern curls', constellation:'Star map',
   lunar:'Moon dust', fireflies:'Fireflies', monarch:'Moth wings',
 };
@@ -44,6 +46,18 @@ export const activities = {
     food:'Three crumbs and a shopping list from a century ago.',
     clean:'A family of dust bunnies has been served notice.',
     fuss:'A toy theatre inside. The audience is waiting for us.' },
+  alembic:{ verb:'Distil a tonic', token:'A corked ember', need:'clean',
+    food:'The flask boils down to soup. Nobody signed off on that.',
+    clean:'A clear drop rolls through the glass and polishes the bench.',
+    fuss:'The coils hum a brisk waltz while we watch the bubbles climb.' },
+  jarcase:{ verb:'Inspect the jars', token:'A numbered cork', need:'fuss',
+    food:'Every shelf smells faintly of pickle and forgotten birthdays.',
+    clean:'Wiped the arched glass until the specimens squinted back.',
+    fuss:'Tapped twice on the second shelf. Something neat tapped back.' },
+  bier:{ verb:'Tend the candles', token:'A ribbon of wax', need:'fuss',
+    food:'Left a polite biscuit beside the vase. It vanished politely.',
+    clean:'Trimmed the wicks and dusted the black velvet without a sneeze.',
+    fuss:'Sat by the silver candelabra for a quiet, dignified sigh.' },
 };
 
 export function safeTailor(raw) {
@@ -69,9 +83,9 @@ export function goal(state,pet,id) {
   if (id === 'lunar') return target(journal.days,7,'Use furniture on different days');
   if (id === 'fireflies') return target(care,24,'Useful care');
   if (['petals','leaves','beetle','glade'].includes(id)) return target(care,6,'Useful care');
-  if (['beakmask','greatcoat','vial'].includes(id)) return target(care,10,'Useful care');
-  if (['hoodwrap','straitwrap','tag'].includes(id)) return target(care,16,'Useful care');
-  if (['veilhat','mourning','locket'].includes(id)) return target(journal.days,2,'Use furniture on different days');
+  if (['beakmask','greatcoat','vial','apothecary'].includes(id)) return target(care,10,'Useful care');
+  if (['hoodwrap','straitwrap','tag','vault'].includes(id)) return target(care,16,'Useful care');
+  if (['veilhat','mourning','locket','parlour'].includes(id)) return target(journal.days,2,'Use furniture on different days');
   if (['coronet','ermine','star','royal'].includes(id)) return target(journal.found.length,3,'Find room keepsakes');
   return '';
 }

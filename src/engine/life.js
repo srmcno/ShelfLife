@@ -77,6 +77,15 @@ export function favoriteFor(pet) {
   if(traits.some(t=>['haunted','cult','undertaker','cryptid'].includes(t)))return {name:'Midnight crumbs',kind:'mystique',line:'Prefers food with an unresolved past.'};
   if(traits.some(t=>['sugar','clingy','porcelain'].includes(t)))return {name:'Jam freckles',kind:'cute',line:'Believes jam counts as an emotional support system.'};
   if(traits.some(t=>['damp','fungal'].includes(t)))return {name:'Damp biscuits',kind:'damp',line:'Asks whether you could make it a little less structurally sound.'};
+  if(traits.some(t=>['management','auditor','executor','litigious','complaints'].includes(t)))return {name:'Ledger wafers',kind:'menace',line:'Crisp enough to snap when someone misses a deadline.'};
+  if(traits.some(t=>['theatrical','narcissist','influencer','glitter','method','understudy','fullname'].includes(t)))return {name:'Velour toast',kind:'cute',line:'Only edible if served under a flattering lamp.'};
+  if(traits.some(t=>['astrology','prophet','cursed','doom','reflection'].includes(t)))return {name:'Candle-wax toffee',kind:'mystique',line:'Chewy, ominous, and slightly warm in the wrong corner.'};
+  if(traits.some(t=>['ancient','heirloom','bones','taxidermy','mourner','terminal'].includes(t)))return {name:'Ashtray shortbread',kind:'mystique',line:'Recipes older than the floorboards, kept in a tin.'};
+  if(traits.some(t=>['etiquette','socialite','steward','clean','lifecoach','hummer'].includes(t)))return {name:'Moth-wing meringues',kind:'cute',line:'So light the saucer scarcely notices.'};
+  if(traits.some(t=>['nocturnal','insomniac','sleepwalker','doomscroll','amnesiac'].includes(t)))return {name:'Three-AM pickles',kind:'damp',line:'Pairs well with staring at the ceiling.'};
+  if(traits.some(t=>['paranoid','witness','gossip','unblinking','revisionist','physician'].includes(t)))return {name:'Alibi pretzels',kind:'menace',line:'Twisted enough to explain away any noise.'};
+  if(traits.some(t=>['magpie','hoarder','freegan','timeshare','swarm'].includes(t)))return {name:'Tin-foil mints',kind:'damp',line:'Mostly saved for the shiny wrapper underneath.'};
+  if(traits.some(t=>['minimalist','nihilist','loadbearing','martyr'].includes(t)))return {name:'Chalk lozenges',kind:'damp',line:'Unadorned, silent, and remarkably stubborn.'};
   return {name:'Contraband crackers',kind:'menace',line:'The flavour improves if somebody says it is forbidden.'};
 }
 // A trail has no hidden dice rolls. Decisions trade nerve, points and the one

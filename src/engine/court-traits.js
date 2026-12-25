@@ -24,15 +24,15 @@ import { TRAIT_BY_ID } from '../content/traits.js';
    as it was, which is what keeps the old tests valid. */
 
 const ROLE_TRAITS = {
-  receipts: ['witness', 'auditor', 'hoarder', 'complaints', 'physician'],
-  exaggerates: ['terminal', 'martyr', 'narcissist', 'influencer', 'closer', 'revisionist', 'prophet', 'doom'],
-  showman: ['theatrical', 'method', 'understudy', 'glitter'],
+  receipts: ['witness', 'auditor', 'hoarder', 'complaints', 'physician', 'executor', 'management', 'timeshare'],
+  exaggerates: ['terminal', 'martyr', 'narcissist', 'influencer', 'closer', 'revisionist', 'prophet', 'doom', 'astrology', 'cursed', 'reflection'],
+  showman: ['theatrical', 'method', 'understudy', 'glitter', 'etiquette'],
   crowd: ['sugar', 'porcelain', 'socialite', 'clean', 'freegan'],
-  intimidating: ['feral', 'bitey', 'napoleon', 'fullname', 'landlord', 'bones', 'steward'],
-  spiteful: ['spiteful', 'litigious', 'critic', 'minimalist'],
-  loyal: ['clingy', 'lifecoach', 'heirloom', 'mourner'],
+  intimidating: ['feral', 'bitey', 'napoleon', 'fullname', 'landlord', 'bones', 'steward', 'haunted', 'ancient', 'cryptid', 'undertaker', 'swarm', 'loadbearing'],
+  spiteful: ['spiteful', 'litigious', 'critic', 'minimalist', 'magpie', 'fungal'],
+  loyal: ['clingy', 'lifecoach', 'heirloom', 'mourner', 'cult'],
   sleepy: ['nocturnal', 'sleepwalker', 'amnesiac', 'nihilist', 'doomscroll', 'insomniac'],
-  gossip: ['gossip', 'paranoid', 'taxidermy', 'hummer']
+  gossip: ['gossip', 'paranoid', 'taxidermy', 'hummer', 'unblinking']
 };
 export const PARTY_ROLES = ['receipts', 'exaggerates', 'showman', 'crowd', 'intimidating'];
 export const JUROR_ROLES = ['spiteful', 'loyal', 'sleepy', 'gossip'];

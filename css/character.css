@@ -68,3 +68,12 @@
   .relationship-list article.has-saga{grid-column:auto}
   .pair-saga{padding:13px 14px}
 }
+
+/* Studio stamp SVG thumbnails and voice audition buttons. */
+#stamps .stamp-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px 6px 7px}
+#stamps .stamp-thumb{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;color:var(--key,#F2C083)}
+#stamps .stamp-thumb svg{display:block;width:20px;height:20px;overflow:visible}
+#stamps .stamp-chip.chip-locked .stamp-thumb{opacity:.55;color:var(--ink-2)}
+#stamps .stamp-chip[aria-pressed="true"] .stamp-thumb{color:var(--mint,#7FD8C0)}
+#drawVoice{margin-top:6px;width:100%}
+#genVoice{min-height:44px}

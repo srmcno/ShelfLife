@@ -138,6 +138,9 @@ body.wall-diamond,.show-window.wall-diamond,.fr-scene.wall-diamond { --wall-patt
   animation:dust 38s steps(64) infinite alternate;
 }
 @keyframes dust{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-12px,-30px,0)}}
+body.dialog-open #wall::before,body.app-hidden #wall::before{animation-play-state:paused!important}
+body[data-effects="light"] #wall::before{animation:none}
+@media (prefers-reduced-motion:reduce){#wall::before{animation:none!important}}
 /* grain in the shadows */
 #wall::after{
   content:'';position:absolute;inset:0;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
@@ -982,7 +985,7 @@ input[type=text]:focus{border-color:var(--mint);outline:none}
 
 /* the resident's card */
 .card-hero{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start;margin-bottom:8px}
-.card-portrait{width:150px;height:150px;flex:none;border-radius:var(--r);border:1px solid var(--hair-lit);display:flex;align-items:flex-end;justify-content:center;padding:10px;overflow:visible;
+.card-portrait{width:150px;height:150px;flex:none;border-radius:var(--r);border:1px solid var(--hair-lit);display:flex;align-items:flex-end;justify-content:center;padding:10px;overflow:visible;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;
   background:radial-gradient(80% 74% at var(--key-x) 12%,var(--key-soft),var(--night) 76%);box-shadow:inset 0 1px 0 var(--hair)}
 .card-portrait img{max-width:100%;max-height:100%;object-fit:contain}
 .card-portrait svg{width:92px;height:92px}
@@ -1544,6 +1547,11 @@ select.voice-select{width:100%}
 .care-motes-food i{animation-name:care-crumb;animation-duration:.72s}
 .care-motes-clean i{animation-name:care-bubble;animation-duration:1s;box-shadow:inset 2px 2px 0 #fff5}
 .care-motes-fuss i{animation-name:care-heart;animation-duration:1s}
+.care-motes-spark i{width:9px;height:9px;border-radius:1px;background:#FF5E73;box-shadow:0 0 0 1px #240812;clip-path:polygon(50% 0,68% 32%,100% 50%,68% 68%,50% 100%,32% 68%,0 50%,32% 32%);animation-name:care-spark;animation-duration:.68s}
+.care-motes-spark-soft i{width:7px;height:7px;border-radius:1px;background:var(--key,#F2C083);box-shadow:0 0 0 1px #241812;clip-path:polygon(50% 0,68% 32%,100% 50%,68% 68%,50% 100%,32% 68%,0 50%,32% 32%);animation-name:care-spark;animation-duration:.72s}
+.care-motes-zzz i{width:8px;height:8px;border-radius:50%;background:rgba(218,228,248,.82);box-shadow:0 0 0 1px rgba(16,12,26,.45);animation-name:care-bubble;animation-duration:1.15s}
+.card-portrait.is-rubbing{cursor:grabbing}
+@keyframes care-spark{0%{opacity:0;transform:translate(0,4px) scale(.2) rotate(0deg)}25%{opacity:1;transform:translate(calc(var(--mote-x) * .6),-18px) scale(1.2) rotate(35deg)}100%{opacity:0;transform:translate(var(--mote-x),var(--mote-rise)) scale(.3) rotate(90deg)}}
 @keyframes care-crumb{0%{opacity:0;transform:translate(var(--mote-x),-48px) rotate(0deg) scale(var(--mote-size))}20%{opacity:1}80%{opacity:1;transform:translate(0,8px) rotate(110deg) scale(.75)}100%{opacity:0;transform:translate(0,12px) scale(0)}}
 @keyframes care-bubble{0%{opacity:0;transform:translate(0,12px) scale(.1)}20%{opacity:.8}78%{opacity:.6;transform:translate(var(--mote-x),var(--mote-rise)) scale(var(--mote-size))}90%,100%{opacity:0;transform:translate(var(--mote-x),var(--mote-rise)) scale(1.5)}}
 @keyframes care-heart{0%{opacity:0;transform:translate(0,8px) scale(.1)}22%{opacity:1;transform:translate(calc(var(--mote-x) * .4),-18px) scale(1.2)}50%{opacity:.9}100%{opacity:0;transform:translate(var(--mote-x),var(--mote-rise)) rotate(-12deg) scale(.6)}}
@@ -1612,7 +1620,12 @@ html.native-app .wd-stage .wd-overlay{will-change:auto}
 /* Live prop states (non-color cues + zero live CSS filter animations). */
 #cabinet .prop[data-spent="1"][data-prop="bowl"] .prop-food{display:none}
 #cabinet .prop[data-spent="1"] svg{opacity:.66}
-#cabinet .prop[data-claimed="1"]:not([data-prop="candle"]):not([data-prop="lamp"]):not([data-prop="lantern"]):not([data-prop="cauldron"]) svg{filter:drop-shadow(0 0 6px color-mix(in oklab,var(--key,#F2C083) 65%,transparent))}
+#cabinet .prop[data-claimed="1"]:not([data-prop="candle"]):not([data-prop="lamp"]):not([data-prop="lantern"]):not([data-prop="cauldron"])::before{
+  display:block;width:210%;height:185%;
+  background:radial-gradient(50% 50% at 50% 52%,color-mix(in oklab,var(--key,#F2C083) 34%,transparent) 0%,color-mix(in oklab,var(--key,#F2C083) 12%,transparent) 34%,transparent 68%);
+}
+body[data-effects="light"] #cabinet .prop[data-claimed="1"]:not([data-prop="candle"]):not([data-prop="lamp"]):not([data-prop="lantern"]):not([data-prop="cauldron"])::before,
+body.ink-contrast #cabinet .prop[data-claimed="1"]:not([data-prop="candle"]):not([data-prop="lamp"]):not([data-prop="lantern"]):not([data-prop="cauldron"])::before{display:none}
 #cabinet .prop .prop-claim-dot,#cabinet .prop .prop-spent-mark{position:absolute;z-index:5;pointer-events:none;border-radius:50%}
 #cabinet .prop .prop-claim-dot{bottom:5px;right:max(2px,calc(50% - var(--pitch) * .34));width:9px;height:9px;background:var(--key,#F2C083);border:1.5px solid #1a0f22;box-shadow:0 0 0 2px color-mix(in oklab,var(--key,#F2C083) 34%,transparent)}
 #cabinet .prop .prop-spent-mark{bottom:5px;left:max(2px,calc(50% - var(--pitch) * .34));width:9px;height:9px;background:transparent;border:1.5px dashed color-mix(in oklab,var(--ink-2,#C9BCAE) 88%,#000)}

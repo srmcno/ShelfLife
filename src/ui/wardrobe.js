@@ -9,8 +9,15 @@ import { playTone, playUnlock } from '../audio/sound.js';
 
 const drawers = { sets:'Outfits', hat:'Hats', wear:'Clothes', charm:'Pins', room:'Rooms', furniture:'Furniture', mark:'Markings', aura:'Rare' };
 const drafts = new WeakMap();
+const panelRefreshers = new WeakMap();
 const description = look => Object.values(look).filter(Boolean).map(id => labels[id]).join(' · ');
 const empty = { sets:'Undress', hat:'No hat', wear:'No clothes', charm:'No pin', room:'Default', furniture:'Remove', mark:'Clear marks', aura:'No effect' };
+
+export function refreshWardrobe(state, pet) {
+  const panel = document.getElementById('wdPanel');
+  const fn = panel && panelRefreshers.get(panel);
+  if (fn && panel.open) fn(state, pet);
+}
 
 export function wardrobeButton(state,pet) {
   const look = safeLook(pet.look);
@@ -23,18 +30,24 @@ export function wardrobeButton(state,pet) {
 export function wireWardrobe(state,pet,refresh) {
   const panel = document.getElementById('wdPanel');
   const host = panel.querySelector('#wdBody');
-  const saved = safeLook(pet.look);
+  let liveState = state, livePet = pet;
+  const saved = () => safeLook(livePet.look);
   const portraitHost = document.getElementById('cardPortraitHost');
-  if (portraitHost && (saved.room || saved.furniture) && !portraitHost.querySelector('.wd-scene')) portraitHost.insertAdjacentHTML('afterbegin',roomScene(saved));
+  if (portraitHost && (saved().room || saved().furniture) && !portraitHost.querySelector('.wd-scene')) portraitHost.insertAdjacentHTML('afterbegin',roomScene(saved()));
   let session;
   function start() {
-    session = drafts.get(pet) || { draft:saved, section:'sets', message:'' };
-    drafts.set(pet,session);
+    session = drafts.get(livePet) || { draft:saved(), section:'sets', message:'' };
+    drafts.set(livePet,session);
     draw();
   }
+  panelRefreshers.set(panel, (nextState, nextPet) => {
+    if (nextState) liveState = nextState;
+    if (nextPet && nextPet !== livePet) return;
+    if (panel.open && session) draw();
+  });
   panel.addEventListener('toggle',()=>{
     if (!panel.open) {
-      drafts.delete(pet);
+      drafts.delete(livePet);
       host.replaceChildren();
       return;
     }
@@ -43,7 +56,7 @@ export function wireWardrobe(state,pet,refresh) {
   // Card.js restores the details state immediately after wiring us up.
   queueMicrotask(()=>{
     if (!panel.isConnected) return;
-    if (!panel.open) drafts.delete(pet);
+    if (!panel.open) drafts.delete(livePet);
     else if (!session) start();
   });
 
@@ -56,10 +69,10 @@ export function wireWardrobe(state,pet,refresh) {
     const set = slot === 'sets';
     const candidate = nextLook(value);
     const selected = set ? ['hat','wear','charm'].every(key=>session.draft[key]===candidate[key]) : session.draft[slot]===value;
-    const locked = value && goal(state,pet,value);
+    const locked = value && goal(liveState,livePet,value);
     const name = !value ? empty[slot] : set ? sets.find(s=>s.hat===value).name : labels[value];
     const icon = itemIcon(set?'hat':slot,value);
-    const found = slot==='furniture' && safeTailor(pet.tailor).found.includes(value);
+    const found = slot==='furniture' && safeTailor(livePet.tailor).found.includes(value);
     return '<button type="button" id="wdPick-'+value+'" data-wd-pick="'+value+'" aria-pressed="'+selected+'">'+
       (icon?'<span class="wd-icon">'+icon+'</span>':'')+'<span>'+name+'</span>'+
       (locked?'<small>Preview</small>':found?'<small>Found</small>':'')+'</button>';
@@ -67,16 +80,17 @@ export function wireWardrobe(state,pet,refresh) {
 
   function draw(focus='', strut=false) {
     const {draft,section,message} = session;
-    const locked = lockedGoal(state,pet,draft);
-    const dirty = Object.keys(saved).some(k=>saved[k]!==draft[k]);
+    const curSaved = saved();
+    const locked = lockedGoal(liveState,livePet,draft);
+    const dirty = Object.keys(curSaved).some(k=>curSaved[k]!==draft[k]);
     const list = Object.keys(pieces[section==='sets'?'hat':section]);
     const active = draft.furniture && activities[draft.furniture];
     const set = section === 'sets' && sets.find(s=>s.hat===draft.hat && s.wear===draft.wear && s.charm===draft.charm);
     const matched = set && set.room===draft.room && set.furniture===draft.furniture;
-    const journal = safeTailor(pet.tailor);
+    const journal = safeTailor(livePet.tailor);
     const scene = description(draft) || 'No outfit';
     host.innerHTML =
-      '<div class="wd-stage" role="img" aria-label="'+escapeHtml(pet.name)+' · '+scene+'">'+roomScene(draft)+'</div>'+
+      '<div class="wd-stage" role="img" aria-label="'+escapeHtml(livePet.name)+' · '+scene+'">'+roomScene(draft)+'</div>'+
       '<div class="wd-status" role="status">'+ (locked ? 'Preview only · '+locked : message ? escapeHtml(message) : scene)+'</div>'+
       '<div class="wd-buttons"><button type="button" class="btn" id="wdReset" '+(dirty?'':'disabled')+'>Undo</button>'+
       '<button type="button" class="btn btn-primary" id="wdSave" '+(!dirty||locked?'disabled':'')+'>Save look</button>'+
@@ -87,17 +101,17 @@ export function wireWardrobe(state,pet,refresh) {
       (set ? '<button type="button" class="btn" id="wdMatchRoom" '+(matched?'disabled':'')+'>'+
         '<span class="wd-icon">'+roomScene(set)+'</span><span>'+(matched?'Matching room':'Try matching room')+
         '<small>'+labels[set.room]+' · '+labels[set.furniture]+'</small></span></button>' : '')+
-      (section==='furniture' || section==='aura' ? '<p class="wd-keepsakes"><b>Room keepsakes · '+journal.found.length+'/5</b><br>'+
+      (section==='furniture' || section==='aura' ? '<p class="wd-keepsakes"><b>Room keepsakes · '+journal.found.length+'/'+Object.keys(pieces.furniture).length+'</b><br>'+
         (journal.found.length?journal.found.map(id=>activities[id].token).join(' · ')+'<br>':'')+
         'The first piece of furniture used each day helps with care. Use a different one tomorrow for a new keepsake.</p>':'');
-    host.querySelector('.wd-stage').append(renderPetSprite({ ...pet,look:draft }));
+    host.querySelector('.wd-stage').append(renderPetSprite({ ...livePet,look:draft }));
     if (focus) document.getElementById(focus)?.focus({preventScroll:true});
     if (strut) triggerTryOn(host.querySelector('.wd-stage .sprite.sl2'));
   }
 
   host.addEventListener('click',event=>{
     const button = event.target.closest('button');
-    if (!button || button.disabled || !session || !state.pets.includes(pet)) return;
+    if (!button || button.disabled || !session || !liveState.pets.includes(livePet)) return;
     const id = button.id;
     session.message = '';
     if (button.dataset.wdSection) session.section=button.dataset.wdSection;
@@ -110,29 +124,29 @@ export function wireWardrobe(state,pet,refresh) {
       draw('wdPick-'+session.draft.hat, true);
       host.querySelector('.wd-stage').scrollIntoView({block:'nearest'});
       return;
-    } else if (id==='wdReset') session.draft=saved;
+    } else if (id==='wdReset') session.draft=saved();
     else if (id==='wdSave') {
-      if (!equip(state,pet,session.draft)) return;
-      session.message = 'Saved · '+(description(pet.look) || 'No outfit');
-      recordScene(state,'portrait',pet.name+'’s new look',description(pet.look) || 'Back to the original look.',[pet.id]);
+      if (!equip(liveState,livePet,session.draft)) return;
+      session.message = 'Saved · '+(description(livePet.look) || 'No outfit');
+      recordScene(liveState,'portrait',livePet.name+'’s new look',description(livePet.look) || 'Back to the original look.',[livePet.id]);
       playUnlock();
-      renderAll(state);
+      renderAll(liveState);
       refresh();
       return;
     } else if (id==='wdUse') {
-      const result = useFurniture(state,pet,householdProfile(state,pet));
+      const result = useFurniture(liveState,livePet,householdProfile(liveState,livePet));
       if (!result) return;
       const need = { food:'food', fuss:'attention', clean:'cleanliness' }[result.need];
       session.message = result.line + (result.gain?' +'+Math.round(result.gain)+' '+need+'.':'') +
         (result.found?' Found: '+result.found+'.':!result.firstToday?' Today’s room bonus is already claimed.':'');
-      if (result.found) recordScene(state,'household',result.found,pet.name+' · '+result.line,[pet.id]);
-      playTone({harp:740,scope:622,stove:330,basin:880,cabinet:440}[result.key],{gain:.09,duration:.55});
-      if (result.firstToday) { renderAll(state); refresh(); }
+      if (result.found) recordScene(liveState,'household',result.found,livePet.name+' · '+result.line,[livePet.id]);
+      playTone({harp:740,scope:622,stove:330,basin:880,cabinet:440,alembic:523,jarcase:392,bier:294}[result.key],{gain:.09,duration:.55});
+      if (result.firstToday) { renderAll(liveState); refresh(); }
       else draw(id);
       requestAnimationFrame(()=>{
         document.querySelector('#wdPanel .wd-stage')?.classList.add('wd-playing');
         document.getElementById('wdUse')?.focus({preventScroll:true});
-        reactTo(pet.id,result.need);
+        reactTo(livePet.id,result.need);
       });
       return;
     } else return;

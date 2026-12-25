@@ -19,8 +19,10 @@
 import { petById, save } from '../state.js';
 import { notePlayerMove } from '../engine/behavior.js';
 import { moodOf, isAsleep } from '../engine/tick.js';
+import { grudgeStageFor } from '../engine/achievements.js';
 import { emote } from '../art/animator.js';
 import { playCreatureVoice } from '../audio/sound.js';
+import { haptic, classifyPetRub, spawnRubMotes } from './fx.js';
 import { renderAll } from './render.js';
 import { openCard, openPropCard } from './card.js';
 
@@ -80,12 +82,44 @@ export function initDrag(state) {
     if (vy && !raf) raf = requestAnimationFrame(step);
   }
 
+  function triggerShelfPetRub(piece, pet) {
+    const now = Date.now();
+    if (!pet || now - (rubCooldown.get(pet.id) || 0) < 2800) return false;
+    rubCooldown.set(pet.id, now);
+    const mood = moodOf(pet);
+    const asleep = isAsleep(pet);
+    const grudgeStage = grudgeStageFor(pet.grudges || 0);
+    const rx = classifyPetRub(pet, { mood, asleep, grudgeStage, now });
+    haptic(rx.haptic);
+    playCreatureVoice(pet, rx.voice);
+    const sprite = piece?.querySelector?.('.sprite.sl2');
+    if (sprite) {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced && !document.body.classList.contains('calm')) {
+        sprite.classList.add(rx.cls);
+        setTimeout(() => sprite.classList.remove(rx.cls), rx.ms);
+        const act = sprite.querySelector('.sprite-act');
+        if (act) {
+          act.style.animation = 'none';
+          void act.offsetWidth;
+          act.style.animation = `${rx.anim} ${rx.ms}ms cubic-bezier(.25,.8,.3,1) 1`;
+          setTimeout(() => { if (act.style.animation.startsWith(rx.anim)) act.style.animation = ''; }, rx.ms + 40);
+        }
+      }
+      spawnRubMotes(sprite, rx.motes);
+    }
+    if (rx.kind === 'purr') emote(pet.id, 'happy', { burst: false });
+    else if (rx.kind === 'snap') emote(pet.id, 'startled', { burst: false });
+    return true;
+  }
+
   // ---- picking a creature up ----------------------------------------------
 
   function lift(d) {
     d.engaged = true;
     dragEngaged = true;
     d.el.classList.add('dragging');
+    haptic('tap');
     const g = document.createElement('div');
     g.className = 'ghost';
     // Clone what is actually standing in the slot rather than rebuilding it from
@@ -149,11 +183,13 @@ export function initDrag(state) {
     const d = {
       id: piece.dataset.id, kind: piece.dataset.kind,
       pointerId: e.pointerId,
-      el: piece, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY,
+      el: piece, startX: e.clientX, startY: e.clientY, lastRubX: e.clientX,
+      rubDir: 0, rubFlips: 0, rubDist: 0, rubbed: false,
+      x: e.clientX, y: e.clientY,
       touch: e.pointerType === 'touch', engaged: false, movedFar: false, ghost: null, hold: 0
     };
     drag = d;
-    if (d.touch) d.hold = setTimeout(() => { d.hold = 0; if (drag === d) lift(d); }, HOLD_MS);
+    if (d.touch) d.hold = setTimeout(() => { d.hold = 0; if (drag === d && !d.rubbed) lift(d); }, HOLD_MS);
     // Last, and guarded: capture throws NotFoundError if the pointer is already
     // gone, and losing the hold timer to that would leave a finger that can
     // never pick anything up.
@@ -178,19 +214,8 @@ export function initDrag(state) {
       if (rub.dir !== 0 && dir !== rub.dir) {
         rub.flips++;
         if (rub.flips >= 3) {
-          if (now - (rubCooldown.get(id) || 0) >= 3500) {
-            rubCooldown.set(id, now);
-            const pet = petById(state, id);
-            if (pet) {
-              if (isAsleep(pet)) {
-                playCreatureVoice(pet, 'asleep');
-                emote(id, 'startled', { burst: false });
-              } else {
-                emote(id, 'happy', { burst: true });
-                playCreatureVoice(pet, 'purr');
-              }
-            }
-          }
+          const pet = petById(state, id);
+          if (pet) triggerShelfPetRub(piece, pet);
           rub.flips = 0;
           rub.startAt = now;
         }
@@ -200,12 +225,45 @@ export function initDrag(state) {
     }
     drag.x = e.clientX; drag.y = e.clientY;
     if (!drag.engaged) {
-      const travel = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
+      const dxTotal = Math.abs(e.clientX - drag.startX);
+      const dyTotal = Math.abs(e.clientY - drag.startY);
+      const travel = Math.hypot(dxTotal, dyTotal);
+      if (drag.touch && drag.kind === 'pet') {
+        // Vertical pan owns page scrolling immediately.
+        if (dyTotal > 14 && dyTotal > dxTotal) {
+          if (drag.hold) clearTimeout(drag.hold);
+          try { if (drag.el.hasPointerCapture?.(e.pointerId)) drag.el.releasePointerCapture(e.pointerId); } catch {}
+          drag = null;
+          return;
+        }
+        const dx = e.clientX - drag.lastRubX;
+        if (Math.abs(dx) >= 5 && dxTotal > dyTotal * 1.25) {
+          drag.rubDist += Math.abs(dx);
+          const dir = dx > 0 ? 1 : -1;
+          if (drag.rubDir && dir !== drag.rubDir) drag.rubFlips++;
+          drag.rubDir = dir;
+          drag.lastRubX = e.clientX;
+          if (!drag.rubbed && ((drag.rubFlips >= 1 && drag.rubDist >= 24) || drag.rubDist >= 44)) {
+            if (drag.hold) { clearTimeout(drag.hold); drag.hold = 0; }
+            drag.rubbed = true;
+            swallowClick = true;
+            setTimeout(() => { swallowClick = false; }, 120);
+            const pet = petById(state, drag.id);
+            if (pet) triggerShelfPetRub(drag.el, pet);
+            return;
+          }
+        }
+        if (drag.rubbed) return;
+      }
       if (drag.hold) {
         // Still deciding. Movement now means the finger is panning, not lifting:
         // hand the gesture back to the browser and forget this one entirely, so
         // the pointerup at the end of a scroll cannot open a card either.
-        if (travel > SCROLL_TOL) { clearTimeout(drag.hold); drag = null; }
+        if (travel > SCROLL_TOL && !(drag.touch && drag.kind === 'pet' && dxTotal > dyTotal * 1.25)) {
+          clearTimeout(drag.hold);
+          try { if (drag.el.hasPointerCapture?.(e.pointerId)) drag.el.releasePointerCapture(e.pointerId); } catch {}
+          drag = null;
+        }
         return;
       }
       if (drag.touch) return;            // a touch whose hold never completed
@@ -236,7 +294,7 @@ export function initDrag(state) {
   // been scrolled yet at that point (the hold requires a stationary finger), so
   // the browser still honours it.
   cabinet.addEventListener('touchmove', e => {
-    if (drag && drag.engaged) e.preventDefault();
+    if (drag && (drag.engaged || drag.rubbed)) e.preventDefault();
   }, { passive: false });
 
   // A long press otherwise raises the selection/context menu on top of the
@@ -250,6 +308,7 @@ export function initDrag(state) {
     const d = drag;
     drag = null;
     clear(d);
+    if (d.rubbed) return;
     // A tap opens the card — and so does a pick-up put straight back down, since
     // a slow tapper trips the 300ms hold without ever meaning to move anything
     // and "nothing happened" is the wrong answer for them.
@@ -279,7 +338,24 @@ export function initDrag(state) {
     // halves of a swap were moved by you, so both of them get one.
     notePlayerMove(state, d.id, from, to);
     if (tmp) notePlayerMove(state, tmp, to, from);
+    haptic(tmp ? 'tick' : 'thud');
     renderAll(state);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced && !document.body.classList.contains('calm')) {
+      const sel = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(d.id) : d.id;
+      const landed = cabinet.querySelector('.piece[data-id="' + sel + '"] .sprite.sl2');
+      if (landed) {
+        landed.classList.add('sl-landing');
+        const act = landed.querySelector('.sprite-act');
+        if (act) {
+          act.style.animation = 'none';
+          void act.offsetWidth;
+          act.style.animation = 'sl2-land 240ms cubic-bezier(.2,.8,.3,1) 1';
+          setTimeout(() => { if (act.style.animation.startsWith('sl2-land')) act.style.animation = ''; }, 280);
+        }
+        setTimeout(() => landed.classList.remove('sl-landing'), 260);
+      }
+    }
   }
   // Listened for on the window rather than the cabinet: pointer capture is lost
   // the moment the captured piece leaves the document (a re-render mid-carry),

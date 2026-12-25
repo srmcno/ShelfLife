@@ -358,6 +358,496 @@ export const TRAIT_CARE = {
     "clean": [
       "Was cleaned. Told the cloth something about you. The cloth is discreet."
     ]
+  },
+  "management": {
+    "food": [
+      "Ate on schedule. Asked why the bowl lacked a cover sheet.",
+      "Approved the snack pending review next quarter."
+    ],
+    "fuss": [
+      "Accepted the fuss as a morale initiative. Kept purring after the meeting ended.",
+      "Filed your hand under ongoing supervision."
+    ],
+    "clean": [
+      "Rinsed briskly. Requested metrics on the towel.",
+      "Clean enough to pass inspection. Issued a polite nod."
+    ]
+  },
+  "nocturnal": {
+    "food": [
+      "Ate in the quiet corner while squinting at the light.",
+      "Tucked a spare crumb away for two in the morning."
+    ],
+    "fuss": [
+      "Blinked slowly against the lamp and leaned into the shade of your hand.",
+      "Purred softly, as if not to wake the day shift."
+    ],
+    "clean": [
+      "Endured the bright sink with heroic disdain.",
+      "Came out clean and immediately headed behind a shadow."
+    ]
+  },
+  "complaints": {
+    "food": [
+      "Ate everything, then noted the portion shape in a tiny book.",
+      "Cleared the bowl purely to document its faults."
+    ],
+    "fuss": [
+      "Grumbled once, then stayed right against your thumb anyway.",
+      "Said the technique was adequate. Asked you not to stop."
+    ],
+    "clean": [
+      "Protested the soap temperature. Loved the warm towel.",
+      "Came out sparkling. Still found a damp corner to cite."
+    ]
+  },
+  "clean": {
+    "food": [
+      "Dined carefully. Not one crumb escaped onto the plank.",
+      "Wiped its mouth between bites like a stern aunt."
+    ],
+    "fuss": [
+      "Checked your sleeve for lint first, then allowed the fuss.",
+      "Leaned in neatly and straightened your cuff afterwards."
+    ],
+    "clean": [
+      "Finally, somebody who understands soap.",
+      "Gleamed quietly and sniffed the towel with real approval."
+    ]
+  },
+  "doom": {
+    "food": [
+      "Ate with solemn poise, like watching the last biscuit fall.",
+      "Chewed slowly. Says dinner always arrives before the end."
+    ],
+    "fuss": [
+      "Accepted comfort against the gathering dark. Purred twice.",
+      "Leaned in heavily. Said it helped pass the final hour."
+    ],
+    "clean": [
+      "Washed off the ash of Tuesday. Found Wednesday underneath.",
+      "Stepped from the towel looking forebodingly fresh."
+    ]
+  },
+  "ancient": {
+    "food": [
+      "Remembered when this recipe was better. Ate the whole bowl.",
+      "Dined at a pace older than the cabinet."
+    ],
+    "fuss": [
+      "Sighed with centuries of patience and settled against your palm.",
+      "Permitted a scratch behind the ear. Said nobody remembers that spot anymore."
+    ],
+    "clean": [
+      "Parted with three eras of dust, reluctantly.",
+      "Smells of soap now instead of history. It is adjusting."
+    ]
+  },
+  "litigious": {
+    "food": [
+      "Accepted the meal without waiving future snack claims.",
+      "Ate every crumb, reserving the right to appeal for seconds."
+    ],
+    "fuss": [
+      "Consented to brief petting under clause four. Asked for an extension.",
+      "Purred off the record."
+    ],
+    "clean": [
+      "Was rinsed under protest. Found the towel legally binding.",
+      "Demanded a witness to confirm the ears were dry."
+    ]
+  },
+  "narcissist": {
+    "food": [
+      "Ate elegantly so the spoon could admire its jawline.",
+      "Treated lunch as a private appearance."
+    ],
+    "fuss": [
+      "Expected this. Still melted a little when you got the good spot.",
+      "Allowed your hand to witness its profile."
+    ],
+    "clean": [
+      "Shone even brighter after the rinse. Checked the water for a reflection.",
+      "Refused to step off the towel until properly praised."
+    ]
+  },
+  "paranoid": {
+    "food": [
+      "Sniffed the bowl twice, checked the ceiling, then ate fast.",
+      "Ate facing the door with one eye on the spoon."
+    ],
+    "fuss": [
+      "Watched the room while you scratched its chin. Only relaxed halfway.",
+      "Whispered thanks, just in case the lamp was listening."
+    ],
+    "clean": [
+      "Checked the drain before stepping in. Came out suspiciously clean.",
+      "Trusted the towel more than the bubbles."
+    ]
+  },
+  "influencer": {
+    "food": [
+      "Turned the bowl toward the lamp before taking a neat bite.",
+      "Treated dinner like an endorsement it did not disclose."
+    ],
+    "fuss": [
+      "Held its best angle through the whole chin scratch.",
+      "Purred straight into the light."
+    ],
+    "clean": [
+      "Came out dewy and ready for the shelf.",
+      "Asked if the soap had a good backstory."
+    ]
+  },
+  "landlord": {
+    "food": [
+      "Sampled the bowl as an inspection fee. Left nothing behind.",
+      "Ate slowly to show who owns the plank."
+    ],
+    "fuss": [
+      "Accepted the fuss in lieu of minor repairs.",
+      "Leaned in like it owned your hand too."
+    ],
+    "clean": [
+      "Called the rinse routine maintenance. Stayed for the warm towel.",
+      "Approved the polish on its own corners."
+    ]
+  },
+  "hoarder": {
+    "food": [
+      "Ate half and hid a crumb behind its foot for later.",
+      "Asked if it could keep the empty bowl as a container."
+    ],
+    "fuss": [
+      "Pulled your thumb gently toward its little pile of treasures.",
+      "Enjoyed the fuss while keeping one foot on the stash."
+    ],
+    "clean": [
+      "Grieved two loose dust bunnies in the sink.",
+      "Insisted on keeping the damp towel just in case."
+    ]
+  },
+  "revisionist": {
+    "food": [
+      "Finished the meal, then claimed it had barely touched it.",
+      "Said this was actually breakfast, regardless of the clock."
+    ],
+    "fuss": [
+      "Purred, then insisted it had only been clearing its throat.",
+      "Denied ever sulking before you arrived."
+    ],
+    "clean": [
+      "Maintained it had always been spotless.",
+      "Left the sink spotless and rewrote the splash as humidity."
+    ]
+  },
+  "cryptid": {
+    "food": [
+      "Dragged the bowl two inches into the dimness and ate silently.",
+      "Left only blurry evidence that dinner happened."
+    ],
+    "fuss": [
+      "Held motionless under your hand like a sighting nobody will believe.",
+      "Vanished into the towel for three seconds, then leaned back out."
+    ],
+    "clean": [
+      "Came out marginally more defined around the edges.",
+      "Refused to pose cleanly for the soap."
+    ]
+  },
+  "closer": {
+    "food": [
+      "Wrapped up dinner decisively. No loose crumbs left open.",
+      "Ate like it was beating a deadline."
+    ],
+    "fuss": [
+      "Took the fuss with brisk satisfaction and called it a win.",
+      "Leaned in to seal the deal."
+    ],
+    "clean": [
+      "Got clean, got dry, moved directly to the next item.",
+      "Closed out the bath under budget."
+    ]
+  },
+  "doomscroll": {
+    "food": [
+      "Ate absently while staring straight into the dark corner.",
+      "Checked the bowl twice after it was already empty."
+    ],
+    "fuss": [
+      "Blinked up slowly, surprised to find a real hand there.",
+      "Let its shoulders drop for the first time since midnight."
+    ],
+    "clean": [
+      "Stepped out blinking, looking faintly rested.",
+      "Used the towel as a tiny hood against bad news."
+    ]
+  },
+  "astrology": {
+    "food": [
+      "Ate every bite while blaming the seasoning on Mercury.",
+      "Said the soup tasted very fixed-sign tonight."
+    ],
+    "fuss": [
+      "Declared your timing auspicious and leaned straight in.",
+      "Purred in what it insists is a lunar rhythm."
+    ],
+    "clean": [
+      "Washed away bad transit vibes and a bit of shelf dust.",
+      "Towel-dried thoroughly, since water signs get dramatic."
+    ]
+  },
+  "witness": {
+    "food": [
+      "Ate calmly and noted the exact time you set the bowl down.",
+      "Verified the snack matched its earlier description."
+    ],
+    "fuss": [
+      "Recorded the fuss honestly. Added that it was nice.",
+      "Sat very still, taking in everything about your hand."
+    ],
+    "clean": [
+      "Watched the bathwater turn cloudy and made a mental note.",
+      "Left the towel with a clear statement that it felt much better."
+    ]
+  },
+  "steward": {
+    "food": [
+      "Checked everyone else had a crumb before touching its own.",
+      "Ate tidy mouthfuls, keeping the bowl lined up straight."
+    ],
+    "fuss": [
+      "Thanked you quietly and patted the back of your thumb.",
+      "Enjoyed being looked after for a change."
+    ],
+    "clean": [
+      "Folded the towel neatly when finished.",
+      "Stepped out fresh and ready to straighten the row."
+    ]
+  },
+  "prophet": {
+    "food": [
+      "Said it foresaw this meal. Looked pleased to be right.",
+      "Read a crumb at the bottom of the bowl and kept quiet about it."
+    ],
+    "fuss": [
+      "Accepted the fuss as written in the dust.",
+      "Leaned in solemnly and purred twice, as foretold."
+    ],
+    "clean": [
+      "Emerges rinsed and faintly ominous.",
+      "Claimed the soap smelled like Thursday."
+    ]
+  },
+  "cursed": {
+    "food": [
+      "Ate bravely. Nothing in the room even floated this time.",
+      "Left one crumb untouched, out of superstitious habit."
+    ],
+    "fuss": [
+      "Held still as if your hand might break the spell. Nearly did.",
+      "Purred carefully, without knocking over a single prop."
+    ],
+    "clean": [
+      "Scrubbed down cleanly. The faint hum in its ribs quietened.",
+      "The bathwater turned cool instantly, which it says is normal."
+    ]
+  },
+  "socialite": {
+    "food": [
+      "Tasted politely and asked who catered the plank.",
+      "Ate cleanly while waving at the next slot."
+    ],
+    "fuss": [
+      "Accepted the fuss warmly, like a favourite host.",
+      "Leaned in for a proper catch-up."
+    ],
+    "clean": [
+      "Freshly turned out and ready for callers.",
+      "Patted itself dry with theatrical poise."
+    ]
+  },
+  "minimalist": {
+    "food": [
+      "Ate one exact serving. Appreciated the lack of garnish.",
+      "Approved of the bare bowl."
+    ],
+    "fuss": [
+      "Accepted one calm pat. Said it was enough, then allowed another.",
+      "Rested quietly against your palm with zero clutter."
+    ],
+    "clean": [
+      "Clean, dry, unornamented. Very satisfied.",
+      "Preferred the plain corner of the towel."
+    ]
+  },
+  "timeshare": {
+    "food": [
+      "Treated dinner like an exciting limited-time stay.",
+      "Asked whether lunch came with a weekend view."
+    ],
+    "fuss": [
+      "Leaned in enthusiastically, like checking into the best slot.",
+      "Purred briskly and promised to tell its neighbours."
+    ],
+    "clean": [
+      "Left the towel neatly folded for the next occupant.",
+      "Came out refreshed and ready to relocate."
+    ]
+  },
+  "method": {
+    "food": [
+      "Ate as though researching a very hungry character.",
+      "Chewed in complete silence to stay in the scene."
+    ],
+    "fuss": [
+      "Softened instantly. Calls it an emotional breakthrough.",
+      "Leaned into the fuss without breaking focus."
+    ],
+    "clean": [
+      "Wiped off the previous role and tried on cleanliness.",
+      "Stepped out of the towel ready for Act Two."
+    ]
+  },
+  "mourner": {
+    "food": [
+      "Ate with respectful solemnity, honoring the vanished biscuit.",
+      "Sighed softly between bites and still cleaned the dish."
+    ],
+    "fuss": [
+      "Pressed in close for quiet consolation.",
+      "Took comfort from the warmth of your hand."
+    ],
+    "clean": [
+      "Dried gently. Looked a little lighter afterwards.",
+      "Paused to grieve the soap bubble as it popped."
+    ]
+  },
+  "understudy": {
+    "food": [
+      "Ate quickly, ready to step in if the lead skipped lunch.",
+      "Observed how the bowl worked for future reference."
+    ],
+    "fuss": [
+      "Beamed at being noticed directly for once.",
+      "Accepted every scratch as if it had earned the spotlight."
+    ],
+    "clean": [
+      "Polished up and waiting faithfully in the wings.",
+      "Dried neatly, prepared for any cue."
+    ]
+  },
+  "executor": {
+    "food": [
+      "Distributed the crumbs fairly, mostly to itself.",
+      "Cleared the dish and tallied the empty plate."
+    ],
+    "fuss": [
+      "Signed off on the fuss in good order.",
+      "Relaxed once every detail had been settled."
+    ],
+    "clean": [
+      "Concluded bath duties cleanly and on time.",
+      "Verified the dry cloth was returned to its post."
+    ]
+  },
+  "fullname": {
+    "food": [
+      "Appreciated dinner being served with proper formality.",
+      "Ate neatly, mindful of the family moniker."
+    ],
+    "fuss": [
+      "Accepted affection under all of its titles at once.",
+      "Purred in dignified syllables."
+    ],
+    "clean": [
+      "Emerged immaculate, as befits the whole name.",
+      "Let you dry every syllable."
+    ]
+  },
+  "auditor": {
+    "food": [
+      "Counted the bites against last night's bowl.",
+      "Balanced dinner neatly with zero unexplained crumbs."
+    ],
+    "fuss": [
+      "Logged the fuss as verified care and leaned closer.",
+      "Checked the symmetry of both chin scratches."
+    ],
+    "clean": [
+      "Reconciled every smudge down to zero.",
+      "Approved the towel after a quick corner check."
+    ]
+  },
+  "reflection": {
+    "food": [
+      "Glanced into the shiny dish before eating to check the other one.",
+      "Chewed in exact unison with its own shadow."
+    ],
+    "fuss": [
+      "Copied your hand's tilt and leaned right back into it.",
+      "Relaxed once both sides agreed."
+    ],
+    "clean": [
+      "Paused to stare at the rippling water before accepting the towel.",
+      "Stepped out bright enough to reflect the lamp."
+    ]
+  },
+  "etiquette": {
+    "food": [
+      "Used impeccable manners and still got the best bit.",
+      "Waited patiently until you set the dish flat."
+    ],
+    "fuss": [
+      "Inclined its head graciously and purred at speaking volume.",
+      "Accepted affection without ruffling a corner."
+    ],
+    "clean": [
+      "Thoroughly approved of clean linen and warm water.",
+      "Stepped out composed and lightly scented."
+    ]
+  },
+  "lifecoach": {
+    "food": [
+      "Called dinner an act of radical grounding. Ate all of it.",
+      "Reminded you to hydrate before finishing the bowl."
+    ],
+    "fuss": [
+      "Celebrated your thumb work with quiet enthusiasm.",
+      "Leaned in and called the moment a small win."
+    ],
+    "clean": [
+      "Treated the bath as a fresh reset for the whole row.",
+      "Came out glowing and encouraging."
+    ]
+  },
+  "sleepwalker": {
+    "food": [
+      "Ate with eyes half-shut and smiled dimly at the spoon.",
+      "Crunched steadily without quite waking up."
+    ],
+    "fuss": [
+      "Leaned blindly into the warmth of your hand.",
+      "Mumbled happily in its doze."
+    ],
+    "clean": [
+      "Drifted gently through the rinse and wrapped into the towel.",
+      "Came out clean and only mostly awake."
+    ]
+  },
+  "physician": {
+    "food": [
+      "Pronounced the snack restorative and finished it promptly.",
+      "Checked the bowl temperature before taking a steady bite."
+    ],
+    "fuss": [
+      "Took your pulse with one paw while leaning into the fuss.",
+      "Declared the scratch clinically sound."
+    ],
+    "clean": [
+      "Approved the thorough rinse and warm dry.",
+      "Stepped out spotless and smelling faintly of linen."
+    ]
   }
 };
 

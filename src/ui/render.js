@@ -16,7 +16,7 @@ import { checkWait } from '../engine/loop.js';
 import { isDragging } from './drag.js';
 import { renderScheme } from './schemes.js';
 import { moodOf, isAsleep, hasTrait, worstNeed, MOOD_WORD } from '../engine/tick.js';
-import { activeFeuds, ACHIEVEMENTS } from '../engine/achievements.js';
+import { activeFeuds, ACHIEVEMENTS, grudgeStageFor } from '../engine/achievements.js';
 import { totalBond } from '../engine/unlocks.js';
 import { petById } from '../state.js';
 import { renderPetSprite, moodMotionClasses, MOTION_TRAIT_FLAGS } from '../art/sprite.js';
@@ -33,7 +33,8 @@ import { renderNextStep } from './nextstep.js';
 import { syncRetention } from './almanac.js';
 import { displayHelpNote } from '../engine/mischief.js';
 import { activeSeason } from '../engine/seasons.js';
-import { isSpent, claimantOf } from '../engine/behavior.js';
+import { isSpent, claimantOf, residentIntention } from '../engine/behavior.js';
+import { pairSagaView, areRivals } from '../engine/pair-sagas.js';
 
 const cabinet = document.getElementById('cabinet');
 const notesEl = document.getElementById('notes');
@@ -170,15 +171,19 @@ function petEl(state, pet, slotIndex, existing, feuds, feudIds, moon = moonPhase
   if (btn.dataset.temperament !== temperament) btn.dataset.temperament = temperament;
   const packing = !!packingFor(state, pet.id); // offered in a trade: still here, bags by the door
   btn.classList.toggle('packing', packing);
+  const grudgeStage = grudgeStageFor(pet.grudges || 0);
+  if (grudgeStage > 0) btn.dataset.grudge = String(grudgeStage);
+  else delete btn.dataset.grudge;
+  const grudgeNote = grudgeStage === 1 ? 'nursing a slight' : grudgeStage === 2 ? 'holding a grudge' : grudgeStage >= 3 ? 'simmering grievance' : '';
   const needs = Object.keys(needWords).filter(k => pet.needs[k] < 42).map(k => needWords[k]);
   const flags = (packing ? ' packing' : '') + (asleep ? ' asleep' : plotting ? ' plotting' : '');
-  btn.setAttribute('aria-label', 'Take care of ' + pet.name + flags + ', currently ' + MOOD_WORD[mood] + (needs.length ? ', ' + needs.join(', ') : ''));
+  btn.setAttribute('aria-label', 'Take care of ' + pet.name + flags + ', currently ' + MOOD_WORD[mood] + (grudgeNote ? ', ' + grudgeNote : '') + (needs.length ? ', ' + needs.join(', ') : ''));
   const current = householdHint(state,pet);
   const nocturnalMoon = !asleep && hasTrait(pet, 'nocturnal') && (moon.kind === 'full' || moon.kind === 'new') ? moon.kind : '';
   if (nocturnalMoon) btn.dataset.moonMood = nocturnalMoon;
   else delete btn.dataset.moonMood;
   const moonNote = nocturnalMoon === 'full' ? 'Wide awake under the full moon.' : nocturnalMoon === 'new' ? 'Alert in the new-moon dark.' : '';
-  btn.title = pet.name + ' · ' + (current || needs.join(', ') || MOOD_WORD[mood]) + (moonNote ? ' · ' + moonNote : '');
+  btn.title = pet.name + ' · ' + (current || needs.join(', ') || MOOD_WORD[mood]) + (grudgeNote ? ' · ' + grudgeNote : '') + (moonNote ? ' · ' + moonNote : '');
   if (current) btn.setAttribute('aria-label', btn.getAttribute('aria-label') + '. ' + current);
 
   // Trait flags are resolved here rather than inside art/sprite.js so the art
@@ -202,6 +207,11 @@ function petEl(state, pet, slotIndex, existing, feuds, feudIds, moon = moonPhase
   sprite.classList.toggle('sl-unkempt', (pet.needs?.clean ?? 100) < 35);
   sprite.classList.toggle('sl-hungry', (pet.needs?.food ?? 100) < 35);
   sprite.classList.toggle('sl-pampered', (pet.needs?.food ?? 0) >= 85 && (pet.needs?.fuss ?? 0) >= 85 && (pet.needs?.clean ?? 0) >= 85);
+  let grudgeMark = btn.querySelector('.grudge-mark');
+  if (grudgeStage > 0) {
+    if (!grudgeMark) { grudgeMark = document.createElement('span'); grudgeMark.className = 'grudge-mark'; grudgeMark.setAttribute('aria-hidden', 'true'); btn.appendChild(grudgeMark); }
+    grudgeMark.dataset.stage = String(grudgeStage);
+  } else grudgeMark?.remove();
   let nameplate = btn.querySelector('.nameplate');
   if (!nameplate) { nameplate = document.createElement('span'); nameplate.className = 'nameplate'; btn.appendChild(nameplate); }
   if (nameplate.textContent !== pet.name) nameplate.textContent = pet.name;
@@ -228,6 +238,25 @@ function propEl(pr, slotIndex) {
   btn.setAttribute('aria-label', def.name);
   btn.innerHTML = (PROP_ART[pr.kind] || '') + '<span class="nameplate">' + escapeHtml(def.name) + '</span>';
   return btn;
+}
+
+function kinRelationBetween(state, a, b) {
+  const foundlings = Array.isArray(state.kin?.foundlings) ? state.kin.foundlings : [];
+  if (!foundlings.length) return '';
+  const fa = foundlings.find(f => f.pet === a.id);
+  const fb = foundlings.find(f => f.pet === b.id);
+  if (fa && fb) {
+    if (fa.basket && fb.basket && fa.basket === fb.basket) return 'twin';
+    const key = p => (p.home ? 'h:' : 'f:' + (p.friend || '') + ':') + p.id;
+    const pa = (fa.parents || []).map(key).sort().join('|');
+    const pb = (fb.parents || []).map(key).sort().join('|');
+    if (pa && pa === pb) return 'twin';
+    const setA = new Set((fa.parents || []).map(key));
+    if ((fb.parents || []).some(p => setA.has(key(p)))) return 'foundling';
+  }
+  if (fa && (fa.parents || []).some(p => p.home && p.id === b.id)) return 'kin';
+  if (fb && (fb.parents || []).some(p => p.home && p.id === a.id)) return 'kin';
+  return '';
 }
 
 let shelfLayout = '';
@@ -280,9 +309,31 @@ export function renderShelf(state) {
         piece = petEl(state, pet, i, piece?.dataset.kind === 'pet' ? piece : null, feuds, feudIds, moon);
         // Store each shared tie once, on the left resident. Row ends and
         // furniture break the chain, including when a player rearranges it.
+        const prev = c > 0 && pets.get(state.slots[i - 1]);
         const next = c < 5 && pets.get(state.slots[i + 1]);
         const tie = (next && socialTie(state, pet, next)) || '';
         if (piece.dataset.tieRight !== tie) piece.dataset.tieRight = tie;
+        const kin = (next && kinRelationBetween(state, pet, next)) || '';
+        if (kin) piece.dataset.kinRight = kin; else delete piece.dataset.kinRight;
+        let kinEl = piece.querySelector('.tie-kin');
+        if (kin) {
+          if (!kinEl) { kinEl = document.createElement('span'); kinEl.className = 'tie-kin'; kinEl.setAttribute('aria-hidden', 'true'); piece.appendChild(kinEl); }
+          kinEl.dataset.kind = kin;
+        } else kinEl?.remove();
+        const saga = next ? pairSagaView(state, pet, next) : null;
+        const sagaState = saga ? (saga.count >= 3 ? 'complete' : 'active') : '';
+        if (sagaState) piece.dataset.sagaRight = sagaState; else delete piece.dataset.sagaRight;
+        let sagaEl = piece.querySelector('.tie-saga');
+        if (sagaState) {
+          if (!sagaEl) { sagaEl = document.createElement('span'); sagaEl.className = 'tie-saga'; sagaEl.setAttribute('aria-hidden', 'true'); piece.appendChild(sagaEl); }
+          sagaEl.dataset.state = sagaState;
+        } else sagaEl?.remove();
+        const intention = residentIntention(state, pet);
+        if (intention.status === 'planning' && Number.isInteger(intention.slot) && Math.floor(intention.slot / 6) === r) {
+          piece.dataset.covetDir = intention.slot > i ? 'right' : 'left';
+        } else delete piece.dataset.covetDir;
+        const rivalDir = (next && areRivals(pet, next)) ? 'right' : (prev && areRivals(pet, prev)) ? 'left' : '';
+        if (rivalDir) piece.dataset.rivalDir = rivalDir; else delete piece.dataset.rivalDir;
         if (shelfSeen && !shelfSeen.has(pet.id)) piece.classList.add('pet-arrival');
       } else if (prop) {
         if (!piece || piece.dataset.prop !== prop.kind) piece = propEl(prop, i);

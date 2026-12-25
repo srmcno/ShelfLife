@@ -276,6 +276,9 @@ const rooms = {
   attic: ['#3c2a4f','#191b37','#d89075','#ffca76'], pier: ['#173448','#275260','#77638d','#b7f4e5'],
   bakery: ['#673944','#372233','#db7559','#ffd392'], glade: ['#22453c','#1d283a','#61a97e','#dcefa2'],
   royal: ['#522056','#251d43','#bc84ac','#ffdf8e'],
+  apothecary: ['#233633','#141d21','#6e7556','#f1c67c'],
+  vault: ['#2a2334','#13101b','#6f6478','#c9d6e8'],
+  parlour: ['#4a2232','#1d0f19','#8a5263','#f2c29b'],
 };
 const furniture = {
   harp:
@@ -326,6 +329,43 @@ const furniture = {
     '<path fill="#f1bc6d" d="M18 43q-5-11 7-9l-3 9Zm20-18q-8-5-2-10t9 6l-3 4Z"/>' +
     '<circle cx="26" cy="30" r="1.15" fill="#f7de9d" stroke="none"/><circle cx="34" cy="30" r="1.15" fill="#f7de9d" stroke="none"/>' +
     '<path d="M13 13l6 10m14-8l5 9" stroke="#f2e6ff" stroke-width=".7" opacity=".4"/>',
+  alembic:
+    '<path d="M10 53h40v4H10Z" fill="#5e3e2d"/>' +
+    '<path d="M14 53v-7h10v7m14 0v-9h10v9" fill="#8b663f"/>' +
+    '<path d="M12 36a9 9 0 1 0 18 0q0-5-5-9V16h-8v11q-5 4-5 9Z" fill="#3a665f" opacity=".9"/>' +
+    '<path d="M13.5 36a7.5 7.5 0 0 0 15 0c-3-2-12-2-15 0Z" fill="#f0aa46" stroke="none"/>' +
+    '<path d="M17 16q-1-7 7-7t15 10l4 9" fill="none" stroke="#d5a659" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<path d="M16 14h10v3H16Z" fill="#e5bf74"/>' +
+    '<path d="M38 35a6 6 0 1 0 12 0q0-4-3-7v-6h-6v6q-3 3-3 7Z" fill="#7ec9b8" opacity=".88"/>' +
+    '<path d="M39.5 36a4.5 4.5 0 0 0 9 0Z" fill="#d9f7b5" stroke="none"/>' +
+    '<path d="M18 32q-1.8 4 0 8" fill="none" stroke="#effcf8" stroke-width="1.1" opacity=".65"/>' +
+    '<circle cx="19" cy="40" r="1.4" fill="#ffe7a6" stroke="none"/><circle cx="24" cy="37" r="1" fill="#ffe7a6" stroke="none"/>',
+  jarcase:
+    '<path d="M9 56V20a21 21 0 0 1 42 0v36Z" fill="#4f3e52"/>' +
+    '<path d="M13 53V21a17 17 0 0 1 34 0v32Z" fill="#171222"/>' +
+    '<path d="M13 33h34M13 44h34" stroke="#9e8268" stroke-width="2.4"/>' +
+    '<rect x="17" y="18" width="9" height="14" rx="2.5" fill="#7baaa5" opacity=".78"/>' +
+    '<path d="M19 16h5v3h-5Z" fill="#c9a165"/>' +
+    '<circle cx="21.5" cy="25" r="2.2" fill="#e7e1d1" stroke="none"/>' +
+    '<rect x="33" y="21" width="9" height="11" rx="2" fill="#b49ac9" opacity=".72"/>' +
+    '<path d="M35 19h5v3h-5Z" fill="#c9a165"/>' +
+    '<path d="M35 28q2.5-5 5 0" fill="none" stroke="#fff2c2" stroke-width="1.1"/>' +
+    '<rect x="18" y="36" width="8" height="7" rx="1.5" fill="#c9ab6b" opacity=".78"/>' +
+    '<rect x="30" y="35" width="11" height="8" rx="2" fill="#6f9c88" opacity=".78"/>' +
+    '<path d="M22 47h16v4H22Z" fill="#d9be8c" opacity=".82"/>' +
+    '<path d="M16 18q4-7 11-9" fill="none" stroke="#f0e8ff" stroke-width="1" opacity=".4"/>',
+  bier:
+    '<path d="M7 33h46v5H7Z" fill="#593545"/>' +
+    '<path d="M9 38h42l-3 12q-18 4-36 0Z" fill="#3a1929"/>' +
+    '<path d="M9 38q10 6 21 0t21 0" fill="none" stroke="#d9b26f" stroke-width="1.6"/>' +
+    '<path d="M11 50v6m38-6v6" stroke="#2c1420" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M24 33v-7h12v7" fill="#a88c99"/>' +
+    '<path d="M20 26h20" stroke="#e4cfa6" stroke-width="2.2"/>' +
+    '<rect x="21" y="15" width="4" height="11" rx="1" fill="#f3e7d1"/>' +
+    '<rect x="28" y="11" width="4" height="15" rx="1" fill="#f3e7d1"/>' +
+    '<rect x="35" y="16" width="4" height="10" rx="1" fill="#f3e7d1"/>' +
+    '<path d="M23 15q-2-4 0-6 2 2 0 6Zm7-4q-2.2-5 0-7 2.2 2 0 7Zm7 5q-2-4 0-6 2 2 0 6Z" fill="#ffc966" stroke="none"/>' +
+    '<circle cx="15" cy="30" r="2.2" fill="#b86b82"/><circle cx="45" cy="30" r="2.2" fill="#b86b82"/>',
 };
 // Small reversible designs follow the blush anchors. Mirror one motif for
 // both cheeks so they turn with the face and leave the mouth unobstructed.
@@ -354,9 +394,11 @@ export function safeLook(raw) {
   }));
 }
 
+let roomSeq = 0;
 export function roomScene(raw) {
   const { room, furniture: item } = safeLook(raw);
   const [top, bottom, trim, light] = rooms[room || 'attic'];
+  const uid = 'wdr' + (++roomSeq) + '-';
   const ornament = room === 'glade'
     ? '<path d="M0 0h320Q250 31 172 9T0 46" fill="#467850"/><path d="M50 5q-2 48 18 47Q34 12 50 5" fill="#9bc775"/><path d="M12 18q28 6 42-4m206-2q-18 22 24 24" fill="none" stroke="#223b2c" stroke-width="1.6"/>'
     : room === 'pier'
@@ -365,10 +407,24 @@ export function roomScene(raw) {
     ? '<path d="M5 0v34M15 0v21M25 0v34M35 0v21M45 0v34M55 0v21M65 0v34M75 0v21" stroke="#cf8467" stroke-width="7"/><path d="M5 34l3 3m17-3l-2 4m22-4l2 3m18-3l-2 4" stroke="#361c28" stroke-width="1.5"/>'
     : room === 'royal'
     ? '<path d="M0 0h320v120Q267 82 270 16 160 65 50 16 51 91 0 120Z" fill="#7c3a6a" stroke="#fbd286" stroke-width="2"/><path d="M12 110l4 8m36-30l3 7m212-7l-3 7m38 23l-4 8" stroke="#fbd286" stroke-width="1.5"/>'
+    : room === 'apothecary'
+    ? '<path d="M112 34h110M112 64h110M112 94h110" stroke="#826045" stroke-width="4"/><g stroke="#1b2624" stroke-width=".9"><rect x="122" y="20" width="9" height="14" rx="2" fill="#e5a957"/><rect x="136" y="23" width="8" height="11" rx="2" fill="#7ebcb0"/><rect x="152" y="18" width="10" height="16" rx="2" fill="#b77fa3"/><rect x="186" y="22" width="10" height="12" rx="2" fill="#d9c679"/><rect x="128" y="48" width="11" height="16" rx="2" fill="#78b89c"/><rect x="148" y="51" width="9" height="13" rx="2" fill="#e09c5a"/><rect x="192" y="49" width="12" height="15" rx="2" fill="#89a8c4"/><rect x="122" y="79" width="10" height="15" rx="2" fill="#c78d6b"/><rect x="176" y="78" width="11" height="16" rx="2" fill="#9bc775"/></g><path d="M236 62h24m-12-8v22" stroke="#d9b26a" stroke-width="1.5"/><path d="M232 68l4-6 4 6Zm16 0l4-6 4 6Z" fill="#e5c17d"/>'
+    : room === 'vault'
+    ? '<path d="M110 135V62a34 34 0 0 1 68 0v73M194 135V62a34 34 0 0 1 68 0v73" fill="#0d0a14" fill-opacity=".42" stroke="#6f6478" stroke-width="3"/><path d="M124 72v58m18-62v62m18-58v58M208 72v58m18-62v62m18-58v58" stroke="#474052" stroke-width="1.5"/><path d="M114 96h60m24 0h60" stroke="#857891" stroke-width="2"/><circle cx="144" cy="48" r="3" fill="#c9d6e8" opacity=".45"/><circle cx="228" cy="48" r="3" fill="#c9d6e8" opacity=".45"/>'
+    : room === 'parlour'
+    ? '<path d="M0 0h78Q54 58 24 126L0 135ZM320 0h-78Q266 58 296 126l24 9Z" fill="#5e2038" stroke="#d6a57c" stroke-width="1.5"/><path d="M120 42h80v64h-80Z" fill="#2d1725" stroke="#c99c72" stroke-width="2.5"/><path d="M132 54h56v40h-56Z" fill="#4f3344" opacity=".45"/><path d="M140 62l16-8m-12 20l26-14" stroke="#f5d9c6" stroke-width="1" opacity=".28"/><path d="M18 112q20 6 38-2m208 2q20 6 38-2" stroke="#e6c08a" stroke-width="2" fill="none"/>'
     : '<path d="M0 10h320M0 13l40 25M320 13l-40 25" stroke="#754f56" stroke-width="10"/><path d="M12 10h44m140 0h72M3 14l28 18" stroke="#472d36" stroke-width="1.4" opacity=".6"/><path d="M278 15q22 18 42 4m-32-4q12 24 32 18" fill="none" stroke="#c8b8d6" stroke-width=".9" opacity=".35"/>';
   return '<div class="wd-scene" aria-hidden="true"><svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice">' +
-    '<path fill="'+top+'" d="M0 0h320v160H0Z"/><path fill="'+bottom+'" d="M0 37h320v123H0Z"/>' +
-    '<path d="M125 37v102m70-102v102" stroke="#160f1e" stroke-width="1.2" opacity=".28"/>' +
+    '<defs>' +
+    '<linearGradient id="'+uid+'bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+top+'"/><stop offset="1" stop-color="'+bottom+'"/></linearGradient>' +
+    '<radialGradient id="'+uid+'glow" cx="80%" cy="30%" r="48%"><stop offset="0" stop-color="'+light+'" stop-opacity=".36"/><stop offset=".5" stop-color="'+light+'" stop-opacity=".1"/><stop offset="1" stop-color="'+light+'" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="'+uid+'vig" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#090611" stop-opacity=".46"/><stop offset=".5" stop-color="#090611" stop-opacity="0"/><stop offset="1" stop-color="#090611" stop-opacity=".46"/></linearGradient>' +
+    '</defs>' +
+    '<path fill="url(#'+uid+'bg)" d="M0 0h320v160H0Z"/>' +
+    '<path fill="'+bottom+'" opacity=".48" d="M0 37h320v123H0Z"/>' +
+    '<path d="M0 104h320v35H0Z" fill="#0d0814" opacity=".28"/>' +
+    '<path d="M0 104h320M0 108h320" stroke="'+trim+'" stroke-width="1.2" opacity=".42"/>' +
+    '<path d="M125 37v102m70-102v102M40 108v30m45-30v30m150-30v30m45-30v30" stroke="#160f1e" stroke-width="1.2" opacity=".28"/>' +
     '<path d="M35 109V66a26 26 0 1 1 52 0v43Z" fill="'+trim+'" stroke="'+light+'" stroke-width="3"/>' +
     '<path d="M55 52a14 14 0 1 0 18 18q-18 0-18-18Z" fill="'+light+'"/>' +
     '<path d="M61 41v68M39 75h44M26 111h69M0 135h320" stroke="'+bottom+'" stroke-width="4"/>' +
@@ -377,6 +433,8 @@ export function roomScene(raw) {
     '<path fill="'+light+'" d="M257 0v30l6 5v17h-12V35l6-5V0ZM101 43l2 6 4 2-4 1-2 6-2-6-4-1 4-2Z"/>' +
     '<path d="M251 35h12m-12 17h12" stroke="#26192c" stroke-width="1.6"/>'+
     ornament+
+    '<path fill="url(#'+uid+'glow)" d="M0 0h320v160H0Z"/>' +
+    '<path fill="url(#'+uid+'vig)" d="M0 0h320v160H0Z"/>' +
     '<path d="M0 139h320v21H0Z" fill="'+trim+'"/>' +
     '<path d="M0 142h320M110 142l-12 18m112-18 12 18" stroke="'+light+'" stroke-width="2"/>' +
     '<path d="M22 151h64m58 4h52m64-7h42" stroke="#26192c" stroke-width="1.1" opacity=".28"/></svg>'+

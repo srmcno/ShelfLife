@@ -115,3 +115,32 @@ test('matching rooms are opt-in, and markings can be earned and removed without 
   assert.equal(pet.look.mark,'');
   assert.deepEqual(pet.art,original);
 });
+
+test('all 8 sets use bespoke unique rooms and furniture with scoped roomScene defs IDs and no em/en dashes',()=>{
+  const seenRooms = new Set(), seenFurniture = new Set(), seenDefs = new Set();
+  for (const set of sets) {
+    assert.ok(!seenRooms.has(set.room), `duplicate room ${set.room}`);
+    assert.ok(!seenFurniture.has(set.furniture), `duplicate furniture ${set.furniture}`);
+    seenRooms.add(set.room); seenFurniture.add(set.furniture);
+    const svg = roomScene({ room: set.room, furniture: set.furniture });
+    const ids = [...svg.matchAll(/id="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(ids.length >= 2, `roomScene(${set.room}) should declare scoped gradients`);
+    for (const id of ids) {
+      assert.ok(!seenDefs.has(id), `duplicate roomScene def id ${id}`);
+      seenDefs.add(id);
+    }
+    assert.doesNotMatch(svg, /preserveAspectRatio="none"/);
+  }
+  const secondAttic = roomScene({ room: 'attic' });
+  for (const m of secondAttic.matchAll(/id="([^"]+)"/g)) assert.ok(!seenDefs.has(m[1]), `reused id ${m[1]}`);
+  const state = householdFixture(), pet = state.pets[0];
+  pet.cared = 20;
+  for (let i = 5; i < 8; i++) {
+    assert.equal(equip(state, pet, { furniture: sets[i].furniture }), true);
+    const res = useFurniture(state, pet, { favorite: 'fuss' }, new Date(2026, 6, i, 12).getTime());
+    assert.ok(res.found, `expected keepsake from ${sets[i].furniture}`);
+    assert.doesNotMatch(res.line + res.found, /[\u2013\u2014]/);
+  }
+  assert.equal(pet.tailor.found.length, 3);
+  assert.ok(goal(state, pet, 'monarch'), 'monarch still requires 5 keepsakes');
+});

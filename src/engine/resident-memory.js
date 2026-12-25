@@ -14,11 +14,11 @@ const nearby = (state, a, b) => {
 };
 
 export function residentVoice(pet) {
-  if (traits(pet, ['clingy', 'martyr', 'socialite'])) return 'attached';
-  if (traits(pet, ['feral', 'bitey', 'spiteful'])) return 'toothy';
-  if (traits(pet, ['theatrical', 'narcissist', 'influencer', 'method'])) return 'dramatic';
-  if (traits(pet, ['paranoid', 'cryptid', 'unblinking'])) return 'watchful';
-  if (traits(pet, ['ancient', 'nihilist', 'terminal', 'undertaker'])) return 'old';
+  if (traits(pet, ['clingy', 'martyr', 'sugar', 'socialite', 'steward', 'mourner', 'hummer', 'lifecoach', 'clean', 'etiquette', 'porcelain', 'physician', 'damp'])) return 'attached';
+  if (traits(pet, ['bitey', 'feral', 'spiteful', 'napoleon', 'complaints', 'litigious', 'landlord', 'closer', 'critic', 'freegan', 'swarm', 'fungal'])) return 'toothy';
+  if (traits(pet, ['theatrical', 'influencer', 'narcissist', 'terminal', 'glitter', 'method', 'understudy', 'timeshare', 'prophet', 'cursed', 'doom', 'fullname', 'cult'])) return 'dramatic';
+  if (traits(pet, ['paranoid', 'unblinking', 'cryptid', 'witness', 'gossip', 'magpie', 'hoarder', 'auditor', 'executor', 'management', 'revisionist', 'doomscroll', 'astrology', 'reflection', 'insomniac'])) return 'watchful';
+  if (traits(pet, ['ancient', 'heirloom', 'undertaker', 'bones', 'haunted', 'taxidermy', 'loadbearing', 'nocturnal', 'amnesiac', 'minimalist', 'nihilist', 'sleepwalker'])) return 'old';
   return 'plain';
 }
 

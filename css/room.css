@@ -282,3 +282,21 @@ body.app-hidden .aftermath-object{animation-play-state:paused!important}
 .household-aftermath button{white-space:normal;max-width:100%}
 
 .tabbar.room-nav:has(#tabFriends:not([hidden])){grid-template-columns:repeat(6,minmax(0,1fr))}
+
+/* Shelf chemistry seam cues: subtle kin threads and pair saga seals. */
+#cabinet .pet .tie-kin{
+  position:absolute;z-index:5;right:-10px;bottom:18px;width:20px;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in oklab,var(--key,#F2C083) 92%,#fff) 25%,color-mix(in oklab,var(--key,#F2C083) 92%,#fff) 75%,transparent);
+  box-shadow:0 0 0 1px rgba(18,10,16,.65);
+}
+#cabinet .pet .tie-kin[data-kind="twin"]{
+  height:5px;border-top:1.5px solid color-mix(in oklab,var(--key,#F2C083) 94%,#fff);border-bottom:1.5px solid color-mix(in oklab,var(--key,#F2C083) 94%,#fff);
+  background:rgba(18,10,16,.45);box-shadow:0 0 0 1px rgba(18,10,16,.55);
+}
+#cabinet .pet .tie-saga{
+  position:absolute;z-index:5;right:-4px;bottom:26px;width:8px;height:8px;border-radius:2px;transform:rotate(45deg);pointer-events:none;
+  background:var(--pink,#E66C84);border:1px solid #1C0D16;box-shadow:0 0 0 1px color-mix(in oklab,var(--key,#F2C083) 72%,transparent);
+}
+#cabinet .pet .tie-saga[data-state="complete"]{background:var(--key,#F2C083)}
+body.calm #cabinet .pet :is(.tie-kin,.tie-saga),
+body.ink-contrast #cabinet .pet :is(.tie-kin,.tie-saga){display:none}

@@ -320,6 +320,46 @@ export function haptic(kind = 'tick') {
   try { return navigator.vibrate(HAPTICS[kind] || HAPTICS.tick); } catch { return false; }
 }
 
+const ALOOF_TRAITS = ['spiteful', 'unblinking', 'minimalist', 'paranoid', 'cryptid', 'nihilist', 'bitey'];
+const aloofRubAt = new Map();
+
+export function classifyPetRub(pet, { mood = 'fine', asleep = false, grudgeStage = 0, now = Date.now() } = {}) {
+  if (asleep) {
+    return { kind: 'asleep', anim: 'sl2-stir', ms: 620, cls: 'sl-care-asleep', motes: 'zzz', voice: 'asleep', haptic: 'tap' };
+  }
+  if (mood === 'furious' || grudgeStage >= 2) {
+    return { kind: 'snap', anim: 'sl2-recoil', ms: 560, cls: 'sl-squint', motes: 'spark', voice: 'furious', haptic: 'thud' };
+  }
+  const aloof = grudgeStage === 1 || !!pet?.traits?.some(t => ALOOF_TRAITS.includes(t));
+  if (aloof && pet?.id) {
+    const prev = aloofRubAt.get(pet.id) || 0;
+    aloofRubAt.set(pet.id, now);
+    if (now - prev > 8000) {
+      return { kind: 'sideeye', anim: 'sl2-look', ms: 580, cls: 'sl-squint', motes: 'spark-soft', voice: 'annoyed', haptic: 'tap' };
+    }
+  }
+  return { kind: 'purr', anim: 'sl2-wiggle', ms: 680, cls: 'sl-care-fuss', motes: 'fuss', voice: 'purr', haptic: 'tick' };
+}
+
+export function spawnRubMotes(host, kind = 'fuss') {
+  if (!host || !hasDom || document.hidden || reducedQuery?.matches || document.body?.classList.contains('calm')) return;
+  host.querySelectorAll('.care-motes').forEach(node => node.remove());
+  const motes = document.createElement('span');
+  motes.className = 'care-motes care-motes-' + kind;
+  motes.setAttribute('aria-hidden', 'true');
+  const count = kind === 'zzz' ? 3 : kind === 'spark-soft' ? 3 : 5;
+  for (let j = 0; j < count; j++) {
+    const mote = document.createElement('i');
+    mote.style.setProperty('--mote-x', ((j - Math.floor(count / 2)) * 18) + 'px');
+    mote.style.setProperty('--mote-delay', (j * 55) + 'ms');
+    mote.style.setProperty('--mote-rise', (-46 - (j % 3) * 14) + 'px');
+    mote.style.setProperty('--mote-size', (0.72 + (j % 3) * 0.24));
+    motes.appendChild(mote);
+  }
+  host.appendChild(motes);
+  setTimeout(() => motes.remove(), 1300);
+}
+
 /* ---------- banners and celebrations ----------------------------------------- */
 
 const bannerQueue = [];
