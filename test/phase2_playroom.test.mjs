@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { accomplicePerks } from '../src/engine/accomplices.js';
-import { dailyBoard, move, hint, board } from '../src/engine/puzzles.js';
+import { dailyBoard, dailyBoards, completeDaily, normalizePuzzles, snapshot, move, hint, board } from '../src/engine/puzzles.js';
 import {
   seededRandom, frenzyStart, frenzyStep, frenzyLunge, stackStart, stackDrop,
   seanceStart, seanceShown, seanceInput, whackStart, whackHit, whackStep
@@ -93,4 +93,43 @@ test('The Séance accepts phantom skip when a phantom note is active', () => {
   const res = seanceInput(g, 'skip');
   assert.equal(res.ok, true);
   assert.equal(g.pos, 1);
+});
+
+test('daily trio stars and mid-run saves stay separate from campaign best and cracked stones collapse behind you', () => {
+  const day = '2026-12-25';
+  const ids = dailyBoards(day);
+  const t = dailyBoard('path', day);
+  const crackedIdx = t.cracked[0];
+  const crackedPos = t.route.indexOf(crackedIdx);
+  // Follow the authored route up to and one stone past the cracked flagstone.
+  for (let i = 1; i <= crackedPos + 1; i++) {
+    assert.equal(move(t, t.route[i]), true, 'step ' + i);
+  }
+  assert.deepEqual(t.collapsed, [crackedIdx]);
+  // Backtracking onto the collapsed cracked stone is now refused.
+  assert.equal(move(t, crackedIdx), false);
+  assert.equal(t.blockedByCollapse, true);
+  // Continue forward to finish for 3 stars.
+  for (let i = crackedPos + 2; i < t.route.length; i++) {
+    assert.equal(move(t, t.route[i]), true, 'forward step ' + i);
+  }
+  assert.equal(t.won, true);
+
+  // Mid-run save and daily star survive normalizePuzzles without writing campaign best.
+  const mid = dailyBoard('path', day);
+  move(mid, mid.route[1]);
+  const puzzles = normalizePuzzles({
+    best: {},
+    runs: {},
+    daily: { day, solved: [ids[0]], stars: { lights: 3 }, runs: { path: snapshot(mid) } }
+  });
+  assert.deepEqual(puzzles.best, {});
+  assert.deepEqual(puzzles.daily.solved, [ids[0]]);
+  assert.equal(puzzles.daily.stars.lights, 3);
+  assert.deepEqual(puzzles.daily.runs.path.steps, [mid.route[0], mid.route[1]]);
+  // completeDaily still reports completion cleanly on the third daily solve.
+  puzzles.daily.stars.pairs = 2;
+  assert.equal(completeDaily(puzzles, ids[1], day), false);
+  puzzles.daily.stars.path = 3;
+  assert.equal(completeDaily(puzzles, ids[2], day), true);
 });

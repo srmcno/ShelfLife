@@ -6,6 +6,7 @@ import { SEASON_RARITY, SEASONAL_CURIOS } from '../content/seasons.js';
 import { activeSeason } from './seasons.js';
 import { canBridge, spendFreeze, earnFreeze } from './streaks.js';
 import { ALMANAC_CURIOS, EDITION_RARITY } from '../content/almanac.js';
+import { hasParlourShrine, PARLOUR_SHRINE_OMEN_BONUS } from './shelf-combos.js';
 
 /* ================= THE MAYHEM LOOP =================
    A short loop layered over the slow one. The slow loop (needs, trust, notes)
@@ -94,12 +95,13 @@ export function drawOmen(state, now = Date.now(), rnd = Math.random) {
   const omen = choose(OMENS.filter(o => o.id !== m.omen.id), rnd);
   m.omen = { day, id: omen.id, streak, lastDay: day, grace: streak % 7 === 0 ? 1 : graceUsed ? 0 : m.omen.grace };
   earnFreeze(state, 'omen', streak, now);
-  const gift = omenGift(streak);
+  const shrineBonus = hasParlourShrine(state) ? PARLOUR_SHRINE_OMEN_BONUS : 0;
+  const gift = omenGift(streak) + shrineBonus;
   const rankUp = addSouls(state, gift);
   // Every seventh night in a row the house leaves something rarer on the step.
   const bonus = streak % 7 === 0 ? rollCurio(state, rnd, true, now) : null;
   ensureChores(state, now, rnd);
-  return { omen, streak, gift, bonus, rankUp, graceUsed, freezeUsed };
+  return { omen, streak, gift, shrineBonus, bonus, rankUp, graceUsed, freezeUsed };
 }
 
 /* ---------- souls ---------- */

@@ -1,6 +1,6 @@
 # Publish only the release builder’s static files. No private runtime configuration.
 [build]
-  command = "python3 scripts/build_site.py"
+  command = "python3 scripts/build_site.py --require-cloud"
   publish = "dist"
 
 [build.environment]

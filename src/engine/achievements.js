@@ -15,6 +15,7 @@ import { pick, addNote, clamp, petById, GRUDGE_LOG_MAX } from '../state.js';
 import { CURIOS } from '../content/mayhem.js';
 import { completedSetCount } from './collections.js';
 import { legacyLevel } from './legacy.js';
+import { hasCivilizedTruce } from './shelf-combos.js';
 
 // A resident files at most one grievance an hour, however many times the
 // player checks the shelf in that hour. Explicit slights (refusing a request,
@@ -61,14 +62,15 @@ export function stepFeudArc(state, pairKey, a, b, now = Date.now()) {
   // Inside the cooldown the feud is only ever ongoing: one line, no dice.
   const settled = now - (arc.steppedAt || 0) < FEUD_STEP_MS;
   const roll = settled ? 1 : Math.random();
+  const truceCombo = hasCivilizedTruce(state, a, b);
   if (!settled) arc.steppedAt = now;
-  if (arc.level >= 2 && roll < 0.12) {
+  if (arc.level >= 2 && roll < (truceCombo ? 0.24 : 0.12)) {
     arc.truce = true;
     remember(state, 'An uneasy peace', a.name + ' and ' + b.name + ' have agreed to stop. Neither has agreed to explain.', Date.now(), 'relationship');
     addNote(state, pick(TRUCE_LINES).replace(/\{a\}/g, a.name).replace(/\{b\}/g, b.name), 'observed', 'note');
     return 'truce';
   }
-  if (roll < 0.35) {
+  if (roll < (truceCombo ? 0.28 : 0.35)) {
     arc.level += 1;
     addNote(state, pick(ESCALATION_LINES).replace(/\{a\}/g, a.name).replace(/\{b\}/g, b.name), 'observed', 'feud');
     return 'escalate';

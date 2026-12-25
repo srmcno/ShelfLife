@@ -299,7 +299,7 @@ body:is(.dialog-open, .app-hidden, .calm, [data-effects="light"]) .cabinet-micro
   #cabinet .slot:last-child > .sl-bubble { left: calc(100% - 62px); }
   #cabinet .slot:first-child > .sl-bubble::after { left: calc(var(--pitch) / 2 - 2px); }
   #cabinet .slot:last-child > .sl-bubble::after { left: calc(100% - var(--pitch) / 2 + 2px); }
-  .cabinet-sign { font-size: 7px; letter-spacing: .13em; padding: 5px 13px; }
+  .cabinet-sign { font-size: 7px; letter-spacing: .13em; padding: 5px 18px; }
   .cabinet-sign > span { display: none; }
   .shelf-framing { margin: 0 0 7px; gap: 3px; }
   .shelf-framing > span { font-size: 15px; max-width: 190px; }

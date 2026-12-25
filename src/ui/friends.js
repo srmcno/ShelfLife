@@ -772,6 +772,7 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
   }
 
   // Redraws keep the focus on the same control where it still exists.
+  let lastRenderedView = '';
   function render(focus = null) {
     if (!isOpen()) { syncTray(); return; }
     const active = document.activeElement, key = focus || (active && body.contains(active) ? focusKey(active) : null);
@@ -783,6 +784,8 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     if (!retained && view !== 'guest') body.innerHTML = view === 'invitation' ? invitationMarkup()
       : view === 'shelf' && visiting ? shelfMarkup() : view === 'serve' ? serveMarkup() : view === 'friend' && profile ? profileMarkup()
       : view === 'postbox' ? mailMarkup() : view === 'custom' && custom ? customMarkup() : mainMarkup();
+    const nextViewKey = view + ':' + (view === 'custom' ? (custom?.id || '') : view === 'friend' ? (profile?.id || '') : view === 'shelf' ? (visiting?.id || '') : '');
+    if (nextViewKey !== lastRenderedView) { lastRenderedView = nextViewKey; sheet.scrollTop = 0; veil.scrollTop = 0; }
     if (!retained) { renderedCustom = view === 'custom' ? custom : null; customFocus = null; }
     sheet.querySelector('[data-fr-title]').textContent = title[0];
     sheet.querySelector('[data-fr-kicker]').textContent = title[1];

@@ -39,6 +39,7 @@ import { displayHelpNote } from '../engine/mischief.js';
 import { activeSeason } from '../engine/seasons.js';
 import { isSpent, propUsageCount, claimantOf, residentIntention } from '../engine/behavior.js';
 import { pairSagaView, areRivals } from '../engine/pair-sagas.js';
+import { detectShelfCombos } from '../engine/shelf-combos.js';
 import { setRoomAudioContext } from '../audio/lamplight.js';
 
 const cabinet = document.getElementById('cabinet');
@@ -314,6 +315,7 @@ export function renderShelf(state) {
   const pieces = new Map([...cabinet.querySelectorAll('.piece')].map(el => [el.dataset.id, el]));
   const pets = new Map(state.pets.map(p => [p.id, p]));
   const feuds = activeFeuds(state), feudIds = new Set(feuds.flatMap(pair => pair.map(p => p.id)));
+  const shelfCombos = detectShelfCombos(state);
   const props = new Map((state.props || []).map(p => [p.id, p]));
   const rows = Math.ceil(state.slots.length / 6);
   while (cabinet.children.length > rows) cabinet.lastElementChild.remove();
@@ -434,13 +436,9 @@ export function renderShelf(state) {
         const rivalDir = (next && areRivals(pet, next)) ? 'right' : (prev && areRivals(pet, prev)) ? 'left' : '';
         if (rivalDir) piece.dataset.rivalDir = rivalDir; else delete piece.dataset.rivalDir;
         // Prop adjacency combos (Parlour Shrine & Civilized Truce) and upper-row dangling mischief.
-        const rowProps = state.slots.slice(r * 6, r * 6 + 6).map(sid => props.get(sid)).filter(Boolean);
-        const nearKinds = new Set([prevProp?.kind, nextProp?.kind, ...rowProps.filter(pr => Math.abs(state.slots.indexOf(pr.id) - i) <= 2).map(pr => pr.kind)].filter(Boolean));
-        const hasShrine = nearKinds.has('candle') && (nearKinds.has('board') || nearKinds.has('skull')) && (pet.stats?.mystique ?? 0) >= 7;
-        const hasTruce = nearKinds.has('teacup') && nearKinds.has('musicbox') && (feudIds.has(pet.id) || (prev && areRivals(pet, prev)) || (next && areRivals(pet, next)));
-        if (hasShrine) slot.dataset.combo = 'shrine';
-        else if (hasTruce) slot.dataset.combo = 'truce';
-        else delete slot.dataset.combo;
+        if (shelfCombos.shrineSlots.has(i)) { slot.dataset.combo = 'shrine'; slot.title = 'Parlour Shrine active · +4 nightly Omen souls'; }
+        else if (shelfCombos.truceSlots.has(i)) { slot.dataset.combo = 'truce'; slot.title = 'Civilized Truce active · doubles truce odds'; }
+        else { delete slot.dataset.combo; slot.removeAttribute('title'); }
         const belowPet = r + 1 < rows ? pets.get(state.slots[i + 6]) : null;
         const canDangle = !isAsleep(pet) && belowPet && (hasTrait(pet, 'thief') || pet.art?.creature?.arms === 'tentacles');
         if (canDangle) piece.dataset.dangleBelow = '1'; else delete piece.dataset.dangleBelow;

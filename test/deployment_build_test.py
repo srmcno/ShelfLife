@@ -185,5 +185,24 @@ class DeploymentBuildTests(unittest.TestCase):
                 self.assertIn(f"export const BUILD = '{repo_build}';", (out4 / "src/version.js").read_text())
 
 
+    def test_dist_bundles_stylesheets_and_preloads_entry_modules(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = site_build.build(Path(directory) / "dist", env=self.env(), require_cloud=True)
+            html = (output / "index.html").read_text(encoding="utf-8")
+            css_links = re.findall(r'<link\s+rel="stylesheet"\s+href="([^"]+)">', html)
+            self.assertEqual(css_links, ["css/app.bundle.css"])
+            bundle = (output / "css/app.bundle.css").read_text(encoding="utf-8")
+            self.assertIn("/* === css/fonts.css === */", bundle)
+            self.assertIn("/* === css/polish.css === */", bundle)
+            self.assertIn('"./css/app.bundle.css"', (output / "service-worker.js").read_text(encoding="utf-8"))
+            preloads = re.findall(r'<link\s+rel="modulepreload"\s+href="([^"]+)">', html)
+            self.assertIn("src/main.js", preloads)
+            self.assertIn("src/state.js", preloads)
+            self.assertIn("src/engine/shelf-combos.js", preloads)
+            # Dynamic-only lazy modules must stay lazy rather than being preloaded at boot.
+            self.assertNotIn("src/ui/testers.js", preloads)
+            self.assertNotIn("src/ui/album.js", preloads)
+
+
 if __name__ == "__main__":
     unittest.main()

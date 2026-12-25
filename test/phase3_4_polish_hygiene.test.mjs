@@ -5,7 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { blankState, defaultNeeds } from '../src/state.js';
 import { careCraving, careFor } from '../src/engine/care.js';
-import { describeEmergency, resolveEmergency, accrueMayhem } from '../src/engine/mayhem.js';
+import { describeEmergency, resolveEmergency, accrueMayhem, drawOmen, omenGift } from '../src/engine/mayhem.js';
+import { detectShelfCombos, hasParlourShrine, hasCivilizedTruce, PARLOUR_SHRINE_OMEN_BONUS } from '../src/engine/shelf-combos.js';
+import { stepFeudArc, feudPairKey } from '../src/engine/achievements.js';
 import { mayhemState } from '../src/mayhem-state.js';
 import { CURIOS } from '../src/content/mayhem.js';
 import { esc, escapeHtml } from '../src/esc.js';
@@ -147,4 +149,36 @@ test('src/ ES module graph has zero circular imports', () => {
   }
   for (const u of graph.keys()) if (!state.get(u)) dfs(u);
   assert.deepEqual(cycles, [], 'unexpected circular imports: ' + cycles.join('; '));
+});
+
+test('Parlour Shrine adds +4 Omen souls and Civilized Truce doubles truce odds', () => {
+  const now = new Date(2026, 9, 31, 20, 0, 0).getTime();
+  const s = blankState();
+  const mystic = makePet('m1', { traits: ['nocturnal'], stats: { cute: 3, menace: 3, damp: 3, mystique: 8 } });
+  const rival = makePet('r1', { traits: ['vain'], stats: { cute: 6, menace: 4, damp: 2, mystique: 4 } });
+  s.pets.push(mystic, rival);
+  s.props = [
+    { id: 'pr1', kind: 'candle' },
+    { id: 'pr2', kind: 'board' },
+    { id: 'pr3', kind: 'teacup' },
+    { id: 'pr4', kind: 'musicbox' }
+  ];
+  s.slots[0] = 'pr1'; s.slots[1] = 'm1'; s.slots[2] = 'pr2';
+  s.slots[6] = 'pr3'; s.slots[7] = 'r1'; s.slots[8] = 'pr4';
+
+  const combos = detectShelfCombos(s);
+  assert.equal(combos.shrineSlots.has(1), true);
+  assert.equal(hasParlourShrine(s), true);
+  const omen = drawOmen(s, now, () => 0.1);
+  assert.equal(omen.shrineBonus, PARLOUR_SHRINE_OMEN_BONUS);
+  assert.equal(omen.gift, omenGift(1) + PARLOUR_SHRINE_OMEN_BONUS);
+
+  assert.equal(hasCivilizedTruce(s, mystic, rival), true);
+  const key = feudPairKey(mystic.id, rival.id);
+  s.feudArcs[key] = { level: 2, truce: false, steppedAt: 0 };
+  const oldRandom = Math.random;
+  Math.random = () => 0.18; // Between 0.12 (normal) and 0.24 (Civilized Truce)
+  try {
+    assert.equal(stepFeudArc(s, key, mystic, rival, now), 'truce');
+  } finally { Math.random = oldRandom; }
 });

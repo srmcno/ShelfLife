@@ -102,12 +102,14 @@ function cell(b, i, suggested, extraSuggested, lastPulse) {
     const isSubkey = b.subkey === i && !b.hasSubkey && !b.steps.includes(i);
     const isBarred = end && b.subkey != null && !b.hasSubkey && !b.steps.includes(b.subkey);
     const isCracked = Array.isArray(b.cracked) && b.cracked.includes(i);
+    const isCollapsed = Array.isArray(b.collapsed) && b.collapsed.includes(i);
     const gateReady = end && !isBarred && b.steps.length === b.goal;
     look = head ? 'head' : step >= 0 ? 'visited' : end ? ('door' + (isBarred ? ' barred' : gateReady ? ' unlocked' : '')) : '';
     if (isSubkey) look += ' subkey';
     if (isCracked) look += ' cracked';
+    if (isCollapsed) look += ' collapsed';
     if (canStep(b, i)) look += ' nearby';
-    label = head ? 'Key' : end ? (isBarred ? 'Barred gate (find sub-key)' : 'Gate') : isSubkey ? 'Sub-key stone' : step >= 0 ? 'Visited stone ' + (step + 1) : 'Flagstone';
+    label = head ? 'Key' : end ? (isBarred ? 'Barred gate (find sub-key)' : 'Gate') : isSubkey ? 'Sub-key stone' : isCollapsed ? 'Collapsed flagstone' : step >= 0 ? 'Visited stone ' + (step + 1) : isCracked ? 'Cracked flagstone' : 'Flagstone';
     art = head ? '<span class="pz-living-key">' + glyph('key') + '</span>'
       : end ? '<span class="pz-gate">' + glyph('door') + (isBarred ? '<i class="pz-lock-pip" aria-hidden="true">⚿</i>' : '') + '</span>'
       : isSubkey ? '<span class="pz-subkey">' + glyph('key') + '</span>'
@@ -180,11 +182,14 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     if (recent) html += button(last, 'Resume ' + themes[recent][0] + ' · ' + (Number(last.slice(recent.length)) + 1), true);
     const day = localDayKey(), daily = state.puzzles.daily;
     const done = daily.day === day ? daily.solved : [];
+    const dailyRuns = daily.day === day ? (daily.runs || {}) : {};
+    const dailyStars = daily.day === day ? (daily.stars || {}) : {};
     html += '<section class="pz-daily"><b>Fresh daily trio · ' + done.length + '/3</b><small>New seeded boards every day with Chapter 2 twists. Finish all three for up to 20 bonus souls (perks off).</small><div>' +
       dailyBoards(day).map((id, i) => {
-        const k = PUZZLES[i], n = Number(id.slice(k.length)) + 1;
+        const k = PUZZLES[i];
+        const statusLabel = done.includes(id) ? ('✓ ' + (dailyStars[k] ? '★'.repeat(dailyStars[k]) : '')) : dailyRuns[k] ? 'Resume' : dailyTwists[k];
         return '<button type="button" class="' + k + '" data-daily="' + id + '" data-daily-kind="' + k + '" aria-label="Daily ' + themes[k][0] + ' board, ' + dailyTwists[k] +
-          (done.includes(id) ? ', solved' : '') + '">' + glyph(themes[k][1]) + '<span>' + (done.includes(id) ? '✓ ' : '') + themes[k][0].split(' ')[0] + '<small>' + dailyTwists[k] + '</small></span></button>';
+          (done.includes(id) ? ', solved' : dailyRuns[k] ? ', in progress' : '') + '">' + glyph(themes[k][1]) + '<span>' + (done.includes(id) ? '✓ ' : '') + themes[k][0].split(' ')[0] + '<small>' + statusLabel + '</small></span></button>';
       }).join('') + '</div></section>';
     for (const kind of PUZZLES) {
       const [name, icon] = themes[kind];
@@ -209,7 +214,9 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     currentRanked = !!dailyKind;
     currentId = id;
     if (dailyKind) {
-      current = dailyBoard(dailyKind, localDayKey());
+      const today = localDayKey();
+      const savedDaily = state.puzzles.daily.day === today ? state.puzzles.daily.runs?.[dailyKind] : null;
+      current = dailyBoard(dailyKind, today, savedDaily);
     } else {
       const n = Number(id.slice(kind.length));
       if (!Number.isInteger(n) || n < 0 || n >= LEVELS) return;
@@ -265,13 +272,34 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     }
     lastPulse = null;
   }
+  function saveDailyRun(b) {
+    const today = localDayKey();
+    if (state.puzzles.daily.day !== today) state.puzzles.daily = { day: today, solved: [] };
+    state.puzzles.daily.runs = { ...(state.puzzles.daily.runs || {}), [b.kind]: snapshot(b) };
+  }
+  function clearDailyRun(kind) {
+    if (state.puzzles.daily.runs && Object.hasOwn(state.puzzles.daily.runs, kind)) {
+      delete state.puzzles.daily.runs[kind];
+      if (!Object.keys(state.puzzles.daily.runs).length) delete state.puzzles.daily.runs;
+    }
+  }
   function finish() {
     const b = current, id = currentId || (b.kind + b.level), { best, runs } = state.puzzles;
     const now = Date.now(), today = localDayKey(now);
     const alreadyDailySolved = state.puzzles.daily.day === today && state.puzzles.daily.solved.includes(id);
     const first = currentRanked ? !alreadyDailySolved : !best[id], rating = stars(b);
-    best[id] = Math.max(best[id] || 0, rating);
-    if (!currentRanked) delete runs[id];
+    let bestDisplay = rating;
+    if (currentRanked) {
+      if (state.puzzles.daily.day !== today) state.puzzles.daily = { day: today, solved: [] };
+      const prevStars = state.puzzles.daily.stars?.[b.kind] || 0;
+      bestDisplay = Math.max(prevStars, rating);
+      state.puzzles.daily.stars = { ...(state.puzzles.daily.stars || {}), [b.kind]: bestDisplay };
+      clearDailyRun(b.kind);
+    } else {
+      best[id] = Math.max(best[id] || 0, rating);
+      bestDisplay = best[id];
+      delete runs[id];
+    }
     state.puzzles.last = Object.keys(runs).at(-1) || '';
     const trio = completeDaily(state.puzzles, id, today);
     const paid = (first ? rewardGame(state, now) : 0) + (trio ? payGameSouls(state, 20, now) : 0);
@@ -290,7 +318,7 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
       if (!veil.classList.contains('open') || room.hidden || current !== b || !state.pets.includes(pet)) return;
       playCreatureVoice(pet, rating >= 3 ? 'purr' : 'happy', { gainScale: 0.75 });
     }, 240);
-    const wonText = (paid ? '+' + paid + ' souls' : first || trio ? 'Daily soul limit reached' : 'Best score · ' + best[id] + (best[id] === 1 ? ' star' : ' stars')) +
+    const wonText = (paid ? '+' + paid + ' souls' : first || trio ? 'Daily soul limit reached' : 'Best score · ' + bestDisplay + (bestDisplay === 1 ? ' star' : ' stars')) +
       (trust ? ' · +1 trust' : '') + (trio ? '<br>Daily trio complete' : '');
     const next = !currentRanked && b.level + 1 < LEVELS ? button(b.kind + (b.level + 1), 'Next level ›', true) : '';
     screen(themes[b.kind][0], currentRanked ? 'Daily trio solved' : 'Puzzle cabinet', '<div class="pz-win"><span data-pz-pet class="pz-win-pet"></span>' + illustration + '<h3>' + (currentRanked ? 'Daily board solved' : 'Level ' + (b.level + 1) + ' solved') + '</h3><span aria-label="' + rating + ' stars">' + score(rating) + '</span><p>' +
@@ -307,8 +335,14 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     const id = currentId || (b.kind + b.level);
     if (!move(b, i)) {
       if (b.kind === 'path') {
-        reactCompanion('glare', 'Try a lit stone!');
-        paint('Choose a highlighted stone or tap the previous step to go back.', i);
+        if (b.blockedByCollapse) {
+          delete b.blockedByCollapse;
+          reactCompanion('shock', 'It crumbled!');
+          paint('That cracked stone crumbled behind you. Tap Restart if you are trapped.', i);
+        } else {
+          reactCompanion('glare', 'Try a lit stone!');
+          paint('Choose a highlighted stone or tap the previous step to go back.', i);
+        }
       }
       return false;
     }
@@ -337,7 +371,8 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     if (pair) playStar();
     else playStoneTap(i % b.width, b.kind);
     paint(pair ? 'Pair found. ' + b.matched.length + ' of ' + b.size / 2 + '.' : '', i);
-    if (!currentRanked) {
+    if (currentRanked) saveDailyRun(b);
+    else {
       state.puzzles.runs[id] = snapshot(b);
       state.puzzles.last = id;
     }
@@ -386,7 +421,8 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     if (!b || b.won) return;
     const id = currentId || (b.kind + b.level);
     if (action === 'reset') {
-      if (!currentRanked) {
+      if (currentRanked) clearDailyRun(b.kind);
+      else {
         delete state.puzzles.runs[id];
         state.puzzles.last = Object.keys(state.puzzles.runs).at(-1) || '';
       }
@@ -416,11 +452,18 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
       return;
     }
     if (action === 'hint') {
-      suggested = hint(b);
+      const nextHint = hint(b);
+      if (nextHint < 0) {
+        reactCompanion('shock', 'Stuck!');
+        paint('A cracked stone crumbled behind you. Tap Restart to try a fresh route.');
+        return;
+      }
+      suggested = nextHint;
       b.hints++;
       reactCompanion('yawn', 'Oh, fine.');
       paint('Try row ' + (Math.floor(suggested / b.width) + 1) + ', column ' + (suggested % b.width + 1) + '.', suggested);
-      if (!currentRanked) { state.puzzles.runs[id] = snapshot(b); state.puzzles.last = id; }
+      if (currentRanked) saveDailyRun(b);
+      else { state.puzzles.runs[id] = snapshot(b); state.puzzles.last = id; }
       save();
       return;
     }

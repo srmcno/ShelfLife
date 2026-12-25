@@ -550,6 +550,9 @@ export function initArcade(state, onRefresh, { social } = {}) {
   });
   // Older invitations still say "play"; they now open the arcade menu.
   window.addEventListener('shelflife:play', e => openArcade(null, e.detail?.petId));
+  let whackDragActive = false, whackLastTapHole = -1, whackLastTapAt = 0;
+  const whackSwiped = new Set();
+  const clearWhackDrag = () => { whackDragActive = false; whackSwiped.clear(); };
   sheet.addEventListener('click', e => {
     const card = e.target.closest('[data-ar-game]');
     if (card) { gameId = card.dataset.arGame; showIntro(); return; }
@@ -570,7 +573,12 @@ export function initArcade(state, onRefresh, { social } = {}) {
       return;
     }
     const grave = e.target.closest('[data-hole]');
-    if (grave && run?.id === 'whack') return; // handled on pointerdown for speed
+    if (grave && run?.id === 'whack') {
+      const idx = Number(grave.dataset.hole);
+      if (idx === whackLastTapHole && performance.now() - whackLastTapAt < 450) { whackLastTapHole = -1; return; }
+      if (!grave.getAttribute('aria-disabled')) tapGrave(idx);
+      return;
+    }
     const action = e.target.closest('[data-ar]')?.dataset.ar;
     if (action === 'close') close();
     else if (action === 'play') { if (e.target.closest('.ar-again')) again(false); else startRun(false); }
@@ -588,7 +596,16 @@ export function initArcade(state, onRefresh, { social } = {}) {
     if (run.id === 'whack') {
       const grave = e.target.closest('[data-hole]');
       if (run.phase === 'ready' && (grave || field)) beginPlay();
-      if (grave && !grave.getAttribute('aria-disabled')) { e.preventDefault(); tapGrave(Number(grave.dataset.hole)); }
+      whackDragActive = true;
+      whackSwiped.clear();
+      if (grave && !grave.getAttribute('aria-disabled')) {
+        e.preventDefault();
+        const idx = Number(grave.dataset.hole);
+        whackSwiped.add(idx);
+        whackLastTapHole = idx;
+        whackLastTapAt = performance.now();
+        tapGrave(idx);
+      }
       return;
     }
     if (run.id === 'seance') {
@@ -607,10 +624,28 @@ export function initArcade(state, onRefresh, { social } = {}) {
       if (field && !e.target.closest('.ar-paused')) { e.preventDefault(); beginPlay(); run.box = null; aim(field, e); run.dragging = true; field.setPointerCapture?.(e.pointerId); }
     }
   });
-  sheet.addEventListener('pointermove', e => { if (run?.id === 'frenzy' && run.dragging) aim(sheet.querySelector('[data-ar-field]'), e); });
-  const release = () => { if (run?.id === 'frenzy') { run.dragging = false; run.game.dir = 0; } };
+  sheet.addEventListener('pointermove', e => {
+    if (run?.id === 'frenzy' && run.dragging) { aim(sheet.querySelector('[data-ar-field]'), e); return; }
+    if (whackDragActive && inRun() && !run.paused && run.id === 'whack' && run.phase !== 'ready') {
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-hole]');
+      if (!el || !sheet.contains(el) || el.getAttribute('aria-disabled')) return;
+      const idx = Number(el.dataset.hole);
+      if (!whackSwiped.has(idx) && run.game.holes[idx]) {
+        whackSwiped.add(idx);
+        el.classList.add('swipe-slash');
+        setTimeout(() => el.classList.remove('swipe-slash'), 220);
+        tapGrave(idx);
+      }
+    }
+  });
+  const release = () => {
+    if (run?.id === 'frenzy') { run.dragging = false; run.game.dir = 0; }
+    clearWhackDrag();
+  };
   sheet.addEventListener('pointerup', release);
   sheet.addEventListener('pointercancel', release);
+  window.addEventListener('pointerup', clearWhackDrag);
+  window.addEventListener('pointercancel', clearWhackDrag);
   document.addEventListener('keydown', e => {
     if (!run || !veil.classList.contains('open') || e.altKey || e.ctrlKey || e.metaKey) return;
     // A focused button already turns Space and Enter into its own click.

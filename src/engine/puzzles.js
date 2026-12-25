@@ -143,8 +143,12 @@ export function board(kind, level, saved) {
 }
 
 export function snapshot(b) {
-  const { moves, hints, steps, dark, matched, open } = b;
-  return { moves, hints, steps, dark, matched, open };
+  const { moves, hints, steps, dark, matched, open, collapsed, misses, mimicShifted } = b;
+  const out = { moves, hints, steps, dark, matched, open };
+  if (Array.isArray(collapsed) && collapsed.length) out.collapsed = [...collapsed];
+  if (misses) out.misses = misses;
+  if (mimicShifted) out.mimicShifted = true;
+  return out;
 }
 export function normalizePuzzles(raw) {
   const best = {}, runs = {};
@@ -156,8 +160,25 @@ export function normalizePuzzles(raw) {
   const daily = { day: '', solved: [] };
   if (typeof raw?.daily?.day === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(raw.daily.day)) {
     daily.day = raw.daily.day;
+    const ids = dailyBoards(daily.day);
+    const starsOut = {};
+    if (raw.daily.stars && typeof raw.daily.stars === 'object') {
+      for (const kind of PUZZLES) {
+        const s = raw.daily.stars[kind];
+        if ([1,2,3].includes(s)) starsOut[kind] = s;
+      }
+    }
     const done = Array.isArray(raw.daily.solved) ? raw.daily.solved.slice(0,3) : [];
-    daily.solved = dailyBoards(daily.day).filter(id => best[id] && done.includes(id));
+    daily.solved = ids.filter((id, i) => (best[id] || starsOut[PUZZLES[i]]) && done.includes(id));
+    if (Object.keys(starsOut).length) daily.stars = starsOut;
+    const runsOut = {};
+    if (raw.daily.runs && typeof raw.daily.runs === 'object') {
+      for (const kind of PUZZLES) {
+        const r = raw.daily.runs[kind];
+        if (r && typeof r === 'object') runsOut[kind] = snapshot(dailyBoard(kind, daily.day, r));
+      }
+    }
+    if (Object.keys(runsOut).length) daily.runs = runsOut;
   }
   return { best, runs, daily, last: typeof raw?.last === 'string' && Object.hasOwn(runs, raw.last) ? raw.last : '' };
 }
@@ -208,17 +229,50 @@ export function dailyBoard(kind, day, saved = null) {
     b.mimicPair = Math.floor(rnd() * (size / 2));
     b.misses = 0;
     b.mimicShifted = false;
+    if (saved?.mimicShifted === true) {
+      const seats = [];
+      b.cards.forEach((c, idx) => { if (c === b.mimicPair) seats.push(idx); });
+      const other = b.cards.findIndex(c => c !== b.mimicPair);
+      if (seats.length === 2 && other >= 0) {
+        [b.cards[seats[0]], b.cards[other]] = [b.cards[other], b.cards[seats[0]]];
+        b.mimicShifted = true;
+      }
+    }
+    if (Number.isInteger(saved?.misses) && saved.misses > 0) b.misses = Math.min(saved.misses, 999);
+    if (Array.isArray(saved?.matched)) {
+      for (const m of saved.matched.slice(0, b.size / 2 - 1)) {
+        if (b.cards.includes(m) && !b.matched.includes(m)) b.matched.push(m);
+      }
+    }
+    if (Array.isArray(saved?.open)) {
+      for (const o of saved.open.slice(0, 2)) {
+        if (Number.isInteger(o) && o >= 0 && o < b.size && !b.matched.includes(b.cards[o]) &&
+            b.cards[o] !== b.cards[b.open[0]]) b.open.push(o);
+      }
+    }
   } else {
     b.width = 4;
     b.size = 16;
     b.route = buildTrail(4, 12 + Math.floor(rnd() * 4), rnd);
-    // Chapter 2 twist: a Sub-Key stone unlocks the barred exit gate, and one stone is cracked.
+    // Chapter 2 twist: a Sub-Key stone unlocks the barred exit gate, and one cracked stone crumbles behind you.
     b.subkey = b.route[Math.max(1, Math.floor(b.route.length * 0.45))];
     b.hasSubkey = false;
     b.cracked = [b.route[Math.max(2, Math.floor(b.route.length * 0.7))]];
+    b.collapsed = [];
     b.goal = b.route.length - 1;
     b.steps = [b.route[0]];
+    if (Array.isArray(saved?.steps)) {
+      for (const step of saved.steps.slice(1, b.goal)) {
+        if (!move(b, step)) break;
+      }
+    }
+    if (Array.isArray(saved?.collapsed)) {
+      for (const cIdx of saved.collapsed) {
+        if (b.cracked.includes(cIdx) && !b.collapsed.includes(cIdx)) b.collapsed.push(cIdx);
+      }
+    }
   }
+  for (const k of ['moves','hints']) if (Number.isInteger(saved?.[k]) && saved[k] > 0) b[k] = Math.min(saved[k], 99999);
   return b;
 }
 export function completeDaily(puzzles, id, day) {
@@ -232,6 +286,7 @@ export function completeDaily(puzzles, id, day) {
 }
 export function canStep(b, i) {
   if (!b.route.includes(i) || b.steps.includes(i) || !adjacent(b.steps.at(-1), i, b.width)) return false;
+  if (Array.isArray(b.collapsed) && b.collapsed.includes(i)) return false;
   if (i === b.route.at(-1)) {
     if (b.subkey != null && !b.hasSubkey && !b.steps.includes(b.subkey)) return false;
     return b.steps.length === b.goal;
@@ -249,8 +304,11 @@ export function hint(b) {
     if (b.open.length !== 1) return b.cards.findIndex(c => !b.matched.includes(c));
     return b.cards.findIndex((c,i) => i !== b.open[0] && c === b.cards[b.open[0]]);
   }
-  // If the player went off the authored route, show a step back first.
-  return b.steps.every((v,i) => v === b.route[i]) ? b.route[b.steps.length] : b.steps.at(-2);
+  // If the player went off the authored route, show a step back first unless a cracked stone sealed it.
+  if (b.steps.every((v,i) => v === b.route[i])) return b.route[b.steps.length];
+  const prev = b.steps.at(-2);
+  if (Array.isArray(b.collapsed) && b.collapsed.includes(prev)) return -1;
+  return prev;
 }
 export function move(b, i) {
   if (b.won || !Number.isInteger(i) || i < 0 || i >= b.size) return false;
@@ -283,10 +341,20 @@ export function move(b, i) {
     }
     b.won = b.matched.length * 2 === b.size;
   } else {
+    delete b.blockedByCollapse;
     if (i === b.steps.at(-2)) {
+      if (Array.isArray(b.collapsed) && b.collapsed.includes(i)) {
+        b.blockedByCollapse = true;
+        return false;
+      }
       b.steps.pop();
       if (b.subkey != null) b.hasSubkey = b.steps.includes(b.subkey);
     } else if (canStep(b, i)) {
+      const prev = b.steps.at(-1);
+      if (Array.isArray(b.cracked) && b.cracked.includes(prev)) {
+        b.collapsed = b.collapsed || [];
+        if (!b.collapsed.includes(prev)) b.collapsed.push(prev);
+      }
       b.steps.push(i);
       if (b.subkey != null && i === b.subkey) b.hasSubkey = true;
       b.moves++;

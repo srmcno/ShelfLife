@@ -139,7 +139,105 @@ def build(output=None, *, require_cloud=False, env=None):
         .replace("export const MOVE_FROM = [];", "export const MOVE_FROM = " + json.dumps(move_from) + ";"))
     (output / ".nojekyll").touch()
     (output / "release.json").write_text(json.dumps({"revision": revision, "channel": channel}) + "\n")
+    bundle_dist_assets(output)
     return output
+
+
+_STATIC_IMPORT_RE = re.compile(
+    r"""(?:^|[;\n])\s*(?:import|export)\s+(?:[^'"\n;]*?\bfrom\s+)?['"](\.[^'"]+\.js)['"]"""
+)
+
+
+def _strip_js_comments(source):
+    # Remove block and line comments without disturbing strings or regex literals.
+    return re.sub(r"/\*[\s\S]*?\*/|(^|[^:\\])//[^\n]*", r"\1", source)
+
+
+def _collect_static_modules(output, entry_paths):
+    seen = set()
+    ordered = []
+    root_resolved = output.resolve()
+
+    def visit(rel_path):
+        full = (output / rel_path).resolve()
+        try:
+            rel = full.relative_to(root_resolved).as_posix()
+        except ValueError:
+            return
+        if rel in seen or not full.is_file():
+            return
+        seen.add(rel)
+        text = _strip_js_comments(full.read_text(encoding="utf-8"))
+        for match in _STATIC_IMPORT_RE.finditer(text):
+            spec = match.group(1)
+            target = (full.parent / spec).resolve()
+            try:
+                target_rel = target.relative_to(root_resolved).as_posix()
+            except ValueError:
+                continue
+            visit(target_rel)
+        ordered.append(rel)
+
+    for entry in entry_paths:
+        visit(entry)
+    return ordered
+
+
+def bundle_dist_assets(output):
+    """Concatenate index.html stylesheets into css/app.bundle.css and preload the static ES module graph."""
+    index_path = output / "index.html"
+    if not index_path.is_file():
+        return
+    html = index_path.read_text(encoding="utf-8")
+
+    # 1. Concatenate contiguous <link rel="stylesheet" href="css/..."> tags into one bundle.
+    css_link_re = re.compile(r'<link\s+rel="stylesheet"\s+href="(css/[^"]+)">')
+    css_paths = css_link_re.findall(html)
+    if css_paths:
+        chunks = []
+        for rel in css_paths:
+            css_file = output / rel
+            if not css_file.is_file():
+                raise ValueError(f"Missing stylesheet referenced by index.html: {rel}")
+            chunks.append(f"/* === {rel} === */\n" + css_file.read_text(encoding="utf-8"))
+        bundle_path = output / "css" / "app.bundle.css"
+        bundle_path.parent.mkdir(parents=True, exist_ok=True)
+        bundle_path.write_text("\n".join(chunks) + "\n", encoding="utf-8")
+
+        replaced = False
+
+        def _replace_css(m):
+            nonlocal replaced
+            if not replaced:
+                replaced = True
+                return '<link rel="stylesheet" href="css/app.bundle.css">'
+            return ""
+
+        html = css_link_re.sub(_replace_css, html)
+        html = re.sub(r"\n[ \t]*\n(?=[ \t]*(?:</head>|<link\b))", "\n", html)
+
+        # Ensure the packaged Service Worker caches css/app.bundle.css offline.
+        worker_path = output / "service-worker.js"
+        if worker_path.is_file():
+            worker = worker_path.read_text(encoding="utf-8")
+            if '"./css/app.bundle.css"' not in worker:
+                worker = worker.replace(
+                    '"./css/fonts.css",',
+                    '"./css/app.bundle.css",\n  "./css/fonts.css",',
+                    1,
+                )
+                worker_path.write_text(worker, encoding="utf-8")
+
+    # 2. Emit <link rel="modulepreload"> for the static boot module graph so HTTP/2 fetches in parallel.
+    entry_scripts = re.findall(r'<script\s+type="module"\s+src="(src/[^"]+\.js)"></script>', html)
+    if entry_scripts and "</head>" in html:
+        modules = _collect_static_modules(output, entry_scripts)
+        preload_tags = "\n".join(
+            f'<link rel="modulepreload" href="{rel}">' for rel in modules
+        )
+        html = html.replace("</head>", preload_tags + "\n</head>", 1)
+
+    index_path.write_text(html, encoding="utf-8")
 
 
 if __name__ == "__main__":

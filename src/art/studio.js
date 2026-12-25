@@ -644,11 +644,66 @@ export function initStudio({ onSave }) {
     const wh = (s.size * STAMP_SCALE / CANVAS_SIZE * 100) + '%';
     el.style.width = wh;
     el.style.height = wh;
-    el.style.transform = 'translate(-50%,-50%)';
+    el.style.transform = 'translate(-50%,-50%) rotate(' + (s.rotation || 0) + 'deg)';
     el.style.color = s.color;
     el.innerHTML = STAMP_SVG[s.kind] || '';
     return el;
   }
+
+  let selectedStampIdx = -1;
+  const stampEditBar = document.createElement('div');
+  stampEditBar.id = 'stampEditBar';
+  stampEditBar.className = 'stamp-edit-bar';
+  stampEditBar.hidden = true;
+  stampEditBar.setAttribute('role', 'toolbar');
+  stampEditBar.setAttribute('aria-label', 'Selected stamp controls');
+  stampEditBar.innerHTML =
+    '<button type="button" class="btn btn-ghost btn-sm" data-stamp-act="smaller" aria-label="Shrink selected stamp">− Size</button>' +
+    '<button type="button" class="btn btn-ghost btn-sm" data-stamp-act="larger" aria-label="Enlarge selected stamp">+ Size</button>' +
+    '<button type="button" class="btn btn-ghost btn-sm" data-stamp-act="rotate" aria-label="Rotate selected stamp">↻ Rotate</button>' +
+    '<button type="button" class="btn btn-ghost btn-sm" data-stamp-act="delete" aria-label="Remove selected stamp">× Remove</button>' +
+    '<button type="button" class="btn btn-sm" data-stamp-act="done" aria-label="Deselect stamp">Done</button>';
+  pad.closest('.pad-wrap')?.after(stampEditBar);
+
+  function syncStampSelection() {
+    if (selectedStampIdx < 0 || selectedStampIdx >= stamps.length) selectedStampIdx = -1;
+    stampEls.forEach((el, idx) => el.classList.toggle('is-selected', idx === selectedStampIdx));
+    stampEditBar.hidden = selectedStampIdx < 0;
+  }
+  function pushStampsReplaceUndo() {
+    undoStack.push({ type: 'stamps-replace', prev: stamps.map(s => ({ ...s })) });
+    if (undoStack.length > 12) undoStack.shift();
+  }
+  function rebuildStampEls() {
+    stampEls = stamps.map((s, idx) => renderStampEl(s, idx));
+    stampLayer.replaceChildren(...stampEls);
+    syncStampSelection();
+  }
+  stampEditBar.addEventListener('click', e => {
+    const btn = e.target.closest?.('[data-stamp-act]');
+    if (!btn || selectedStampIdx < 0 || !stamps[selectedStampIdx]) return;
+    const act = btn.dataset.stampAct;
+    if (act === 'done') { selectedStampIdx = -1; syncStampSelection(); return; }
+    pushStampsReplaceUndo();
+    const s = stamps[selectedStampIdx];
+    const el = stampEls[selectedStampIdx];
+    if (act === 'smaller' || act === 'larger') {
+      s.size = Math.max(10, Math.min(110, s.size + (act === 'larger' ? 6 : -6)));
+      if (el) {
+        const wh = (s.size * STAMP_SCALE / CANVAS_SIZE * 100) + '%';
+        el.style.width = wh;
+        el.style.height = wh;
+      }
+    } else if (act === 'rotate') {
+      s.rotation = ((s.rotation || 0) + 22.5) % 360;
+      if (el) el.style.transform = 'translate(-50%,-50%) rotate(' + s.rotation + 'deg)';
+    } else if (act === 'delete') {
+      stamps.splice(selectedStampIdx, 1);
+      selectedStampIdx = -1;
+      rebuildStampEls();
+    }
+    previewDrawing();
+  });
 
   function placeStamp(p) {
     const s = { kind: brush.stamp, x: p.x, y: p.y, size: brush.size * 1.7, rotation: 0, color: brush.color };
@@ -658,6 +713,8 @@ export function initStudio({ onSave }) {
     const el = renderStampEl(s, stamps.length - 1);
     stampEls.push(el);
     stampLayer.appendChild(el);
+    selectedStampIdx = stamps.length - 1;
+    syncStampSelection();
     previewDrawing();
   }
 
@@ -681,6 +738,8 @@ export function initStudio({ onSave }) {
     e.preventDefault();
     e.stopPropagation();
     dragStampIdx = Number(target.dataset.stampIdx);
+    selectedStampIdx = dragStampIdx;
+    syncStampSelection();
     stampLayer.setPointerCapture(e.pointerId);
   });
   stampLayer.addEventListener('pointermove', e => {
@@ -762,13 +821,21 @@ export function initStudio({ onSave }) {
       stamps.pop();
       const el = stampEls.pop();
       if (el && el.parentNode) el.parentNode.removeChild(el);
+      syncStampSelection();
+      previewDrawing();
+      return;
+    }
+    if (entry.type === 'stamps-replace') {
+      stamps = entry.prev;
+      selectedStampIdx = -1;
+      rebuildStampEls();
       previewDrawing();
       return;
     }
     if (entry.stamps) {
       stamps = entry.stamps;
-      stampEls = stamps.map(renderStampEl);
-      stampLayer.replaceChildren(...stampEls);
+      selectedStampIdx = -1;
+      rebuildStampEls();
     }
     ctx.globalCompositeOperation = 'source-over';
     if (entry.pixels) ctx.putImageData(entry.pixels, 0, 0);
@@ -781,7 +848,9 @@ export function initStudio({ onSave }) {
     undoStack[undoStack.length - 1].stamps = stamps.map(s => ({ ...s }));
     stamps = [];
     stampEls = [];
+    selectedStampIdx = -1;
     stampLayer.replaceChildren();
+    syncStampSelection();
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, pad.width, pad.height);
     previewDrawing();
@@ -881,7 +950,9 @@ export function initStudio({ onSave }) {
     undoStack = [];
     stamps = [];
     stampEls = [];
+    selectedStampIdx = -1;
     stampLayer.innerHTML = '';
+    syncStampSelection();
     petName.value = existing?.name || draft?.name || ''; petName.disabled=!!existing;
     personalityEditor.hidden = !!existing;
     personalityDraft = existing ? null : draft?.personality ? normalizePersonalityDraft(draft.personality) : createPersonalityDraft();
@@ -902,7 +973,7 @@ export function initStudio({ onSave }) {
     if(existing && !existing.art?.creature){
       setMode('draw');
       stamps=(existing.art.stamps||[]).map(s=>({...s}));
-      stampEls=stamps.map(renderStampEl);stampLayer.replaceChildren(...stampEls);
+      rebuildStampEls();
       if(existing.art.body){
         savePet.disabled=true;
         const img=new Image();
