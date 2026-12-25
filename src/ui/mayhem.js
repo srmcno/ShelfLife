@@ -160,8 +160,21 @@ export function renderMayhem(state) {
 }
 
 /* ---------------- the sheet ---------------- */
+let pendingAudioTimers = [];
+function queueAudio(fn, ms) {
+  const id = setTimeout(() => {
+    pendingAudioTimers = pendingAudioTimers.filter(t => t !== id);
+    if (!veil.classList.contains('open')) return;
+    fn();
+  }, ms);
+  pendingAudioTimers.push(id);
+}
+function clearPendingAudio() {
+  pendingAudioTimers.forEach(clearTimeout);
+  pendingAudioTimers = [];
+}
 function open() { if (!veil.classList.contains('open')) veil.classList.add('open'); }
-function close() { veil.classList.remove('open'); view = null; sheet.className = 'sheet mh-sheet'; refresh(); }
+function close() { clearPendingAudio(); veil.classList.remove('open'); view = null; sheet.className = 'sheet mh-sheet'; refresh(); }
 function head(kicker, title, closeLabel = 'Close') {
   return '<div class="sheet-head"><div><span class="eyebrow">' + esc(kicker) + '</span><h2>' + esc(title) + '</h2></div><button class="btn btn-ghost btn-sm" type="button" data-mh="close">' + esc(closeLabel) + '</button></div>';
 }
@@ -252,8 +265,8 @@ function choose(state, index) {
   card.querySelector('.mh-fineprint')?.remove();
   window.dispatchEvent(new CustomEvent('shelflife:emergency-result', { detail: { result, card } }));
   (result.tone === 'bad' ? playFeud : result.tone === 'good' ? playStar : playStomp)();
-  if (result.a) setTimeout(() => playCreatureVoice(result.a, result.tone === 'bad' ? (result.grudge ? 'furious' : 'annoyed') : result.tone === 'good' ? (result.trust ? 'purr' : 'happy') : 'fuss', { gainScale: 0.78 }), 220);
-  if (result.curio && !result.curio.duplicate) setTimeout(() => playUnlock(), 450);
+  if (result.a) queueAudio(() => { if (S === state) playCreatureVoice(result.a, result.tone === 'bad' ? (result.grudge ? 'furious' : 'annoyed') : result.tone === 'good' ? (result.trust ? 'purr' : 'happy') : 'fuss', { gainScale: 0.78 }); }, 220);
+  if (result.curio && !result.curio.duplicate) queueAudio(() => { if (S === state) playUnlock(); }, 450);
   card.querySelectorAll('.mh-actor').forEach(el => el.classList.add(result.tone === 'bad' ? 'recoil' : 'bounce'));
   reactTo(result.a.id, result.tone === 'bad' ? 'food' : 'fuss');
   sheet.querySelector('.mh-next .btn')?.focus({ preventScroll: true });
@@ -290,7 +303,7 @@ function pry(state) {
     sheet.querySelector('.mh-coffin-stage').innerHTML = curioCard(result);
     sheet.querySelector('.mh-coffin-note').innerHTML = '<span class="mh-next"><button class="btn btn-primary" type="button" data-mh="coffin"' + (again ? '' : ' disabled') + '>' + (again ? 'Open another · ' + cost : 'Need ' + (cost - m.souls) + ' more souls') + '</button><button class="btn btn-ghost" type="button" data-mh="cabinet">See the cabinet</button></span>';
     (['cursed', 'unholy', 'rare'].includes(result.rarity.id) ? playAchievement : result.duplicate ? playStar : playUnlock)();
-    if (state.pets.length) setTimeout(() => playCreatureVoice(state.pets[0], ['cursed', 'unholy', 'rare'].includes(result.rarity.id) ? 'happy' : 'tap', { gainScale: 0.68 }), 240);
+    if (state.pets.length) queueAudio(() => { if (S === state && state.pets[0]) playCreatureVoice(state.pets[0], ['cursed', 'unholy', 'rare'].includes(result.rarity.id) ? 'happy' : 'tap', { gainScale: 0.68 }); }, 240);
     sheet.querySelector('.mh-next .btn')?.focus({ preventScroll: true });
     refresh();
   }, reduce ? 60 : 900);

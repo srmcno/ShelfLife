@@ -35,14 +35,29 @@ export function wireWardrobe(state,pet,refresh) {
   const portraitHost = document.getElementById('cardPortraitHost');
   if (portraitHost && (saved().room || saved().furniture) && !portraitHost.querySelector('.wd-scene')) portraitHost.insertAdjacentHTML('afterbegin',roomScene(saved()));
   let session;
+  function syncPetRef(nextPet) {
+    const candidate = nextPet || liveState.pets.find(p => p.id === livePet.id);
+    if (candidate && candidate !== livePet) {
+      const prev = livePet;
+      livePet = candidate;
+      const kept = session || drafts.get(prev);
+      drafts.delete(prev);
+      if (kept) {
+        session = kept;
+        drafts.set(livePet, kept);
+      }
+    }
+  }
   function start() {
+    syncPetRef();
     session = drafts.get(livePet) || { draft:saved(), section:'sets', message:'' };
     drafts.set(livePet,session);
     draw();
   }
   panelRefreshers.set(panel, (nextState, nextPet) => {
     if (nextState) liveState = nextState;
-    if (nextPet && nextPet !== livePet) return;
+    if (nextPet && nextPet.id !== livePet.id) return;
+    syncPetRef(nextPet);
     if (panel.open && session) draw();
   });
   panel.addEventListener('toggle',()=>{
@@ -93,8 +108,7 @@ export function wireWardrobe(state,pet,refresh) {
   }
 
   function draw(focus='', strut=false) {
-    const currentPet = liveState.pets.find(p => p.id === livePet.id);
-    if (currentPet) livePet = currentPet;
+    syncPetRef();
     const {draft,section,message} = session;
     const curSaved = saved();
     const locked = lockedGoal(liveState,livePet,draft);
@@ -109,7 +123,7 @@ export function wireWardrobe(state,pet,refresh) {
     const journal = safeTailor(livePet.tailor);
     const scene = description(draft) || 'No outfit';
     const statusText = locked
-      ? 'Preview only' + (lockedPiece ? ' (' + lockedPiece + ')' : '') + ' · ' + locked
+      ? 'Preview only' + (lockedPiece ? ' (' + escapeHtml(lockedPiece) + ')' : '') + ' · ' + escapeHtml(locked)
       : message ? escapeHtml(message) : scene;
     host.innerHTML =
       '<div class="wd-stage" role="img" aria-label="'+escapeHtml(livePet.name)+' · '+scene+'">'+roomScene(draft)+'</div>'+
@@ -133,8 +147,7 @@ export function wireWardrobe(state,pet,refresh) {
 
   host.addEventListener('click',event=>{
     const button = event.target.closest('button');
-    const currentPet = liveState.pets.find(p => p.id === livePet.id);
-    if (currentPet) livePet = currentPet;
+    syncPetRef();
     if (!button || button.disabled || !session || !liveState.pets.includes(livePet)) return;
     const id = button.id;
     session.message = '';

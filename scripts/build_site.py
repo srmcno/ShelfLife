@@ -1,6 +1,7 @@
 """Package only playable assets, with public settings for the target environment."""
 import argparse
 import base64
+from datetime import date
 import hashlib
 import json
 import os
@@ -64,6 +65,28 @@ def build_revision(env):
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
 
 
+def build_date(env, revision):
+    raw = env.get("SHELFLIFE_BUILD_DATE", "").strip()
+    if raw:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+            raise ValueError("SHELFLIFE_BUILD_DATE must be formatted as YYYY-MM-DD")
+        try:
+            date.fromisoformat(raw)
+        except ValueError as exc:
+            raise ValueError("SHELFLIFE_BUILD_DATE must be a valid calendar date") from exc
+        return raw
+    if (env.get("VERCEL_GIT_COMMIT_SHA") or env.get("COMMIT_REF") or "").strip():
+        return None
+    try:
+        stamped = subprocess.check_output(["git", "show", "-s", "--format=%cs", revision], cwd=ROOT, text=True).strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", stamped):
+            date.fromisoformat(stamped)
+            return stamped
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return None
+    return None
+
+
 def build(output=None, *, require_cloud=False, env=None):
     env = os.environ if env is None else env
     config, site = deployment_settings(env, require_cloud)
@@ -96,9 +119,13 @@ def build(output=None, *, require_cloud=False, env=None):
     suffix = "-" + hashlib.sha256(json.dumps([config, site, vapid], sort_keys=True).encode()).hexdigest()[:8] if config or site or vapid else ""
     worker = output / "service-worker.js"
     worker.write_text(re.sub(r"const CACHE_VERSION = '[^']+';", f"const CACHE_VERSION = 'shelflife-{revision[:12]}{suffix}';", worker.read_text()))
-    # The packaged copy says which commit it is, for feedback reports.
+    # The packaged copy says which commit and build date it is, for feedback reports.
     version = output / "src" / "version.js"
-    version.write_text(re.sub(r"export const COMMIT = '[^']*';", f"export const COMMIT = '{revision[:7]}';", version.read_text()))
+    version_text = re.sub(r"export const COMMIT = '[^']*';", f"export const COMMIT = '{revision[:7]}';", version.read_text())
+    stamped_date = build_date(env, revision)
+    if stamped_date:
+        version_text = re.sub(r"export const BUILD = '[^']*';", f"export const BUILD = '{stamped_date}';", version_text)
+    version.write_text(version_text)
     # Moving house (src/move.js): the old address's build names the new home,
     # the new address's build names the old ones it takes shelves from.
     move_to = env.get("SHELFLIFE_MOVE_TO", "").strip()

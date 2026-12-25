@@ -48,10 +48,14 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
   const veil = document.getElementById('playroomVeil'), main = veil.querySelector('.playroom-workspace');
   const title = veil.querySelector('h2'), eyebrow = veil.querySelector('.eyebrow');
   const heading = title.textContent, subtitle = eyebrow.textContent;
-  let current, suggested;
+  let current, suggested, finishVoiceTimer = 0;
+  function clearFinishVoice() {
+    if (finishVoiceTimer) { clearTimeout(finishVoiceTimer); finishVoiceTimer = 0; }
+  }
   const units = (n, b) => n + (b.kind === 'pairs' ? ' turn' : ' move') + (n === 1 ? '' : 's');
 
   function home(hasPet) {
+    clearFinishVoice();
     current = null;
     room.hidden = true; main.hidden = false;
     veil.classList.remove('puzzling');
@@ -71,6 +75,7 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     room.querySelector(focus)?.focus({ preventScroll: true });
   }
   function choose() {
+    clearFinishVoice();
     current = null;
     const { best, runs, last } = state.puzzles;
     const total = Object.values(best).reduce((a,b) => a + b, 0);
@@ -99,6 +104,7 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     screen('Puzzle cabinet', 'The Playroom', html + '<p class="hint">Earn souls on the first solve of each level, up to the daily game limit. Replay for stars.</p>', recent ? '.btn-primary' : '[data-pz="back"]');
   }
   function start(id) {
+    clearFinishVoice();
     const kind = PUZZLES.find(k => id.startsWith(k));
     if (!kind) return;
     const n = Number(id.slice(kind.length));
@@ -142,7 +148,12 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     }
     refresh();
     playAchievement();
-    if (pet) setTimeout(() => playCreatureVoice(pet, rating >= 3 ? 'purr' : 'happy', { gainScale: 0.75 }), 240);
+    clearFinishVoice();
+    if (pet) finishVoiceTimer = setTimeout(() => {
+      finishVoiceTimer = 0;
+      if (!veil.classList.contains('open') || room.hidden || current !== b || !state.pets.includes(pet)) return;
+      playCreatureVoice(pet, rating >= 3 ? 'purr' : 'happy', { gainScale: 0.75 });
+    }, 240);
     const wonText = (paid ? '+' + paid + ' souls' : first || trio ? 'Daily soul limit reached' : 'Best score · ' + best[id] + (best[id] === 1 ? ' star' : ' stars')) +
       (trust ? ' · +1 trust' : '') + (trio ? '<br>Daily trio complete' : '');
     const next = b.level + 1 < LEVELS ? button(b.kind + (b.level + 1), 'Next level ›', true) : '';

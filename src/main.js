@@ -549,7 +549,7 @@ initCounts();
 function syncNight() {
   document.body.classList.toggle('night', isNight());
   const phase = timePhase();
-  document.body.dataset.timePhase = phase;
+  if (document.body.dataset.timePhase !== phase) document.body.dataset.timePhase = phase;
   setRoomAudioContext({ timePhase: phase });
 }
 syncNight();

@@ -1689,5 +1689,8 @@ export function playStoneTap(col = 0, kind = 'path') {
 }
 
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-  window.addEventListener('shelflife:voice', e => playCreatureVoice(e?.detail?.pet, e?.detail?.kind));
+  window.addEventListener('shelflife:voice', e => {
+    const opts = e?.detail?.opts && typeof e.detail.opts === 'object' ? e.detail.opts : undefined;
+    playCreatureVoice(e?.detail?.pet, e?.detail?.kind, opts);
+  });
 }

@@ -155,5 +155,35 @@ class DeploymentBuildTests(unittest.TestCase):
                     site_build.build(output, env=env)
 
 
+    def test_build_date_stamping_and_validation(self):
+        repo_build = re.search(r"export const BUILD = '([^']+)';", (ROOT / "src/version.js").read_text()).group(1)
+        self.assertEqual(repo_build, "2026-12-25")
+        env = self.env()
+        env["VERCEL_GIT_COMMIT_SHA"] = "abcdef0123" * 4
+        with tempfile.TemporaryDirectory() as directory:
+            # Explicit SHELFLIFE_BUILD_DATE stamps dist/src/version.js
+            env["SHELFLIFE_BUILD_DATE"] = "2026-12-31"
+            out = site_build.build(Path(directory) / "dist", env=env, require_cloud=True)
+            self.assertIn("export const BUILD = '2026-12-31';", (out / "src/version.js").read_text())
+            # Invalid dates are refused before removing output
+            for bad in ("2026/12/31", "2026-13-01", "not-a-date"):
+                env["SHELFLIFE_BUILD_DATE"] = bad
+                with self.assertRaisesRegex(ValueError, "SHELFLIFE_BUILD_DATE"):
+                    site_build.build(Path(directory) / "dist", env=env, require_cloud=True)
+            # Without SHELFLIFE_BUILD_DATE and with hosted SHA, repo BUILD stays untouched without calling git
+            del env["SHELFLIFE_BUILD_DATE"]
+            with patch.object(site_build.subprocess, "check_output", side_effect=AssertionError("no Git checkout")):
+                out2 = site_build.build(Path(directory) / "dist2", env=env, require_cloud=True)
+                self.assertIn(f"export const BUILD = '{repo_build}';", (out2 / "src/version.js").read_text())
+            # Without hosted SHA, git commit date is stamped when available, and repo BUILD is used when git fails
+            env_git = self.env()
+            with patch.object(site_build.subprocess, "check_output", side_effect=["a" * 40, "2026-12-29"]):
+                out3 = site_build.build(Path(directory) / "dist3", env=env_git, require_cloud=True)
+                self.assertIn("export const BUILD = '2026-12-29';", (out3 / "src/version.js").read_text())
+            with patch.object(site_build.subprocess, "check_output", side_effect=["a" * 40, subprocess.CalledProcessError(1, "git")]):
+                out4 = site_build.build(Path(directory) / "dist4", env=env_git, require_cloud=True)
+                self.assertIn(f"export const BUILD = '{repo_build}';", (out4 / "src/version.js").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()

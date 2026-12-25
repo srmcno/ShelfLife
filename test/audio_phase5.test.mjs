@@ -249,14 +249,39 @@ test('all 26 ROOMS map to acoustic profiles and soundscape adapts to context', a
   assert.equal(parlourDay.tension, 0);
 });
 
-test('lamplight keeps strictly 2 looping ambience buffers, ducks on dialogs, and silences on Court/Arcade', async t => {
+test('lamplight keeps strictly 2 looping ambience buffers, ducks on dialogs, silences on Court/Arcade, and dedupes unchanged targets', async t => {
   const env = withAudioEnv(t);
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const { initRoomAudio, getRoomAudioState } = await import('../src/audio/lamplight.js?duck-' + Date.now());
+  const { initRoomAudio, getRoomAudioState, setRoomAudioContext } = await import('../src/audio/lamplight.js?duck-' + Date.now());
   const sync = initRoomAudio({ music: true, ambience: true });
   assert.equal(env.created.loopingBuffers.length, 2, 'windAndRain uses exactly 2 looping buffers and music uses 0');
   assert.equal(getRoomAudioState().ducked, false);
   assert.equal(getRoomAudioState().silenced, false);
+
+  // Repeated identical sync() and setRoomAudioContext() schedule zero new AudioParam targets.
+  const afterInit = env.created.targets.length;
+  assert.ok(afterInit >= 2);
+  sync();
+  sync();
+  setRoomAudioContext({ room: 'aubergine', timePhase: 'night', moon: 'waxing', season: '', unrest: 0 });
+  setRoomAudioContext({ room: 'aubergine', timePhase: 'night', moon: 'waxing', season: '', unrest: 0 });
+  assert.equal(env.created.targets.length, afterInit, 'unchanged sync/context must not schedule extra setTargetAtTime calls');
+
+  // Changing room DOES schedule new target transitions, then repeating it schedules none.
+  env.doc.body.dataset.room = 'mortuary';
+  setRoomAudioContext({ room: 'mortuary' });
+  assert.ok(env.created.targets.length > afterInit, 'changing room should schedule new transitions');
+  const afterMortuary = env.created.targets.length;
+  setRoomAudioContext({ room: 'mortuary' });
+  sync();
+  assert.equal(env.created.targets.length, afterMortuary, 'repeating the new room must schedule zero extra targets');
+
+  // Changing unrest schedules tension drone transition once, then dedupes.
+  setRoomAudioContext({ unrest: 2 });
+  assert.ok(env.created.targets.length > afterMortuary, 'changing unrest should schedule drone transition');
+  const afterUnrest = env.created.targets.length;
+  setRoomAudioContext({ unrest: 2 });
+  assert.equal(env.created.targets.length, afterUnrest, 'repeating unrest must schedule zero extra targets');
 
   // Open a normal modal sheet (e.g. Wardrobe / #moreTray): duck to 0.35, keep 2 loops running.
   env.classes.add('dialog-open');
@@ -265,6 +290,9 @@ test('lamplight keeps strictly 2 looping ambience buffers, ducks on dialogs, and
   assert.equal(getRoomAudioState().silenced, false);
   assert.ok(env.created.targets.includes(0.35), 'bus gain ducks smoothly to 0.35');
   assert.equal(getRoomAudioState().active.length, 2);
+  const afterDuck = env.created.targets.length;
+  sync();
+  assert.equal(env.created.targets.length, afterDuck, 'repeating ducked sync schedules zero extra targets');
 
   // Close dialog: restore to 1.0.
   env.classes.delete('dialog-open');

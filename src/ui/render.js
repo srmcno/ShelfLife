@@ -117,10 +117,11 @@ export function renderStatus(state) {
   const feuds = activeFeuds(state).length;
   const unrest = counts.furious + feuds;
   const moon = moonPhase();
-  document.body.dataset.moon = moon.kind;
+  if (document.body.dataset.moon !== moon.kind) document.body.dataset.moon = moon.kind;
   document.body.style.setProperty('--moon-lit', moon.lit.toFixed(2));
-  document.body.dataset.season = activeSeason()?.id || '';
-  setRoomAudioContext({ moon: moon.kind, season: activeSeason()?.id || '', unrest: unrest + (state.mayhem?.queue?.length || 0) });
+  const seasonId = activeSeason()?.id || '';
+  if (document.body.dataset.season !== seasonId) document.body.dataset.season = seasonId;
+  setRoomAudioContext({ moon: moon.kind, season: seasonId, unrest: unrest + (state.mayhem?.queue?.length || 0) });
   syncRounds(state);
   updateMarkup(statusBar,
     '<span class="day">Day <b>' + days + '</b></span>' +

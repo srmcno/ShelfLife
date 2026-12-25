@@ -108,14 +108,18 @@ let syncRef = () => {};
 let lastState = { active: [], ducked: false, silenced: false, profile: resolveSoundscape(roomCtx) };
 
 export function setRoomAudioContext(partial) {
+  let changed = false;
   if (partial && typeof partial === 'object') {
-    if (typeof partial.room === 'string' && partial.room) roomCtx.room = partial.room;
-    if (typeof partial.timePhase === 'string' && partial.timePhase) roomCtx.timePhase = partial.timePhase;
-    if (typeof partial.moon === 'string') roomCtx.moon = partial.moon;
-    if (typeof partial.season === 'string') roomCtx.season = partial.season;
-    if (Number.isFinite(partial.unrest)) roomCtx.unrest = Math.max(0, partial.unrest);
+    if (typeof partial.room === 'string' && partial.room && partial.room !== roomCtx.room) { roomCtx.room = partial.room; changed = true; }
+    if (typeof partial.timePhase === 'string' && partial.timePhase && partial.timePhase !== roomCtx.timePhase) { roomCtx.timePhase = partial.timePhase; changed = true; }
+    if (typeof partial.moon === 'string' && partial.moon !== roomCtx.moon) { roomCtx.moon = partial.moon; changed = true; }
+    if (typeof partial.season === 'string' && partial.season !== roomCtx.season) { roomCtx.season = partial.season; changed = true; }
+    if (Number.isFinite(partial.unrest)) {
+      const nextUnrest = Math.max(0, partial.unrest);
+      if (nextUnrest !== roomCtx.unrest) { roomCtx.unrest = nextUnrest; changed = true; }
+    }
   }
-  syncRef();
+  if (changed) syncRef();
   return lastState.profile;
 }
 
@@ -159,12 +163,22 @@ function music(context, bus, getProfile) {
     } catch { drone = null; droneGain = null; }
   }
 
+  const initProfile = getProfile();
+  let lastCutoff = initProfile.cutoff;
+  let lastDrone = 0;
+
   function apply(profile) {
     const now = context.currentTime;
-    lp.frequency.setTargetAtTime?.(profile.cutoff, now, 0.25);
+    if (profile.cutoff !== lastCutoff) {
+      lastCutoff = profile.cutoff;
+      lp.frequency.setTargetAtTime?.(profile.cutoff, now, 0.25);
+    }
     if (droneGain) {
       const target = profile.tension > 0 ? Math.min(0.018, 0.018 * profile.tension) : 0;
-      droneGain.gain.setTargetAtTime?.(target, now, 0.35);
+      if (target !== lastDrone) {
+        lastDrone = target;
+        droneGain.gain.setTargetAtTime?.(target, now, 0.35);
+      }
     }
   }
 
@@ -283,14 +297,21 @@ function windAndRain(context, bus, getProfile) {
   }
   scheduleDrip();
 
+  let lastWindCenter = initP.windCenter;
+  let lastWindGain = initP.windGain;
+  let lastRainCenter = initP.rainCenter;
+  let lastRainGain = initP.rainGain;
+  let lastGustHz = initP.gustHz;
+  let lastGustDepth = initP.gustDepth;
+
   function apply(profile) {
     const now = context.currentTime;
-    windFilter.frequency.setTargetAtTime?.(profile.windCenter, now, 0.3);
-    windAmp.gain.setTargetAtTime?.(profile.windGain, now, 0.3);
-    rainFilter.frequency.setTargetAtTime?.(profile.rainCenter, now, 0.3);
-    rainAmp.gain.setTargetAtTime?.(profile.rainGain, now, 0.3);
-    gust.frequency.setTargetAtTime?.(profile.gustHz, now, 0.3);
-    swing.gain.setTargetAtTime?.(profile.gustDepth, now, 0.3);
+    if (profile.windCenter !== lastWindCenter) { lastWindCenter = profile.windCenter; windFilter.frequency.setTargetAtTime?.(profile.windCenter, now, 0.3); }
+    if (profile.windGain !== lastWindGain) { lastWindGain = profile.windGain; windAmp.gain.setTargetAtTime?.(profile.windGain, now, 0.3); }
+    if (profile.rainCenter !== lastRainCenter) { lastRainCenter = profile.rainCenter; rainFilter.frequency.setTargetAtTime?.(profile.rainCenter, now, 0.3); }
+    if (profile.rainGain !== lastRainGain) { lastRainGain = profile.rainGain; rainAmp.gain.setTargetAtTime?.(profile.rainGain, now, 0.3); }
+    if (profile.gustHz !== lastGustHz) { lastGustHz = profile.gustHz; gust.frequency.setTargetAtTime?.(profile.gustHz, now, 0.3); }
+    if (profile.gustDepth !== lastGustDepth) { lastGustDepth = profile.gustDepth; swing.gain.setTargetAtTime?.(profile.gustDepth, now, 0.3); }
   }
 
   return {
@@ -342,8 +363,14 @@ export function initRoomAudio(preferences, getContext) {
       if (existing) {
         const now = (existing.context || existing.bus.context).currentTime;
         try {
-          existing.bus.gain.setTargetAtTime?.(targetGain, now, 0.14);
-          existing.duckFilter.frequency.setTargetAtTime?.(targetCutoff, now, 0.14);
+          if (existing.targetGain !== targetGain) {
+            existing.targetGain = targetGain;
+            existing.bus.gain.setTargetAtTime?.(targetGain, now, 0.14);
+          }
+          if (existing.targetCutoff !== targetCutoff) {
+            existing.targetCutoff = targetCutoff;
+            existing.duckFilter.frequency.setTargetAtTime?.(targetCutoff, now, 0.14);
+          }
         } catch { /* ignore */ }
         existing.handle.apply(profile);
         continue;
@@ -361,7 +388,7 @@ export function initRoomAudio(preferences, getContext) {
         duckFilter.connect(bus);
         bus.connect(kit.graphFor(context).master);
         const handle = start(context, duckFilter, currentProfile);
-        active.set(key, { context, bus, duckFilter, handle });
+        active.set(key, { context, bus, duckFilter, handle, targetGain, targetCutoff });
       } catch { /* Gameplay must still work when browser audio is unavailable. */ }
     }
     lastState = { active: [...active.keys()], ducked, silenced, profile };

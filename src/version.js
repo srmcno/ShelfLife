@@ -15,7 +15,7 @@
 // No DOM and no imports: safe to load anywhere, including Node.
 
 export const VERSION = '1.5.0';
-export const BUILD = '2026-12-22';
+export const BUILD = '2026-12-25';
 export const COMMIT = '';
 
 export const CHANGES = [

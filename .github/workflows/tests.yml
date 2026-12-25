@@ -14,9 +14,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-python@v7.0.0
-        with:
-          python-version: '3.12'
       - run: npm ci
       - run: npm test
       - run: python3 -m unittest discover -s test -p '*_test.py'
@@ -115,35 +112,35 @@ jobs:
             total: 2
           # macOS WebKit most closely matches the Safari engine used on iPhones.
           # Capped at 5 shards to match GitHub Actions' 5-VM macOS concurrency limit
-          # (zero queue wait), with workers: 2 leaving 1 M1 core free for PGlite/server.
+          # (zero queue wait), with workers: 1 to avoid WebKit/PGlite contention timeouts.
           - project: mobile-webkit
             browser: webkit
             os: macos-latest
-            workers: 2
+            workers: 1
             part: 1
             total: 5
           - project: mobile-webkit
             browser: webkit
             os: macos-latest
-            workers: 2
+            workers: 1
             part: 2
             total: 5
           - project: mobile-webkit
             browser: webkit
             os: macos-latest
-            workers: 2
+            workers: 1
             part: 3
             total: 5
           - project: mobile-webkit
             browser: webkit
             os: macos-latest
-            workers: 2
+            workers: 1
             part: 4
             total: 5
           - project: mobile-webkit
             browser: webkit
             os: macos-latest
-            workers: 2
+            workers: 1
             part: 5
             total: 5
     steps:
@@ -152,9 +149,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-python@v7.0.0
-        with:
-          python-version: '3.12'
       - run: npm ci
       - name: Cache Playwright browsers
         id: playwright-cache

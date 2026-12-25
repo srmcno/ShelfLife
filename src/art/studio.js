@@ -139,7 +139,9 @@ export function initStudio({ onSave }) {
       traits: Array.isArray(personalityDraft?.traits) ? personalityDraft.traits.filter(Boolean) : [],
       art: isDraw ? drawingArt() : { body: '', stamps: [], creature }
     };
-    window.dispatchEvent(new CustomEvent('shelflife:voice', { detail: { pet: draftPet, kind: 'tap' } }));
+    window.dispatchEvent(new CustomEvent('shelflife:voice', {
+      detail: { pet: draftPet, kind: 'tap', opts: { cooldownMs: 80, priority: 'high' } }
+    }));
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (!reduced) {
       const host = isDraw ? drawPreview : genMount;

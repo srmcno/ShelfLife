@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { specsForProject, shardSpecs } from '../scripts/playwright_shard.mjs';
+import { specsForProject, shardSpecs, shardPlan, specWeight, MEASURED_WEIGHT } from '../scripts/playwright_shard.mjs';
 
 test('playwright_shard covers 100% of browser specs with zero duplicates or omissions across all projects', () => {
   for (const [project, total] of [
@@ -20,12 +20,26 @@ test('playwright_shard covers 100% of browser specs with zero duplicates or omis
     assert.equal(new Set(seen).size, seen.length, `${project} shards must not duplicate any spec`);
     assert.deepEqual([...seen].sort(), [...expected].sort(), `${project} shards must cover every spec`);
   }
+});
 
-  // Heavy 'a..c' specs must be spread across distinct shards rather than piling onto shard 1
-  const heavy = ['test/browser/arcade-juice.spec.mjs', 'test/browser/court-replay.spec.mjs', 'test/browser/covens.spec.mjs', 'test/browser/coop.spec.mjs'];
-  for (let part = 1; part <= 5; part++) {
-    const slice = shardSpecs('mobile-webkit', part, 5);
-    const count = heavy.filter(h => slice.includes(h)).length;
-    assert.ok(count <= 2, `mobile-webkit shard ${part}/5 has too many heavy a..c specs (${count})`);
+test('mobile-webkit shards stay weight-balanced using measured WebKit timings', () => {
+  for (const [name, expected] of Object.entries(MEASURED_WEIGHT)) {
+    assert.equal(specWeight(name), expected, `measured weight for ${name}`);
+  }
+  assert.ok(specWeight('cloud.spec.mjs') < specWeight('court-replay.spec.mjs') / 10);
+  assert.ok(specWeight('discovery.spec.mjs') < specWeight('covens.spec.mjs') / 5);
+
+  const plan = shardPlan('mobile-webkit', 5);
+  const weights = plan.map(b => b.weight);
+  const ratio = Math.max(...weights) / Math.min(...weights);
+  assert.ok(ratio <= 1.25, `mobile-webkit shard weight ratio ${ratio.toFixed(2)} (${weights.join(',')}) > 1.25`);
+
+  const top8 = Object.entries(MEASURED_WEIGHT)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([name]) => `test/browser/${name}`);
+  for (let i = 0; i < plan.length; i++) {
+    const count = top8.filter(s => plan[i].specs.includes(s)).length;
+    assert.ok(count <= 2, `mobile-webkit shard ${i + 1}/5 has too many top-8 heavy specs (${count})`);
   }
 });

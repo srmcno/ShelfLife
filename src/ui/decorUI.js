@@ -34,7 +34,7 @@ export function applyDecor(state) {
   const room = ROOMS[roomId];
   for (const k in room.vars) root.setProperty(k, room.vars[k]);
   document.documentElement.dataset.roomTone = roomTone(room.vars['--room-a']);
-  document.body.dataset.room = roomId;
+  if (document.body.dataset.room !== roomId) document.body.dataset.room = roomId;
   setRoomAudioContext({ room: roomId });
   const wood = WOODS[d.wood] || WOODS.rosewood;
   root.setProperty('--wood', wood.wood);
