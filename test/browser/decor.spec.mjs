@@ -58,7 +58,9 @@ test('night lighting preserves chosen paint and wallpaper instead of replacing t
  expect(after).toBe(await background(page,'#decorPreview'));
  expect(after).toContain('radial-gradient');
  await page.locator('#woodOpts [data-decor-value="bone"]').click();
- await expect(page.locator('#cabinet .nameplate').first()).toHaveCSS('color','rgb(33, 26, 22)');
+ await expect(page.locator(':root')).toHaveAttribute('data-shelf-tone','light');
+ await expect(page.locator('#cabinet .pet:not(.scheming):not(.furious):not(.feuding) .nameplate').first()).toHaveCSS('color','rgb(27, 20, 17)');
+ await expect(page.locator('#cabinet .prop .nameplate').first()).toHaveCSS('color','rgb(45, 34, 28)');
  await page.locator('#decorClose').click();await page.reload();
  expect(await background(page,'#cabinet')).toBe(after);
 });

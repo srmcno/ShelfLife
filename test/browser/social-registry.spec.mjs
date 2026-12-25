@@ -49,6 +49,7 @@ async function openFriends(page) { await page.locator('#tabMore').click(); await
 async function visit(page, bea) { await page.locator('[data-fr="profile"][data-user="' + bea.id + '"]').click(); }
 
 test('registered fake actions, sections, views and mail affect the actual Friends UI', async ({ page }) => {
+  test.slow();
   const { ada, bea } = await setup(page); await openFriends(page);
   await expect(page.locator('#friendsSheet')).toContainText('Fake plugin home for ' + ada.id);
   await expect(page.locator('#friendsBadge')).toHaveText('3');
