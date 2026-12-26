@@ -324,7 +324,7 @@ export const TWISTS_B = {
         ['npc', 'Case thirteen, Your Honour. It did not move once. Not for the school trip, not for the licking. A natural.', 'susan'],
         ['judge', 'And at night?'],
         ['npc', 'I sleep at night, Your Honour. It is a museum. Sleeping is the exhibit.', 'susan']]) },
-      2: { clue: 'The Lamp says {p} is wide awake at three, with a ruler and a chart. It pushes the bed exactly one inch, then ticks a box.', lines: alt([
+      2: { clue: 'Glim says {p} is wide awake at three, with a ruler and a chart. It pushes the bed exactly one inch, then ticks a box.', lines: alt([
         ['npc', 'Every night at three, {p} gets up, takes out a ruler, pushes the bed exactly one inch, and ticks a little chart.', 'lamp'],
         ['judge', 'Is {p} asleep?'],
         ['npc', 'It is looking straight at me, Your Honour. It winks. I assumed it was a sleepwalking thing.', 'lamp'],
@@ -914,7 +914,7 @@ export const TWISTS_B = {
         ['p', 'Easter, 1953. Somebody opened the curtains by mistake. It was the worst day of my life and the best bargain I ever made.'],
         ['judge', 'Bargain?'],
         ['p', 'Weather. I meant weather. It was very clear.']]) },
-      1: { clue: 'The Lamp watched {p} hand over its shadow to {d} for a thimble across the sugar bowl at Easter 1953. They shook on it.', lines: alt([
+      1: { clue: 'Glim watched {p} hand over its shadow to {d} for a thimble across the sugar bowl at Easter 1953. They shook on it.', lines: alt([
         ['npc', 'Easter, 1953, Your Honour. I was on. {p} came out from behind the sugar bowl and {d} was waiting there with a thimble.', 'lamp'],
         ['judge', 'What happened?'],
         ['npc', '{p} peeled its shadow off the wall, rolled it up, and handed it over. {d} handed over the thimble. They shook on it. Neither of them looked at me.', 'lamp'],
@@ -973,11 +973,11 @@ export const TWISTS_B = {
         ['narrator', '({d} leaves. Both shadows follow. One does a little skip. The other checks its heel.)']]),
       both: alt([
         ['judge', 'You are both crooks. {p} sold its shadow for a thimble and then called the police. {d} paid in tin, kept forty thimbles and a hatbox of other people’s shadows, and called it a coincidence.'],
-        ['judge', 'The shadow goes to the Lamp, who has been the only honest party throughout. The hatbox goes with it.'],
+        ['judge', 'The shadow goes to Glim, who has been the only honest party throughout. The hatbox goes with it.'],
         ['npc', 'Thank you, Your Honour. I have always wanted a collection.', 'lamp']], [
         ['judge', 'You deserve each other. One of you sells its shadow for a bad thimble and complains for seventy years. The other sells bad thimbles for good shadows and calls it a hobby.'],
-        ['judge', 'The shadow will go to whoever it likes best, which, when I ask it, turns out to be the Lamp.'],
-        ['narrator', '(The shadow crosses the courtroom, stands beside the Lamp, and leans on it. Both look extremely content.)']])
+        ['judge', 'The shadow will go to whoever it likes best, which, when I ask it, turns out to be Glim.'],
+        ['narrator', '(The shadow crosses the courtroom, stands beside Glim, and leans on it. Both look extremely content.)']])
     },
     hallway: {
       p: ['A shadow for a thimble. It sounded so reasonable on Easter Sunday.',
@@ -1174,7 +1174,7 @@ export const TWISTS_B = {
         ['judge', 'The slot will be shared. {p} from six until half past. {d} from half past until seven.'],
         ['narrator', '(At half past six they both move at once, and the radiator, as if embarrassed, switches itself off.)']], [
         ['judge', 'You are both disgraceful, and the bailiff is sleeping off a plate of raisins.'],
-        ['judge', 'The raffle will be drawn again. One ticket each. Flat. The hat will be held by the Lamp.'],
+        ['judge', 'The raffle will be drawn again. One ticket each. Flat. The hat will be held by Glim.'],
         ['npc', 'Do I get a vote? I am the only one here who is on.', 'lamp']])
     },
     hallway: {

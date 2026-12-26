@@ -9,8 +9,9 @@ let scenePlayer = null, lastKey = '';
 // they are a number with nowhere to be spent, so the housewarming does not advertise one.
 export function welcomeRewardLabel(reward, { quiet = false } = {}) {
   const parts = [];
-  if (reward.food) parts.push('+' + reward.food + ' food');
-  if (reward.fuss) parts.push('+' + reward.fuss + ' attention');
+  const gain = n => n < .1 ? '<0.1' : '+' + Number(n.toFixed(1));
+  if (reward.food) parts.push(gain(reward.food) + ' food');
+  if (reward.fuss) parts.push(gain(reward.fuss) + ' attention');
   if (!parts.length) parts.push('Needs already full');
   parts.push(!reward.discovery ? 'Memory kept' : quiet ? 'First memory kept' : '+1 discovery');
   return parts.join(' · ');

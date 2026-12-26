@@ -154,7 +154,7 @@ function propSvg(kind) {
 
 function creatureSvg(creature, size) {
   const c = normalizeCreature(creature);
-  return { svg: '<svg xmlns="' + XMLNS + '" viewBox="-72 -72 144 144" width="' + size + '" height="' + size + '">' + renderCreatureSVG(c, { inner: true }) + '</svg>', foot: footY(c) };
+  return { svg: '<svg xmlns="' + XMLNS + '" viewBox="-72 -72 144 144" width="' + size + '" height="' + size + '">' + renderCreatureSVG(c, { inner: true, still: true }) + '</svg>', foot: footY(c) };
 }
 
 export function roundRect(ctx, x, y, w, h, r) {

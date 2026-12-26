@@ -153,7 +153,7 @@ function boardMarkup(board, place) {
 function dailyCard(ch) {
   const state = ch.claimed
     ? 'Bonus claimed. Best today: ' + ch.best + (ch.streak > 1 ? ' · ' + ch.streak + ' days in a row' : '')
-    : '+' + DAILY_SOULS + ' souls for your first run today' + (ch.streak ? ' · ' + ch.streak + ' day' + (ch.streak === 1 ? '' : 's') + ' in a row' : '');
+    : '+' + DAILY_SOULS + ' souls for your first scoring run today' + (ch.streak ? ' · ' + ch.streak + ' day' + (ch.streak === 1 ? '' : 's') + ' in a row' : '');
   return '<div class="ar-daily"><span class="ar-daily-kicker">Today’s challenge · ' + esc(ch.mod.title) + '</span><p>' + esc(ch.mod.line) + '</p><small>' + esc(state) + '</small></div>';
 }
 
@@ -185,7 +185,7 @@ function showMenu() {
   sheet.className = 'sheet sheet-arcade ar-menu';
   sheet.style.cssText = themeVars(theme());
   sheet.innerHTML = head('The arcade', 'Open after hours · with ' + (p ? p.name : 'nobody')) +
-    (ch ? '<button class="ar-daily-banner" type="button" data-ar-game="' + ch.game + '"><span class="ar-daily-kicker">Today’s challenge</span><b>' + esc(ARCADE_BY_ID[ch.game].title) + ': ' + esc(ch.mod.title) + '</b><small>' + esc(ch.claimed ? 'Bonus claimed. Best today: ' + ch.best : '+' + DAILY_SOULS + ' souls for your first run today') + '</small></button>' : '') +
+    (ch ? '<button class="ar-daily-banner" type="button" data-ar-game="' + ch.game + '"><span class="ar-daily-kicker">Today’s challenge</span><b>' + esc(ARCADE_BY_ID[ch.game].title) + ': ' + esc(ch.mod.title) + '</b><small>' + esc(ch.claimed ? 'Bonus claimed. Best today: ' + ch.best : '+' + DAILY_SOULS + ' souls for your first scoring run today') + '</small></button>' : '') +
     '<div class="ar-menu-grid">' + ARCADE_GAMES.map(g => '<button class="ar-menu-card' + (ch && ch.game === g.id ? ' is-today' : '') + '" type="button" data-ar-game="' + g.id + '" style="--ar-accent:' + g.accent + '"><span class="ar-menu-art">' + hubArt(g.id) + '</span><b>' + esc(g.title) + '</b><small>' + esc(g.hook) + '</small><span class="ar-menu-meta">' + medals(g.id) + '<em>Best ' + (a.best[g.id] || 0) + '</em></span>' + (ch && ch.game === g.id ? '<span class="ar-today">Today</span>' : '') + '</button>').join('') + '</div>' +
     fortnight() + arenaPicker();
   open();

@@ -32,8 +32,8 @@ test('tailoring works on all body plans and freehand drawings, including missing
     assert.doesNotMatch(svg,/NaN|undefined|Infinity/);
   }
   const slug = generateCreature({seed:'slug-stubby', body:'slug', parts:{legs:'stubby'}});
-  assert.equal(torsoScaleFor(slug), 1);
-  assert.match(wardrobeSVG(sets[0], {creature: slug}), /scale\(1 1\)/);
+  assert.ok(torsoScaleFor(slug) < 1 && torsoScaleFor(slug) > .85, 'make room for the chosen feet');
+  assert.ok(wardrobeSVG(sets[0], {creature: slug}).includes('scale(1 '+torsoScaleFor(slug)+')'));
   for(const bounds of [null,{ x:.3,y:.2,width:.35,height:.7 }]) {
     assert.match(wardrobeSVG({...sets[2],mark:'constellation'},{bounds}),/wd-charm/);
     assert.match(wardrobeSVG({mark:'freckles'},{bounds}),/wd-mark/);

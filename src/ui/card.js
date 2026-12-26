@@ -166,7 +166,7 @@ function bindOnFileMore(state, pet) {
 }
 
 function careExplainerText(pet, asleep) {
-  return (pet.bond >= 25 ? 'Bond is full. The attachment is permanent.' : (3 - (pet.cared % 3)) + ' useful care actions until +1 bond. Care below 72 counts.') + (asleep ? ' Asleep: care has half effect.' : '');
+  return (pet.bond >= 25 ? 'Bond is full. The attachment is permanent.' : (3 - (pet.cared % 3)) + ' useful care action' + (pet.cared % 3 === 2 ? '' : 's') + ' until +1 bond. Care below 72 counts.') + (asleep ? ' Asleep: care has half effect.' : '');
 }
 
 function careButtonState(pet, need, ourAdventure, asleep, state) {

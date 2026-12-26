@@ -17,7 +17,7 @@ export const TRAIT_CARE = {
   },
   "porcelain": {
     "food": [
-      "Clinked against the spoon. You both apologised.",
+      "Bit the spoon. You both apologised.",
       "Held a crumb in its mouth and rattled it at you. Full, apparently."
     ],
     "fuss": [
@@ -25,7 +25,7 @@ export const TRAIT_CARE = {
     ],
     "clean": [
       "Polished up nicely. Can now see its own disapproval.",
-      "You washed behind its ears. The glaze says dishwasher safe. You both know better."
+      "You washed behind its ears. Discovered a second pair. You will be here a while."
     ]
   },
   "bitey": {

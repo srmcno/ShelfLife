@@ -292,7 +292,7 @@
   <p class="hint" id="trayMatches" role="status" hidden></p>
   <section class="tray-section" aria-labelledby="trayActivities"><h3 id="trayActivities">Play &amp; household</h3><div class="tray-grid">
     <button class="btn tray-item" data-proxy="playroomBtn" data-search="feeding frenzy coffin stack the séance seance grave whack games"><span>Playroom</span><small>Arcade, Shelf Court and expeditions</small></button>
-    <button class="btn tray-item" data-proxy="shelfPuzzles"><span>Puzzles</span><small>Candlelight, Curio Pairs and Key Trail</small></button>
+    <button class="btn tray-item" data-proxy="shelfPuzzles"><span>Puzzles</span><small>Candlelight, Curio Pairs, Key Trail and Clockwork Dials</small></button>
     <button class="btn tray-item" data-proxy="shelfAdventure"><span>Adventures</span><small>Choose a story with a resident</small></button>
     <button class="btn tray-item" id="helpBtn"><span>How to play</span><small>A short field guide</small></button>
     <button class="btn tray-item" id="almanacBtn"><span>Almanac</span><small>This month’s chapter and its prizes</small></button>
@@ -417,6 +417,11 @@
         <div class="drawing-paper"><div class="pad-wrap"><canvas id="pad" aria-label="Draw your creature using a pointer"></canvas><div id="stampLayer" class="stamp-preview-layer"></div></div><p class="drawing-caption">Your ink. Their problem.</p></div>
         <div class="drawing-live"><span class="tool-label">Alive on arrival</span><div id="drawPreview" class="draw-preview"></div><button class="btn btn-ghost btn-sm" id="drawWiggle">Try a wiggle</button><button class="btn btn-ghost btn-sm" type="button" id="drawVoice">Hear voice</button><p class="hint">Eyes blink. Arms reach. Legs sneak. Give your doodle something to work with.</p></div>
       </div>
+      <div class="drawing-tools">
+        <button class="chip" type="button" id="undoBtn">Undo</button>
+        <button class="chip" type="button" id="quickErase" aria-pressed="false">Eraser</button>
+        <button class="chip" type="button" id="clearBtn">Start over</button>
+      </div>
       <div class="tool-block">
         <div class="tool-label">Color</div>
         <div class="swatches" id="swatches"></div>
@@ -438,12 +443,6 @@
         <div class="tool-label">Stamps: pick one, then tap the canvas</div>
         <div class="chiprow" id="stamps"></div>
         <p class="hint unlock-hint" id="stampUnlock" role="status"></p>
-      </div>
-      <div class="tool-block">
-        <div class="chiprow">
-          <button class="chip" id="undoBtn">Undo</button>
-          <button class="chip" id="clearBtn">Start over</button>
-        </div>
       </div>
     </div>
 

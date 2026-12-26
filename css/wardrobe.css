@@ -112,7 +112,7 @@ body.ink-contrast #studioOutfits button { background:var(--night-2); border-colo
 .studio-fitting select { color:#f2e9dc; background:#33203d; border:1px solid #f2c08380; border-radius:8px; padding:7px }
 @media (min-width:650px) { .arrival-invitation .arrival-cast { padding-top:18px } }
 @media (prefers-reduced-motion:no-preference) {
-  body:not(.calm,.app-hidden,[data-effects=light]) .sl2[data-signature]:not(.sl-asleep,.sl-still,.sl-travel,.sl-controlled,.sl-sauntering,.sl-sneaking) .sprite-figure {
+  body:not(.calm,.app-hidden) .sl2[data-signature]:not(.sl-asleep,.sl-still,.sl-travel,.sl-controlled,.sl-sauntering,.sl-sneaking) .sprite-figure {
     transform-origin:50% 96%; animation:var(--personality) calc(var(--sl-breath) * 1.26) cubic-bezier(.4,0,.24,1) var(--sl-phase) infinite;
   }
   [data-signature=bounce] { --personality:sl-spring }
@@ -145,3 +145,58 @@ body.ink-contrast #studioOutfits button { background:var(--night-2); border-colo
 .fit-closeup { display:grid; place-items:center; height:148px; border-radius:9px; background:radial-gradient(ellipse,#63465a,#23192f); margin-bottom:6px }
 .fit-closeup .sprite.sl2 { --pet-h:119px; width:119px;height:119px }
 .studio-fitting[open] { scroll-margin-top:92px }
+
+/* Independent head tracking. A pause between glances lets the silhouette
+   settle. The skeleton owns locomotion, so these clips yield to big gestures. */
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.calm,.app-hidden) .sl2:not(.sl-asleep,.sl-still,.sl-controlled) .cr-head {
+    transform-box:fill-box; transform-origin:50% 84%;
+    animation:sl-listen calc(var(--sl-breath) * 1.72) ease-in-out var(--sl-phase) infinite;
+  }
+  body:not(.calm,.app-hidden) .sl2[data-build=urn] .cr-head { animation-name:sl-eavesdrop }
+  body:not(.calm,.app-hidden) .sl2:is([data-build=tuft],[data-build=owlet],[data-build=grub]) .cr-head { animation-name:sl-hunt }
+  body:not(.calm,.app-hidden) .sl2:not(.sl-asleep,.sl-still,.sl-controlled) .imp-ear {
+    transform-origin:-16px -4px;animation:sl-twitch calc(var(--sl-breath) * 1.72) ease-in-out var(--sl-phase) infinite;
+  }
+  body:not(.calm,.app-hidden) .sl2[data-expr=chew] .cr-head {animation:sl-nibble .38s ease-in-out 3}
+  body:not(.calm,.app-hidden) .sl2:is([data-expr=glee],[data-expr=purr]) .cr-head {animation:sl-nuzzle .9s ease-out both}
+  body:not(.calm,.app-hidden) .sl2:is([data-expr=glare],[data-expr=shock]) .cr-head {animation:sl-recoil .72s ease-out both}
+  body:not(.calm,.app-hidden) .sl-handdrawn:not(.sl-asleep,.sl-still,.sl-controlled,.sl-travel,[data-signature])>.sprite-act>.sprite-figure {
+    transform-origin:50% 98%;animation:sl-ink-peek calc(var(--sl-breath) * 1.6) ease-in-out var(--sl-phase) infinite
+  }
+  body:not(.calm,.app-hidden) .sl-handdrawn[data-expr=chew]>.sprite-act>.sprite-figure { animation:sl-nibble .4s ease-in-out 3 }
+  body:not(.calm,.app-hidden) .sl-handdrawn[data-expr=glee]>.sprite-act>.sprite-figure { animation:sl-nuzzle .9s ease-out both }
+  /* In light mode favour the selected movement and care, over decorative effects. */
+  body[data-effects=light] .piece:not(:focus-within,:hover) .sl2:not([data-expr]) :is(.imp-ear,.cr-head) {animation:none}
+}
+@keyframes sl-listen {
+  0%,14%,58%,100% { transform:none } 24%,34% { transform:translate(-1px,1px) rotate(-6deg) }
+  38% {transform:rotate(2deg)} 76%,88% { transform:translate(1px,-1.4px) rotate(4deg) }
+}
+@keyframes sl-eavesdrop {
+  0%,21%,69%,100% {transform:none} 26%,29% { transform:translateY(-2px) rotate(-4deg) }
+  35%,49% {transform:translate(-2px,1px) rotate(-12deg)} 56% {transform:rotate(3deg)}
+  83%,89% {transform:translateY(1px) rotate(4deg)}
+}
+@keyframes sl-twitch {0%,15%,29%,100%{rotate:0deg}18%,24%{rotate:13deg}21%{rotate:-7deg}}
+@keyframes sl-hunt {
+  0%,10%,46%,68%,100%{transform:none} 13%,31%{transform:rotate(9deg)}
+  34%,41%{transform:translate(1px,-2px) rotate(4deg)} 73%,84%{transform:rotate(-8deg)}
+}
+@keyframes sl-nuzzle {0%,100%{rotate:0deg}20%{rotate:8deg}55%{rotate:-9deg}80%{rotate:3deg}}
+@keyframes sl-nibble {0%,100%{translate:0 0}44%{translate:0 2px;scale:1.04 .94}}
+@keyframes sl-recoil {0%,100%{rotate:0deg}20%{translate:0 -3px;rotate:9deg}62%{rotate:-3deg}}
+@keyframes sl-ink-peek {
+  0%,22%,60%,100%{scale:1;rotate:0deg}27%{scale:1.04 .95}
+  34%,48%{scale:.98 1.05;rotate:-5deg}54%{rotate:2deg}79%{rotate:3deg}
+}
+.sl-handdrawn .sprite-body { filter:drop-shadow(0 0 1px #ffeab690) }
+#drawPanel .draw-preview {background:radial-gradient(ellipse at center,#846887,#35293c 72%);border-radius:12px}
+#drawPanel .drawing-workbench {scroll-margin-top:8.5rem}
+#drawPanel .drawing-tools {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+#drawPanel .drawing-tools button {min-height:40px}
+@media(max-width:720px) {
+  #drawPanel .drawing-workbench {margin-bottom:4px}
+  #drawPanel .drawing-live .hint {display:none}
+  #drawPanel .drawing-tools {position:sticky;top:0;z-index:4;background:var(--panel,#241b28);padding-block:5px}
+}

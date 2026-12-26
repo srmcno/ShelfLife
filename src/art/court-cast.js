@@ -258,22 +258,20 @@ export const COURT_ART = {
     '<ellipse class="cc-mouth" cx="60" cy="51" rx="4" ry="2.4" fill="#6b1422" ' + O + '/>' +
     '<g fill="#fff8f0" stroke="#1a0a11" stroke-width="1.3"><circle cx="48" cy="62" r="3.2"/><circle cx="54" cy="65" r="3"/><circle cx="60" cy="66" r="3.2"/><circle cx="66" cy="65" r="3"/><circle cx="72" cy="62" r="3"/></g>' +
     sweat + '</g>',
-  lamp: '<g class="cc-bob"><g transform="rotate(-1.8 60 128)">' +
-    '<circle class="cc-glow" cx="60" cy="54" r="54" fill="#ffd98a" opacity=".24"/>' +
-    '<ellipse cx="61" cy="133" rx="30" ry="4.6" fill="#120916" opacity=".4"/>' +
-    '<rect x="55" y="80" width="10" height="44" fill="#6b4a36" ' + O + '/><path d="M61 80h4v44h-4z" fill="#2b1912" opacity=".4"/><path d="M57 86v30" stroke="#c89a74" stroke-width="1.2" opacity=".5"/><ellipse cx="60" cy="128" rx="28" ry="8" fill="#6b4a36" ' + O + '/>' +
-    '<path d="M36 125q24 6 48 0" stroke="#a67a5b" stroke-width="1.2" fill="none" opacity=".5"/>' +
-    '<path d="M33 22h54l19 58H13z" fill="#eab86c" ' + O + '/>' +
-    '<path d="M74 22h13l19 58H83z" fill="#9a5c28" opacity=".36"/>' +
-    '<path d="M22 68l13-40h6" stroke="#fff5d4" stroke-width="2" stroke-linecap="round" fill="none" opacity=".52"/>' +
-    '<path d="M36 22l-8 58M48 22l-4 58M72 22l4 58M84 22l8 58" stroke="#7d4720" stroke-width="1.2" opacity=".5"/>' +
-    '<path d="M74 34l-4 9 3 5M28 54l4 6" stroke="#1a0a11" stroke-width="1.3" fill="none" opacity=".6"/>' +
-    '<path d="M19 86v7M29 86v9M39 86v6M49 86v9M59 86v7M69 86v8M79 86v6M89 86v9M99 86v7" ' + T + ' stroke="#7a1e2e" stroke-width="3.2"/>' +
-    '<path d="M15 80h90" stroke="#8a2b3a" stroke-width="6"/><path d="M17 79h86" stroke="#ffeac2" stroke-width="1.1" stroke-dasharray="3 3" opacity=".65"/>' +
-    '<path d="M38 49q8-6 16 1M66 51q8-7 16-1" ' + T + ' stroke-width="3"/>' +
-    blink(46, 54, 4, 3) + blink(74, 54, 4, 3) +
-    '<ellipse class="cc-mouth" cx="60" cy="68" rx="6" ry="3.4" fill="#6b1422" ' + O + '/>' +
-    '</g>' + sweat + '</g>',
+  // Stable case ID. The witness is a glowworm who tends the gallery lamp.
+  lamp: '<g class="cc-bob">' +
+    '<ellipse cx="60" cy="132" rx="43" ry="6" fill="#120916" opacity=".42"/>' +
+    '<path d="M43 79Q0 67 8 115Q18 139 51 115M77 78Q116 61 109 108Q100 132 75 116" fill="#84bfac" ' + O + '/>' +
+    '<path d="M44 76C10 107 32 136 59 135C93 136 105 104 76 75Z" fill="#24504a" ' + O + '/>' +
+    '<ellipse class="cc-glow" cx="61" cy="110" rx="21" ry="20" fill="#ffe271" ' + O + '/>' +
+    '<path d="M42 111Q60 119 80 111M44 101Q60 108 77 101" fill="none" stroke="#d78831" stroke-width="3"/>' +
+    '<path d="M49 43Q48 14 29 11M69 43Q75 9 92 14" ' + T + ' stroke-width="5"/>' +
+    '<circle cx="28" cy="12" r="6" fill="#ffe271" ' + O + '/><circle cx="92" cy="14" r="6" fill="#ffe271" ' + O + '/>' +
+    '<path d="M17 56C18 12 100 13 104 56Q111 95 60 94Q9 96 17 56Z" fill="#599e85" ' + O + '/>' +
+    '<ellipse cx="42" cy="58" rx="16" ry="18" fill="#fff1bb" ' + O + '/><ellipse cx="78" cy="58" rx="16" ry="18" fill="#fff1bb" ' + O + '/>' +
+    blink(46, 58, 7, 9) + blink(74, 58, 7, 9) +
+    '<ellipse class="cc-mouth" cx="60" cy="80" rx="6" ry="3.4" fill="#6b1422" ' + O + '/>' +
+    sweat + '</g>',
   cat: '<g class="cc-bob">' +
     '<ellipse cx="60" cy="136" rx="40" ry="4.5" fill="#120916" opacity=".36"/>' +
     '<path d="M17 140c0-30 18-45 43-44s42 15 43 44z" fill="#d9822f" ' + O + '/>' +

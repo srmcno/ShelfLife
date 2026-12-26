@@ -10,9 +10,9 @@ export const ARRIVALS = [
   { id: 'pip', name: 'Pip', line: 'Eats the mourning clothes. Shows up naked to judge everyone else’s outfit.',
     traits: ['nocturnal', 'magpie'], seed: 7201, body: 'tuft', palette: 'mould',
     parts: { eyes: 'pair', mouth: 'oh', top: 'antennae', ears: 'none', legs: 'bird', arms: 'stubby', wings: 'moth', tail: 'none', detail: 'none' } },
-  { id: 'oswald', name: 'Oswald', line: 'Hollow urn. Something knocks inside. Oswald says his uncle will not move out.',
+  { id: 'oswald', name: 'Oswald', line: 'Hears through walls. Knocks back. Refuses to say who answers.',
     traits: ['spiteful', 'porcelain'], seed: 9034, body: 'urn', palette: 'amber',
-    parts: { eyes: 'sleepy', mouth: 'frown', top: 'crown', ears: 'none', legs: 'boots', arms: 'noodle', wings: 'none', tail: 'none', detail: 'cracks' } }
+    parts: { eyes: 'sleepy', mouth: 'frown', top: 'none', ears: 'none', legs: 'stubby', arms: 'mitts', wings: 'none', tail: 'curl', detail: 'freckles' } }
 ];
 
 export function arrivalDraft(id) {

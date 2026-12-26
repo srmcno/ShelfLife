@@ -25,7 +25,7 @@ export const COURT_CAST = {
   woodlouse: { name: 'Geoffrey the Woodlouse', art: 'woodlouse' },
   geoffrey2: { name: 'Geoffrey the Second', art: 'woodlouse2' },
   moth: { name: 'Madam Moth', art: 'moth' },
-  lamp: { name: 'The Lamp', art: 'lamp' },
+  lamp: { name: 'Glim the Glowworm', art: 'lamp' },
   cat: { name: 'Sir Reginald Whiskers', art: 'cat' },
   ghost: { name: 'Inspector Wispley', art: 'ghost' },
   uncle: { name: 'Uncle', art: 'uncle' },
@@ -1565,7 +1565,7 @@ export const COURT_CASES = [
         ['npc', 'I was in the case next door, Your Honour. {d} did not move all week.', 'susan'],
         ['judge', 'Not once?'],
         ['npc', 'Not even when a child licked the glass. I moved once. A guard saw. He has not been back.', 'susan']]) },
-      { ask: 'Ask the lamp what it has seen.', clue: 'The Lamp has watched {p} get up at three every night and push its own bed an inch nearer.', lines: alt([
+      { ask: 'Ask Glim the glowworm what it has seen.', clue: 'Glim has watched {p} get up at three every night and push its own bed an inch nearer.', lines: alt([
         ['npc', 'Every night at three, {p} gets up, pushes its bed one inch nearer to me, and goes back to sleep.', 'lamp'],
         ['judge', 'And you said nothing?'],
         ['npc', 'I did not want it to stop.', 'lamp']], [
@@ -1598,9 +1598,9 @@ export const COURT_CASES = [
         ['narrator', '(That night the bed moves another inch. The judge’s feeling was wrong. Nobody tells him.)']]),
       defendant: alt([
         ['judge', 'Judgment for {d}, who was in a locked case with a card, a rope and a witness. It is the best alibi this court has ever heard, and I have heard “I was dead”.'],
-        ['judge', '{p}, it is you. It has been you every night. The lamp would like you to know it is flattered.'],
+        ['judge', '{p}, it is you. It has been you every night. Glim would like you to know it is flattered.'],
         ['npc', 'Deeply.', 'lamp']], [
-        ['judge', 'Judgment for {d}, who was behind glass all week with a witness in the next case. The lamp has seen everything. {p} is sleepwalking towards a lamp.'],
+        ['judge', 'Judgment for {d}, who was behind glass all week with a witness in the next case. Glim has seen everything. {p} is sleepwalking towards a lamp.'],
         ['p', 'Why would I do that?'],
         ['npc', 'Why would you not?', 'lamp']]),
       both: alt([
@@ -2140,7 +2140,7 @@ export const COURT_CASES = [
         ['p', 'By choice, Your Honour, or by accident?'],
         ['judge', 'At all.'],
         ['p', 'Easter, 1953. Somebody opened the curtains by mistake. I got behind the sugar bowl and stayed there until Whitsun.']]) },
-      { ask: 'Call the Lamp.', clue: 'The Lamp saw {p}’s shadow leave {p}’s drawer on its own on Saturday night, and follow {d}.', lines: alt([
+      { ask: 'Call Glim.', clue: 'Glim saw {p}’s shadow leave {p}’s drawer on its own on Saturday night, and follow {d}.', lines: alt([
         ['npc', 'Saturday, about nine. It came out of {p}’s drawer on its own and stood in my light for an hour. Just stood there. Being a shadow.', 'lamp'],
         ['judge', 'And then?'],
         ['npc', '{d} walked past. It went with {d}. I would have too.', 'lamp']], [

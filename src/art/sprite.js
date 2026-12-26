@@ -169,6 +169,7 @@ export function renderPetSprite(pet) {
   const creature = pet && pet.art && pet.art.creature;
   if (creature) {
     wrap.classList.add('sl-vector');
+    wrap.dataset.build = creature.body;
     const base = appendCreature(figure, creature);
     if (pet.look) {
       const overlay = wardrobeSVG(pet.look, pet.art);
@@ -179,13 +180,23 @@ export function renderPetSprite(pet) {
         const layer = figure.lastElementChild;
         const torso = base.querySelector('.cr-torso');
         const attire = layer.querySelector('.wd-attire');
-        const face = torso.querySelector('.cr-eye, .cr-mouth')?.closest('.cr-mount');
+        const head = torso.querySelector('.cr-head');
         base.prepend(layer.querySelector('defs'));
         torso.prepend(...Array.from(layer.querySelector('.cr-torso').parentNode.children)
           .filter(node => !node.classList.contains('cr-torso')));
-        torso.insertBefore(attire, face || null);
-        if (attire.querySelector('.wd-hat')) {
-          torso.querySelector('.cr-crest')?.closest('.cr-mount')?.remove();
+        torso.insertBefore(attire, head);
+        // Coats follow the ribcage. Face paint and hats turn with the skull.
+        if (head) {
+          const hat = attire.querySelector('.wd-hat');
+          const marks = [...attire.querySelectorAll('.wd-mark')];
+          if (hat) head.querySelectorAll('.cr-crest').forEach(part => part.closest('.cr-mount')?.remove());
+          if (hat || marks.length) {
+            const trim = attire.cloneNode(false);
+            trim.classList.replace('wd-attire', 'wd-headwear');
+            trim.append(...marks);
+            if (hat) trim.append(hat);
+            head.insertBefore(trim, head.querySelector('.cr-eye, .cr-mouth')?.closest('.cr-mount') || null);
+          }
         }
         layer.remove();
       }

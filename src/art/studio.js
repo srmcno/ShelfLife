@@ -85,6 +85,13 @@ export function initStudio({ onSave }) {
   const eraserChip = document.getElementById('eraserChip');
   const stampPickerWrap = document.getElementById('stamps');
   const undoBtn = document.getElementById('undoBtn');
+  const quickErase = document.getElementById('quickErase');
+  quickErase.addEventListener('click', () => {
+    const pen = sizeWrap.querySelector('[data-size="' + brush.size + '"]');
+    (brush.erase && pen ? pen : eraserChip).click();
+  });
+  new MutationObserver(() => quickErase.setAttribute('aria-pressed', eraserChip.getAttribute('aria-pressed') || 'false'))
+    .observe(eraserChip, { attributes:true, attributeFilter:['aria-pressed'] });
   const clearBtn = document.getElementById('clearBtn');
   const petName = document.getElementById('petName');
   const studioClose = document.getElementById('studioClose');
@@ -296,7 +303,7 @@ export function initStudio({ onSave }) {
   steps.after(quickResident);
   const quickAdopt=quickResident.querySelector('button');
   function syncQuickResident(){
-    quickResident.hidden=!!editingId||creationStep==='identity';
+    quickResident.hidden=!!editingId||creationStep==='identity'||mode==='draw';
     if(editingId||!personalityDraft)return;
     const name=petName.value.trim()||FALLBACK_NAMES[personalityDraft.seed%FALLBACK_NAMES.length];
     quickResident.querySelector('.quick-identity').textContent=name+' · '+personalityDraft.traits.map(id=>TRAIT_BY_ID[id]?.name).filter(Boolean).join(' / ');
@@ -574,12 +581,13 @@ export function initStudio({ onSave }) {
     tabDraw.tabIndex = gen ? -1 : 0;
     genPanel.hidden = !gen;
     drawPanel.hidden = gen;
+    syncQuickResident();
     syncBlurb();
     if (gen) {
       genDesc.after(outfits,fitPanel);
       if (creature && isOpen()) renderPreview();
     } else {
-      drawPreview.closest('.drawing-workbench').after(outfits,fitPanel);
+      drawPanel.append(outfits,fitPanel);
       previewDrawing();
     }
   }

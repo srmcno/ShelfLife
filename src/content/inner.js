@@ -287,7 +287,7 @@ export const TRAIT_INNER = {
   ],
   porcelain: [
     'I am fragile and I have learned exactly what that is worth. It is worth a great deal.',
-    'One crack and I would be repaired forever. I think about that more than I should.'
+    'One sneeze and I get the whole pillow. I think about that more than I should.'
   ],
   physician: [
     'You have something. I do not know what. My confidence is the treatment.',

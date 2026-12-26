@@ -14,11 +14,19 @@
 //            is one short title and one or two sentences in the game's voice.
 // No DOM and no imports: safe to load anywhere, including Node.
 
-export const VERSION = '1.6.0';
+export const VERSION = '1.6.1';
 export const BUILD = '2026-12-26';
 export const COMMIT = '';
 
 export const CHANGES = [
+  {
+    version: '1.6.1', date: '2026-12-26',
+    items: [
+      { title: 'Familiar faces', text: 'Your residents kept their memories. Now they tilt their heads, listen and show off the legs you picked. Oswald heard that.' },
+      { title: 'A hand with the ink', text: 'Find Undo and Eraser right beside your drawing. Try a wiggle to see how your sketch reacts.' },
+      { title: 'A new witness', text: 'Glim the glowworm has taken the stand. The lamp has gone back to being furniture.' }
+    ]
+  },
   {
     version: '1.6.0', date: '2026-12-26',
     items: [

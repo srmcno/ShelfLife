@@ -1330,7 +1330,7 @@ export const TWISTS_A = {
   /* ---------- 11. Custody of the Moth: both becomes plaintiff ---------- */
   'moth-custody': [{
     id: 'borrowed-bulb',
-    title: 'The Lamp Has Been Dim Since March',
+    title: 'Glim Has Been Dim Since March',
     truth: 'plaintiff',
     turn: alt([
       ['narrator', '(The studio lights dim slightly. Madam Moth, in the gallery, immediately turns to face {d}.)'],
@@ -1338,7 +1338,7 @@ export const TWISTS_A = {
       ['bailiff', 'She does that, Your Honour. Whenever {d} opens its mouth.']
     ], [
       ['npc', 'I would like it noted that I am dim, and have been dim since March.', 'lamp'],
-      ['judge', 'Lamp, you are not a party.'],
+      ['judge', 'Glim, you are not a party.'],
       ['npc', 'I am a party to every case with a bulb in it.', 'lamp']
     ]),
     questions: {
@@ -1358,16 +1358,16 @@ export const TWISTS_A = {
         ])
       },
       4: {
-        clue: 'The moth began sleeping at {d}’s in March, the week the Lamp’s bulb went missing. Before that, every night was at {p}’s.',
+        clue: 'The moth began sleeping at {d}’s in March, the week Glim’s reading bulb went missing. Before that, every night was at {p}’s.',
         lines: alt([
-          ['bailiff', 'Surveillance, Your Honour. Until March, every night with {p}. Since March, Thursday to Saturday with {d}. Sundays with the Lamp, in what I can only describe as a situation.'],
+          ['bailiff', 'Surveillance, Your Honour. Until March, every night with {p}. Since March, Thursday to Saturday with {d}. Sundays with Glim, in what I can only describe as a situation.'],
           ['judge', 'What happened in March?'],
-          ['npc', 'My bulb went missing. I have been dim ever since. I would like to say who took it. I would like to point. I am a lamp.', 'lamp'],
+          ['npc', 'My bulb went missing. I have been dim ever since. I would like to say who took it. It is hard to point with six suspects and no fingers.', 'lamp'],
           ['bailiff', 'I would like it noted that {d} has been glowing since the fourteenth.']
         ], [
           ['bailiff', 'I have kept a diary since the spring, Your Honour. Before March, seven nights a week with {p}. After March, Thursday to Saturday with {d}.'],
           ['judge', 'What changed?'],
-          ['npc', 'The bulb. Somebody took it out of my head at three in the morning. I have been running on a candle ever since.', 'lamp'],
+          ['npc', 'The bulb. Somebody took it out of my reading lamp at three in the morning. I have been running on a candle ever since.', 'lamp'],
           ['bailiff', 'Which is why she visits on Sundays, Your Honour. Out of pity.']
         ])
       },
@@ -1389,8 +1389,8 @@ export const TWISTS_A = {
     },
     rulings: {
       plaintiff: alt([
-        ['judge', 'Judgment for {p}. The moth does not love {d}. The moth loves a bulb, and the bulb belongs to the Lamp, who has sat dim in the corner since March while {d} glowed.'],
-        ['judge', 'The bulb goes back in the Lamp. {p} has custody. {d} may visit when it learns to glow on its own.'],
+        ['judge', 'Judgment for {p}. The moth does not love {d}. The moth loves a bulb, and the bulb belongs to Glim, who has sat dim in the corner since March while {d} glowed.'],
+        ['judge', 'The bulb goes back in the reading lamp. {p} has custody. {d} may visit when it learns to glow on its own.'],
         ['d', 'Can I keep the switch?'],
         ['judge', 'It is under your tongue, {d}. Nobody here is qualified to remove it.']
       ], [
@@ -1401,7 +1401,7 @@ export const TWISTS_A = {
       defendant: alt([
         ['judge', 'Judgment for {d}. She sleeps on its face. That is commitment, and a little glow is merely a gesture. Courtship is full of gestures.'],
         ['npc', 'It is MY bulb.', 'lamp'],
-        ['judge', 'Noted, Lamp. Sit down.']
+        ['judge', 'Noted, Glim. Sit down.']
       ], [
         ['judge', 'Judgment for {d}. In matters of the heart, this court does not interfere with a bulb.'],
         ['p', 'IT IS STOLEN!'],
@@ -1409,11 +1409,11 @@ export const TWISTS_A = {
       ]),
       both: alt([
         ['judge', 'Nobody owns the moth. {d} lured her with a stolen bulb and {p} fed her its own socks. She will go where the light is. That has been the law since the first candle.'],
-        ['judge', 'The bulb goes back to the Lamp. Shared custody. The moth chooses.'],
-        ['narrator', '(The Lamp is lit again. Madam Moth goes straight to it and does not look back.)']
+        ['judge', 'The bulb goes back to Glim. Shared custody. The moth chooses.'],
+        ['narrator', '(Glim lights the lamp again. Madam Moth goes straight to it and does not look back.)']
       ], [
         ['judge', 'You are both mistaken about love. {p} confuses a meal with devotion and {d} confuses a bulb with charm.'],
-        ['judge', 'Shared custody. The Lamp has the final say.'],
+        ['judge', 'Shared custody. Glim has the final say.'],
         ['npc', 'I am very bright now.', 'lamp']
       ])
     },
