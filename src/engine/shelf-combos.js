@@ -4,7 +4,19 @@ import { areRivals } from './pair-sagas.js';
 // prop placement combos produce real gameplay benefits with zero circular imports.
 export const PARLOUR_SHRINE_OMEN_BONUS = 4;
 
+export const COMBOS = {
+  shrine:['Parlour Shrine','Candle + board or skull, Mystique 7+','Nightly Omen bonus'],
+  truce:['Civilized Truce','Teacup + music box beside rivals','Better odds of a truce'],
+  graveyard:['Graveyard Shift','Headstone + lantern, nocturnal resident','Attention lasts longer at night'],
+  bathhouse:['Bathing Palace','Tub + fern or mirror','A warm bath adds two more cleanliness points'],
+  gossip:['Tea & Gossip','Teacup + phone','Fussing fills a little extra attention'],
+  study:['Midnight Study','Hourglass + board or globe','A resident whispers a puzzle tip'],
+  playpen:['Feral Playpen','Yarn + mousetrap, a feral or biting resident','The trap has asked for a safer job.'],
+  memorial:['Memorial Corner','Urn + candle + bell','The bell rings once for every name we remember.'],
+};
+
 export function detectShelfCombos(state) {
+  const active=[];
   const slots = Array.isArray(state?.slots) ? state.slots : [];
   const pets = new Map((Array.isArray(state?.pets) ? state.pets : []).map(p => [p.id, p]));
   const props = new Map((Array.isArray(state?.props) ? state.props : []).map(p => [p.id, p]));
@@ -44,8 +56,22 @@ export function detectShelfCombos(state) {
         trucePetIds.add(pet.id);
       }
     }
+    const has=(...kinds)=>kinds.every(k=>nearKinds.has(k));
+    const matches={
+      shrine:shrineSlots.has(i),truce:truceSlots.has(i),
+      graveyard:has('headstone','lantern') && pet.traits?.includes('nocturnal'),
+      bathhouse:has('tub') && (has('fern')||has('mirror')),
+      gossip:has('teacup','phone'),
+      study:has('hourglass') && (has('board')||has('globe')),
+      playpen:has('yarn','mousetrap') && ['feral','chaotic','bitey'].some(k=>pet.traits?.includes(k)),
+      memorial:has('urn','candle','bell'),
+    };
+    for(const [id,ok] of Object.entries(matches)) if(ok) {
+      const [name,,desc]=COMBOS[id];
+      active.push({id,name,desc,slot:i,petId:pet.id,props:[...nearKinds]});
+    }
   }
-  return { shrineSlots, shrinePetIds, truceSlots, trucePetIds };
+  return { shrineSlots, shrinePetIds, truceSlots, trucePetIds, active };
 }
 
 export function hasParlourShrine(state) {

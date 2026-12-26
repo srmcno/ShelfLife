@@ -104,3 +104,44 @@ html.native-app .wd-stage { isolation:auto; overflow:hidden; border-radius:10px 
 body.ink-contrast #wdPanel,
 body.ink-contrast #studioOutfits button { background:var(--night-2); border-color:var(--edge); color:var(--ink) }
 :root[data-room-tone="light"] #wdPanel { background:linear-gradient(145deg,var(--night-3),var(--night-2)); border-color:var(--hair-lit) }
+
+.studio-fitting { margin:8px 0; border:1px solid #f2c08352; border-radius:12px; padding:8px 12px; color:#f2e9dc }
+.studio-fitting summary { cursor:pointer; color:#f2c083; padding-block:5px; font-weight:700 }
+.studio-fitting label { display:grid; grid-template-columns:minmax(82px,1fr) minmax(0,1.5fr); align-items:center; gap:8px; min-height:36px; font-size:13px }
+.studio-fitting :is(input,select) { width:100%; min-width:0; accent-color:#fa908a }
+.studio-fitting select { color:#f2e9dc; background:#33203d; border:1px solid #f2c08380; border-radius:8px; padding:7px }
+@media (min-width:650px) { .arrival-invitation .arrival-cast { padding-top:18px } }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.calm,.app-hidden,[data-effects=light]) .sl2[data-signature]:not(.sl-asleep,.sl-still,.sl-travel,.sl-controlled,.sl-sauntering,.sl-sneaking) .sprite-figure {
+    transform-origin:50% 96%; animation:var(--personality) calc(var(--sl-breath) * 1.26) cubic-bezier(.4,0,.24,1) var(--sl-phase) infinite;
+  }
+  [data-signature=bounce] { --personality:sl-spring }
+  [data-signature=float] { --personality:sl-drift }
+  [data-signature=snoop] { --personality:sl-peek }
+  body:not(.calm,.app-hidden,[data-effects=light]) .sl2:not(.sl-still,.sl-asleep) .cr-part:not(.sl-part) {
+    transform-box:view-box; transform-origin:0 0; animation-delay:var(--sl-phase);
+    animation-duration:5.4s; animation-iteration-count:infinite; animation-timing-function:ease-in-out;
+  }
+  .cr-eye:not(.sl-part) { animation-name:sl-portrait-blink }
+  .cr-ear:not(.sl-part) { animation-name:earwave }
+  .cr-wing:not(.sl-part) { animation-name:sl-moth }
+  .cr-horn:not(.sl-part) { animation-name:hornsway }
+  body:not(.calm,.app-hidden,[data-effects=light]) .sl2:not(.sl-asleep,.sl-still,.sl-travel,.sl-flapping) .sl-part.cr-wing[data-variant=moth] { animation:sl-moth 4.6s ease-in-out var(--sl-phase) infinite }
+  body:not(.calm,.app-hidden,[data-effects=light]) .arrival-resident:is(:hover,:focus-visible) .cr-arm[data-side=right] { transform-box:view-box; transform-origin:0 0; animation:sl-welcome .88s ease-in-out both }
+  body:not(.calm,.app-hidden,[data-effects=light]) .sl2:is(.sl-landing,.sl-care-fuss,.sl-waving) .wd-hat { transform-box:fill-box; transform-origin:50% 100%; animation:sl-hat-settle .56s ease-out }
+}
+@keyframes sl-portrait-blink { 0%,36%,40%,86%,90%,100% {scale:1} 38%,88%{scale:1 .07} }
+@keyframes sl-hat-settle { 0%,100%{rotate:0deg} 24%{rotate:9deg;translate:0 -3px} 55%{rotate:-5deg} 80%{rotate:2deg} }
+@keyframes sl-moth { 0%,58%,100%{rotate:-4deg;scale:1} 22%{rotate:5deg} 65%,78%{rotate:17deg;scale:.55 1.09} 71%,85%{rotate:-9deg;scale:1.04 .96} }
+@keyframes sl-welcome { 0%,100%{rotate:0deg} 22%,62%{rotate:103deg} 41%,80%{rotate:76deg} }
+@keyframes sl-spring {
+  0%,38%,77%,100% {scale:1;translate:0 0} 30% {scale:1.025 .97} 46% {scale:1.1 .84}
+  54% {scale:.92 1.09;translate:0 -8%} 59% {scale:.98 1;translate:0 -11%}
+  66% {scale:1.09 .87;translate:0 0} 71% {scale:.97 1.05}
+}
+@keyframes sl-drift { 0%,100% {translate:-1% 0;rotate:-1deg} 47% {translate:1% -7%;rotate:2deg} }
+@keyframes sl-peek { 0%,35%,88%,100%{rotate:0deg} 44% {rotate:-4deg;scale:1.04 .94} 57%,70%{rotate:7deg;scale:.98 1.04} 80%{rotate:-2deg} }
+
+.fit-closeup { display:grid; place-items:center; height:148px; border-radius:9px; background:radial-gradient(ellipse,#63465a,#23192f); margin-bottom:6px }
+.fit-closeup .sprite.sl2 { --pet-h:119px; width:119px;height:119px }
+.studio-fitting[open] { scroll-margin-top:92px }

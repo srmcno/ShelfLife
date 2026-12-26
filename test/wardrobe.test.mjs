@@ -116,9 +116,9 @@ test('matching rooms are opt-in, and markings can be earned and removed without 
   assert.deepEqual(pet.art,original);
 });
 
-test('all 16 sets use bespoke unique rooms and furniture with scoped roomScene defs IDs and no em/en dashes',()=>{
+test('all 18 sets use bespoke unique rooms and furniture with scoped roomScene defs IDs and no em/en dashes',()=>{
   const seenRooms = new Set(), seenFurniture = new Set(), seenDefs = new Set();
-  assert.equal(sets.length, 16);
+  assert.equal(sets.length, 18);
   for (const set of sets) {
     assert.ok(!seenRooms.has(set.room), `duplicate room ${set.room}`);
     assert.ok(!seenFurniture.has(set.furniture), `duplicate furniture ${set.furniture}`);
@@ -145,7 +145,7 @@ test('all 16 sets use bespoke unique rooms and furniture with scoped roomScene d
   assert.equal(pet.tailor.found.length, 3);
   assert.ok(goal(state, pet, 'monarch'), 'monarch still requires 5 keepsakes');
   // Verify 4 new starter outfits are immediately unlocked alongside the original 3
-  for (const id of ['stovepipe','cap','toque','deerstalker','nightcap','pillbox','sunhat']) {
+  for (const id of ['stovepipe','cap','toque','deerstalker','nightcap','pillbox','sunhat','southwester','aircap']) {
     assert.ok(starterLook(state, id), `expected starter outfit ${id} to be unlocked`);
   }
   // Verify new rooms/furniture/markings/auras have no em/en dashes

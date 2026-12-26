@@ -1,3 +1,4 @@
+import { hasFounder } from '../access.js';
 // A postcard: the shelf, drawn to a canvas with a note and a caption, so a
 // player can send the residents somewhere they cannot follow. Everything is
 // drawn from the same sources the shelf uses (the creature renderer, the
@@ -1172,6 +1173,8 @@ export function canShareFiles() {
 export function openPostcard(view='shelf', decor=null, index=0) {
   preview=decor;
   if (!veil) return;
+  const print=document.getElementById('printResidents');
+  if(print)print.hidden=!hasFounder(state)||!state.pets.length;
   veil.classList.add('open');
   veil.scrollTop = 0;
   shareBtn.hidden = !canShareFiles();
@@ -1194,6 +1197,18 @@ export function closePostcard() {
 
 export function initPostcard() {
   if (!veil) return;
+  document.getElementById('printResidents')?.addEventListener('click',async event=>{
+    const control=event.currentTarget;
+    if (!hasFounder(state)||!state.pets.length||control.disabled) return;
+    control.disabled=true;
+    try{
+      const start=mode==='portrait'||mode==='mugshot'?Math.max(0,document.getElementById('postChoice').selectedIndex):0;
+      const residents=Array.from({length:6},(_,i)=>state.pets[(start+i)%state.pets.length]);
+      const sheet=await portraitSheet(residents);
+      if (hasFounder(state)) await savePrint(sheet,'Shelf-Life-Portraits.png','Printable portraits');
+    } catch {toast('Could not make this page. Try again with the game open.');}
+    finally {control.disabled=false;}
+  });
   document.getElementById('snapBtn')?.addEventListener('click', openPostcard);
   document.getElementById('postcardBtn')?.addEventListener('click', openPostcard);
   document.getElementById('postcardKeep').addEventListener('click', () => {
@@ -1247,4 +1262,89 @@ export function initPostcard() {
       if (!e || e.name !== 'AbortError') toast('Sharing did not go through. Save it instead.');
     }
   });
+}
+
+// Render a local image from the shared snapshot. Never export join codes,
+// profile IDs, room links or a player's private household data.
+export async function saveParlourCard(shelf,title,colours,quote) {
+  const canvas=document.createElement('canvas');
+  canvas.width=1440;canvas.height=1000;
+  const g=canvas.getContext('2d');
+  const glow=g.createRadialGradient(720,460,60,720,460,900);
+  glow.addColorStop(0,'#563756'); glow.addColorStop(1,'#120c1e');
+  g.fillStyle=glow;g.fillRect(0,0,1440,1000);
+  g.strokeStyle='#e9af70';g.lineWidth=4;g.strokeRect(30,30,1380,940);
+  g.lineWidth=1;g.strokeRect(40,40,1360,920);
+  g.textAlign='center';g.fillStyle='#ffd89f';g.font='56px Gloock,serif';g.fillText(title,720,115,1140);
+  const count=shelf.members.length;
+  shelf.members.forEach((m,i)=>{
+    const x=720+(i-(count-1)/2)*205;
+    g.fillStyle=colours[i];g.shadowColor=colours[i];g.shadowBlur=20;
+    g.beginPath();g.ellipse(x,157,9,15,0,0,2*Math.PI);g.fill();g.shadowBlur=0;
+    g.font='bold 24px Karla,sans-serif';g.fillText(m.name,x,200,190);
+  });
+  for(const y of [500,800]) {
+    g.fillStyle='#71423c';g.fillRect(74,y,1292,20);
+    g.fillStyle='#dca46b';g.fillRect(74,y,1292,5);
+  }
+  for(const row of shelf.slots){
+    const x=190+212*(row.slot%6),y=500+300*Math.floor(row.slot/6);
+    if(row.kind==='pet'){
+      const p=row.payload;
+      if (p.art?.creature||p.art?.body||p.art?.stamps?.length) await drawPet(g,p,x,y,222);
+      else { g.font='88px Gloock,serif';g.fillStyle='#f2c083';g.fillText(p.name.slice(0,1),x,y-40); }
+      g.fillStyle=colours[shelf.members.findIndex(m=>m.userId===row.ownerId)]||'#fff';
+      g.font='bold 22px Karla,sans-serif';g.fillText(p.name,x,y+51,196);
+    } else {
+      const svg=PROP_ART[row.payload.kind];
+      const img=svg&&await loadSvg(withNs(svg));
+      if(img)g.drawImage(img,x-67,y-134,134,134);
+    }
+  }
+  g.fillStyle='#f2e9dc';g.font='40px Caveat,cursive';g.fillText(quote||'A little room for the living and the late.',720,906,1240);
+  g.font='bold 16px Karla,sans-serif';g.fillText('S H E L F   L I F E     /     S H A R E D   P A R L O U R',720,944);
+  return savePrint(canvas,'Shelf-Life-Parlour.png',title);
+}
+
+export async function portraitSheet(residents) {
+  await loadFonts();
+  const canvas=document.createElement('canvas');
+  canvas.width=2040;canvas.height=2640;
+  const g=canvas.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,2040,2640);
+  const themes=[['#261931','#78445d','#ffc989'],['#102132','#286465','#9de7cf'],['#251c3c','#4e497b','#eed3ff']];
+  for(const [i,pet] of residents.slice(0,6).entries()){
+    const x=560+920*(i%2),y=520+800*Math.floor(i/2);
+    const [ink,mid,foil]=themes[i%3];
+    g.save();g.translate(x,y);g.textAlign='center';
+    const halo=g.createRadialGradient(0,10,30,0,-40,410);
+    halo.addColorStop(0,mid);halo.addColorStop(1,ink);
+    g.fillStyle=halo;g.beginPath();g.ellipse(0,0,340,359,0,0,2*Math.PI);g.fill();
+    g.strokeStyle=foil;g.lineWidth=5;g.beginPath();g.ellipse(0,0,321,339,0,0,Math.PI*2);g.stroke();
+    g.lineWidth=2;g.beginPath();g.ellipse(0,0,310,328,0,0,Math.PI*2);g.stroke();
+    g.fillStyle=foil;
+    for(let j=0;j<12;j++){
+      const angle=j*Math.PI/6;
+      g.save();g.translate(289*Math.cos(angle),305*Math.sin(angle));g.rotate(Math.PI/4);g.fillRect(-6,-6,12,12);g.restore();
+    }
+    g.font='bold 22px Karla,sans-serif';g.fillText('S H E L F   L I F E',0,-241);
+    await drawPet(g,pet,0,155,462);
+    g.font='49px Gloock,serif';g.fillStyle='#fff6df';g.fillText(pet.name,0,224,380);
+    g.fillStyle=foil;g.font='28px Caveat,cursive';g.fillText('Household portrait',0,263);
+    g.restore();
+  }
+  return canvas;
+}
+
+async function savePrint(canvas,name,title){
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!blob)throw Error('Could not prepare the postcard.');
+  if(isNative()) {
+    if(await saveFile({name,blob,title})==='failed')throw Error('Could not save the postcard.');
+    return;
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }

@@ -1,3 +1,4 @@
+import { COMBOS, detectShelfCombos } from '../engine/shelf-combos.js';
 // Decor veil: room/wall/wood/accent pickers plus the prop tray. Owns its own
 // veil open/close lifecycle (mirrors art/studio.js's self-contained-widget
 // pattern) rather than leaving that wiring to main.js.
@@ -118,6 +119,15 @@ export function buildDecor(state) {
 
   const tray = document.getElementById('propTray');
   tray.innerHTML = '';
+  const guide=document.getElementById('comboGuide') || document.createElement('details');
+  guide.id='comboGuide';
+  const active=detectShelfCombos(state).active;
+  guide.innerHTML='<summary>Shelf combos · '+active.length+' active</summary><p>Place these props within two spaces of the same resident, on one row.</p>'+
+    Object.entries(COMBOS).map(([id,[name,recipe,desc]])=>{
+      const owners=active.filter(x=>x.id===id).map(x=>escapeHtml(state.pets.find(p=>p.id===x.petId)?.name||''));
+      return '<p><b>'+name+'</b> · '+(owners.length?'Active for '+owners.join(', '):recipe)+'<br>'+desc+'</p>';
+    }).join('');
+  tray.before(guide);
   const bond = isTester(state) ? Infinity : totalBond(state);
   Object.keys(PROPS).sort((a,b)=>Number(bond<PROPS[a].at)-Number(bond<PROPS[b].at)||PROPS[a].at-PROPS[b].at).forEach(kind => {
     const def = PROPS[kind];

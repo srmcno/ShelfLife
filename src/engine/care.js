@@ -1,3 +1,4 @@
+import { detectShelfCombos } from './shelf-combos.js';
 import { learnCare } from './household.js';
 import { rememberEcho } from '../household-echoes.js';
 import { dailyActivity, recordScene } from './life.js';
@@ -36,7 +37,7 @@ export function roundsWait(state, now = Date.now()) {
 }
 // Shared by the UI and execution so the preview includes sleep, saturation,
 // and the 100-point cap rather than promising the nominal base gain.
-export function previewCare(pet, need, now = Date.now()) {
+export function previewCare(pet, need, now = Date.now(), state = null) {
   const before = pet.needs[need];
   const asleep = isAsleep(pet, new Date(now));
   const factor = asleep ? .5 : before > 78 ? .25 : 1;
@@ -44,14 +45,15 @@ export function previewCare(pet, need, now = Date.now()) {
   // are shown on every card; this is one of the four places they act.
   const cute = pet.stats && typeof pet.stats.cute === 'number' ? pet.stats.cute : 5;
   const charm = need === 'fuss' ? 1 + (cute - 5) * 0.03 : 1;
-  return { gain: Math.min(100 - before, Math.round(CARE_GAIN[need] * factor * charm)), useful: before < 72,
+  const tea=need==='fuss' && state && detectShelfCombos(state).active.some(x=>x.id==='gossip'&&x.petId===pet.id);
+  return { gain: Math.min(100 - before, Math.round(CARE_GAIN[need] * factor * charm)+(tea?2:0)), useful: before < 72,
     reason: asleep ? 'Sleepy · half effect' : before >= 72 ? 'Already comfortable' : pet.bond >= 25 ? 'Trust is full' : 'Builds trust' };
 }
 
 export function careFor(state, pet, need, now = Date.now()) {
   tick(state, now);
   const before = pet.needs[need];
-  const preview = previewCare(pet, need, now);
+  const preview = previewCare(pet, need, now, state);
   const gain = preview.gain;
   let line;
   if (isAsleep(pet, new Date(now))) {

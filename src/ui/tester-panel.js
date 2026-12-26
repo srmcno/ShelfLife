@@ -178,7 +178,8 @@ export function stateSummary(state, now = Date.now()) {
   const m = state.mayhem || {};
   return [
     ['Save size', bytes(size)],
-    ['All local storage', bytes(storageUsed())],
+    ['All local storage', bytes(storageUsed())+(storageUsed()>=3*1024*1024?' · Back up your shelf soon':'')],
+    ['Large drawings', state.pets.filter(p=>p.art?.body?.length>=108000).map(p=>p.name).join(', ')||'None near the Friends limit'],
     ['Residents', String(state.pets.length)],
     ['Furniture', String((state.props || []).length)],
     ['Souls', (m.souls || 0) + ' held, ' + (m.lifetime || 0) + ' earned'],

@@ -1,3 +1,4 @@
+import { weatherAt, WEATHER, seenWeather } from '../engine/weather.js';
 import { householdAftermath } from '../household-echoes.js';
 import { renderLife } from './life.js';
 import { householdHint, householdProfile, socialTie } from '../engine/household.js';
@@ -121,6 +122,18 @@ export function renderStatus(state) {
   state.pets.forEach(p => counts[moodOf(p)]++);
   const feuds = activeFeuds(state).length;
   const unrest = counts.furious + feuds;
+  const weather = weatherAt();
+  document.body.dataset.weather=weather;
+  const book=document.getElementById('weatherBook');
+  if(state.pets.length && state.life && book){
+    const seen=state.life.weatherSeen=seenWeather([...(state.life.weatherSeen||[]),weather]);
+    if(book.dataset.current!==weather || book.dataset.count!==String(seen.length)){
+      book.dataset.current=weather; book.dataset.count=String(seen.length);
+      book.innerHTML='<summary>Weather journal · '+seen.length+'/6 · '+WEATHER[weather][0]+'</summary><p>The view changes every three hours.</p>'+
+        seen.map(id=>'<p><b>'+WEATHER[id][0]+'</b> · '+WEATHER[id][1]+'</p>').join('');
+    }
+  }
+  if(book)book.hidden=!state.pets.length;
   const moon = moonPhase();
   if (document.body.dataset.moon !== moon.kind) document.body.dataset.moon = moon.kind;
   document.body.style.setProperty('--moon-lit', moon.lit.toFixed(2));
@@ -305,6 +318,15 @@ export function renderShelf(state) {
     !state.gone?.length && !state.stories?.residents?.length;
   document.body.classList.toggle('shelf-vacant', vacant);
   document.body.classList.toggle('focus-shelf',state.pets.length>0&&state.life?.focusShelf===true);
+  const filter=document.getElementById('needsFilter');
+  if(filter){
+    filter.hidden=state.pets.length<4;
+    filter.onclick=()=>{
+      filter.setAttribute('aria-pressed', String(filter.getAttribute('aria-pressed')!=='true'));
+      cabinet.classList.toggle('show-needs',filter.getAttribute('aria-pressed')==='true');
+    };
+    cabinet.classList.toggle('show-needs',!filter.hidden&&filter.getAttribute('aria-pressed')==='true');
+  }
   const framing=document.getElementById('shelfFocus');
   if(framing){framing.hidden=!state.pets.length;framing.setAttribute('aria-pressed',String(state.life?.focusShelf===true));framing.textContent=state.life?.focusShelf?'Show all shelves':'Focus occupied shelves';}
   if (isDragging()) return;
@@ -388,6 +410,9 @@ export function renderShelf(state) {
       if (spillL) slot.dataset.spillLeft = spillL; else delete slot.dataset.spillLeft;
       if (spillR) slot.dataset.spillRight = spillR; else delete slot.dataset.spillRight;
       const pet = pets.get(id), prop = props.get(id);
+      slot.classList.toggle('needs-me',!!pet && (Object.values(pet.needs||{}).some(n=>n<40) ||
+        state.stories?.requests?.[pet.id]?.status==='offered' ||
+        state.mayhem?.queue?.some(q=>q.petId===pet.id || q.petIds?.includes(pet.id)) || state.life?.decision?.petId===pet.id));
       let piece = pieces.get(id);
       if (pet) {
         delete slot.dataset.scuffed;
@@ -436,8 +461,11 @@ export function renderShelf(state) {
         const rivalDir = (next && areRivals(pet, next)) ? 'right' : (prev && areRivals(pet, prev)) ? 'left' : '';
         if (rivalDir) piece.dataset.rivalDir = rivalDir; else delete piece.dataset.rivalDir;
         // Prop adjacency combos (Parlour Shrine & Civilized Truce) and upper-row dangling mischief.
-        if (shelfCombos.shrineSlots.has(i)) { slot.dataset.combo = 'shrine'; slot.title = 'Parlour Shrine active · +4 nightly Omen souls'; }
-        else if (shelfCombos.truceSlots.has(i)) { slot.dataset.combo = 'truce'; slot.title = 'Civilized Truce active · doubles truce odds'; }
+        const active=shelfCombos.active.filter(x=>x.slot===i);
+        if (active.length) {
+          slot.dataset.combo=active[0].id;
+          slot.title=active.map(x=>x.name+' · '+x.desc).join(' / ');
+        }
         else { delete slot.dataset.combo; slot.removeAttribute('title'); }
         const belowPet = r + 1 < rows ? pets.get(state.slots[i + 6]) : null;
         const canDangle = !isAsleep(pet) && belowPet && (hasTrait(pet, 'thief') || pet.art?.creature?.arms === 'tentacles');

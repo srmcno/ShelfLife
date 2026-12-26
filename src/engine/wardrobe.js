@@ -18,8 +18,12 @@ export const sets = [
   { name:'Moth scholar', hat:'mortarboard', wear:'waistcoat', charm:'pocketwatch', room:'library', furniture:'lectern' },
   { name:'Phantom of the shelf', hat:'masque', wear:'operacape', charm:'blackrose', room:'stagebox', furniture:'gramophone' },
   { name:'King’s counsel', hat:'peruke', wear:'silkrobe', charm:'scroll', room:'chambers', furniture:'gavelstand' },
+  { name:'Storm watcher', hat:'southwester', wear:'slicker', charm:'raindrop', room:'squall', furniture:'wellies' },
+  { name:'Dawn pilot', hat:'aircap', wear:'flightjacket', charm:'compass', room:'hangar', furniture:'balloon' },
 ];
 export const labels = {
+  southwester:'Rain hat', slicker:'Oilskin', raindrop:'Raindrop', squall:'Rain room', wellies:'Wellies',
+  aircap:'Flying goggles', flightjacket:'Flight jacket', compass:'Compass', hangar:'Airfield', balloon:'Model balloon',
   stovepipe:'Top hat', cap:'Sea cap', toque:'Chef’s hat', petals:'Wild rose', coronet:'Coronet',
   beakmask:'Plague hood', hoodwrap:'Gauze wrap', veilhat:'Mourning veil',
   deerstalker:'Deerstalker', nightcap:'Nightcap', pillbox:'Porter cap', sunhat:'Straw sunhat',
@@ -46,6 +50,14 @@ export const labels = {
   embers:'Hearth embers', spectral:'Parlour mist', stardust:'Astral halo',
 };
 export const activities = {
+  wellies:{ verb:'Jump in a puddle', token:'A pocket thunderstorm', need:'clean',
+    food:'One boot is full of soup. The other has a spoon.',
+    clean:'A perfect splash. The reflection takes a second jump on its own.',
+    fuss:'The boots do a little jig. Nobody is wearing them.' },
+  balloon:{ verb:'Launch the balloon', token:'A strand of cloud', need:'fuss',
+    food:'A basket of muffins descends from a very startled cloud.',
+    clean:'We dust the sky. It sneezes out a flock of tiny birds.',
+    fuss:'Three circuits of the lampshade and a daring landing in the teacup.' },
   harp:{ verb:'Pluck the harp', token:'A silver string', need:'fuss',
     food:'A funeral march. Every note sounds like a dinner bell.',
     clean:'The high strings are polished to a shine. The low ones are still sulking.',

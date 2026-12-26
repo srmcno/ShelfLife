@@ -260,3 +260,11 @@ body.dialog-open:not([data-active-dialog="mayhemVeil"]) #mayhemRankUp { visibili
   .pz-grid button:active, .pz-gap i, .pz-living-key, .pz-smoke, .pz-spec.got, .pz-grid .ember-hit, .pz-grid .mimic-shift { animation:none!important; transform:none!important }
 }
 body:is([data-effects="light"],.calm,.app-hidden) :is(.pz-gap i,.pz-living-key,.pz-smoke,.pz-spec.got) { animation:none!important }
+.pz-days { display:grid; grid-template-columns:repeat(14,1fr); gap:2px; margin-block:8px 12px }
+.pz-days span { text-align:center; padding:5px 0; color:#ecdac6; background:#120e1f; border-radius:4px; font-size:11px }
+.pz-days .done,[data-pz=filter][aria-pressed=true] { background:#8ae6c7;color:#170f22 }
+.pz-days .done { text-decoration:underline; font-weight:800 }
+.pz-stage .pz-grid button.clock-face { color:#f2c083; border-radius:50%; background:radial-gradient(#432746,#180f28); border:1px solid currentColor }
+.pz-stage .pz-grid button.clock-face.on-time { color:#8ae6c7 }
+.pz-grid .clock-face svg { width:100%;height:100%;display:block }
+.pz-chapter button[hidden] { display:none }

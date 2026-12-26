@@ -441,3 +441,26 @@ body.ink-contrast #cabinet .pet[data-dangle-below="1"]::after { display: none; }
 .pet .sprite.sl2.sl-mood-furious:not([data-expr]) .cr-expr-eye-glare { display: inline; opacity: .92; }
 .pet.sl-pampered .sprite.sl2:not([data-expr]) [data-part="blush"] { opacity: 1; }
 body:not(.calm,[data-effects="light"]) .pet.sl-asleep .sprite.sl2:not([data-expr]) .cr-expr-mouth-snore { transform-box: fill-box; transform-origin: center; animation: sl-snore-puff 2.2s ease-in-out infinite; }
+
+#cabinet.show-needs .slot:not(.needs-me) .piece { opacity:.46 }
+#cabinet.show-needs .slot.needs-me { box-shadow:inset 0 0 0 2px #fa908a; border-radius:14px }
+#needsFilter[aria-pressed=true] { background:#f2c083; color:#170f22 }
+#comboGuide,#weatherBook,.ns-rewards { padding:8px 12px; margin:8px 0; border:1px solid #f2c08350; border-radius:12px; font-size:13px; line-height:1.5 }
+:is(#comboGuide,#weatherBook,.ns-rewards) summary { color:var(--key); cursor:pointer; font-weight:700 }
+.ns-rewards { grid-column:1/-1; min-width:0; width:100%; margin:0 }
+.ns-rewards div { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px }
+.ns-rewards button { white-space:normal; text-align:left }
+#cabinet .slot:is([data-combo=gossip],[data-combo=graveyard],[data-combo=study],[data-combo=bathhouse],[data-combo=memorial],[data-combo=playpen]){
+  background:radial-gradient(ellipse at 50% 88%,var(--combo-tone,#f2c08355),transparent 66%)
+}
+[data-combo=memorial],[data-combo=graveyard] { --combo-tone:#cb9cec70 }
+[data-combo=study],[data-combo=bathhouse] { --combo-tone:#85dbd785 }
+@media(max-width:780px) { .shelf-framing,.framing-tools { flex-wrap:wrap; max-width:100% } }
+body[data-weather=rain] #wall .wall-rain, body[data-weather=storm] #wall .wall-rain { opacity:.86 }
+body[data-weather=storm] .wall-window-sky { background:linear-gradient(#302347,#72678a) }
+body[data-weather=fog] .wall-window-sky { box-shadow:inset 0 -100px 85px #c7d1db88 }
+body[data-weather=frost] .wall-window-sky { box-shadow:inset 0 0 20px 9px #b3e1f3; background:linear-gradient(#152944,#566880) }
+body[data-weather=bloodmoon] #wall .wall-moon { opacity:1; background:#ff907e; box-shadow:0 0 24px #f5646a }
+@media(prefers-reduced-motion:no-preference) {
+  body:is([data-weather=rain],[data-weather=storm]):not(.calm,.app-hidden,.dialog-open,[data-effects=light]) #wall .wall-rain { animation:wall-rain-fall 1.3s linear infinite }
+}

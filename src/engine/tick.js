@@ -1,3 +1,4 @@
+import { detectShelfCombos } from '../engine/shelf-combos.js';
 import { socialTie } from './household.js';
 import { artPersonality } from './personality.js';
 import { TRAIT_BY_ID } from '../content/traits.js';
@@ -110,9 +111,11 @@ export function tick(state, now = Date.now()) {
   // A clock correction must not charge the same elapsed time twice.
   if (now <= state.lastTick) return false;
   const hours = effectiveHours(state.lastTick, now);
+  const combos=detectShelfCombos(state).active;
+  const nightHours=Math.max(0,(Math.min(MAX_OFFLINE_HOURS,(now-state.lastTick)/HOUR)-hours)*NIGHT_DECAY_FACTOR/(1-NIGHT_DECAY_FACTOR));
   state.pets.forEach(pet => {
     ['food', 'fuss', 'clean'].forEach(k => {
-      pet.needs[k] = clamp(pet.needs[k] - decayRate(pet, k, state) * hours, 0, 100);
+      pet.needs[k] = clamp(pet.needs[k] - decayRate(pet, k, state) * (k==='fuss' && combos.some(x=>x.petId===pet.id&&x.id==='graveyard') ? hours-.15*Math.min(hours,nightHours):hours), 0, 100);
     });
   });
   state.lastTick = now;

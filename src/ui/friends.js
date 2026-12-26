@@ -251,7 +251,7 @@ export function levelMarkup(level) {
 }
 
 /* ---------------- the sheet ---------------- */
-export function initFriends({ state, cloud, sync, social, coven = null, postbox = null, openCloud = () => {}, onRefresh = () => {} }) {
+export function initFriends({ state, cloud, sync, social, sharedLive = null, coven = null, postbox = null, openCloud = () => {}, onRefresh = () => {} }) {
   if (!cloud?.configured || !social) return null;
   const $ = id => document.getElementById(id);
   const veil = $('friendsVeil'), sheet = $('friendsSheet');
@@ -946,6 +946,10 @@ export function initFriends({ state, cloud, sync, social, coven = null, postbox 
     }
     scopeSent();
     social.optIn();
+    const account = cloud.userId();
+    sharedLive?.loadOverview().then(()=>{
+      if(isOpen() && view==='main' && cloud.userId()===account) render();
+    }).catch(()=>{ /* normal Friends remains available offline */ });
     view = 'main'; message = ''; confirm = null; visiting = serving = profile = custom = null; showAll = false; mailSafety = '';
     veil.classList.add('open');
     render();

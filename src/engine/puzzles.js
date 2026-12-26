@@ -1,6 +1,6 @@
 // Each board has a known solution. Saves only contain player choices, never
 // the layout, rules, computed score or pending reward of an unfinished board.
-export const PUZZLES = ['lights', 'pairs', 'path'];
+export const PUZZLES = ['lights', 'pairs', 'path', 'dials'];
 export const LEVELS = 12;
 const switches = [
   [4], [0,8], [1,3], [2,4,6], [1,5,7,8], [0,1,4,6,8],
@@ -97,8 +97,55 @@ function deck(level) {
   return cards;
 }
 
+// Each clock turns itself and the next linked clock. In a chain the
+// first clock fixes its own move count mod 4. In a ring try all four
+// possibilities for the last one, retaining the shortest legal solution.
+function dialSolution(b) {
+  let best=null;
+  for (let carry=0;carry<(b.ring?4:1);carry++) {
+    const steps=[];
+    let prev=carry;
+    for (let i=0;i<b.size;i++) {
+      prev=(8-b.dials[i]-prev)%4;
+      for(let j=0;j<prev;j++) steps.push(i);
+    }
+    if ((!b.ring || prev===carry) && (!best || steps.length<best.length)) best=steps;
+  }
+  return best;
+}
+function turnDial(b,i) {
+  b.dials[i]=(b.dials[i]+1)%4;
+  const next=(i+1)%b.size;
+  if (next || b.ring) b.dials[next]=(b.dials[next]+1)%4;
+}
+function clocks(b,seed,saved) {
+  b.ring=!!b.day || b.level>=6;
+  b.width=b.ring?2:3;
+  b.size=b.width**2;
+  b.dials=Array(b.size).fill(0);
+  const rnd=daySeed(seed,83);
+  const taps=2+(b.day?4:b.level%6);
+  for(let k=0;k<taps;k++) {
+    const i=Math.floor(rnd()*b.size);
+    for(let j=0;j<3;j++) turnDial(b,i);
+  }
+  if (b.dials.every(x=>x===0)) turnDial(b,0);
+  b.goal=dialSolution(b).length;
+  b.taps=Array(b.size).fill(0);
+  if (Array.isArray(saved?.taps) && saved.taps.length===b.size &&
+      saved.taps.every(v=>Number.isInteger(v)&&v>=0&&v<=3) &&
+      Number.isInteger(saved.moves) && saved.moves>=saved.taps.reduce((n,x)=>n+x,0)) {
+    b.taps=[...saved.taps];
+    b.taps.forEach((n,i)=>{for(let k=0;k<n;k++)turnDial(b,i);});
+    if (b.dials.every(x=>x===0)) return clocks(b,seed,null);
+    b.moves=Math.min(99999,saved.moves);
+    b.hints=Number.isInteger(saved.hints)?Math.min(99999,Math.max(0,saved.hints)):0;
+  }
+  return b;
+}
 export function board(kind, level, saved) {
   const b = { kind, level, moves: 0, hints: 0, won: false };
+  if(kind==='dials') return clocks(b,'2026-0-'+(level+1),saved);
   if (kind === 'lights') {
     b.width = level < 6 ? 3 : 4;
     b.size = b.width ** 2;
@@ -143,6 +190,7 @@ export function board(kind, level, saved) {
 }
 
 export function snapshot(b) {
+  if (b.kind==='dials') return {moves:b.moves,hints:b.hints,taps:[...b.taps]};
   const { moves, hints, steps, dark, matched, open, collapsed, misses, mimicShifted } = b;
   const out = { moves, hints, steps, dark, matched, open };
   if (Array.isArray(collapsed) && collapsed.length) out.collapsed = [...collapsed];
@@ -180,14 +228,16 @@ export function normalizePuzzles(raw) {
     }
     if (Object.keys(runsOut).length) daily.runs = runsOut;
   }
-  return { best, runs, daily, last: typeof raw?.last === 'string' && Object.hasOwn(runs, raw.last) ? raw.last : '' };
+  const dailyHistory=[...new Set((Array.isArray(raw?.dailyHistory)?raw.dailyHistory:[])
+    .filter(k=>typeof k==='string' && /^\d{4}-([0-9]|1[01])-([1-9]|[12]\d|3[01])$/.test(k)))].slice(-14);
+  return { best, runs, daily, dailyHistory, last: typeof raw?.last === 'string' && Object.hasOwn(runs, raw.last) ? raw.last : '' };
 }
 // The shared local date selects one board of each kind. Rotate the three
 // at different rates so a given level turns up with different companions.
 export function dailyBoards(day) {
   const [year,month,date] = day.split('-').map(Number);
   const serial = Math.floor(Date.UTC(year,month,date) / 86400000);
-  return PUZZLES.map((kind,i) => kind + ((serial * [1,5,7][i] + Math.floor(serial / [144,12,8][i]) + i * 3) % LEVELS));
+  return PUZZLES.slice(0,3).map((kind,i) => kind + ((serial * [1,5,7][i] + Math.floor(serial / [144,12,8][i]) + i * 3) % LEVELS));
 }
 // Deterministic fresh puzzle generated from the calendar day so Daily Trio
 // stays genuinely new every day instead of cycling the same 36 layouts forever.
@@ -195,6 +245,7 @@ export function dailyBoard(kind, day, saved = null) {
   const salt = PUZZLES.indexOf(kind) + 1;
   const rnd = daySeed(day, salt * 31 + 7);
   const b = { kind, level: 0, day, dailyProcedural: true, moves: 0, hints: 0, won: false, chapter: 2 };
+  if(kind==="dials") return clocks(b,day,saved);
   if (kind === 'lights') {
     b.width = 4;
     b.size = 16;
@@ -282,7 +333,9 @@ export function completeDaily(puzzles, id, day) {
   const done = puzzles.daily.solved;
   if (done.includes(id)) return false;
   done.push(id);
-  return done.length === ids.length;
+  if (done.length!==ids.length) return false;
+  puzzles.dailyHistory=[...new Set([...(puzzles.dailyHistory||[]),day])].slice(-14);
+  return true;
 }
 export function canStep(b, i) {
   if (!b.route.includes(i) || b.steps.includes(i) || !adjacent(b.steps.at(-1), i, b.width)) return false;
@@ -294,6 +347,7 @@ export function canStep(b, i) {
   return true;
 }
 export function hint(b) {
+  if(b.kind==="dials") return dialSolution(b)[0] ?? -1;
   if (b.kind === 'lights') {
     const solved = solve(b.dark, b.width, b.links);
     if (solved?.length) return solved[0];
@@ -312,7 +366,12 @@ export function hint(b) {
 }
 export function move(b, i) {
   if (b.won || !Number.isInteger(i) || i < 0 || i >= b.size) return false;
-  if (b.kind === 'lights') {
+  if (b.kind==='dials') {
+    turnDial(b,i);
+    b.taps[i]=(b.taps[i]+1)%4;
+    b.moves++;
+    b.won=b.dials.every(x=>x===0);
+  } else if (b.kind === 'lights') {
     b.dark = toggle(b.dark, i, b.width, b.links);
     b.moves++;
     b.won = !b.dark;

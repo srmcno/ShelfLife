@@ -220,13 +220,19 @@ def bundle_dist_assets(output):
         worker_path = output / "service-worker.js"
         if worker_path.is_file():
             worker = worker_path.read_text(encoding="utf-8")
-            if '"./css/app.bundle.css"' not in worker:
-                worker = worker.replace(
-                    '"./css/fonts.css",',
-                    '"./css/app.bundle.css",\n  "./css/fonts.css",',
-                    1,
-                )
-                worker_path.write_text(worker, encoding="utf-8")
+            # Keep pages.css and any stylesheet still loaded independently.
+            refs = html + "\n".join(
+                file.read_text(encoding="utf-8")
+                for file in [*output.glob("*.html"), *(output / "src").rglob("*.js")]
+                if file != index_path
+            )
+            for rel in css_paths:
+                if any(quote + rel in refs or quote + "./" + rel in refs for quote in ('"', "'", "`")) or rel == "css/pages.css":
+                    continue
+                worker = re.sub(r'(?m)^\s*"\./' + re.escape(rel) + r'",?\s*$', '', worker)
+                (output / rel).unlink(missing_ok=True)
+            worker = worker.replace('const SHELL = [', 'const SHELL = [\n  "./css/app.bundle.css",', 1)
+            worker_path.write_text(worker, encoding="utf-8")
 
     # 2. Emit <link rel="modulepreload"> for the static boot module graph so HTTP/2 fetches in parallel.
     entry_scripts = re.findall(r'<script\s+type="module"\s+src="(src/[^"]+\.js)"></script>', html)

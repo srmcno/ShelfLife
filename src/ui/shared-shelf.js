@@ -1,3 +1,10 @@
+import { saveParlourCard } from './postcard.js';
+import { playPropFoley } from '../audio/sound.js';
+const LAYOUTS = [
+  ['Candlelit tea','candle','teacup','musicbox'],
+  ['Séance parlour','board','candle','globe'],
+  ['Apothecary row','tub','lamp','bowl']
+];
 // Co-owned Shared Parlour shelf (2 to 6 friends, 12 slots in 2x6 planks) with
 // live Realtime Presence lanterns, colored candle-wisp pointers, <100ms care/
 // prop/emote broadcasts, Fridge-Magnet bubbles, cross-owner prop combos, and
@@ -53,18 +60,23 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
   let channel = null;
   let presence = [];
   let selectedSlot = -1;
-  let bubbles = [];
+  let bubbles = [], lastQuote='';
   let bursts = new Map(); // slot -> { text, id }
   let pendingVigil = null;
   let magnetOpen = false;
   let magnetDraft = [];
   let wisps = new Map(); // userId -> { x, y, name, color }
-  let burstSeq = 0;
+  let burstSeq = 0, syncTimer, generation = 0;
+  let busy = false;
+  const signalRoom = detail => window.dispatchEvent(new CustomEvent('shelflife:presence-room',{detail}));
 
   const isReady = () => !!(cloud.configured && social.active());
   const myId = () => cloud.userId() || '';
 
   function leaveChannel() {
+    clearInterval(syncTimer);
+    if(channel) signalRoom(null);
+    bubbles=[]; lastQuote=''; pendingVigil=null; selectedSlot=-1; magnetDraft=[]; magnetOpen=false;
     if (channel) { channel.leave(); channel = null; }
     presence = [];
     wisps.clear();
@@ -73,39 +85,40 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
   function connectChannel(target) {
     leaveChannel();
     if (!target || !realtime || !isReady()) return;
+    signalRoom(target.id);
     const memberIds = new Set(target.members.map(m => m.userId));
     const me = target.members.find(m => m.userId === myId());
     const colorIdx = Math.max(0, target.members.findIndex(m => m.userId === myId())) % WISP_COLOURS.length;
     channel = realtime.joinChannel('shelf:' + target.id, {
-      members: memberIds,
-      me: { name: me?.name || 'Friend', colorIdx },
+      members: memberIds, me: { name: me?.name || 'Friend', colorIdx },
       onPresence: list => {
-        presence = list;
-        if (shelf && list.some(p => !shelf.members.some(m => m.userId === p.userId))) {
-          sharedLive.getShelf(shelf.id).then(next => {
-            if (next && shelf?.id === next.id) {
-              shelf = next;
-              channel?.updateMembers(next.members.map(m => m.userId));
-              if (activeMode === 'shared') renderShared();
-            }
-          }).catch(() => {});
-        }
-        if (activeMode === 'shared') renderCrest();
+        if(shelf?.id!==target.id || activeMode!=='shared') return;
+        presence=list;
+        if(list.some(p=>!shelf.members.some(m=>m.userId===p.userId))) syncShelf();
+        renderCrest();
         renderModeBar();
       },
-      onBroadcast: evt => handleBroadcast(evt),
-      onFallbackPoll: () => {
-        if (activeMode === 'shared' && shelf?.id === target.id) {
-          sharedLive.getShelf(target.id).then(next => {
-            if (next && activeMode === 'shared') {
-              shelf = next;
-              channel?.updateMembers(next.members.map(m => m.userId));
-              renderShared();
-            }
-          }).catch(() => {});
-        }
-      }
+      onBroadcast: handleBroadcast,
+      onFallbackPoll: syncShelf
     });
+    syncTimer=setInterval(syncShelf,15000);
+  }
+
+  async function syncShelf(){
+    if(!shelf || activeMode!=='shared' || document.hidden || busy) return;
+    const id=shelf.id, ticket=generation;
+    try {
+      const next=await sharedLive.getShelf(id);
+      if(ticket!==generation || next?.id!==shelf?.id || activeMode!=='shared' || next.rev<shelf.rev || busy) return;
+      const changed=next.rev!==shelf.rev || next.members.length!==shelf.members.length;
+      shelf=next;
+      channel?.updateMembers(next.members.map(m=>m.userId));
+      if(changed) renderShared();
+    } catch(err){
+      if(ticket===generation && ['not_member','not_found','blocked'].includes(err.code)){
+        showMine(); toast('This Shared Parlour is no longer available.');
+      }
+    }
   }
 
   function flashBurst(slot, text) {
@@ -127,6 +140,7 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
     const who = shelf?.members.find(m => m.userId === from)?.name || 'Roommate';
     const color = ownerColour(shelf, from);
     const id = ++burstSeq;
+    if(!emoteId)lastQuote=line;
     bubbles = [{ id, who, line, emoteId, color }, ...bubbles].slice(0, 3);
     renderToastRail();
     setTimeout(() => {
@@ -147,7 +161,7 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
     if (evt.type === 'care') {
       const sl = shelf.slots.find(x => x.slot === evt.slot);
       if (sl && sl.kind === 'pet') {
-        sl[evt.kind] = Math.min(100, (sl[evt.kind] || 70) + 28);
+        syncShelf();
         const label = evt.kind === 'food' ? 'Fed!' : evt.kind === 'fuss' ? 'Glee!' : 'Fresh!';
         renderShared();
         flashBurst(evt.slot, label);
@@ -159,7 +173,7 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
     if (evt.type === 'prop') {
       const sl = shelf.slots.find(x => x.slot === evt.slot);
       if (sl && sl.kind === 'prop') {
-        sl.propState = (sl.propState + 1) % 3;
+        syncShelf();
         renderShared();
         const wrap = sharedCabinet.querySelector('.sp-slot[data-sp-slot="' + evt.slot + '"] .sp-slot-prop');
         if (wrap) { wrap.classList.add('is-swirl'); setTimeout(() => wrap.classList.remove('is-swirl'), 520); }
@@ -171,26 +185,7 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
       pushBubble(evt.from, evt.line, evt.emote);
       return;
     }
-    if (evt.type === 'rev') {
-      if (evt.vigilId && !sharedParlourState(state).claimedVigils.includes(evt.vigilId)) {
-        sharedLive.getShelf(shelf.id).then(next => {
-          if (next) {
-            shelf = next;
-            const foundVigil = next.vigils.find(v => v.id === evt.vigilId);
-            if (foundVigil && !foundVigil.claimedBy.includes(myId())) pendingVigil = foundVigil;
-            renderShared();
-          }
-        }).catch(() => {});
-      } else if (evt.rev > shelf.rev) {
-        sharedLive.getShelf(shelf.id).then(next => {
-          if (next && activeMode === 'shared') {
-            shelf = next;
-            channel?.updateMembers(next.members.map(m => m.userId));
-            renderShared();
-          }
-        }).catch(() => {});
-      }
-    }
+    if(evt.type==='rev' && (evt.rev>shelf.rev || evt.vigilId)) syncShelf();
   }
 
   function renderModeBar() {
@@ -200,7 +195,7 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
     modeBar.innerHTML =
       '<button type="button" role="tab" class="shelf-mode-tab" data-shelf-mode="mine" aria-selected="' + (activeMode === 'mine') + '">My Shelf</button>' +
       '<button type="button" role="tab" class="shelf-mode-tab" data-shelf-mode="shared" aria-selected="' + (activeMode === 'shared') + '">Shared Parlour' +
-      (onlineCount > 1 ? ' <span class="shelf-mode-pill"><i></i>' + onlineCount + '</span>' : '') + '</button>';
+      (onlineCount > 1 ? ' <span class="shelf-mode-pill" title="People in the parlour now"><i></i>' + onlineCount + '</span>' : '') + '</button>';
   }
 
   function renderWisps() {
@@ -252,6 +247,11 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
     controls.hidden = !isShared;
     if (!isShared) return;
 
+    if (!sharedLive.serverReady()) {
+      sharedCabinet.innerHTML='<div class="sp-empty">Shared rooms are resting. Try again in a minute.</div>';
+      controls.innerHTML='';
+      return;
+    }
     if (!shelf) {
       const hasCoven = !!coven?.state?.().coven?.id;
       sharedCabinet.innerHTML = '<div class="sp-empty"><h3>Open a Shared Parlour</h3>' +
@@ -285,7 +285,7 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
         const idx = row * 6 + col;
         const sl = bySlot.get(idx);
         const isLit = sl?.kind === 'prop' && ['lamp', 'candle', 'lantern', 'cauldron', 'skull'].includes(sl.payload.kind);
-        const combo = combos?.get?.(idx) || '';
+        const combo = combos.active.find(x=>x.slot===idx);
         const classes = ['sp-slot', selectedSlot === idx ? 'is-selected' : '', isLit ? 'is-lit' : '', combo ? 'is-combo' : ''].filter(Boolean).join(' ');
         if (!sl) {
           html += '<button type="button" class="' + classes + '" data-sp-slot="' + idx + '" aria-label="Empty slot ' + (idx + 1) + '"><span class="sp-slot-empty">+</span></button>';
@@ -327,7 +327,7 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
     const myPetIds = new Set(shelf.slots.filter(s => s.ownerId === myId() && s.kind === 'pet').map(s => s.itemId));
     const myPropIds = new Set(shelf.slots.filter(s => s.ownerId === myId() && s.kind === 'prop').map(s => s.itemId));
     const availablePets = state.pets.filter(p => !myPetIds.has(p.id));
-    const availableProps = [...new Set([...(state.props || []).map(p => p.kind), ...STARTER_PROPS])].filter(k => Object.hasOwn(PROPS, k) && !myPropIds.has(k));
+    const availableProps = [...new Set([...(state.props || []).map(p => p.kind), ...STARTER_PROPS])].filter(k => Object.hasOwn(PROPS, k) && !myPropIds.has('prop_'+k));
     const roomUrl = PLAY_URL + '?parlour=' + encodeURIComponent(shelf.inviteCode);
     const metaInfo = feuds.length ? feuds.length + ' cross-owner feud simmering' : 'Quiet parlour chemistry';
 
@@ -337,6 +337,16 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
       '<button type="button" class="btn btn-sm" data-sp="copy-link" data-url="' + esc(roomUrl) + '">Copy invite link</button>' +
       '<button type="button" class="btn btn-sm btn-ghost" data-sp="leave">Leave</button></div></div>';
 
+    if (shelf.slots.length) ctl+='<button type="button" class="btn btn-sm" data-sp="postcard">Save parlour postcard</button>';
+    if (!shelf.slots.length) ctl+='<details><summary>Start with furniture</summary><div class="fr-actions">'+
+      LAYOUTS.map(([name],i)=>'<button type="button" class="btn btn-sm" data-sp="layout" data-layout="'+i+'">'+name+'</button>').join('')+'</div></details>';
+    const eligible=(sharedLive.state().windows || []).filter(w=>!w.dnd && !shelf.members.some(m=>m.userId===w.userId));
+    if(eligible.length && shelf.members.length<6){
+      ctl+='<details><summary>Invite a friend</summary><div class="fr-actions">'+eligible.map(w=>
+        '<button type="button" class="btn btn-sm" data-sp="invite" data-user="'+esc(w.userId)+'">'+esc(w.name)+'</button>').join('')+'</div></details>';
+    }
+    if(shelves.length<3) ctl+='<details><summary>Another parlour</summary><button class="btn btn-sm" data-sp="create">Start another room</button>'+
+      '<form class="fr-row" data-sp-join-form><input class="fr-input fr-code-input" name="code" maxlength="12" placeholder="PARLOUR CODE" aria-label="Another parlour code"><button class="btn">Join</button></form></details>';
     if (sel?.kind === 'pet') {
       ctl += '<div class="sp-care-bar"><b>' + esc(sel.payload.name) + ':</b>' +
         '<button type="button" class="btn btn-sm" data-sp="care" data-kind="food" data-slot="' + sel.slot + '">Feed</button>' +
@@ -371,14 +381,20 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
 
   async function openShared(targetShelfId = '') {
     if (!isReady()) { toast('Open Friends first to enter a Shared Parlour.'); return; }
+    const ticket=++generation;
+    leaveChannel();
+    shelf=null;
     activeMode = 'shared';
     renderShared();
     try {
       const ov = await sharedLive.loadOverview();
+      if(ticket!==generation) return;
       shelves = ov.shelves || [];
-      const wanted = targetShelfId || sharedParlourState(state).activeShelfId || shelves[0]?.id || '';
+      const wanted = targetShelfId || shelves.find(s=>s.id===sharedParlourState(state).activeShelfId)?.id || shelves[0]?.id || '';
       if (wanted) {
-        shelf = await sharedLive.getShelf(wanted);
+        const next = await sharedLive.getShelf(wanted);
+        if(ticket!==generation) return;
+        shelf=next;
         if (shelf) {
           sharedParlourState(state).activeShelfId = shelf.id;
           save();
@@ -395,6 +411,7 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
   }
 
   function showMine() {
+    generation++; shelf=null;
     activeMode = 'mine';
     selectedSlot = -1;
     leaveChannel();
@@ -423,10 +440,35 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
     if (btn.hasAttribute('data-sp-slot') && !btn.hasAttribute('data-sp')) {
       selectedSlot = Number(btn.dataset.spSlot);
       renderShared();
+      sharedCabinet.querySelector('[data-sp-slot="'+selectedSlot+'"]')?.focus({preventScroll:true});
       return;
     }
     const act = btn.dataset.sp;
+    if(busy) return;
+    busy=true;
     try {
+      if(act==='postcard' && shelf) {
+        await saveParlourCard(shelf,formatParlourName(shelf.nameA,shelf.nameB),shelf.members.map(m=>ownerColour(shelf,m.userId)),lastQuote);
+        return;
+      }
+      if(act==='layout' && shelf && !shelf.slots.length) {
+        const target=shelf.id;
+        const [, ...props]=LAYOUTS[Number(btn.dataset.layout)];
+        for (const [i,kind] of props.entries()) {
+          const result=await sharedLive.place(target,shelf.rev,[0,2,4][i],'prop','prop_'+kind,{kind});
+          if (shelf?.id!==target) return;
+          if (result.shelf) shelf=result.shelf;
+          if (!result.ok || !result.shelf) {toast('The shelf changed. Check the remaining spaces.');break;}
+          channel?.broadcast({type:'rev',rev:shelf.rev});
+        }
+        renderShared();
+        return;
+      }
+      if(act==='invite' && shelf) {
+        await sharedLive.inviteFriend(shelf.id,btn.dataset.user);
+        toast('Invitation sent. They can accept it in Friends.');
+        return;
+      }
       if (act === 'create' || act === 'create-coven') {
         const a = PARLOUR_NAMES_A[Math.floor(Math.random() * PARLOUR_NAMES_A.length)];
         const b = PARLOUR_NAMES_B[Math.floor(Math.random() * PARLOUR_NAMES_B.length)];
@@ -444,7 +486,8 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
         const pet = state.pets.find(p => p.id === btn.dataset.pet);
         if (!pet) return;
         const res = await sharedLive.place(shelf.id, shelf.rev, Number(btn.dataset.slot), 'pet', pet.id, pet);
-        if (res.shelf) shelf = res.shelf;
+        if (res.shelf && res.shelf.id===shelf?.id) shelf = res.shelf;
+        else return;
         if (res.ok) channel?.broadcast({ type: 'rev', rev: shelf.rev });
         else if (res.conflict) toast('A roommate just moved something. Synced the shelf.');
         selectedSlot = -1;
@@ -452,7 +495,8 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
       } else if (act === 'place-prop' && shelf) {
         const kind = btn.dataset.prop;
         const res = await sharedLive.place(shelf.id, shelf.rev, Number(btn.dataset.slot), 'prop', 'prop_' + kind, { kind });
-        if (res.shelf) shelf = res.shelf;
+        if (res.shelf && res.shelf.id===shelf?.id) shelf = res.shelf;
+        else return;
         if (res.ok) channel?.broadcast({ type: 'rev', rev: shelf.rev });
         selectedSlot = -1;
         renderShared();
@@ -460,6 +504,7 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
         const slot = Number(btn.dataset.slot);
         const kind = btn.dataset.kind;
         const res = await sharedLive.act(shelf.id, slot, kind);
+        if (!shelf || activeMode!=='shared') return;
         if (res.slotRow) {
           const i = shelf.slots.findIndex(x => x.slot === slot);
           if (i >= 0) shelf.slots[i] = res.slotRow;
@@ -475,18 +520,21 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
       } else if (act === 'tap-prop' && shelf) {
         const slot = Number(btn.dataset.slot);
         const res = await sharedLive.act(shelf.id, slot, 'prop');
+        if (!shelf || activeMode!=='shared') return;
         if (res.slotRow) {
           const i = shelf.slots.findIndex(x => x.slot === slot);
           if (i >= 0) shelf.slots[i] = res.slotRow;
         }
         shelf.rev = Math.max(shelf.rev, res.rev);
         if (res.vigil) { pendingVigil = res.vigil; shelf.vigils.unshift(res.vigil); }
+        if (res.slotRow?.payload?.kind==='teacup' && !document.body.classList.contains('calm')) playPropFoley('teacup');
         channel?.broadcast({ type: 'prop', slot, propKind: res.slotRow?.payload?.kind || 'globe' });
         if (res.vigil) channel?.broadcast({ type: 'rev', rev: shelf.rev, vigilId: res.vigil.id });
         renderShared();
       } else if (act === 'remove' && shelf) {
         const res = await sharedLive.moveOrRemove(shelf.id, shelf.rev, Number(btn.dataset.slot), -1);
-        if (res.shelf) shelf = res.shelf;
+        if (res.shelf && res.shelf.id===shelf?.id) shelf = res.shelf;
+        else return;
         if (res.ok) channel?.broadcast({ type: 'rev', rev: shelf.rev });
         selectedSlot = -1;
         renderShared();
@@ -539,16 +587,27 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
       }
     } catch (err) {
       toast(err?.message || 'Could not update the Shared Parlour.');
-    }
+    } finally { busy=false; }
   }
 
+  sharedCabinet.addEventListener('keydown',e=>{
+    const slot=e.target.closest('[data-sp-slot]');
+    const dx={ArrowLeft:-1,ArrowRight:1,ArrowUp:-6,ArrowDown:6}[e.key];
+    if (!slot || !dx) return;
+    e.preventDefault();
+    const i=Number(slot.dataset.spSlot);
+    if(Math.abs(dx)===1 && Math.floor(i/6)!==Math.floor((i+dx)/6))return;
+    sharedCabinet.querySelector('[data-sp-slot="'+(i+dx)+'"]')?.focus();
+  });
   sharedCabinet.addEventListener('click', handleAction);
   controls.addEventListener('click', handleAction);
   controls.addEventListener('change', e => {
     const sel = e.target.closest('[data-sp-switch]');
     if (sel) openShared(sel.value);
   });
-  sharedCabinet.addEventListener('submit', async e => {
+  sharedCabinet.addEventListener('submit',joinRoom);
+  controls.addEventListener('submit',joinRoom);
+  async function joinRoom(e) {
     const form = e.target.closest('[data-sp-join-form]');
     if (!form) return;
     e.preventDefault();
@@ -556,6 +615,7 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
     try {
       const joined = await sharedLive.joinByCode(code);
       if (joined?.kind === 'shelf' && joined.shelf) {
+        shelves=(await sharedLive.loadOverview()).shelves;
         shelf = joined.shelf;
         sharedParlourState(state).activeShelfId = shelf.id;
         save();
@@ -568,11 +628,12 @@ export function initSharedShelf({ state, cloud, social, realtime, sharedLive, co
     } catch (err) {
       toast(err?.message || 'Could not join with that code.');
     }
-  });
+  }
 
+  window.addEventListener('shelflife:state-replacing',showMine);
   window.addEventListener('shelflife:open-shared-shelf', e => { openShared(e.detail?.shelfId || ''); });
   social.subscribe(() => {
-    if (!isReady()) { leaveChannel(); activeMode = 'mine'; }
+    if (!isReady()) { shelves=[]; showMine(); return; }
     renderShared();
   });
   document.addEventListener('visibilitychange', () => realtime?.syncEnvironment?.());

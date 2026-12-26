@@ -5,6 +5,17 @@ import { drawingFrame } from './drawing.js';
 import { CANVAS_SIZE } from './stamps.js';
 
 const hats = {
+  southwester: `<path d="M-16 -2Q-16 -17 -2 -18Q12 -18 15 -3L20 4Q12 6 6 2L-20 2Z" fill="#efa42a"/>
+    <path d="M-14 -6Q0 -3 14 -6L15 -2Q2 1 -15 -2Z" fill="#204258"/>
+    <path d="M-2 -17Q-9 -12 -8 -6M4 -16Q8 -12 9 -6" fill="none" stroke="#a9561d" stroke-width=".9"/>
+    <path d="M-20 2Q-12 -4 15 -2Q9 4 -2 4T-20 2Z" fill="#ffda69"/>
+    <path d="M-11 -10Q-10 -13 -6 -14M-16 1L-9 0" fill="none" stroke="#fff8c6" stroke-linecap="round"/>
+    <circle cx="7" cy="-4" r="3" fill="#fff2bd"/><path d="M7 -6L6 -4Q6 -2 8 -3Z" fill="#359891" stroke="none"/>`,
+  aircap: `<path d="M-16 8Q-19 -17 0 -18Q18 -17 16 8L12 9 10 0H-10L-12 9Z" fill="#8d4234"/>
+    <path d="M-4 -17L-6 -2H5L4 -17Z" fill="#d17b44"/><path d="M-15 -7H15V-3H-15Z" fill="#f7bb54"/>
+    <path d="M-14 6Q0 -2 14 6" fill="none" stroke="#ffedbe" stroke-width="3"/>
+    ${[-7,7].map(x=>`<g transform="translate(${x} -6)"><circle r="6.4" fill="#ffc76c"/><circle r="4.7" fill="#26727b"/><path d="M-3 1L1 -3M0 3L3 0" stroke="#9af1e6" stroke-width="1.2"/></g>`).join('')}`,
+
   stovepipe:
     '<ellipse cy="1" rx="16.8" ry="3.4" fill="#23162D"/>' +
     '<path d="M-16.2.6q16.2 3.1 32.4-.2" fill="none" stroke="#8C6B4B" stroke-width=".75"/>' +
@@ -174,6 +185,17 @@ const hats = {
     '<path d="M-3.6-9.8l3.6 2.2 3.6-2.2-1 3.6L0-7.2l-2.6 1Z" fill="#231B26"/>',
 };
 const coats = {
+  slicker: `<path d="M-25 0L0 5 25 0 24 23Q0 27 -24 23Z" fill="#ee9a26"/>
+    <path d="M-24 0L-14 -2 0 6 14 -2 24 0 14 10 0 6 -14 10Z" fill="#ffda69"/>
+    <path d="M-2 6V24M-23 21Q0 24 23 21M-20 12L-9 14M20 12L9 14" fill="none" stroke="#713329"/>
+    <path d="M-20 14L-10 16M10 16L20 14" stroke="#fff4c5" stroke-width="2"/>
+    <g fill="#175460" stroke-width=".7"><circle cy="11" r="1.4"/><circle cy="16" r="1.4"/><circle cy="21" r="1.4"/></g>`,
+  flightjacket: `<path d="M-25 1Q0 6 25 1L22 23Q0 27 -22 23Z" fill="#70322c"/>
+    <path d="M-25 0L-14 -3 0 5 14 -3 25 0 15 10 0 6 -15 10Z" fill="#ffe4ae"/>
+    <path d="M0 6V24M-24 20Q0 25 24 20" stroke="#f6b763" stroke-width="2" fill="none"/>
+    <path d="M-20 12L-8 14 -10 20 -18 18ZM8 13H19L13 18Z" fill="#c26a40"/>
+    <path d="M-17 14L-11 15M9 14H17" stroke="#ffd093"/>`,
+
   tails:
     '<path d="M-25 0Q0 4 25 0L24 23l-4.5-1.2-3 2.4-4.2-1.5-3.3 3.3-9-6-9 6-3.3-3.3-4.2 1.5-3-2.4L-24 23Z" fill="#261830"/>' +
     '<path d="M-21 1.5l1.8 18.8m40.2-18.8l-1.8 18.8" stroke="#533D61" stroke-width=".85" fill="none"/>' +
@@ -321,6 +343,9 @@ const coats = {
     '<path d="M-24 1.4l9.6 1.6m38.4-1.6l-9.6 1.6" stroke="#8C809E" stroke-width=".9" opacity=".65"/>',
 };
 const charms = {
+  raindrop: `<path d="M0 -7Q-12 7 0 8Q12 7 0 -7Z" fill="#69d8de"/><path d="M-2 1Q-4 4 -1 5" stroke="#eeffff" fill="none"/>`,
+  compass: `<circle r="7" fill="#fbbe5b"/><circle r="5" fill="#17445a"/><path d="M3 -4L2 1 -3 4 -2 -1Z" stroke="none" fill="#fff8d5"/><path d="M3 -4L2 1 -2 -1Z" fill="#f66d63" stroke="none"/>`,
+
   bow:
     '<path d="M0 0Q-14.5-11.2-11.4-.2l1.5 1.8-1.5 2q-2.8 9.2 11.4 0 14.2 9.2 11.4 0l-1.5-2 1.5-1.8Q14.5-11.2 0 0Z" fill="#9E2B44"/>' +
     '<path d="M-7.8-2.6q3.2 1.6 5.2 2.2m10.4-2.2q-3.2 1.6-5.2 2.2" stroke="#4D1320" stroke-width="1.05" fill="none"/>' +
@@ -475,6 +500,8 @@ const auras = {
     '<circle cx="0" cy="-30" r="1.8" fill="#ffffff"/></g>',
 };
 const rooms = {
+  squall: ['#2d546a','#142738','#70a6a2','#ffe2a2'],
+  hangar: ['#a05358','#36283f','#dc935e','#ffe7b8'],
   attic: ['#3c2a4f','#191b37','#d89075','#ffca76'], pier: ['#173448','#275260','#77638d','#b7f4e5'],
   bakery: ['#673944','#372233','#db7559','#ffd392'], glade: ['#22453c','#1d283a','#61a97e','#dcefa2'],
   royal: ['#522056','#251d43','#bc84ac','#ffdf8e'],
@@ -491,6 +518,13 @@ const rooms = {
   chambers: ['#282c38','#13151c','#6e7385','#e6d5b8'],
 };
 const furniture = {
+  wellies: `<path d="M3 53Q11 42 29 49T57 53Q28 62 3 53" fill="#488797"/>
+    ${[0,18].map(x=>`<g transform="translate(${x} ${x/6})"><path d="M16 16H35L33 48H5Q2 38 16 35Z" fill="#ecac3a"/><path d="M5 46H33V51H5Z M15 16H36V21H15Z" fill="#154359"/><path d="M20 25V35L11 40" fill="none" stroke="#fff1a8" stroke-width="3"/></g>`).join('')}`,
+  balloon: `<path d="M18 33L25 45H35L42 33M30 32V45" fill="none"/>
+    <path d="M20 37C-11 -4 71 -5 40 37Z" fill="#c34a42"/><path d="M26 37Q10 9 30 6Q50 9 34 37Z" fill="#ffe3a4"/>
+    <path d="M11 20Q30 33 49 20M14 26Q30 37 46 26" fill="none" stroke="#743747"/>
+    <path d="M22 44H38L36 54H24Z" fill="#ce8a46"/><path d="M24 47H36M25 50H35" stroke="#f7c979"/>`,
+
   harp:
     '<path d="M11 8L51 15 14 54Z" fill="#321b40"/>' +
     '<path stroke="#f7de9d" stroke-width="1.35" d="M20 10v37m6-38v31m6-29v23m6-22v15m6-14v7"/>' +
@@ -668,7 +702,14 @@ export function roomScene(raw) {
   const { room, furniture: item } = safeLook(raw);
   const [top, bottom, trim, light] = rooms[room || 'attic'];
   const uid = 'wdr' + (++roomSeq) + '-';
-  const ornament = room === 'glade'
+  const ornament = room === 'squall'
+    ? `<path d="M90 117V48Q160 -31 230 48V117Z" stroke="#9acfcb" stroke-width="4" fill="#22566c"/>
+       <path d="M90 69H230M160 9V117" stroke="#9acfcb" stroke-width="3"/>
+       <path d="M110 44l-5 15m35 18l-8 19m75 -48l-7 16m-13 21l-5 12m-53 -56l-4 9" stroke="#b9edf5" stroke-width="2" stroke-linecap="round"/>`
+    : room === 'hangar'
+    ? `<circle cx="221" cy="51" r="30" fill="#ffcf8d"/><path d="M0 83Q40 74 57 79Q64 54 98 67T160 86H0M182 74Q202 63 234 67Q240 45 275 56L320 69V76Z" fill="#ffe8c0" opacity=".52"/>
+      <path d="M32 135V0L114 0 32 57M288 135V0H206L288 57" fill="none" stroke="#432837" stroke-width="6"/>`
+    : room === 'glade'
     ? '<path d="M0 0h320Q250 31 172 9T0 46" fill="#467850"/><path d="M50 5q-2 48 18 47Q34 12 50 5" fill="#9bc775"/><path d="M12 18q28 6 42-4m206-2q-18 22 24 24" fill="none" stroke="#223b2c" stroke-width="1.6"/>'
     : room === 'pier'
     ? '<path d="M0 22q40 34 80 0t80 0 80 0 80 0" stroke="#869ea5" stroke-width="2" fill="none"/><path d="M0 58h320M0 94h320" stroke="#183847" stroke-width="1.2" opacity=".55"/>'
@@ -745,23 +786,62 @@ export const BODY_FIT = {
   lump:     { hat:{x:3,y:-31,s:.86,r:5}, wear:{x:-2,y:14.5,w:1.30,h:1.02}, charm:{x:-1,y:18.5,s:.66} },
   bulb:     { hat:{x:0,y:-38,s:.94},   wear:{x:0,y:11,w:.62,h:1.18},      charm:{x:0,y:15.5,s:.54} },
   bean:     { hat:{x:4,y:-35,s:.82,r:8}, wear:{x:-7,y:2,w:1.15,h:1.45,r:8}, charm:{x:-5,y:8.5,s:.62} },
-  slug:     { hat:{x:-6,y:-6.5,s:.82,r:-6}, wear:{x:-6,y:25,w:1.25,h:.82}, charm:{x:-8,y:28.5,s:.58} },
+  slug:     { hat:{x:-6,y:-6.5,s:.82,r:-6}, wear:{x:-6,y:25,w:1.24,h:.72}, charm:{x:-8,y:28.5,s:.58} },
   spindle:  { hat:{x:0,y:-39.5,s:.62}, wear:{x:0,y:-13,w:.84,h:1.55},     charm:{x:0,y:-8,s:.56} },
   gown:     { hat:{x:0,y:-33.5,s:.86}, wear:{x:0,y:1,w:1.24,h:1.62},      charm:{x:0,y:6.5,s:.68} },
   tuft:     { hat:{x:0,y:-27.5,s:.90}, wear:{x:0,y:17.8,w:1.32,h:.98},   charm:{x:0,y:21.5,s:.64} },
   stack:    { hat:{x:0,y:-36.5,s:.82}, wear:{x:0,y:-10,w:1.32,h:1.82},    charm:{x:0,y:-4.5,s:.68} },
-  carapace: { hat:{x:0,y:-25,s:.78},   wear:{x:0,y:22.5,w:1.38,h:.66},    charm:{x:0,y:26,s:.52} },
+  carapace: { hat:{x:0,y:-25,s:.78},   wear:{x:0,y:23,w:1.38,h:.53},    charm:{x:0,y:28,s:.48} },
   grub:     { hat:{x:0,y:-38.5,s:.66}, wear:{x:0,y:-12,w:.96,h:1.52},     charm:{x:0,y:-7,s:.58} },
   shard:    { hat:{x:0,y:-34,s:.76},   wear:{x:0,y:-9,w:1.12,h:1.62},     charm:{x:0,y:-3.5,s:.62} },
-  urn:      { hat:{x:0,y:-38.5,s:.84}, wear:{x:0,y:23,w:1.20,h:.94},      charm:{x:0,y:27.5,s:.60} },
-  sprout:   { hat:{x:0,y:-40,s:.56},   wear:{x:0,y:-13,w:.96,h:.78},      charm:{x:0,y:-7.5,s:.54} },
+  urn:      { hat:{x:0,y:-38.5,s:.84}, wear:{x:0,y:23,w:1.11,h:.64},      charm:{x:0,y:28,s:.55} },
+  sprout:   { hat:{x:0,y:-40,s:.56},   wear:{x:0,y:30,w:.95,h:.42},      charm:{x:0,y:33,s:.43} },
   owlet:    { hat:{x:0,y:-23.5,s:.76}, wear:{x:0,y:14,w:1.32,h:1.04},     charm:{x:0,y:18,s:.66} },
 };
+
+// On low and round bodies the garment rises at the shoulders and opens
+// around the cheeks. Keep the centre clear for even the largest mouth pose.
+const shortCuts = {
+  sprout: [23, 17, 10], carapace: [34, 15, 13], slug: [25, 15, 8],
+  urn: [25, 13, 11], tuft: [29, 10, 11], pear: [27, 9, 12],
+  lump: [31, 10, 11], owlet: [29, 10, 12],
+};
+
+function fittedCoat(body, fit, id) {
+  const cloth = coats[id];
+  const front = group('wear', fit.x, fit.y, fit.w, fit.h, cloth, fit.r || 0);
+  if (!shortCuts[body]) return front;
+  const [radius, rise, inset] = shortCuts[body];
+  const [base, lining] = cloth.match(/#[0-9a-f]{6}/ig) || [];
+  const side = `<path d="M-4 5 Q-${radius - 5} 4 -${radius} -${rise} L-${radius + 4} 12 -4 14Z" fill="${base || '#392842'}"/>
+    <path d="M-${radius} -${rise} Q-${inset + 5} 1 -3 3 L-${inset} 9 -${radius - 4} 2 -${radius - 8} 0Z" fill="${lining || '#d7ad8b'}"/>
+    <path d="M-${radius-2} -${rise-5} Q-${inset+5} 3 -6 4" fill="none" stroke="#ffeece" stroke-width="1" stroke-dasharray="1 2"/>`;
+  return `<g class="wd-lapels" transform="translate(${fit.x} ${fit.y})" stroke-width="1.1">${side}<g transform="scale(-1 1)">${side}</g></g>` + front;
+}
 
 let clipSeq = 0;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const group = (name, x, y, sx, sy, part, rot = 0) =>
   '<g class="wd-' + name + '" transform="translate(' + x + ' ' + y + ')' + (rot ? ' rotate(' + rot + ')' : '') + ' scale(' + sx + ' ' + sy + ')">' + part + '</g>';
+
+// Small, local corrections for individual sketches and generated residents.
+export function safeFitting(raw) {
+  const result = {};
+  for (const key of ['hatX','hatY','coatX','coatY','width']) {
+    if (Number.isFinite(raw?.[key])) result[key] = clamp(Math.round(raw[key]), -20, 20);
+  }
+  if (['bounce','float','snoop'].includes(raw?.motion)) result.motion = raw.motion;
+  return result;
+}
+function tailored(base, raw) {
+  const {hatX=0,hatY=0,coatX=0,coatY=0,width=0} = safeFitting(raw);
+  return {
+    ...base,
+    hat: {...base.hat,x:base.hat.x+hatX,y:base.hat.y+hatY},
+    wear: {...base.wear,x:base.wear.x+coatX,y:base.wear.y+coatY,w:base.wear.w*(1+width/50)},
+    charm: {...base.charm,x:base.charm.x+coatX,y:base.charm.y+coatY},
+  };
+}
 
 function handDrawnFit(art) {
   const frame = drawingFrame(art?.bounds);
@@ -784,6 +864,13 @@ function handDrawnFit(art) {
     cheekY = clamp(sy + Math.max(5, (eyeStamp.size || 24) * frame.scale * 0.22), 47 - height + 10, 40);
     markEdge = clamp((eyeStamp.size || 24) * frame.scale * 0.26, 7, width * 0.3);
   }
+  if (eyeStamp) {
+    const drop = clamp(cheekY + 4 - wearY, 0, height * .22);
+    return { hat:{x:markX*.55,y:47-height+4,s:hatS},
+      wear:{x:markX*.4,y:wearY+drop,w:wearW,h:Math.min(wearH, (47-wearY-drop)/25)},
+      charm:{x:markX*.4,y:wearY+drop+4*wearH,s:Math.min(wearW,wearH)*.7},
+      mark:{x:markX,y:cheekY,edge:markEdge,size:clamp(width/46,.7,1.35)} };
+  }
   return {
     hat: { x: 0, y: 47 - height + 4, s: hatS },
     wear: { x: 0, y: wearY, w: wearW, h: wearH },
@@ -802,7 +889,7 @@ export function wardrobeSVG(raw, art) {
   const body = c && BODIES[c.body];
   const auraLayer = look.aura ? auras[look.aura] : '';
   if (body) {
-    const fit = BODY_FIT[body.id] || BODY_FIT.pear;
+    const fit = tailored(BODY_FIT[body.id] || BODY_FIT.pear, art.fitting);
     const eyes = body.anchors.eyes;
     const small = body.tags.includes('smallFace');
     const markSize = eyes.scale * (small ? 0.76 : 0.96);
@@ -811,7 +898,7 @@ export function wardrobeSVG(raw, art) {
     const markingsLayer = look.mark
       ? [-1, 1].map(side => group('mark', eyes.x + side * markEdge, markY, side * markSize, markSize, markings[look.mark])).join('')
       : '';
-    const wearLayer = look.wear ? group('wear', fit.wear.x, fit.wear.y, fit.wear.w, fit.wear.h, coats[look.wear], fit.wear.r || 0) : '';
+    const wearLayer = look.wear ? fittedCoat(body.id, fit.wear, look.wear) : '';
     const hatLayer = look.hat ? group('hat', fit.hat.x, fit.hat.y, fit.hat.s, fit.hat.s, hats[look.hat], fit.hat.r || 0) : '';
     const charmLayer = look.charm ? group('charm', fit.charm.x, fit.charm.y, fit.charm.s, fit.charm.s, charms[look.charm]) : '';
     const stretch = torsoScaleFor(c);
@@ -826,7 +913,7 @@ export function wardrobeSVG(raw, art) {
       hatLayer + charmLayer +
       '</g></g></g></svg>';
   }
-  const fit = handDrawnFit(art);
+  const fit = tailored(handDrawnFit(art), art?.fitting);
   const markingsLayer = look.mark
     ? [-1, 1].map(side => group('mark', fit.mark.x + side * fit.mark.edge, fit.mark.y, side * fit.mark.size, fit.mark.size, markings[look.mark])).join('')
     : '';

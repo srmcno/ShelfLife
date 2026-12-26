@@ -116,7 +116,7 @@ document.addEventListener('click', e => {
 // Close handler runs first, so timers, rewards and pending input are cleaned up.
 // Dialogs.js remains the single owner of focus trapping and background inertness.
 let gameReturn = null;
-const gameVeils = ['lifeVeil', 'courtVeil', 'arcadeVeil']
+const gameVeils = ['lifeVeil', 'courtVeil', 'arcadeVeil', 'livePlayVeil']
   .map(id => document.getElementById(id))
   .filter(Boolean);
 const originalCloseMeta = new WeakMap();
@@ -143,11 +143,11 @@ function resetGameReturn() {
   gameReturn = null;
 }
 document.addEventListener('click', e => {
-  const activity = e.target.closest?.('[data-activity],[data-court],[data-game]');
+  const activity = e.target.closest?.('[data-activity],[data-court],[data-game],[data-live-play]');
   if (!activity || activity.disabled || !activity.closest('#playroomVeil.open')) return;
   resetGameReturn();
   const ds = activity.dataset || {};
-  const targetId = 'court' in ds ? 'courtVeil' : ds.game ? 'arcadeVeil' : 'lifeVeil';
+  const targetId = 'livePlay' in ds ? 'livePlayVeil' : 'court' in ds ? 'courtVeil' : ds.game ? 'arcadeVeil' : 'lifeVeil';
   gameReturn = { id: targetId, entered: false };
 }, true);
 function syncGameReturn() {
@@ -274,7 +274,7 @@ document.addEventListener('pointerdown', e => {
   if (!head || e.target.closest('button, input, select, textarea, summary, a, [contenteditable="true"]')) return;
   const sheet = head.closest('.sheet');
   const veil = head.closest('.veil');
-  if (!sheet || !veil || ['arcadeVeil','courtVeil','playroomVeil'].includes(veil.id) || veil.classList?.contains('life-game-mode') || sheet.scrollTop > 2) return;
+  if (!sheet || !veil || ['arcadeVeil','courtVeil','playroomVeil','livePlayVeil'].includes(veil.id) || veil.classList?.contains('life-game-mode') || sheet.scrollTop > 2) return;
   pull = { sheet, veil, x0: e.clientX, y0: e.clientY, dy: 0, id: e.pointerId, dragging: false };
 }, { passive: true });
 document.addEventListener('pointermove', e => {

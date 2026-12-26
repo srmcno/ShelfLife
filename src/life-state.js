@@ -1,3 +1,5 @@
+import { safeFitting } from './art/wardrobe.js';
+import { seenWeather } from './engine/weather.js';
 // Compact, versioned save data. No DOM, clock changes, or external services.
 import { normalizeOutingGuest } from './coop-state.js';
 export function blankLife() {
@@ -9,6 +11,7 @@ const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 const number = (x, max=1e9) => Number.isFinite(x) ? Math.max(0,Math.min(max,Math.floor(x))) : 0;
 export function normalizeLife(raw, established=false) {
   const s = Object.assign(blankLife(), obj(raw) ? raw : {});
+  s.weatherSeen=seenWeather(s.weatherSeen);
   s.introDone = raw ? s.introDone === true : established;
   s.v=1; s.introStarted=s.introStarted===true;
   s.welcome=obj(s.welcome)&&typeof s.welcome.petId==='string'?{petId:s.welcome.petId.slice(0,80),bowlId:typeof s.welcome.bowlId==='string'?s.welcome.bowlId.slice(0,80):'',at:number(s.welcome.at,1e14),choice:['share','keep'].includes(s.welcome.choice)?s.welcome.choice:'',text:typeof s.welcome.text==='string'?s.welcome.text.slice(0,800):'',asleep:s.welcome.asleep===true,dismissed:s.welcome.dismissed===true}:null;
@@ -48,7 +51,7 @@ export function normalizeLife(raw, established=false) {
   s.frame=['wood','brass','moon','velvet'].includes(s.frame)?s.frame:'wood';
   // Generated blueprints only, keeping the save small. Creature normalization
   // happens at the art boundary when a blueprint is loaded.
-  s.blueprints=(Array.isArray(s.blueprints)?s.blueprints:[]).filter(x=>obj(x)&&typeof x.name==='string'&&obj(x.creature)).slice(0,6).map(x=>({name:x.name.slice(0,22),creature:x.creature}));
+  s.blueprints=(Array.isArray(s.blueprints)?s.blueprints:[]).filter(x=>obj(x)&&typeof x.name==='string'&&obj(x.creature)).slice(0,6).map(x=>({name:x.name.slice(0,22),creature:x.creature,fitting:safeFitting(x.fitting),outfitId:typeof x.outfitId==='string'?x.outfitId.slice(0,32):''}));
   // The first-session guide (engine/guide.js). Absent for any household that was
   // not new when the guide shipped, so an established save never gains a tour.
   s.guide=normalizeGuide(s.guide);

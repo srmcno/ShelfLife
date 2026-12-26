@@ -157,7 +157,7 @@ class DeploymentBuildTests(unittest.TestCase):
 
     def test_build_date_stamping_and_validation(self):
         repo_build = re.search(r"export const BUILD = '([^']+)';", (ROOT / "src/version.js").read_text()).group(1)
-        self.assertEqual(repo_build, "2026-12-25")
+        self.assertEqual(repo_build, "2026-12-26")
         env = self.env()
         env["VERCEL_GIT_COMMIT_SHA"] = "abcdef0123" * 4
         with tempfile.TemporaryDirectory() as directory:
@@ -194,6 +194,10 @@ class DeploymentBuildTests(unittest.TestCase):
             bundle = (output / "css/app.bundle.css").read_text(encoding="utf-8")
             self.assertIn("/* === css/fonts.css === */", bundle)
             self.assertIn("/* === css/polish.css === */", bundle)
+            self.assertTrue((output / "css/fonts.css").exists())
+            self.assertFalse((output / "css/polish.css").exists())
+            self.assertIn('"./css/pages.css"', (output / "service-worker.js").read_text(encoding="utf-8"))
+            self.assertNotIn('"./css/polish.css"', (output / "service-worker.js").read_text(encoding="utf-8"))
             self.assertIn('"./css/app.bundle.css"', (output / "service-worker.js").read_text(encoding="utf-8"))
             preloads = re.findall(r'<link\s+rel="modulepreload"\s+href="([^"]+)">', html)
             self.assertIn("src/main.js", preloads)

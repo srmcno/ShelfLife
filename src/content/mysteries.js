@@ -124,6 +124,26 @@ export const MYSTERIES = [
         ending('Join the two shelves','food','The caretakers knock through a wall and open a shared kitchen. {p} meets the person who has been finishing the milk.'),
         ending('Leave a night window','fuss','The window now lights both worlds. Every bedtime {p} waves once and waits for the other side to wave twice.'))
     ]
+  },
+  {
+    id:'airmail',season:'Rainy days',title:'The cloud with a forwarding address',color:'#79d6ce',
+    opening:'A single rain cloud follows {p} indoors. Every seventh drop lands in the shape of a letter. The last one is signed “Your former umbrella.”',
+    paths:[
+      path('Open the wet mail','clean','Raindrop seal','drop',
+        'Three letters arrive at two-minute intervals. The last arrives at 8.06. When did the first arrive?',
+        ['8.00','8.02','8.04'],1,'Three letters make two gaps.',
+        'The first letter is a resignation. After eleven years of taking the rain for everyone else, the umbrella wants to see the sky.',
+        'edge','Stand at the launch point','{p} unfolds a map on the edge of the shelf. The handle points straight up.',
+        ending('Grant early retirement','fuss','The umbrella flies off. Every Sunday it sends {p} a postcard of a different shade of blue.'),
+        ending('Offer it a new post','clean','{p} appoints the umbrella official rain collector. It spends the afternoon upside down, grinning.')),
+      path('Follow the string','fuss','Cloud anchor','basket',
+        'A balloon rises five shelves, sinks two and rises one. How many shelves higher is it?',
+        ['Three','Five','Four'],2,'Take two from five, then add one.',
+        '{p} finds a tiny balloon tethered to the umbrella. A damp pilot offers a lift for the price of one decent sandwich.',
+        'food','Pack a picnic','The pilot eats the corners first. The balloon rises just high enough to see a second sky under the floor.',
+        ending('Take the upper route','food','{p} lands on a cloud made of bread. The pilot opens a very small sandwich shop.'),
+        ending('Explore below','fuss','Under the floorboards, {p} discovers a colony of lost umbrellas. They applaud by opening all at once.'))
+    ]
   }
 ];
 

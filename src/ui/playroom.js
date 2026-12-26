@@ -1,3 +1,5 @@
+import { challengeToday } from '../engine/arcade.js';
+import { DAILY_SOULS } from '../content/daily.js';
 import { initPuzzles } from './puzzles.js';
 import { ARCADE_GAMES } from '../content/arcade.js';
 import { arcadeState } from '../arcade-state.js';
@@ -14,7 +16,7 @@ import { playCreatureVoice } from '../audio/sound.js';
    games and the expedition, each one tap from playing. */
 
 import { esc } from '../esc.js';
-export function initPlayroom(state, refresh, { social = null } = {}) {
+export function initPlayroom(state, refresh, { social = null, sharedLive = null } = {}) {
   const veil = document.getElementById('playroomVeil');
   const cards = document.getElementById('activityCards');
   const resident = document.getElementById('playroomResident');
@@ -38,23 +40,31 @@ export function initPlayroom(state, refresh, { social = null } = {}) {
     purpose.hidden = !forUs;
     if (forUs) purpose.innerHTML = '<b>' + esc(adventure.episode.title) + '</b> · ' + esc(adventure.approach.label) + '. The marked game moves our adventure on.';
     const best = arcadeState(state).best, wanted = forUs ? adventure.approach.activity : '';
+    const daily = challengeToday(state);
+    const badge = g => daily?.game===g.id ? (daily.claimed?' · Daily claimed':' · Daily +'+DAILY_SOULS) : '';
+    const tables = sharedLive?.state?.()?.lobbies?.filter(l=>l.status==='open').length||0;
     const aired = Object.keys(courtroomState(state).best).length, docket = docketToday(state);
     cards.innerHTML = '<button type="button" class="activity-card play-card court-card' + (wanted === 'court' ? ' for-adventure' : '') + '" data-court style="--ar-accent:#F2C94C" ' + (pet ? '' : 'disabled') + ' aria-label="Shelf Court. ' + esc(pet?.name || 'A resident') + ' sues a shelf-mate on daytime television. ' + aired + ' of ' + COURT_CASES.length + ' episodes aired.' + (docket.done ? '' : ' Today’s docket is open.') + '">' +
         '<span class="court-card-judge" aria-hidden="true">' + castSvg('judge') + '</span><span class="activity-kind">Daytime TV · live' + (wanted === 'court' ? ' · for our adventure' : '') + '</span><strong>Shelf Court</strong><span class="activity-hook">' + esc(pet?.name || 'Your resident') + ' is suing a shelf-mate. You are the judge. The shelf is the jury. The audience is dead.</span>' +
         '<span class="activity-bottom"><span>' + aired + ' of ' + COURT_CASES.length + ' episodes aired' + (docket.done ? '' : ' · docket open, +' + DOCKET_SOULS) + '</span><b class="activity-action" aria-hidden="true">Roll tape</b></span></button>' +
-      ARCADE_GAMES.map(g => '<button type="button" class="activity-card play-card' + (wanted === 'arcade:' + g.id ? ' for-adventure' : '') + '" data-game="' + g.id + '" style="--ar-accent:' + g.accent + '" ' + (pet ? '' : 'disabled') + ' aria-label="Play ' + esc(g.title) + '. ' + esc(g.hook) + ' Best ' + (best[g.id] || 0) + '.">' +
-        '<span class="play-card-art" aria-hidden="true">' + playCardArt(g.id) + '</span><span class="activity-kind">' + esc(g.kind) + (wanted === 'arcade:' + g.id ? ' · for our adventure' : '') + '</span><strong>' + esc(g.title) + '</strong><span class="activity-hook">' + esc(g.hook) + '</span>' +
+      ARCADE_GAMES.map(g => '<button type="button" class="activity-card play-card' + (wanted === 'arcade:' + g.id ? ' for-adventure' : '') + '" data-game="' + g.id + '" style="--ar-accent:' + g.accent + '" ' + (pet ? '' : 'disabled') + ' aria-label="Play ' + esc(g.title) + badge(g) + '. ' + esc(g.hook) + ' Best ' + (best[g.id] || 0) + '.">' +
+        '<span class="play-card-art" aria-hidden="true">' + playCardArt(g.id) + '</span><span class="activity-kind">' + esc(g.kind) + badge(g) + (wanted === 'arcade:' + g.id ? ' · for our adventure' : '') + '</span><strong>' + esc(g.title) + '</strong><span class="activity-hook">' + esc(g.hook) + '</span>' +
         '<span class="activity-bottom"><span>Best ' + (best[g.id] || 0) + '</span><b class="activity-action" aria-hidden="true">Play</b></span></button>').join('') +
       '<button type="button" class="activity-card play-card expedition-card' + (wanted === 'outing' ? ' for-adventure' : '') + '" data-activity="outing" style="--ar-accent:#7FD8C0" ' + (pet ? '' : 'disabled') + ' aria-label="Expeditions. Three stops beyond the shelf to recover parts for household projects.">' +
         '<span class="play-card-art is-wide" aria-hidden="true">' + playCardArt('outing') + '</span><span class="activity-kind">Adventure' + (wanted === 'outing' ? ' · for our adventure' : '') + '</span><strong>Expeditions</strong><span class="activity-hook">Three stops beyond the shelf. Bring back parts. Build something.</span>' +
         '<span class="activity-bottom"><span>' + (state.life?.outing ? 'Trip in progress' : (state.life?.outings || 0) + ' trips') + '</span><b class="activity-action" aria-hidden="true">' + (state.life?.outing ? 'Resume' : 'Go') + '</b></span></button>' +
       (social?.active?.() ? '<button type="button" class="activity-card play-card live-play-card" data-live-play style="--ar-accent:#B79CFF" ' + (pet ? '' : 'disabled') + ' aria-label="Live with friends. Synchronous Séance, Live Shelf Court with Jury Box, or Joint Expedition.">' +
         '<span class="activity-kind">Multiplayer · live</span><strong>Live with friends</strong><span class="activity-hook">Two-medium Séance, Live Shelf Court with a Jury Box, or a Joint Expedition.</span>' +
-        '<span class="activity-bottom"><span>Real-time tables</span><b class="activity-action" aria-hidden="true">Join</b></span></button>' : '');
+        '<span class="activity-bottom"><span>' + (tables?tables+' open '+(tables===1?'table':'tables'):'Real-time tables') + '</span><b class="activity-action" aria-hidden="true">Join</b></span></button>' : '');
   }
   function open() {
     if (document.querySelector('.veil.open')) return;
     render(); veil.classList.add('open');
+    if (social?.active?.() && sharedLive?.ready?.()) sharedLive.loadOverview().then(()=>{
+      const badge=cards.querySelector('[data-live-play] .activity-bottom span');
+      const n=sharedLive.state().lobbies?.filter(l=>l.status==='open').length;
+      if(badge && n) badge.textContent=n+' open '+(n===1?'table':'tables');
+    }).catch(()=>{});
   }
   function close() { veil.classList.remove('open'); puzzles.home(!!state.pets.length); }
   document.getElementById('shelfPuzzles').addEventListener('click', () => {

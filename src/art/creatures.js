@@ -873,8 +873,10 @@ export const TOPS = {
     { k:'path', d:'M -3.6 -1 C -1 0 1.6 0 3.6 -1', fill:'none', stroke:'ink', sw:0.9, op:.35 }
   ]},
   antennae: { id:'antennae', name:'Antennae', mirror:true, tags:['bug','light'], shapes:[
-    { k:'path', d:'M 0 5 C -2.6 -2 -5.6 -9 -8 -15', fill:'none', stroke:'bodyDark', sw:2, cap:'round' },
-    { k:'circle', cx:-8.6, cy:-17.4, r:3.4, fill:'accent' }
+    { k:'path', d:'M 0 6 Q -1 -10 -12 -15', fill:'none', stroke:'ink', sw:1.9, cap:'round' },
+    { k:'path', d:'M -4 -6 Q -10 -7 -12 -10 M -7 -10 Q -6 -14 -7 -16', fill:'none', stroke:'bodyDark', sw:1.4, cap:'round' },
+    { k:'path', d:'M -9 -13 C -8 -22 -21 -19 -18 -13 Q -16 -10 -9 -13 Z', fill:'accent', stroke:'ink', sw:1.2 },
+    { k:'ellipse', cx:-14.6, cy:-15.8, rx:1.7, ry:1, fill:'bone', op:.9 }
   ]},
   nubs: { id:'nubs', name:'Nubs', mirror:true, tags:['horn','light'], shapes:[
     { k:'path', d:'M -8.4 5 C -9.4 -2.4 -4.4 -6.4 0.4 4 Z', fill:'accent' }
@@ -1262,9 +1264,13 @@ export const WINGS = {
     { k:'path', d:'M -13.6 -17.6 L -14.4 -21.6 L -11.6 -18.8 Z', fill:'bone', stroke:'ink', sw:.7, join:'round' }
   ]},
   moth: { id:'moth', name:'Moth', mirror:true, tags:['soft'], count:2, span:28, shapes:[
-    { k:'path', d:'M 0 -2 C -6 -18.4 -20 -24.4 -27 -18.4 C -32.4 -13 -28 -3 -18 0.4 C -10 2.4 -4 2 0 -2 Z', fill:'bodyLight', stroke:'ink', sw:1.2, join:'round' },
+    { k:'path', d:'M0 -2 C-6 -21 -24 -30 -31 -25 Q-36 -22 -32 -14 Q-34 -9 -29 -6 Q-29 -2 -24 -2 C-18 3 -8 4 0 -2 Z', fill:'bodyLight', stroke:'ink', sw:1.2, join:'round' },
     { k:'path', d:'M -2 2 C -8.4 4 -16.4 8.4 -17.4 14.4 C -18.4 20.4 -11 22.4 -6 17.4 C -2 13.4 0 7.4 -2 2 Z', fill:'body', stroke:'ink', sw:1.15, join:'round' },
     { k:'path', d:'M -3 -3 C -9 -9 -16 -14 -24 -16 M -4 -1 C -10 -4 -17 -6 -24 -6 M -3 4 C -8 8 -12 12 -14 16', fill:'none', stroke:'detail', sw:.85, op:.46, cap:'round' },
+    { k:'path', d:'M-5 -9 Q-15 -25 -30 -24 Q-27 -21 -30 -18 Q-26 -18 -27 -13 Q-22 -15 -21 -18 Q-15 -18 -5 -9Z', fill:'bodyDark', stroke:'ink', sw:.8 },
+    { k:'path', d:'M-28 -7 Q-27 -12 -25 -12 Q-25 -5 -18 -2 M-14 -13 Q-9 -12 -7 -7', fill:'none', stroke:'accent', sw:1.5, cap:'round' },
+    { k:'path', d:'M-29 -20 l2 -1 M-24 -21 l2 1 M-19 -19 l1 .5', fill:'none', stroke:'bone', sw:1.4, cap:'round' },
+    { k:'circle', cx:-18.4, cy:-8.4, r:5.7, fill:'bone', stroke:'ink', sw:.9 },
     { k:'circle', cx:-18.4, cy:-8.4, r:4.5, fill:'ink', stroke:'detail', sw:.75 },
     { k:'circle', cx:-18.4, cy:-8.4, r:3.3, fill:'accent' },
     { k:'circle', cx:-18.4, cy:-8.4, r:1.55, fill:'ink' },
@@ -2017,8 +2023,45 @@ function paint(shape, colors, opts = null) {
   return out;
 }
 
+// Draw seams, feathers and ceramic inlay in the local body space so they
+// stay registered during squash, head tilts and wardrobe changes.
+function surface(id, c, ink, head) {
+  const mirror = path => path + `<g transform="scale(-1 1)">${path}</g>`;
+  const enamel = '#225154', gold = '#ffe1a2';
+  if (id === 'urn') return `<g stroke="${ink}" stroke-linejoin="round" stroke-width=".7">
+    <path d="M-10 -24 Q0 -20 10 -24 L11 -19 Q0 -15 -11 -19Z M-21 27 Q0 34 21 27 L15 34 Q0 39 -15 34Z" fill="${enamel}"/>
+    <path d="M-10 -21 Q0 -17 10 -21 M-18 30 Q0 36 18 30" fill="none" stroke="${gold}" stroke-dasharray="1 1.3"/>
+    ${mirror(`<path d="M0 -13 Q-13 -15 -17 -7 Q-11 -10 -9 -6 Q-5 -11 0 -9Z" fill="${enamel}"/>
+      <path d="M-18 27 Q-26 22 -22 11 Q-21 20 -17 19 Q-13 18 -16 15 Q-19 15 -18 17" fill="none" stroke="${enamel}" stroke-width="1.45"/>
+      <path d="M-23 8 Q-26 -3 -14 -12" stroke="#fff4c0" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".78"/>`)}
+    <path d="M0 -16 L4 -11 0 -6 -4 -11Z" fill="${gold}"/><path d="M0 -14 L2 -11 0 -8 -2 -11Z" fill="${c.accent}"/></g>`;
+  if (id === 'pear') return `<g stroke="${ink}" stroke-linejoin="round">
+    <path d="M-26 6 Q-22 1 -15 4 L-12 14 -23 18Z" fill="${c.accent}" opacity=".7" stroke-width=".7"/>
+    <path d="M-25 7 L-16 5 -14 13 -23 16Z" fill="none" stroke="${c.bone}" stroke-dasharray="1.6 1"/>
+    <path d="M7 -29 Q16 -23 11 -15 L3 -19Z" fill="${c.detail}" opacity=".4"/>
+    <path d="M7 -29 L3 -19 11 -15" fill="none" stroke-dasharray="1.2 1.2" stroke-width=".8"/>
+    <g transform="translate(16 18) rotate(24)"><circle cy="1" r="5" fill="${ink}" opacity=".4"/><circle r="5" fill="${c.accent}" stroke-width=".9"/>
+    <circle r="3.5" fill="none" stroke-width=".65"/><path d="M-1.5 -1.5 L1.5 1.5 M1.5 -1.5 L-1.5 1.5" stroke="${c.bone}" stroke-width="1.2"/></g></g>`;
+  if (id === 'tuft') return `<g stroke-linecap="round">
+    ${mirror(`<path d="M-2 -17 Q-10 -19 -14 -15 Q-12 -19 -23 -14 M-12 16 Q-18 22 -25 14 Q-22 23 -17 24 Q-13 23 -12 16" fill="${c.bodyLight}" stroke="${c.bodyDark}" stroke-width="1.15"/>
+    <path d="M-26 3 l4 2 -5 1 M-24 9 l5 2 -3 1 M-16 26 l5 1 -1 2" fill="none" stroke="${c.bone}" stroke-width="1.6" opacity=".8"/>
+    <path d="M-1 24 Q-6 25 -10 21 Q-7 30 0 31" fill="${c.bodyLight}"/>`)}
+    <path d="M0 -12 Q-6 -18 -6 -22 L0 -19 6 -22 Q6 -18 0 -12" fill="${c.bodyLight}" stroke="${c.bodyDark}"/></g>`;
+  const r = head.r;
+  return `<g transform="translate(${num(head.x)} ${num(head.y)}) scale(${num(r/16)})" fill="${c.bone}" opacity=".46">
+    <ellipse cx="-7" cy="-10" rx="3" ry="1.2" transform="rotate(-27 -7 -10)"/><circle cx="-11" cy="-7" r=".92"/></g>`;
+}
+
 function shapeMarkup(shape, colors, opts = null) {
   const p = paint(shape, colors, opts);
+  // Keep the reflected light in the same moving coordinate system as the iris.
+  if (shape.cls === 'pupil' && shape.k === 'circle' && shape.fill === 'ink') {
+    const r = num(shape.r);
+    return `<g class="cr-pupil"><g transform="translate(${num(shape.cx)} ${num(shape.cy)})">
+      <circle r="${r}"${p.replace(' class="cr-pupil"', '')}/>
+      <g transform="scale(${r})"><path d="M-.77 .15 Q-.55 1 .43 .68" fill="none" stroke="#ab7eac" stroke-width=".18" opacity=".7"/>
+      <circle cx="-.32" cy="-.38" r=".33" fill="#fffdf4"/><circle cx=".47" cy=".34" r=".16" fill="#ffe8bb"/></g></g></g>`;
+  }
   switch (shape.k) {
     case 'path': return `<path d="${shape.d}"${p}/>`;
     case 'circle': return `<circle cx="${num(shape.cx)}" cy="${num(shape.cy)}" r="${num(shape.r)}"${p}/>`;
@@ -2174,6 +2217,7 @@ export function renderCreatureSVG(creature, opts = {}) {
   if (body.shade) bodyInner += shapesMarkup(body.shade, colors);
   bodyInner += `<path d="${body.path}" fill="url(#${SHADE_ID}ao)"/>`;
   bodyInner += `<path d="M ${num(head.x - head.r * 0.62)} ${num(head.y - head.r * 0.36)} Q ${num(head.x - head.r * 0.44)} ${num(head.y - head.r * 0.68)} ${num(head.x - head.r * 0.08)} ${num(head.y - head.r * 0.62)}" fill="none" stroke="${colors.bodyLight}" stroke-width="1.35" stroke-linecap="round" opacity="0.28"/>`;
+  bodyInner += surface(body.id, colors, ink, head);
   const hx = num(head.x + Math.min(13, head.r * 0.56)), hy = num(body.base - 14);
   const hxN = Number(hx), hyN = Number(hy);
   bodyInner += `<path d="M ${hx} ${hy} L ${num(hxN + 3.4)} ${num(hyN - 2.8)} M ${num(hxN - 1.2)} ${num(hyN + 3.2)} L ${num(hxN + 2.8)} ${num(hyN - 0.1)} M ${num(hxN - 2.8)} ${num(hyN + 6.4)} L ${num(hxN + 1.4)} ${num(hyN + 2.9)} M ${num(hxN - 4.4)} ${num(hyN + 9.2)} L ${num(hxN - 0.6)} ${num(hyN + 6.0)}" fill="none" stroke="${ink}" stroke-width="0.82" stroke-linecap="round" opacity="0.26"/>`;

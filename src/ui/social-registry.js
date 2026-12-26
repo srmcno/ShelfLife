@@ -1,3 +1,4 @@
+import { recordError } from '../errors.js';
 // Plug points for the social features, so each one lives in its own module and
 // the Friends sheet (ui/friends.js) only has to ask what is registered.
 //
@@ -40,7 +41,7 @@ const sources = [];
 const sections = [];
 const views = new Map();
 
-const guard = (fn, fallback) => { try { return fn(); } catch (error) { console.error('[social]', error); return fallback; } };
+const guard = (fn, fallback) => { try { return fn(); } catch (error) { recordError({ message: '[social]', filename: 'src/ui/social-registry.js' }); console.error('[social]', error); return fallback; } };
 const byOrder = (a, b) => (a.order ?? 50) - (b.order ?? 50);
 const replace = (list, item) => { const i = list.findIndex(x => x.id === item.id); if (i >= 0) list.splice(i, 1, item); else list.push(item); list.sort(byOrder); };
 

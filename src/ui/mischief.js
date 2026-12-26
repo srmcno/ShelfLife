@@ -1,3 +1,4 @@
+import { recordError } from '../errors.js';
 // Mischief on screen: the friend actions (Send a hex, Help out, Knock), their
 // views, the postbox rows, the doorstep on the Friends home, the extras on a
 // friend's hex in the emergency sheet, and the loop that keeps the shelf and
@@ -304,7 +305,7 @@ export function initMischief({ state, cloud, social, refresh = () => {}, persist
   function show(ctx, v) {
     if (ctx?.isCurrent?.() === false) return null;
     view = { id: v.id, friend: v.friend?.userId || '', token: ++viewToken };
-    try { ctx.show({ id: v.id, kicker: v.kicker, title: v.title, html: v.html, back: v.back }); } catch (error) { console.error('[mischief]', error); }
+    try { ctx.show({ id: v.id, kicker: v.kicker, title: v.title, html: v.html, back: v.back }); } catch (error) { recordError({ message: '[mischief]', filename: 'src/ui/mischief.js' }); console.error('[mischief]', error); }
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => paintGuests(v.guests || []));
     return view.token;
   }

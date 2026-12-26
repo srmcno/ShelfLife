@@ -1,3 +1,4 @@
+import { detectShelfCombos } from '../engine/shelf-combos.js';
 import { wardrobeButton, wireWardrobe, refreshWardrobe } from './wardrobe.js';
 import { householdHTML, wireHousehold } from './household.js';
 import { residentLifeHTML } from './life.js';
@@ -168,8 +169,8 @@ function careExplainerText(pet, asleep) {
   return (pet.bond >= 25 ? 'Bond is full. The attachment is permanent.' : (3 - (pet.cared % 3)) + ' useful care actions until +1 bond. Care below 72 counts.') + (asleep ? ' Asleep: care has half effect.' : '');
 }
 
-function careButtonState(pet, need, ourAdventure, asleep) {
-  const preview = previewCare(pet, need);
+function careButtonState(pet, need, ourAdventure, asleep, state) {
+  const preview = previewCare(pet, need, Date.now(), state);
   const storyMoment = !!(ourAdventure && !ourAdventure.careDone && ourAdventure.episode.care.need === need);
   return {
     storyMoment,
@@ -253,7 +254,7 @@ function updateCardCareInPlace(state, pet) {
   Object.keys(CARE_NAMES).forEach(need => {
     const btn = cardSheet.querySelector('[data-care="' + need + '"]');
     if (!btn) return;
-    const nextState = careButtonState(pet, need, ourAdventure, asleep);
+    const nextState = careButtonState(pet, need, ourAdventure, asleep, state);
     const isCrave = craving?.need === need;
     btn.classList.toggle('escapade-care-action', nextState.storyMoment);
     btn.classList.toggle('is-craving', isCrave);
@@ -423,7 +424,7 @@ export function openCard(state, id, keepScroll) {
   html += escapadeNoteHTML(ourAdventure);
   const craving = careCraving(pet);
   html += '<div class="care-row">' + Object.keys(CARE_NAMES).map(need => {
-    const s = careButtonState(pet, need, ourAdventure, asleep);
+    const s = careButtonState(pet, need, ourAdventure, asleep, state);
     const isCrave = craving && craving.need === need && !asleep;
     return '<button class="btn care-' + need + (s.storyMoment ? ' escapade-care-action' : '') + (isCrave ? ' is-craving' : '') + '" data-care="' + need + '"' + (s.disabled ? ' disabled' : '') + '>' + CARE_NAMES[need] + '<small>' + s.small + '</small>' + (isCrave ? '<em class="craving-badge">' + escapeHtml(craving.label) + ' · 2× bond</em>' : '') + '</button>';
   }).join('') + '</div>';
@@ -436,6 +437,8 @@ export function openCard(state, id, keepScroll) {
     html += '<button type="button" id="nextCare" class="btn btn-ghost" data-next-pet-id="' + escapeHtml(next.id) + '">' + nextCareLabelHTML(next) + '</button>';
   }
   html += '<button class="play-invite" id="playPet"><span><b>Play together</b><small>Feeding Frenzy, Coffin Stack, the Séance or Grave Whack</small></span><span aria-hidden="true">↗</span></button>';
+  for(const x of detectShelfCombos(state).active.filter(x=>x.petId===pet.id))
+    html+='<p class="hint"><b>'+x.name+'</b> · '+x.desc+'</p>';
   html += wardrobeButton(state,pet) + householdHTML(state,pet);
   html += '<details class="care-record" id="careRecord"><summary id="careRecordSummary">Care & games together</summary><p>Fed ' + (pet.careLog?.food || 0) + ' · Fussed ' + (pet.careLog?.fuss || 0) + ' · Cleaned ' + (pet.careLog?.clean || 0) + '</p><p>Arcade runs together: ' + (pet.arcadeRuns || 0) + ' · Court appearances: ' + (pet.courtCases || 0) + '.</p></details>';
   html += positionControl(state, pet.id);

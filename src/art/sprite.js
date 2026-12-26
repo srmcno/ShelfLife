@@ -143,6 +143,8 @@ export function renderPetSprite(pet) {
 
   const wrap = box('sprite sl2');
   wrap.dataset.pet = id;
+  const motion=pet?.art?.fitting?.motion;
+  if (['bounce','float','snoop'].includes(motion)) wrap.dataset.signature=motion;
 
   // Per-pet personality constants. Stable for a given pet, different between
   // pets, so a shelf of six never breathes in lockstep.
@@ -172,7 +174,20 @@ export function renderPetSprite(pet) {
       const overlay = wardrobeSVG(pet.look, pet.art);
       if (overlay) {
         figure.insertAdjacentHTML('beforeend', overlay);
-        figure.lastElementChild.style.setProperty('--sl-foot', base.style.getPropertyValue('--sl-foot'));
+        // One torso owns lean, breathing, turns and foot placement. Reuse
+        // the postcard renderer's parts without a second animation clock.
+        const layer = figure.lastElementChild;
+        const torso = base.querySelector('.cr-torso');
+        const attire = layer.querySelector('.wd-attire');
+        const face = torso.querySelector('.cr-eye, .cr-mouth')?.closest('.cr-mount');
+        base.prepend(layer.querySelector('defs'));
+        torso.prepend(...Array.from(layer.querySelector('.cr-torso').parentNode.children)
+          .filter(node => !node.classList.contains('cr-torso')));
+        torso.insertBefore(attire, face || null);
+        if (attire.querySelector('.wd-hat')) {
+          torso.querySelector('.cr-crest')?.closest('.cr-mount')?.remove();
+        }
+        layer.remove();
       }
     }
     appendConditionLayer(figure);

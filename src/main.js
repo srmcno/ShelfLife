@@ -325,7 +325,7 @@ void push.start();
 sync.setBeforeAccountExit(() => push.unsubscribe());
 cloud.setBeforeAccountSwitch(() => push.unsubscribe());
 cloudUI = initCloudUI({ cloud, sync, getState: () => state, onChange: () => syncBackupBanner() });
-const friendsUI = initFriends({ state, cloud, sync, social, coven, postbox, openCloud: () => cloudUI?.open(), onRefresh: () => renderAll(state) });
+const friendsUI = initFriends({ state, cloud, sync, social, sharedLive, coven, postbox, openCloud: () => cloudUI?.open(), onRefresh: () => renderAll(state) });
 initSharedShelf({ state, cloud, social, realtime, sharedLive, coven, save, renderAll });
 initLiveDoorbell({ state, cloud, social, postbox, realtime, sharedLive, refreshFriends: () => friendsUI?.refresh?.() });
 initLivePlay({ state, cloud, social, realtime, sharedLive, save, renderAll });
@@ -536,7 +536,7 @@ initWelcome(state, () => renderAll(state));
 initPost(state, () => renderAll(state));
 initMysteries(state, () => renderAll(state));
 initEscapades(state, () => renderAll(state));
-initPlayroom(state, () => renderAll(state), { social });
+initPlayroom(state, () => renderAll(state), { social, sharedLive });
 initStories(state, () => renderAll(state), id => openCard(state, id, true));
 window.addEventListener('shelflife:care', e => {
   openCard(state, e.detail?.petId);
@@ -632,7 +632,7 @@ function announceMayhem(added) {
 })();
 
 setInterval(() => {
-  if (document.hidden || shelfTheatre.isPlaying() || document.getElementById('arcadeVeil').classList.contains('open') || document.getElementById('courtVeil').classList.contains('open') || document.getElementById('studioVeil').classList.contains('open')) return;
+  if (document.hidden || shelfTheatre.isPlaying() || document.getElementById('livePlayVeil').classList.contains('open') || document.getElementById('arcadeVeil').classList.contains('open') || document.getElementById('courtVeil').classList.contains('open') || document.getElementById('studioVeil').classList.contains('open')) return;
   if (tick(state)) {
     advanceSchemes(state);
     accrueMayhem(state);

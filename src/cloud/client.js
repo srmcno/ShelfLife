@@ -1,3 +1,4 @@
+import { recordError } from '../errors.js';
 // A small Supabase client over plain fetch: GoTrue (/auth/v1) for the session,
 // PostgREST (/rest/v1) for everything else. No SDK, no dependencies.
 //
@@ -355,7 +356,7 @@ export function createCloud({ config = cloudConfig(), fetch = (...args) => globa
     const owner = userId();
     return authed('/rest/v1/rpc/' + name, { method: 'POST', body: args || {}, keepalive }).then(result => {
       if (owner && owner === userId() && ['rule_summons', 'open_hearing', 'rule_hearing'].includes(name)) {
-        for (const fn of rpcListeners) { try { fn({ name, id: name === 'open_hearing' ? result?.id : args?.p_id, userId: owner }); } catch (error) { console.error('[cloud rpc listener]', error); } }
+        for (const fn of rpcListeners) { try { fn({ name, id: name === 'open_hearing' ? result?.id : args?.p_id, userId: owner }); } catch (error) { recordError({ message: '[cloud rpc listener]', filename: 'src/cloud/client.js' }); console.error('[cloud rpc listener]', error); } }
       }
       return result;
     });

@@ -14,11 +14,20 @@
 //            is one short title and one or two sentences in the game's voice.
 // No DOM and no imports: safe to load anywhere, including Node.
 
-export const VERSION = '1.5.0';
-export const BUILD = '2026-12-25';
+export const VERSION = '1.6.0';
+export const BUILD = '2026-12-26';
 export const COMMIT = '';
 
 export const CHANGES = [
+  {
+    version: '1.6.0', date: '2026-12-26',
+    items: [
+      { title: 'Made to measure', text: 'Choose how your resident moves and adjust the fit of hats and coats. Try Storm watcher or Dawn pilot, even on a drawing.' },
+      { title: 'Room for friends', text: 'Share a parlour, ring a doorbell or take a case to a live jury. Invite the same friend to another game.' },
+      { title: 'The midnight shift', text: 'Set the Clockwork Dials to midnight, collect weather in the museum and follow an airborne umbrella for three days.' },
+      { title: 'Strange neighbours', text: 'Look in Decorate for eight combinations. A teacup and a phone can keep a resident gossiping for hours.' }
+    ]
+  },
   {
     version: '1.5.0', date: '2026-12-22',
     items: [

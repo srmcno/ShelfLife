@@ -1,5 +1,5 @@
 import { normalizeAlbum } from './album-state.js';
-import { safeLook } from './art/wardrobe.js';
+import { safeLook, safeFitting } from './art/wardrobe.js';
 import { safeTailor } from './engine/wardrobe.js';
 import { normalizeHousehold } from './engine/household.js';
 import { normalizeMysteries } from './engine/mysteries.js';
@@ -220,6 +220,7 @@ export function normalizePetArt(art) {
     body: typeof a.body === 'string' ? a.body : '',
     stamps: Array.isArray(a.stamps) ? a.stamps : []
   };
+  if (a.fitting && typeof a.fitting==='object') out.fitting=safeFitting(a.fitting);
   if (a.creature && typeof a.creature === 'object') out.creature = a.creature;
   if (a.anatomy && typeof a.anatomy === 'object' && !Array.isArray(a.anatomy)) out.anatomy = { ...a.anatomy };
   if (a.bounds && ['x', 'y', 'width', 'height'].every(k => Number.isFinite(a.bounds[k]))) out.bounds = { ...a.bounds };

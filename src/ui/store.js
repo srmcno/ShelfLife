@@ -68,9 +68,9 @@ export function initStore({cloud,state,sync}) {
     }
     $('showHeading').textContent = OFFERS[sku].name;
     $('storeDetails').textContent = edition === 'style' ?
-      STYLE_COUNT + ' styles beyond the starter set. Rooms, woods, walls, accents, cabinet and portrait frames, and arcade themes. You can also earn them by playing.' :
+      STYLE_COUNT + ' styles in one purchase. Decorate rooms and cabinets, frame portraits and change arcade themes. You can also earn these styles by playing.' :
       (sku === 'upgrade' ? 'Your Style Collection is credited in full. Add ' : 'Includes the Style Collection plus ') +
-      'a permanent Founder badge and three animated cabinet ornaments. Choose the Luna moth, Moon clock or Eclipse.';
+      'six-up printable sheets of your residents, a permanent Founder badge and three animated ornaments. Choose the Luna moth, Moon clock or Eclipse.';
     $('storeUse').hidden = !owned('style');
     $('storeRefresh').hidden = !active() || (needsAccount && !owned('style'));
     $('storeRefresh').disabled = busy;

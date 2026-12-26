@@ -188,7 +188,7 @@ export function createRealtime({
       event: 'phx_join',
       ref: entry.joinRef,
       payload: {
-        config: { broadcast: { self: false, ack: false }, presence: { key: s.user.id } },
+        config: { private: true, broadcast: { self: false, ack: false }, presence: { key: s.user.id } },
         access_token: s.access_token
       }
     });
@@ -220,8 +220,9 @@ export function createRealtime({
         if (connectTimer !== null) { clearTimer(connectTimer); connectTimer = null; }
         stopPoll(entry);
         emitStatus('live');
+        entry.onFallbackPoll?.();
         const s = cloud.session();
-        if (s?.user?.id) {
+        if (s?.user?.id && topic.startsWith('shelf:')) {
           sendRaw({
             topic: 'realtime:' + topic,
             event: 'presence',
@@ -233,6 +234,11 @@ export function createRealtime({
         entry.joined = false;
         startPoll(entry);
       }
+      return;
+    }
+    if (msg.event === 'phx_error' || msg.event === 'phx_close' || (msg.event === 'system' && msg.payload?.status === 'error')) {
+      entry.joined = false;
+      startPoll(entry);
       return;
     }
     if (msg.event === 'presence_state') {

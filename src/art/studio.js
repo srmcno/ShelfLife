@@ -1,3 +1,4 @@
+import { safeFitting } from './wardrobe.js';
 // The studio: two equal ways to make a pet, sharing one name field and one
 // "Move it in" button.
 //
@@ -119,16 +120,49 @@ export function initStudio({ onSave }) {
   let stamps = [];
   let stampEls = [];
   const drawPreview = document.getElementById('drawPreview');
+  let fitting = {};
+  const fitPanel=document.createElement('details');
+  fitPanel.className='studio-fitting';
+  const fitFields={hatX:'Hat across',hatY:'Hat height',coatX:'Coat across',coatY:'Coat height',width:'Coat width'};
+  fitPanel.innerHTML='<summary>Movement &amp; tailoring</summary><label>Idle motion<select name="motion"><option value="">Natural</option><option value="bounce">Spring step</option><option value="float">Ghost drift</option><option value="snoop">Curious peek</option></select></label>' +
+    Object.entries(fitFields).map(([id,name])=>'<label>'+name+'<input type="range" min="-20" max="20" value="0" name="'+id+'"></label>').join('')+
+    '<button class="btn btn-sm" type="button">Reset fit and motion</button>';
+  const closeup=document.createElement('div');
+  closeup.className='fit-closeup';
+  closeup.setAttribute('aria-hidden','true');
+  fitPanel.querySelector('summary').after(closeup);
+  function fitPortrait(art) {
+    if(fitPanel.open) closeup.replaceChildren(renderPetSprite({id:'fitting-room',look:currentLook(),art}));
+  }
+  fitPanel.ontoggle=()=>{
+    if(!fitPanel.open){closeup.replaceChildren();return;}
+    if(mode==='draw') previewDrawing();else fitPortrait({creature,fitting});
+  };
+  function syncFit() {
+    for (const el of fitPanel.querySelectorAll('select,input')) el.value=fitting[el.name] ?? (el.name==='motion'?'':0);
+  }
+  function showFit() {
+    if(mode==='draw') previewDrawing(); else renderPreview();
+  }
+  fitPanel.oninput=e=>{
+    const el=e.target;
+    fitting=safeFitting({...fitting,[el.name]:el.name==='motion'?el.value:el.valueAsNumber});
+    showFit();
+  };
+  fitPanel.querySelector('button').onclick=()=>{fitting={};syncFit();showFit();};
   function drawingArt() {
-    return { body: padThumb(), stamps: stamps.map(s => ({ ...s })),
+    return { fitting, body: padThumb(), stamps: stamps.map(s => ({ ...s })),
       bounds: drawingBounds(ctx.getImageData(0, 0, pad.width, pad.height).data, pad.width, pad.height, stamps, measureStampInk(stamps)) };
   }
   function previewDrawing() {
     if (isEmpty() && !stamps.length) {
+      closeup.replaceChildren();
       drawPreview.innerHTML = '<span>Your drawing comes to life here.</span>';
       return;
     }
-    const sprite = renderPetSprite({ id: 'drawing-preview', look: currentLook(), art: drawingArt() });
+    const art=drawingArt();
+    fitPortrait(art);
+    const sprite = renderPetSprite({ id: 'drawing-preview', look: currentLook(), art });
     sprite.classList.add('sl-mood-content');
     drawPreview.replaceChildren(sprite);
   }
@@ -294,7 +328,7 @@ export function initStudio({ onSave }) {
     (identity ? identityButton : looksButton).setAttribute('aria-current', 'step');
     savePet.textContent = editingId ? 'Save appearance' : identity ? 'Move it in' : 'Next: personality';
     syncBlurb();
-    if (identity) identityPortrait.replaceChildren(renderPetSprite({ id: 'identity-preview', look: currentLook(), art: mode === 'generate' ? { creature } : drawingArt() }));
+    if (identity) identityPortrait.replaceChildren(renderPetSprite({ id: 'identity-preview', look: currentLook(), art: mode === 'generate' ? { creature, fitting } : drawingArt() }));
     else identityPortrait.replaceChildren();
     const sheet = studioVeil.querySelector('.sheet');
     sheet.scrollTop = 0; studioVeil.scrollTop = 0;
@@ -413,9 +447,10 @@ export function initStudio({ onSave }) {
     // A real sprite element, not a bare <svg>: the preview then inherits every
     // shelf behaviour (breathing, blinking, limb idles, gait) from the same
     // director, so what you approve here is what moves in.
-    const sprite = renderPetSprite({ id: PREVIEW_ID, look: currentLook(), art: { body: '', stamps: [], creature } });
+    const sprite = renderPetSprite({ id: PREVIEW_ID, look: currentLook(), art: { body: '', stamps: [], creature, fitting } });
     sprite.classList.add('sl-mood-content');
     genMount.appendChild(sprite);
+    fitPortrait({creature,fitting});
     genDesc.textContent = describeCreature(creature);
   }
 
@@ -541,10 +576,10 @@ export function initStudio({ onSave }) {
     drawPanel.hidden = gen;
     syncBlurb();
     if (gen) {
-      genDesc.after(outfits);
+      genDesc.after(outfits,fitPanel);
       if (creature && isOpen()) renderPreview();
     } else {
-      drawPreview.closest('.drawing-workbench').after(outfits);
+      drawPreview.closest('.drawing-workbench').after(outfits,fitPanel);
       previewDrawing();
     }
   }
@@ -941,6 +976,7 @@ export function initStudio({ onSave }) {
   function open(unlockedBond, existing=null, draft=null) {
     const generation=++openGeneration; editingId=existing?.id||null;
     outfitId = '';
+    fitting=safeFitting(existing?.art?.fitting); fitPanel.open=false; syncFit();
     buildOutfits();
     studioVeil.querySelector('h2').textContent=existing?'Edit '+existing.name:'Make a pet';
     document.getElementById('petNameHint').textContent=existing?'Appearance changes keep their traits, needs and history. Rename them from their resident card.':'Leave it blank and one gets picked for you. You may regret that.';
@@ -1015,7 +1051,7 @@ export function initStudio({ onSave }) {
     const name = (petName.value || '').trim();
     if (mode === 'generate') {
       if (!creature) return;
-      onSave({ creature }, name, editingId, editingId ? null : normalizePersonalityDraft(personalityDraft), outfitId);
+      onSave({ creature, fitting }, name, editingId, editingId ? null : normalizePersonalityDraft(personalityDraft), outfitId);
       close();
       return;
     }
@@ -1036,11 +1072,15 @@ export function initStudio({ onSave }) {
   document.getElementById('keepBlueprint').addEventListener('click',()=>{
     if(!creature||!state.life)return;
     if(state.life.blueprints.length>=6){toast('Six designs kept. Select and remove one to make room.');return;}
-    state.life.blueprints.push({name:petName.value.trim()||'Design '+(state.life.blueprints.length+1),creature:structuredClone(creature)});save();syncBlueprints();toast('Design kept. The original has retained its lawyer.');
+    state.life.blueprints.push({name:petName.value.trim()||'Design '+(state.life.blueprints.length+1),creature:structuredClone(creature), fitting:safeFitting(fitting), outfitId});save();syncBlueprints();toast('Design kept. The original has retained its lawyer.');
   });
   document.getElementById('blueprintPicker').addEventListener('change',e=>{
     document.getElementById('forgetBlueprint').disabled=e.target.value==='';
-    if(e.target.value==='')return;const b=state.life?.blueprints?.[Number(e.target.value)];if(b)setCreature(b.creature);
+    if(e.target.value==='')return;const b=state.life?.blueprints?.[Number(e.target.value)];if(b){
+      fitting=safeFitting(b.fitting);
+      if(!editingId)outfitId=starterLook(state,b.outfitId)?b.outfitId:'';
+      syncFit();buildOutfits();setCreature(b.creature);
+    }
   });
   document.getElementById('forgetBlueprint').addEventListener('click',()=>{
     const picker=document.getElementById('blueprintPicker');if(picker.value==='')return;state.life.blueprints.splice(Number(picker.value),1);save();syncBlueprints();

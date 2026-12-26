@@ -1,3 +1,4 @@
+import { detectShelfCombos } from '../engine/shelf-combos.js';
 import { PUZZLES, LEVELS, dailyBoards, dailyBoard, completeDaily, board, canStep, hint, move, snapshot, stars } from '../engine/puzzles.js';
 import { accomplicePerks, perkBadgesHTML } from '../engine/accomplices.js';
 import { dailyActivity } from '../engine/life.js';
@@ -5,16 +6,18 @@ import { rewardGame, payGameSouls } from '../engine/mayhem.js';
 import { glyph } from '../art/mayhem-glyphs.js';
 import { renderPetSprite } from '../art/sprite.js';
 import { holdExpr } from '../art/animator.js';
-import { save, addNote, grantBonusTrust, localDayKey } from '../state.js';
+import { save, addNote, grantBonusTrust, localDayKey, dayKeyOffset } from '../state.js';
 import { playStar, playStoneTap, playAchievement, playCreatureVoice } from '../audio/sound.js';
 import { esc } from '../esc.js';
 
 const themes = {
+  dials: ['Clockwork Dials','clock','Set every clock to midnight. Each tap turns this hand and the next numbered hand by a quarter turn.'],
   lights: ['Candlelight', 'candle', 'Light every candle. A tap switches that candle and its neighbours above, below and to each side.'],
   pairs: ['Curio Pairs', 'moth', 'Turn over two cards to find a pair. If they differ, tap any unmatched card to start the next turn.'],
   path: ['Key Trail', 'key', 'Guide the key one stone at a time. Visit every flagstone once and unlock the iron gate last.']
 };
 const dailyTwists = {
+  dials:'Clockwork ring',
   lights: 'Linked brass channel',
   pairs: 'Shifting mimic card',
   path: 'Sub-key & barred gate'
@@ -80,7 +83,12 @@ function trailChainSVG(b) {
 function cell(b, i, suggested, extraSuggested, lastPulse) {
   let label, art, look = '', inactive = false;
   const isSug = suggested === i || (Array.isArray(extraSuggested) && extraSuggested.includes(i));
-  if (b.kind === 'lights') {
+  if (b.kind==='dials') {
+    const n=b.dials[i];
+    look='clock-face'+(n===0?' on-time':'');
+    label='Dial '+(i+1)+', '+(n*3||12)+' o’clock'+(b.ring||i+1<b.size?', also turns '+((i+1)%b.size+1):'');
+    art='<svg aria-hidden="true" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#21172e" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="40" r="29" fill="none" stroke="#f2c083" stroke-width="5" stroke-dasharray="1.7 13.48"/><path d="M40 46V14M35 20L40 13L45 20" transform="rotate('+n*90+' 40 40)" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="40" r="11" fill="currentColor"/><text x="40" y="45" text-anchor="middle" fill="#170f22" font-size="15">'+(i+1)+'</text></svg>';
+  } else if (b.kind === 'lights') {
     const dark = b.dark & 1 << i;
     const isLinked = Array.isArray(b.links) && b.links.some(([a, c]) => a === i || c === i);
     look = (dark ? 'unlit' : 'lit') + (isLinked ? ' linked' : '');
@@ -157,7 +165,7 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     title.textContent = heading; eyebrow.textContent = subtitle;
     door.hidden = !hasPet;
     const done = Object.keys(state.puzzles.best).length;
-    door.innerHTML = illustration + '<span><strong>Puzzle cabinet</strong><small>3 games · ' + done + ' of 36 solved · fresh daily trio</small></span><b>Open ›</b>';
+    door.innerHTML = illustration + '<span><strong>Puzzle cabinet</strong><small>4 games · ' + done + ' of 48 solved · Daily Trio ' + (state.puzzles.daily.day===localDayKey()?state.puzzles.daily.solved.length:0) + '/3' + (state.puzzles.last?' · Resume':'') + '</small></span><b>Open ›</b>';
   }
   function screen(name, sub, html, focus) {
     veil.classList.add('puzzling');
@@ -191,6 +199,9 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
         return '<button type="button" class="' + k + '" data-daily="' + id + '" data-daily-kind="' + k + '" aria-label="Daily ' + themes[k][0] + ' board, ' + dailyTwists[k] +
           (done.includes(id) ? ', solved' : dailyRuns[k] ? ', in progress' : '') + '">' + glyph(themes[k][1]) + '<span>' + (done.includes(id) ? '✓ ' : '') + themes[k][0].split(' ')[0] + '<small>' + statusLabel + '</small></span></button>';
       }).join('') + '</div></section>';
+    html+='<div class="pz-days" role="img" aria-label="Daily Trios completed in the last 14 days, oldest first">'+
+      Array.from({length:14},(_,i)=>{const date=dayKeyOffset(Date.now(),i-13);return '<span class="'+(state.puzzles.dailyHistory?.includes(date)?'done':'')+'">'+date.split('-')[2]+'</span>';}).join('')+'</div>'+
+      '<div class="pz-bar"><button type="button" class="btn btn-sm" data-daily="dials-today" data-daily-kind="dials">Daily Dials · '+(dailyStars.dials?'★'.repeat(dailyStars.dials):dailyRuns.dials?'Resume':'Bonus board')+'</button><button class="btn btn-sm" data-pz="filter" aria-pressed="false">Under 3 stars</button></div>';
     for (const kind of PUZZLES) {
       const [name, icon] = themes[kind];
       html += '<section class="pz-chapter ' + kind + '"><h3>' + glyph(icon) + name + '</h3><div>';
@@ -225,13 +236,15 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     const pet = activePet();
     const perks = accomplicePerks(pet, kind, { ranked: currentRanked });
     const [name,,rule] = themes[kind];
-    const subLabel = currentRanked ? 'Daily trio · ' + dailyTwists[kind] : 'Puzzle cabinet · ' + (current.level + 1) + ' of ' + LEVELS;
+    const studied=detectShelfCombos(state).active.some(x=>x.id==='study'&&x.petId===pet?.id);
+    const tip={lights:'Try working down from the top row.',pairs:'Remember both corners first.',path:'Save the gate for the last step.',dials:'Count the turns needed on dial one.'};
+    const subLabel = currentRanked ? (kind==='dials'?'Daily Dials · ':'Daily trio · ') + dailyTwists[kind] : 'Puzzle cabinet · ' + (current.level + 1) + ' of ' + LEVELS;
     const tableClass = kind === 'lights' ? 'pz-altar' : kind === 'pairs' ? 'pz-velvet' : 'pz-chasm';
     const nudgeBtn = perks.freeNudge ? button('nudge', perks.nudgeLabel, false, ' id="pzNudge"') : '';
     screen(name, subLabel,
       '<div class="pz-stage ' + kind + '">' +
       '<div class="pz-info"><div class="pz-bar">' + button('levels', '‹ Levels') + '<b id="pzMoves"></b></div>' +
-      '<div class="pz-companion-bar"><span data-pz-pet class="pz-pet-stage"></span><div class="pz-companion-meta"><p>' + rule + (currentRanked ? ' <b>Twist:</b> ' + dailyTwists[kind] + '.' : '') + '</p>' + perkBadgesHTML(perks) + '<em class="pz-say" data-pz-say hidden></em></div></div></div>' +
+      '<div class="pz-companion-bar"><span data-pz-pet class="pz-pet-stage"></span><div class="pz-companion-meta"><p>' + rule + (studied?' Midnight Study · '+tip[kind]:'') + (kind==='dials'?(current.ring?' The last dial turns the first.':' The last dial turns alone.'):'') + (currentRanked ? ' <b>Twist:</b> ' + dailyTwists[kind] + '.' : '') + '</p>' + perkBadgesHTML(perks) + '<em class="pz-say" data-pz-say hidden></em></div></div></div>' +
       (kind === 'pairs' ? '<div class="pz-specimen-rail" id="pzRail" aria-label="Matched specimens"></div>' : '') +
       '<div class="pz-table ' + tableClass + '">' +
       '<div class="pz-grid" role="group" aria-label="' + name + '" style="--cols:' + current.width + '"></div></div>' +
@@ -286,7 +299,7 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
   function finish() {
     const b = current, id = currentId || (b.kind + b.level), { best, runs } = state.puzzles;
     const now = Date.now(), today = localDayKey(now);
-    const alreadyDailySolved = state.puzzles.daily.day === today && state.puzzles.daily.solved.includes(id);
+    const alreadyDailySolved = state.puzzles.daily.day === today && (b.kind==='dials'?!!state.puzzles.daily.stars?.dials:state.puzzles.daily.solved.includes(id));
     const first = currentRanked ? !alreadyDailySolved : !best[id], rating = stars(b);
     let bestDisplay = rating;
     if (currentRanked) {
@@ -301,8 +314,8 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
       delete runs[id];
     }
     state.puzzles.last = Object.keys(runs).at(-1) || '';
-    const trio = completeDaily(state.puzzles, id, today);
-    const paid = (first ? rewardGame(state, now) : 0) + (trio ? payGameSouls(state, 20, now) : 0);
+    const trio = currentRanked && completeDaily(state.puzzles, id, today);
+    const paid = (first && !(currentRanked && b.kind==='dials') ? rewardGame(state, now) : 0) + (trio ? payGameSouls(state, 20, now) : 0);
     const pet = activePet();
     dailyActivity(state, 'play', now);
     if (first && pet?.needs) pet.needs.fuss = Math.min(100, pet.needs.fuss + 12);
@@ -318,7 +331,7 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
       if (!veil.classList.contains('open') || room.hidden || current !== b || !state.pets.includes(pet)) return;
       playCreatureVoice(pet, rating >= 3 ? 'purr' : 'happy', { gainScale: 0.75 });
     }, 240);
-    const wonText = (paid ? '+' + paid + ' souls' : first || trio ? 'Daily soul limit reached' : 'Best score · ' + bestDisplay + (bestDisplay === 1 ? ' star' : ' stars')) +
+    const wonText = (paid ? '+' + paid + ' souls' : (first || trio) && !(currentRanked && b.kind==='dials') ? 'Daily soul limit reached' : 'Best score · ' + bestDisplay + (bestDisplay === 1 ? ' star' : ' stars')) +
       (trust ? ' · +1 trust' : '') + (trio ? '<br>Daily trio complete' : '');
     const next = !currentRanked && b.level + 1 < LEVELS ? button(b.kind + (b.level + 1), 'Next level ›', true) : '';
     screen(themes[b.kind][0], currentRanked ? 'Daily trio solved' : 'Puzzle cabinet', '<div class="pz-win"><span data-pz-pet class="pz-win-pet"></span>' + illustration + '<h3>' + (currentRanked ? 'Daily board solved' : 'Level ' + (b.level + 1) + ' solved') + '</h3><span aria-label="' + rating + ' stars">' + score(rating) + '</span><p>' +
@@ -414,6 +427,12 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
     const el = e.target.closest('button');
     if (!el || el.disabled || !state.pets.length || room.hidden) return;
     const action = el.dataset.pz || el.dataset.level || el.dataset.daily;
+    if (action==='filter') {
+      const filter=el.getAttribute('aria-pressed')!=='true';
+      el.setAttribute('aria-pressed',String(filter));
+      for(const btn of room.querySelectorAll('[data-level]')) btn.hidden=filter && state.puzzles.best[btn.dataset.level]===3;
+      return;
+    }
     if (action === 'back') { renderPlayroom(); door.focus(); return; }
     if (action === 'levels') return choose();
     if (action && !['reset','hint','nudge'].includes(action)) return start(action, { dailyKind: el.dataset.dailyKind || '' });
@@ -446,7 +465,7 @@ export function initPuzzles(state, refresh, renderPlayroom, petId) {
         paint('Accomplice scouted ahead! Still eligible for 3 stars.', first);
       } else {
         suggested = hint(b);
-        reactCompanion('glare', 'Try that wick.');
+        reactCompanion('glare', b.kind==='dials'?'Turn this one.':'Try that wick.');
         paint('Accomplice glared at row ' + (Math.floor(suggested / b.width) + 1) + ', col ' + (suggested % b.width + 1) + '. Still eligible for 3 stars!', suggested);
       }
       return;

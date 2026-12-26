@@ -113,7 +113,8 @@ test('two players share a parlour live, trigger a Tandem Vigil, ring doorbells, 
     await b.page.locator('#friendsSheet [data-sx="open-window"][data-user="' + ada.id + '"]').click();
     await expect(b.page.locator('#friendsSheet [data-lv-bell="fuss"]')).toBeVisible();
     await b.page.locator('#friendsSheet [data-lv-bell="fuss"]').click();
-    await expect(a.page.locator('#doorbellBanner')).toBeVisible();
+    // The fake database lacks server broadcasts. Exercise the polling fallback.
+    await expect(a.page.locator('#doorbellBanner')).toBeVisible({ timeout: 18000 });
     await expect(a.page.locator('#doorbellBanner')).toContainText('fussed');
     await a.page.locator('#doorbellBanner [data-bell="dismiss"]').click();
     await b.page.locator('#friendsSheet [data-fr="close"]').click();
@@ -150,7 +151,10 @@ test('two players share a parlour live, trigger a Tandem Vigil, ring doorbells, 
       const match = beforeText?.match(/\[([^\]]+)\]/);
       const label = match ? match[1] : '';
       const idx = Math.max(0, ['Bone', 'Red Wax', 'Tallow', 'Iron'].indexOf(label));
-      await b.page.evaluate(n => document.querySelector('#livePlaySheet [data-lp-candle="' + n + '"]')?.click(), idx);
+      const selector = '#livePlaySheet [data-lp-candle="'+idx+'"]:enabled';
+      await expect.poll(async()=>await b.page.locator(selector).count()+await a.page.locator(selector).count()).toBe(1);
+      const actor=await b.page.locator(selector).count() ? b : a;
+      await actor.page.evaluate(n => document.querySelector('#livePlaySheet [data-lp-candle="' + n + '"]')?.click(), idx);
       await b.page.waitForFunction(prev => {
         if (document.querySelector('#livePlaySheet .lp-outcome')) return true;
         return (document.querySelector('#livePlaySheet .lp-stage p.hint')?.textContent || '') !== prev;

@@ -1,3 +1,4 @@
+import { recordError } from '../errors.js';
 // Friends, shelves on show, Shelf Court summonses and daily scores, over the
 // one cloud session. The schema is supabase/migrations/0002_social.sql.
 //
@@ -119,11 +120,11 @@ export function cleanArt(raw) {
   if (!record(raw)) return null;
   if (raw.creature !== undefined) {
     const creature = cleanCreature(raw.creature);
-    return creature ? normalizePetArt({ body: '', stamps: [], creature }) : null;
+    return creature ? normalizePetArt({ body: '', stamps: [], creature, fitting:raw.fitting }) : null;
   }
   const body = cleanImage(raw.body), stamps = cleanStamps(raw.stamps);
   if (!body && !stamps.length) return null;
-  const art = normalizePetArt({ body, stamps });
+  const art = normalizePetArt({ body, stamps, fitting:raw.fitting });
   const bounds = cleanBounds(raw.bounds);
   if (bounds) art.bounds = bounds;
   return art;
@@ -263,6 +264,7 @@ export function residentSnapshot(pet, { image = true } = {}) {
     const bounds = cleanBounds(art.bounds);
     if (bounds) out.bounds = bounds;
   }
+  if(art.fitting) out.fitting=normalizePetArt(art).fitting;
   const needs = record(pet?.needs) && ['food', 'fuss', 'clean'].every(k => Number.isFinite(pet.needs[k]));
   const snap = { id: String(pet.id), name: cleanText(pet.name, 22) || 'Someone', traits: cleanTraits(pet.traits),
     mood: needs ? moodOf(pet) : 'fine', bond: count(pet.bond, 25), art: out };
@@ -424,12 +426,12 @@ export function createSocial({ cloud, getState = () => null, now = Date.now } = 
     const after = [];
     for (const listener of blockListeners) {
       try { const done = listener(target, owner); if (typeof done === 'function') after.push(done); }
-      catch (error) { console.error('[social block]', error); }
+      catch (error) { recordError({ message: '[social block]', filename: 'src/cloud/social.js' }); console.error('[social block]', error); }
     }
     await call('block_user', { p_user: target });
     if (!signedIn() || cloud.userId() !== owner) throw refuse('signed_out', 401);
     for (const done of after) {
-      try { done(); } catch (error) { console.error('[social block]', error); }
+      try { done(); } catch (error) { recordError({ message: '[social block]', filename: 'src/cloud/social.js' }); console.error('[social block]', error); }
     }
     return true;
   };

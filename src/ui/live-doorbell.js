@@ -1,3 +1,4 @@
+import { playPropFoley } from '../audio/sound.js';
 // Live Doorbell & Drop-In Hangout, the Candlelit Street of Windows in Friends,
 // and 1-tap ?parlour=<code> invite link handling.
 // Decoupled from src/ui/friends.js via social-registry.js and window events.
@@ -43,8 +44,19 @@ export function initLiveDoorbell({ state, cloud, social, postbox, realtime, shar
   const banner = document.getElementById('doorbellBanner');
   if (!cloud || !social || !sharedLive) return null;
 
-  let myChannel = null;
-  let visitChannel = null;
+  let myChannel = null, channelOwner = '', pingBusy = false, currentShelf = null;
+  window.addEventListener('shelflife:presence-room', e=>{ currentShelf = e.detail || null; pollBell(); });
+  async function pollBell(){
+    if (!isReady() || document.hidden || pingBusy) return;
+    const owner = myId();
+    pingBusy = true;
+    try {
+      const res = await sharedLive.ping({ alert:currentShelf ? 'parlour' : currentAlert(state), shelfId:currentShelf });
+      const bell=res?.doorbell;
+      if (bell && owner===myId() && isReady()) handleIncomingBell({from:bell.from,name:bell.name,kind:bell.kind,petId:bell.pet_id || ''});
+    } catch { /* reconnect on the next ping */ }
+    finally { pingBusy = false; }
+  }
   let visitingHostId = '';
   let visitingHostName = '';
   let visitingPetId = '';
@@ -66,7 +78,7 @@ export function initLiveDoorbell({ state, cloud, social, postbox, realtime, shar
       '<div class="doorbell-banner-text"><i class="doorbell-banner-dot" aria-hidden="true"></i><span>' + esc(text) + '</span></div>' +
       '<div class="doorbell-banner-acts">' +
       (bell.from ? '<button type="button" class="btn btn-sm" data-bell="wave-back" data-to="' + esc(bell.from) + '">Wave back</button>' : '') +
-      '<button type="button" class="btn btn-sm" data-bell="join-parlour">Join on shelf</button>' +
+      '<button type="button" class="btn btn-sm" data-bell="join-parlour">Open Shared Parlour</button>' +
       '<button type="button" class="btn btn-sm btn-ghost" data-bell="dismiss">Dismiss</button></div>';
   }
 
@@ -81,6 +93,7 @@ export function initLiveDoorbell({ state, cloud, social, postbox, realtime, shar
   }
 
   function handleIncomingBell(evt) {
+    if(!document.body.classList.contains('calm')) playPropFoley('bell');
     lastBell = evt;
     renderBanner(evt);
     const pet = state.pets.find(p => p.id === evt.petId) || state.pets[0];
@@ -96,6 +109,13 @@ export function initLiveDoorbell({ state, cloud, social, postbox, realtime, shar
   }
 
   function syncMyChannel() {
+    if (channelOwner !== myId() || !isReady()) {
+      channelOwner = myId();
+      myChannel?.leave(); myChannel = null;
+      currentShelf = null;
+      if (lastBell) { lastBell = null; renderBanner(null); }
+    }
+    realtime?.syncEnvironment?.();
     if (!isReady() || !realtime) {
       if (myChannel) { myChannel.leave(); myChannel = null; }
       if (pingTimer !== null) { clearInterval(pingTimer); pingTimer = null; }
@@ -106,31 +126,16 @@ export function initLiveDoorbell({ state, cloud, social, postbox, realtime, shar
     if (!myChannel) {
       myChannel = realtime.joinChannel('doorbell:' + uid, {
         me: { name: state.pets[0]?.name || 'Host', colorIdx: 0 },
-        onBroadcast: evt => { if (evt.type === 'doorbell') handleIncomingBell(evt); },
-        onFallbackPoll: () => {
-          sharedLive.ping({ alert: currentAlert(state) }).then(res => {
-            if (res?.doorbell) handleIncomingBell({
-              type: 'doorbell', from: res.doorbell.from, name: res.doorbell.name,
-              kind: res.doorbell.kind, petId: res.doorbell.pet_id || ''
-            });
-          }).catch(() => {});
-        }
+        onBroadcast: evt => { if (evt.type === 'doorbell') pollBell(); },
+        onFallbackPoll: pollBell
       });
     }
     if (pingTimer === null) {
-      const doPing = () => {
-        if (!isReady() || document.hidden) return;
-        sharedLive.ping({ alert: currentAlert(state) }).then(res => {
-          if (res?.doorbell) handleIncomingBell({
-            type: 'doorbell', from: res.doorbell.from, name: res.doorbell.name,
-            kind: res.doorbell.kind, petId: res.doorbell.pet_id || ''
-          });
-        }).catch(() => {});
-      };
-      doPing();
-      pingTimer = setInterval(doPing, 45000);
+      pollBell();
+      pingTimer = setInterval(pollBell, 12000);
     }
   }
+  document.addEventListener('visibilitychange',pollBell);
 
   function paintVisitStrip() {
     const slot = document.querySelector('#friendsSheet .lv-visit-slot[data-lv-host="' + CSS.escape(visitingHostId) + '"]');
@@ -163,13 +168,8 @@ export function initLiveDoorbell({ state, cloud, social, postbox, realtime, shar
       if (hostId) requestAnimationFrame(paintVisitStrip);
       return;
     }
-    if (visitChannel) { visitChannel.leave(); visitChannel = null; }
     visitingHostId = hostId;
     if (!hostId || !isReady()) return;
-    visitChannel = realtime?.joinChannel('doorbell:' + hostId, {
-      me: { name: state.pets[0]?.name || 'Guest', colorIdx: 1 },
-      onPresence: () => paintVisitStrip()
-    }) || null;
     requestAnimationFrame(paintVisitStrip);
   });
 
@@ -178,7 +178,6 @@ export function initLiveDoorbell({ state, cloud, social, postbox, realtime, shar
     if (lvBtn && visitingHostId) {
       const kind = lvBtn.dataset.lvBell;
       try {
-        visitChannel?.broadcast({ type: 'doorbell', name: social.profileName?.() || 'Friend', kind, petId: visitingPetId });
         await sharedLive.ringDoorbell(visitingHostId, kind, visitingPetId);
         toast(kind === 'ring' ? 'Rang ' + visitingHostName + '’s parlour bell.'
           : kind === 'fuss' ? 'Fussed their resident live.'
@@ -202,9 +201,6 @@ export function initLiveDoorbell({ state, cloud, social, postbox, realtime, shar
     if (act === 'wave-back') {
       const to = bellBtn.dataset.to;
       try {
-        const temp = realtime?.joinChannel('doorbell:' + to, { me: { name: 'Friend', colorIdx: 0 } });
-        temp?.broadcast({ type: 'doorbell', name: 'Friend', kind: 'wave-back', petId: '' });
-        setTimeout(() => temp?.leave(), 400);
         await sharedLive.ringDoorbell(to, 'wave-back', '');
         toast('Waved back.');
       } catch (err) { toast(err?.message || 'Could not wave back.'); }
@@ -256,6 +252,7 @@ export function initLiveDoorbell({ state, cloud, social, postbox, realtime, shar
       const bay = '<button type="button" class="parlour-window is-bay is-online" data-sx="open-shared">' +
         '<span class="parlour-window-glass" aria-hidden="true"></span>' +
         '<b>Shared</b><small>' + (sharedCount ? sharedCount + ' parlour' + (sharedCount === 1 ? '' : 's') : 'Open room') + '</small></button>';
+      const invitations = (ov.invites || []).map(i=>'<button type="button" class="btn btn-sm" data-sx="accept-room" data-code="'+esc(i.code)+'">Join '+esc(i.name)+' in '+esc(formatParlourName(i.nameA,i.nameB))+'</button>').join('');
       const items = friends.slice(0, 12).map(f => {
         const w = winMap.get(f.userId);
         const cls = w?.alertKind ? 'is-alert' : (w?.online ? 'is-online' : 'is-shuttered');
@@ -265,13 +262,20 @@ export function initLiveDoorbell({ state, cloud, social, postbox, realtime, shar
           '<span class="parlour-window-glass" aria-hidden="true"></span>' +
           '<b>' + esc(f.name || 'Friend') + '</b><small>' + esc(label) + '</small></button>';
       }).join('');
-      return '<section class="street-windows" aria-labelledby="streetWindowsTitle">' +
+      return invitations + '<section class="street-windows" aria-labelledby="streetWindowsTitle">' +
         '<div class="street-windows-head"><h3 id="streetWindowsTitle">Street of Windows</h3>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-sx="refresh-windows">Look outside</button></div>' +
         '<div class="street-windows-row">' + bay + items + '</div></section>';
     },
     onClick(action, el, ctx) {
-      if (action === 'open-shared') {
+      if (action === 'accept-room') {
+        ctx.act(async current=>{
+          const join=await sharedLive.joinByCode(el.dataset.code);
+          if (!current() || !join?.shelf) return;
+          ctx.close();
+          window.dispatchEvent(new CustomEvent('shelflife:open-shared-shelf',{detail:{shelfId:join.shelf.id}}));
+        });
+      } else if (action === 'open-shared') {
         ctx.close?.();
         window.dispatchEvent(new CustomEvent('shelflife:open-shared-shelf'));
       } else if (action === 'open-window') {

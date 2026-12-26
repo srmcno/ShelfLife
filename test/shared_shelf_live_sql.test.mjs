@@ -33,7 +33,7 @@ const pet = (id, name) => ({ id, name, traits: ['damp'], mood: 'fine', bond: 2, 
 before(async () => {
   db = new PGlite();
   await db.exec(BOOTSTRAP);
-  const files = ['0001_accounts_and_saves.sql', '0002_social.sql', '0003_postbox_visits.sql', '0008_covens.sql', '0020_shared_shelves_and_live.sql'];
+  const files = ['0001_accounts_and_saves.sql', '0002_social.sql', '0003_postbox_visits.sql', '0008_covens.sql', '0020_shared_shelves_and_live.sql', '0021_private_doorbells.sql'];
   for (let i = 0; i < 2; i++) for (const f of files) await db.exec(read(f));
   for (const [id, name] of [[A, 'Ada'], [B, 'Bea'], [C, 'Cat'], [D, 'Dee']]) {
     codes[id] = (await call(id, 'public.ensure_profile($1)', [name])).friend_code;
@@ -57,6 +57,9 @@ test('shared shelf enforces 2-pet limit, rev conflicts, slot swap, and Tandem Vi
   assert.ok(s1.invite_code.length === 8);
   await call(A, 'public.shared_shelf_invite_friend($1, $2)', [s1.id, B]);
 
+  assert.equal((await call(B,'public.shared_shelf_overview()')).invites[0].code,s1.invite_code);
+  await assert.rejects(call(B,'public.shared_shelf_get($1)',[s1.id]),/not_member/);
+  await call(B,'public.shared_shelf_join_by_code($1)',[s1.invite_code]);
   // Station 2 pets succeeds; 3rd fails with limit_reached
   const p0 = await call(A, 'public.shared_shelf_place($1, $2, 0, $3, $4, $5::jsonb)', [s1.id, 0, 'pet', 'a0', JSON.stringify(pet('a0', 'Mabel'))]);
   assert.equal(p0.ok, true);
@@ -92,7 +95,7 @@ test('shared shelf enforces 2-pet limit, rev conflicts, slot swap, and Tandem Vi
   assert.equal(c2.claimed, false);
   assert.equal(c2.souls, 0);
 
-  // Code join auto-befriends C and enrolls C
+  // Code joins C without creating a friendship
   const joined = await call(C, 'public.shared_shelf_join_by_code($1)', [s1.invite_code]);
   assert.equal(joined.kind, 'shelf');
   assert.ok(joined.shelf.members.some(m => m.user_id === C));
@@ -132,4 +135,63 @@ test('live lobby supports co-op seance completion and single reward claim', asyn
   assert.equal(r1.souls, 10);
   const r2 = await call(A, 'public.live_lobby_claim($1)', [cur.id]);
   assert.equal(r2.claimed, false);
+});
+
+const guestPet = JSON.stringify(pet('b1','Pip'));
+const hostTable = (mode,friend=null)=>call(A,'public.live_lobby_open($1,$2::jsonb,$3,null,12)',[mode,JSON.stringify(pet('a1','Mabel')),friend]);
+const takeSeat = (user,room,role='guest')=>call(user,'public.live_lobby_join($1,$2,$3::jsonb)',[room.invite_code,role,guestPet]);
+const play = (user,room,action,n=0)=>call(user,'public.live_lobby_step($1,$2,$3)',[room.id,action,n]);
+
+test('private duel reserves the seat, rejects early play and scores the actual candle',async()=>{
+  const room=await hostTable('seance_vs',B);
+  await assert.rejects(call(D,'public.live_lobby_get($1)',[room.id]),/not_allowed/);
+  await assert.rejects(takeSeat(D,room),/not_allowed/);
+  await assert.rejects(play(A,room,'candle',0),/waiting/);
+  await takeSeat(B,room);
+  await assert.rejects(play(B,room,'candle',0),/not_turn/);
+  const first=await play(A,room,'candle',room.state.notes[0]);
+  assert.equal(first.state.host_score,1);
+  const last=await play(B,room,'candle',(room.state.notes[1]+1)%4);
+  assert.equal(last.status,'finished');
+  assert.equal(last.state.winner,'host');
+  await assert.rejects(play(D,room,'candle',0),/not_member/);
+});
+
+test('court seals ballots and requires evidence, separate roles and a jury decision',async()=>{
+  const room=await hostTable('court_live');
+  await takeSeat(B,room);
+  await takeSeat(D,room,'jury');
+  assert.equal((await takeSeat(B,room,'jury')).jury.length,1);
+  await assert.rejects(play(A,room,'verdict'),/more_evidence/);
+  await assert.rejects(play(B,room,'clue',4),/not_turn/);
+  await play(A,room,'clue',0);
+  assert.equal((await play(B,room,'object')).state.objection,'sustained');
+  await assert.rejects(play(B,room,'object'),/bad_action/);
+  await play(B,room,'clue',4);
+  await assert.rejects(play(A,room,'clue',0),/bad_action/);
+  await play(A,room,'clue',1);
+  await play(B,room,'clue',5);
+  await assert.rejects(play(A,room,'verdict'),/deliberating/);
+  await play(D,room,'jury',1);
+  assert.equal((await call(A,'public.live_lobby_get($1)',[room.id])).jury[0].vote,undefined);
+  const result=await play(A,room,'verdict');
+  assert.equal(result.state.winner,'plaintiff');
+  assert.equal(result.state.basis,'jury');
+  await assert.rejects(takeSeat(D,await hostTable('seance_vs'),'jury'),/bad_role/);
+});
+
+test('expedition seals votes, needs both players, and awards a matching souvenir',async()=>{
+  const room=await hostTable('outing_joint');
+  await takeSeat(B,room);
+  let result;
+  for(let i=0;i<3;i++){
+    await play(A,room,'vote',i);
+    assert.deepEqual((await call(B,'public.live_lobby_get($1)',[room.id])).state.votes,{});
+    await assert.rejects(play(A,room,'vote',1),/already_voted/);
+    result=await play(B,room,'vote',i);
+    assert.equal(result.state.stop,i+1);
+  }
+  assert.equal(result.state.curio_idx,3);
+  assert.equal(result.status,'finished');
+  assert.equal((await call(B,'public.live_lobby_claim($1)',[room.id])).curio_idx,3);
 });

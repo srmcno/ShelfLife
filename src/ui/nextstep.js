@@ -135,7 +135,12 @@ export function renderNextStep(state, now = Date.now()) {
   host.dataset.kind = step.kind;
   host.dataset.step = step.id;
   host.dataset.stacked = (guide?.status !== 'on' && covered.length > 0) ? 'true' : '';
-  const markup = cardMarkup(step, state, now);
+  const ready = guide?.status==='on' ? [] : all.filter(x=>!covered.includes(x.kind) &&
+    ['stamp','extra:return-chest','extra:weekly-chest','extra:weekly-claim','extra:set-complete','extra:almanac-tier'].includes(x.id));
+  host.__ready=ready;
+  const digest=ready.length<2?'':'<details class="ns-rewards"><summary>Ready to claim ('+ready.length+')</summary><div>'+
+    ready.map((x,i)=>'<button type="button" class="btn btn-sm" data-ready="'+i+'">'+esc(x.label)+'</button>').join('')+'</div></details>';
+  const markup = cardMarkup(step, state, now)+digest;
   const key = step.id + '|' + markup;
   if (key !== lastKey) {
     lastKey = key;
@@ -246,6 +251,11 @@ export function initNextStep(state, onRefresh, { getOpenPetId } = {}) {
     if (event.target.closest('[data-ns-skip]')) {
       if (skipGuide(S)) { save(); toast('Tour skipped. Help brings it back if you change your mind.'); refresh(); }
       return;
+    }
+    const claim=event.target.closest('[data-ready]');
+    if(claim && host.__ready?.[claim.dataset.ready]) {
+      claim.closest('details').open=false;
+      perform(host.__ready[claim.dataset.ready]);return;
     }
     if (event.target.closest('[data-ns-go]') && host.__step) perform(host.__step);
   });

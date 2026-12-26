@@ -150,6 +150,7 @@ export function readLiveLobby(raw) {
     id,
     inviteCode: cleanCode(raw.invite_code),
     hostId,
+    reserved: raw.reserved === true,
     hostName: cleanText(raw.host_name, 24) || 'Host',
     guestId: cleanUuid(raw.guest_id) || '',
     guestName: cleanText(raw.guest_name, 24) || '',
@@ -169,6 +170,12 @@ export function readLiveLobby(raw) {
       hostScore: int(st.host_score, 0, 99, 0),
       guestScore: int(st.guest_score, 0, 99, 0),
       clues: Array.isArray(st.clues) ? st.clues.slice(0, 12).map(c => ({ by: c?.by === 'guest' ? 'guest' : 'host', clue: int(c?.clue, 0, 5, 0) })) : [],
+      lead: int(st.lead,-12,12,0),
+      objection: ['sustained','overruled'].includes(st.objection) ? st.objection : '',
+      hostObjected: st.objected_host === true,
+      guestObjected: st.objected_guest === true,
+      deadline: time(st.deadline),
+      basis: ['jury','burden','evidence'].includes(st.basis) ? st.basis : '',
       objections: int(st.objections, 0, 99, 0),
       ratings: int(st.ratings, 10, 100, 58),
       camera: ['wide', 'closeup-p', 'closeup-d', 'bench', 'jury-pan'].includes(st.camera) ? st.camera : 'wide',
@@ -194,6 +201,15 @@ export function readLiveLobby(raw) {
 }
 
 const ERROR_TEXT = {
+  waiting: 'Waiting for the second resident to take a seat.',
+  not_turn: 'It’s your partner’s turn.',
+  not_allowed: 'This invitation is reserved for another player or has ended.',
+  more_evidence: 'Both sides must present two exhibits first.',
+  deliberating: 'Give the jury a moment to vote.',
+  already_voted: 'Your choice is sealed. Waiting for your partner.',
+  bad_action: 'That move is no longer available. Check the latest turn.',
+  bad_pet: 'Choose a resident to bring along first.',
+  not_friends: 'This action needs an accepted friendship.',
   not_member: 'You are not a member of that parlour.',
   not_owner: 'Only the item’s owner or the parlour founder may take that back.',
   room_full: 'That room is already full.',
@@ -251,7 +267,13 @@ export function applyLobbyReward(state, lobbyId, souls, curioIdx = -1) {
 
 export function createSharedLive({ cloud, social }) {
   let overview = { shelves: [], lobbies: [], windows: [] };
-  let serverReady = true;
+  let serverReady = true, retryAfter = 0, owner = cloud.userId?.();
+  cloud.subscribe?.(() => {
+    if (owner === cloud.userId()) return;
+    owner = cloud.userId();
+    overview = { shelves: [], windows: [], invites: [], lobbies: [] };
+    serverReady = true;
+  });
   const listeners = new Set();
   const emit = () => { for (const fn of listeners) { try { fn(overview); } catch { /* ignore */ } } };
   const requireReady = () => {
@@ -260,11 +282,13 @@ export function createSharedLive({ cloud, social }) {
   const pendingError = () => new CloudError('The Shared Parlour schema (migration 0020) is not active on the server yet.', { code: 'schema_pending', status: 404 });
   const rpc = async (name, args) => {
     requireReady();
-    if (!serverReady) throw pendingError();
+    if (!serverReady && Date.now() < retryAfter) throw pendingError();
+    serverReady = true;
     try { return await cloud.rpc(name, args); }
     catch (err) {
       if (err?.code === 'PGRST202' || err?.status === 404) {
         serverReady = false;
+        retryAfter = Date.now()+60000;
         throw pendingError();
       }
       throw friendly(err);
@@ -288,12 +312,12 @@ export function createSharedLive({ cloud, social }) {
   }
 
   return {
-    ready: () => !!(cloud?.configured && social?.active()),
+    ready: () => !!(cloud?.configured && social?.active() && (serverReady || Date.now() >= retryAfter)),
     serverReady: () => serverReady,
     state: () => overview,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     async ping({ alert = '', shelfId = null } = {}) {
-      if (!serverReady) return { dnd: false, doorbell: null, windows: [] };
+      if (!serverReady && Date.now() < retryAfter) return { dnd: false, doorbell: null, windows: [] };
       let raw;
       try { raw = await rpc('presence_ping', { p_alert: alert || '', p_shelf: shelfId || null }); }
       catch (err) { if (err?.code === 'schema_pending') return { dnd: false, doorbell: null, windows: [] }; throw err; }
@@ -303,7 +327,7 @@ export function createSharedLive({ cloud, social }) {
       return { dnd: raw?.dnd === true, doorbell: raw?.doorbell || null, windows };
     },
     async loadOverview() {
-      if (!serverReady) return overview;
+      if (!serverReady && Date.now() < retryAfter) return overview;
       let raw;
       try { raw = await rpc('shared_shelf_overview', {}); }
       catch (err) { if (err?.code === 'schema_pending') return overview; throw err; }
@@ -318,7 +342,11 @@ export function createSharedLive({ cloud, social }) {
       }).filter(Boolean);
       const lobbies = (Array.isArray(raw?.lobbies) ? raw.lobbies : []).map(readLiveLobby).filter(Boolean);
       const windows = (Array.isArray(raw?.windows) ? raw.windows : []).map(readWindow).filter(Boolean);
-      overview = { shelves, lobbies, windows };
+      const invites = (Array.isArray(raw?.invites) ? raw.invites : []).slice(0,12).map(x=>({
+        code: cleanCode(x?.code), name: cleanText(x?.name,24) || 'Friend',
+        nameA: slug(x?.name_a), nameB: slug(x?.name_b)
+      })).filter(x=>x.code);
+      overview = { shelves, lobbies, windows, invites };
       emit();
       return overview;
     },

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyBoards, completeDaily, board, move, hint, snapshot, normalizePuzzles, PUZZLES, LEVELS, stars } from '../src/engine/puzzles.js';
+import { dailyBoard, dailyBoards, completeDaily, board, move, hint, snapshot, normalizePuzzles, PUZZLES, LEVELS, stars } from '../src/engine/puzzles.js';
 import { blankState, normalizeState } from '../src/state.js';
 
-test('all 36 boards can be completed after restoring every move', () => {
+test('all 48 boards can be completed after restoring every move', () => {
   for (const kind of PUZZLES) for (let n = 0; n < LEVELS; n++) {
     let b = board(kind,n);
     for (let j = 0; j < 50 && !b.won; j++) {
@@ -53,4 +53,19 @@ test('a mismatched pair can be turned back over and a wrong path retraced', () =
   assert.equal(hint(t),8);
   assert.equal(move(t,8),true);
   assert.deepEqual(t.steps,[8]);
+});
+
+test('30 clockwork rings yield minimal solutions and saves only contain player turns',()=>{
+  for(let n=1;n<=30;n++) {
+    const day='2026-10-'+n;
+    let b=dailyBoard('dials',day);
+    for(let j=0;!b.won&&j<20;j++){
+      assert.ok(move(b,hint(b)));
+      if(!b.won) b=dailyBoard('dials',day,snapshot(b));
+    }
+    assert.equal(b.moves,b.goal);
+    assert.equal(stars(b),3);
+    assert.deepEqual(Object.keys(snapshot(b)),['moves','hints','taps']);
+  }
+  assert.deepEqual(board('dials',1,{taps:['xx'],moves:55}),board('dials',1));
 });

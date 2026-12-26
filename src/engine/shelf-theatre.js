@@ -1,3 +1,4 @@
+import { detectShelfCombos } from '../engine/shelf-combos.js';
 import { SHELF_SCENES, SHELF_SCENE_BY_KIND } from '../content/shelf-theatre.js';
 import { normalizeTheatre } from '../theatre-state.js';
 import { affinityFor, socialPull, petsFeud, frictionBetween, depleteProp, DEPLETE_AT, REFILL_MS } from './behavior.js';
@@ -171,7 +172,7 @@ export function performShelfScene(state, options = {}, now = Date.now(), random 
   state.theatre = theatre;
   if (choice.kind === 'lamp') theatre.lamps[choice.propId] = after.lit;
   if (choice.kind === 'pair') theatre.pairs[pairKey(choice.actorIds)] = { actorIds: [...choice.actorIds].sort(), last: variant.action, at: now };
-  if (choice.kind === 'bath') { care(theatre, a, 'clean', 6, now, rewards); if (b) care(theatre, b, 'clean', 2, now, rewards); }
+  if (choice.kind === 'bath') { care(theatre, a, 'clean', detectShelfCombos(state).active.some(x=>x.id==='bathhouse'&&x.petId===a.id)?8:6, now, rewards); if (b) care(theatre, b, 'clean', 2, now, rewards); }
   else if (['musicbox', 'yarn'].includes(choice.kind)) { care(theatre, a, 'fuss', 3, now, rewards); care(theatre, b, 'fuss', 3, now, rewards); }
   else if (choice.kind === 'mirror') care(theatre, a, 'fuss', 2, now, rewards);
   else if (choice.kind === 'bowl' && mode !== 'empty') {

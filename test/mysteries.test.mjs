@@ -30,7 +30,7 @@ function finish(s,id,route,end,at) {
   assert.equal(advanceMystery(s,'resolve',end,at+2*DAY),false);
   return result;
 }
-test('all 24 endings are reachable, pay once and survive bounded, deduplicated import',()=>{
+test('all 28 endings are reachable, pay once and survive bounded, deduplicated import',()=>{
   const s=householdFixture('established',now);
   assert.equal(beginMystery(s,'tenant',0,'qa0',now),false);
   let t=now;
@@ -44,7 +44,7 @@ test('all 24 endings are reachable, pay once and survive bounded, deduplicated i
   assert.equal(finish(s,'root',1,0,t).fresh,false);
   s.mysteries.finds.push(...s.mysteries.finds,{id:'__proto__'},null);
   const copy=normalizeState(JSON.parse(JSON.stringify(s)));
-  assert.equal(copy.mysteries.finds.length,24);
+  assert.equal(copy.mysteries.finds.length,28);
   assert.ok(MYSTERY_ACHIEVEMENTS.every(a=>a.check(copy)));
 });
 test('eighteen residents can substitute a swap for day two furniture',()=>{

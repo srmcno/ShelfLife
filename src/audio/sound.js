@@ -1,3 +1,4 @@
+import { recordError } from '../errors.js';
 import { state, save, onNote } from '../state.js';
 
 /* ---------------------------------------------------------------------------
@@ -65,7 +66,7 @@ function getCtx() {
     const epoch = pageEpoch;
     ctx.resume().catch(error => {
       if (epoch !== pageEpoch && error?.name === 'InvalidStateError') return;
-      console.error('Audio could not resume.', error);
+      recordError({ message: 'Audio could not resume.', filename: 'src/audio/sound.js' }); console.error('Audio could not resume.', error);
     });
   }
   return ctx;
