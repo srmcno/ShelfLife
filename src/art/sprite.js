@@ -184,7 +184,9 @@ export function renderPetSprite(pet) {
         base.prepend(layer.querySelector('defs'));
         torso.prepend(...Array.from(layer.querySelector('.cr-torso').parentNode.children)
           .filter(node => !node.classList.contains('cr-torso')));
-        torso.insertBefore(attire, head);
+        const fore = torso.querySelector('.folio-fore');
+        torso.insertBefore(attire, fore || head);
+        if (fore && (pet.look.wear || pet.look.charm)) fore.querySelector('.folio-collar')?.remove();
         // Coats follow the ribcage. Face paint and hats turn with the skull.
         if (head) {
           const hat = attire.querySelector('.wd-hat');

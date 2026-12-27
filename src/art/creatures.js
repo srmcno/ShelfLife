@@ -1,3 +1,4 @@
+import { storybook } from './storybook.js';
 import { articulateLimb } from './joints.js';
 
 /* =============================================================================
@@ -211,7 +212,7 @@ function shaggyFurRing(cx, cy, rx, ry, spikes, minLen, maxLen) {
 export const BODIES = {
 
   pear: {
-    id: 'pear', name: 'Hush mouse', tags: ['medium','round','bigFace'], base: 35,
+    id: 'pear', name: 'Hush mouse', tags: ['medium','round','bigFace'], base: 38,
     path: 'M 0 -33 C 10 -33 15 -26 14 -18 C 13 -10 25 -6 27 8 C 29 25 17 35 0 35 C -17 35 -29 25 -27 8 C -25 -6 -13 -10 -14 -18 C -15 -26 -10 -33 0 -33 Z',
     shade: [
       { k:'path', d:'M -20 22 C -12 32 12 32 20 22 C 14 34 -14 34 -20 22 Z', fill:'bodyDark', op:.62 },
@@ -224,14 +225,14 @@ export const BODIES = {
       { k:'path', d:'M 18 11 L 22.6 7.4 M 18.8 15.6 L 23.6 11.8 M 17.6 20.6 L 22.4 16.8 M 15.4 25 L 19.8 21.6', fill:'none', stroke:'ink', sw:.9, cap:'round', op:.38 }
     ],
     anchors: {
-      eyes:{x:0,y:-12,spread:10,scale:1.14}, mouth:{x:0,y:2,scale:1},
-      top:{x:0,y:-34,spread:8,scale:1}, ears:{x:0,y:-27,spread:17,scale:1.13},
+      eyes:{x:0,y:-14,spread:9,scale:1}, mouth:{x:0,y:-5,scale:.82},
+      top:{x:0,y:-30,spread:8,scale:1}, ears:{x:0,y:-27,spread:17,scale:1.13},
       head:{x:0,y:-12,r:21},
-      arms:[{x:-22,y:8,angle:-25},{x:22,y:8,angle:25}],
+      arms:[{x:-11,y:8,angle:-25},{x:11,y:8,angle:25}],
       legs:[{x:-11,y:32,angle:-4},{x:11,y:32,angle:4}],
-      tail:{x:25,y:22,angle:-10,scale:1},
+      tail:{x:15,y:23,angle:-10,scale:1},
       wings:{x:0,y:-4,spread:15,scale:1,angle:0},
-      detail:{x:0,y:16,w:34,h:22}
+      detail:{x:15,y:23,w:34,h:22}
     }
   },
 
@@ -384,7 +385,7 @@ export const BODIES = {
   },
 
   tuft: {
-    id: 'tuft', name: 'Velvet moth', tags: ['medium','round','bigFace'], base: 36,
+    id: 'tuft', name: 'Velvet moth', tags: ['medium','round','bigFace'], base: 35,
     path: 'M 0 -28 C 17 -28 30 -15 30 3 C 30 21 18 36 0 36 C -18 36 -30 21 -30 3 C -30 -15 -17 -28 0 -28 Z',
     back: shaggyFurRing(0, 4, 29.5, 31, 22, 3.2, 10.5),
     shade: [
@@ -396,14 +397,14 @@ export const BODIES = {
       { k:'path', d:'M -18 -14 L -22 -19 M -8 -20 L -9 -26 M 5 -21 L 7 -26 M 17 -14 L 22 -18 M -23 2 L -27 0 M -22 13 L -26 16 M 22 5 L 27 4 M 21 16 L 25 19 M -11 26 L -13 31 M 0 28 L 0 33 M 10 26 L 12 31', fill:'none', stroke:'ink', sw:1.05, cap:'round', op:.62 }
     ],
     anchors: {
-      eyes:{x:0,y:-7,spread:11.5,scale:1.23}, mouth:{x:0,y:8,scale:1},
-      top:{x:0,y:-29,spread:8,scale:1}, ears:{x:0,y:-24,spread:19,scale:1.13},
+      eyes:{x:0,y:-10,spread:10,scale:1.1}, mouth:{x:0,y:2,scale:.82},
+      top:{x:0,y:-24,spread:8,scale:1}, ears:{x:0,y:-24,spread:19,scale:1.13},
       head:{x:0,y:-7,r:23},
-      arms:[{x:-28,y:8,angle:-25},{x:28,y:8,angle:25}],
+      arms:[{x:-16,y:8,angle:-25},{x:16,y:8,angle:25}],
       legs:[{x:-11,y:33,angle:-5},{x:11,y:33,angle:5}],
-      tail:{x:27,y:22,angle:-22,scale:1},
+      tail:{x:16,y:19,angle:-22,scale:1},
       wings:{x:0,y:-4,spread:18,scale:1,angle:0},
-      detail:{x:0,y:18,w:32,h:16}
+      detail:{x:16,y:19,w:32,h:16}
     }
   },
 
@@ -495,7 +496,7 @@ export const BODIES = {
   },
 
   urn: {
-    id: 'urn', name: 'Belfry imp', tags: ['tall','round','bigFace'], base: 38,
+    id: 'urn', name: 'Belfry imp', tags: ['tall','round','bigFace'], base: 35,
     path: 'M-11 -26Q-24 -16 -17 0C-29 16 -22 37 -3 38C18 40 28 23 17 2Q24 -15 13 -26Q0 -36 -11 -26Z',
     shade: [
       { k:'path', d:'M -16 21 Q 0 39 16 22 Q 0 41 -16 21Z', fill:'bodyDark', op:.7 },
@@ -503,14 +504,14 @@ export const BODIES = {
       { k:'path', d:'M -6 18 Q -3 22 0 18 Q 3 22 6 18 M -3 24 Q 0 28 3 24', stroke:'detail', fill:'none', sw:1.1, op:.62 }
     ],
     anchors: {
-      eyes:{x:0,y:-15,spread:11,scale:1.23}, mouth:{x:0,y:0,scale:1},
-      top:{x:0,y:-38,spread:8,scale:1}, ears:{x:0,y:-31,spread:18,scale:1.13},
+      eyes:{x:1,y:-14,spread:9,scale:1}, mouth:{x:0,y:-6,scale:.82},
+      top:{x:0,y:-25,spread:8,scale:1}, ears:{x:0,y:-22,spread:16,scale:1.13},
       head:{x:0,y:-15,r:22},
-      arms:[{x:-21,y:8,angle:-25},{x:21,y:8,angle:25}],
-      legs:[], manyLegs:[{x:-13,y:34,angle:-14},{x:-6.5,y:36,angle:-6},{x:0,y:37,angle:0},{x:6.5,y:36,angle:6},{x:13,y:34,angle:14}],
-      tail:{x:19,y:24,angle:-20,scale:.95},
+      arms:[{x:-10,y:8,angle:-25},{x:10,y:8,angle:25}],
+      legs:[{x:-10,y:33,angle:-5},{x:10,y:33,angle:5}], manyLegs:[{x:-13,y:34,angle:-14},{x:-6.5,y:36,angle:-6},{x:0,y:37,angle:0},{x:6.5,y:36,angle:6},{x:13,y:34,angle:14}],
+      tail:{x:12,y:24,angle:-20,scale:.95},
       wings:{x:0,y:2,spread:15,scale:1,angle:0},
-      detail:{x:0,y:18,w:30,h:19}
+      detail:{x:12,y:24,w:30,h:19}
     }
   },
 
@@ -1811,7 +1812,7 @@ export function buildRig(creature) {
   }));
 
   const tail = c.parts.tail === 'none' ? null : {
-    id: 'tail', x: a.tail.x, y: a.tail.y, angle: a.tail.angle || 0,
+    id: 'tail', x: c.body === 'urn' && c.parts.tail === 'curl' ? -13 : a.tail.x, y: a.tail.y, angle: a.tail.angle || 0,
     length: tailDef.length || 0, style: c.parts.tail
   };
 
@@ -2322,7 +2323,12 @@ export function renderCreatureSVG(creature, opts = {}) {
     scale: a.mouth.scale * c.tune.mouthScale }, shapesMarkup(MOUTHS[P.mouth].shapes, colors) + (opts.still ? '' : mouthExprOverlay));
 
   const cheeks = portrait(c, body, colors, ink);
-  const torso = `<g class="cr-torso" transform="rotate(${num(c.tune.lean)} 0 ${BASELINE})">`
+  const book = storybook(c,colors,SHADE_ID,rimId,mixHex,mount,
+    { eye:eyeExprOverlay, mouth:opts.still ? '' : mouthExprOverlay },
+    { arms:armMarkup,legs:legMarkup,tail:tailMarkup,wings:wingMarkup,top:topMarkup,ears:earMarkup,
+      eyes:eyeMarkup,mouth:mouthMarkup,detail:detailMarkup });
+  if (book) legMarkup = book.legs;
+  const torso = book?.torso || `<g class="cr-torso" transform="rotate(${num(c.tune.lean)} 0 ${BASELINE})">`
     + wingMarkup + tailMarkup + armMarkup + bodyMarkup + rootShadows + detailMarkup
     + '<g class="cr-head">' + topMarkup + earMarkup + cheeks
     + blushMarkup + eyeMarkup + chinShadow + mouthMarkup + '</g>'

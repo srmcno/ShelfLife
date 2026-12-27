@@ -284,6 +284,7 @@ const SHELL = [
   "./src/art/anatomy.js",
   "./src/art/animator.js",
   "./src/art/creatures.js",
+  "./src/art/storybook.js",
   "./src/art/drawing.js",
   "./src/art/joints.js",
   "./src/art/sprite.js",

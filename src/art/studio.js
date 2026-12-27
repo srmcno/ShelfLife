@@ -104,6 +104,9 @@ export function initStudio({ onSave }) {
   const genPanel = document.getElementById('genPanel');
   const drawPanel = document.getElementById('drawPanel');
   const genMount = document.getElementById('genMount');
+  const knock = document.getElementById('genKnock');
+  knock?.addEventListener('click', () => document.getElementById('genMotion')?.click());
+  genMount.addEventListener('click', () => document.getElementById('genMotion')?.click());
   const genDesc = document.getElementById('genDesc');
   const genSurprise = document.getElementById('genSurprise');
   const genParts = document.getElementById('genParts');
@@ -457,6 +460,7 @@ export function initStudio({ onSave }) {
     const sprite = renderPetSprite({ id: PREVIEW_ID, look: currentLook(), art: { body: '', stamps: [], creature, fitting } });
     sprite.classList.add('sl-mood-content');
     genMount.appendChild(sprite);
+    if (knock) knock.hidden = creature.body !== 'urn';
     fitPortrait({creature,fitting});
     genDesc.textContent = describeCreature(creature);
   }

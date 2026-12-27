@@ -200,3 +200,112 @@ body.ink-contrast #studioOutfits button { background:var(--night-2); border-colo
   #drawPanel .drawing-live .hint {display:none}
   #drawPanel .drawing-tools {position:sticky;top:0;z-index:4;background:var(--panel,#241b28);padding-block:5px}
 }
+
+/* In the workshop the full character needs enough room to spring clear
+   of the shelf. Keep the same foot line when changing residents. */
+#studioVeil .gen-mount .sprite { --pet-h:clamp(180px,29vh,272px); margin-bottom:5px }
+#studioVeil .gen-stage { min-height:0; height:auto; padding-top:26px }
+#genMount { cursor:pointer }
+#genKnock:not([hidden]) {position:absolute;top:8px;right:8px;min-height:40px;padding:0 10px;
+  font:700 12px Karla,sans-serif;color:#ffdfac;background:#241426e8;border:1px solid #f1ba747d;border-radius:12px;z-index:2}
+#genKnock:hover,#genKnock:focus-visible { color:#fff5db;background:#693d48 }
+body.calm #genKnock:not([hidden]) {display:none}
+@media (max-width:480px) {
+  #studioVeil .gen-mount .sprite { --pet-h:min(59vw,26vh) }
+  #studioVeil .gen-stage {max-width:none;padding-top:30px}
+}
+@media (max-height:700px) {
+  #studioVeil #genPanel:has(.gen-details[open]) .gen-stage {height:140px}
+  #studioVeil #genPanel:has(.gen-details[open]) .gen-mount .sprite {--pet-h:116px}
+}
+@media (prefers-reduced-motion:reduce) {#genKnock:not([hidden]){display:none}}
+.sl2:is([data-build=urn],[data-build=pear],[data-build=tuft]) .sprite-creature .cr-rim {stroke-width:.78}
+.sl2 .folio-fold :is(.cr-arm,.cr-joint) { animation:none }
+.sl2[data-build=urn] .folio-fold .cr-arm[data-part="arm"] { animation:none }
+.sl2[data-build=urn] .folio-fold .cr-arm .cr-joint { animation:none }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.calm,.app-hidden) .sl2:not(.sl-asleep,.sl-still,.sl-controlled,.sl-travel,[data-expr]) {
+    --beat:calc(var(--sl-breath,3.9s) * 1.86);
+    --pulse:var(--beat) cubic-bezier(.42,0,.2,1) var(--sl-phase,0s) infinite;
+  }
+  body:not(.calm,.app-hidden) .sl2[data-build=urn]:not(.sl-asleep,.sl-still,.sl-controlled,.sl-travel,[data-expr]) .cr-head {
+    transform-box:fill-box;transform-origin:51% 89%;animation:folio-listen var(--pulse);
+  }
+  .folio-high,.folio-low,.folio-reach {transform-box:view-box;transform-origin:0 0}
+  .folio-high {animation:folio-tip var(--pulse)}
+  .folio-low {animation:folio-flop var(--pulse)}
+  .folio-glance {animation:folio-look var(--pulse)}
+  .folio-brow {transform-box:fill-box;transform-origin:50% 50%;animation:folio-arch var(--pulse)}
+  .folio-lock {transform-box:fill-box;transform-origin:50% 100%;animation:folio-curl var(--pulse)}
+  .folio-pack {transform-box:fill-box;transform-origin:80% 28%;animation:folio-rattle var(--pulse)}
+  .folio-fold {animation:folio-huff var(--pulse)}
+  .folio-tail {transform-box:fill-box; transform-origin:100% 50%; animation:folio-flick var(--pulse)}
+  body:not(.calm,.app-hidden) :is(.arrival-portrait,.gen-mount,.portrait-stage) .sl2[data-build=tuft]:has(.cr-wing[data-variant=moth]):not(.sl-asleep,.sl-still,.sl-travel,[data-signature]) .cr-figure {
+    transform-box:fill-box;transform-origin:50% 60%;animation:folio-hover var(--pulse)
+  }
+  body:not(.calm,.app-hidden) :is(.arrival-portrait,.gen-mount,.portrait-stage) .sl2[data-build=tuft]:not(.sl-still,.sl-asleep,.sl-travel) .cr-wing[data-variant=moth] {
+    transform-box:view-box;transform-origin:0 0; animation:folio-wing .54s ease-in-out var(--sl-phase) infinite alternate
+  }
+  body:not(.calm,.app-hidden) :is(.arrival-portrait,.gen-mount,.portrait-stage) .sl2[data-build=pear]:not(.sl-asleep,.sl-still,.sl-travel) .folio-fore .cr-arm[data-side=right] {
+    transform-box:view-box;transform-origin:0 0;animation:folio-wave var(--pulse)
+  }
+  body:not(.calm,.app-hidden) #genMount .sl2.sl-knock {
+    --pulse:2.4s cubic-bezier(.38,0,.23,1) both;
+  }
+  body:not(.calm,.app-hidden) #genMount .sl2.sl-knock .cr-figure {
+    transform-box:fill-box;transform-origin:50% 100%;animation:knock-leap var(--pulse)
+  }
+  body:not(.calm,.app-hidden) #genMount .sl2.sl-knock .cr-head {transform-box:fill-box;transform-origin:49% 87%;animation:knock-turn var(--pulse)}
+  #genMount .sl-knock .folio-high { animation:knock-ear var(--pulse) }
+  #genMount .sl-knock .folio-low { animation:knock-droop var(--pulse) }
+  #genMount .sl-knock .folio-fold { animation:knock-unfold 2.4s steps(1,end) both }
+  #genMount .sl-knock .folio-startle { animation:knock-spread 2.4s steps(1,end) both }
+  #genMount .sl-knock .folio-reach { animation:knock-reach var(--pulse) }
+  #genMount .sl-knock .folio-pack {animation:knock-pack var(--pulse)}
+  #genMount .sl-knock .cr-leg[data-part=leg] {transform-box:view-box;transform-origin:0 0;animation:knock-kick var(--pulse)}
+  #genMount .sl-knock .cr-leg[data-side=right] { animation-name:knock-backkick }
+  #genMount .sl-knock .cr-joint[data-joint=knee] { animation:knock-knee var(--pulse) }
+  #genMount .sl-knock .sprite-shadow {transform-origin:50% 50%;animation:knock-shadow var(--pulse)}
+}
+@keyframes folio-listen {
+  0%,12%,60%,100% {rotate:0deg;translate:0 0}
+  17% {rotate:4deg;translate:0 1px}
+  25%,35% {rotate:-13deg;translate:-2px -1px}
+  41% {rotate:-8deg;translate:-1px 0}
+  47% {rotate:3deg;translate:0 1px}
+  74%,82% {rotate:5deg;translate:1px -1px}
+}
+@keyframes folio-tip {0%,9%,18%,46%,100%{rotate:0deg}12%{rotate:-32deg}15%{rotate:6deg}22%,35%{rotate:17deg}40%{rotate:-12deg}72%{rotate:-6deg}75%{rotate:9deg}78%{rotate:-3deg}}
+@keyframes folio-flop {0%,15%,32%,58%,100%{rotate:0deg}20%{rotate:26deg}25%{rotate:-10deg}36%{rotate:-18deg}44%{rotate:19deg}50%{rotate:-6deg}78%{rotate:14deg}}
+@keyframes folio-look {0%,11%,52%,100%{translate:0 0}13%,36%{translate:-1.6px .24px}38%,49%{translate:1.35px 0}72%,84%{translate:.4px .55px}}
+@keyframes folio-arch {0%,13%,50%,100%{translate:0 0;rotate:0deg}20%,34%{translate:0 -1.5px;rotate:-12deg}39%{translate:0 .65px;rotate:3deg}}
+@keyframes folio-curl {0%,19%,41%,60%,100%{rotate:0deg}23%{rotate:20deg}29%{rotate:-9deg}48%{rotate:-19deg}52%{rotate:9deg}}
+@keyframes folio-rattle {0%,20%,46%,56%,100%{rotate:0deg}25%{rotate:6deg}49%{rotate:-9deg}53%{rotate:3deg}}
+@keyframes folio-huff {0%,28%,63%,100%{translate:0 0}36%{translate:0 -.65px}48%{translate:0 .9px}}
+@keyframes folio-flick {0%,36%,52%,83%,98%,100%{rotate:0deg}42%,89%{rotate:28deg}48%,94%{rotate:-14deg}}
+@keyframes folio-hover {0%,100%{translate:0 -2px;rotate:-2deg}25%{translate:3px -8px;rotate:5deg}48%{translate:0 -4px;rotate:-1deg}78%{translate:-3px -10px;rotate:-6deg}}
+@keyframes folio-wing {from{scale:.64 1.03}to{scale:1 .96}}
+@keyframes folio-wave {0%,16%,47%,100%{rotate:0deg}24%,34%{rotate:-47deg}29%,39%{rotate:-16deg}}
+@keyframes knock-leap {
+  0%,25%,100%{scale:1;translate:0 0}
+  5%,14%{scale:1.02 .96}9%,18%{scale:.99 1.02}
+  36%{scale:1.09 .81;translate:0 0}
+  41%{scale:.94 1.04;translate:0 -8px}
+  46%{scale:.99 1;translate:1px -14px}
+  53%{scale:1;translate:1.4px -5px}
+  56%{scale:1.13 .72;translate:1.4px 0}
+  64%{scale:.97 1.03;translate:1px 0}
+  71%{scale:1.03 .96;translate:1px 0}
+  82%{scale:1;translate:0 0}
+}
+@keyframes knock-turn {0%,100%{rotate:0deg}8%{rotate:6deg}21%,28%{rotate:-21deg}36%{rotate:-11deg;translate:0 3px}45%{rotate:12deg;translate:1px -2px}57%{rotate:-7deg;translate:0 3px}66%{rotate:6deg;translate:0 0}80%{rotate:-3deg}}
+@keyframes knock-ear {0%,14%,88%,100%{rotate:0deg}6%{rotate:-37deg}21%{rotate:20deg}36%{rotate:-48deg}45%{rotate:10deg}57%{rotate:-49deg}65%{rotate:13deg}73%{rotate:-12deg}}
+@keyframes knock-droop {0%,8%,100%{rotate:0deg}16%{rotate:35deg}28%{rotate:12deg}39%{rotate:51deg}48%{rotate:-24deg}59%{rotate:42deg}68%{rotate:-16deg}76%{rotate:9deg}}
+@keyframes knock-unfold {0%,63%,100%{opacity:1}37%{opacity:0}}
+@keyframes knock-spread {0%,63%,100%{opacity:0}37%{opacity:1}}
+@keyframes knock-reach {0%,36%{rotate:58deg}44%{rotate:-36deg}51%{rotate:-14deg}58%,100%{rotate:50deg}}
+@keyframes knock-pack {0%,33%,78%,100%{rotate:0deg}44%{rotate:-19deg}55%{rotate:24deg}62%{rotate:-14deg}68%{rotate:6deg}}
+@keyframes knock-kick {0%,37%,56%,100%{rotate:0deg}45%{rotate:39deg}50%{rotate:18deg}}
+@keyframes knock-backkick {0%,37%,56%,100%{rotate:0deg}46%{rotate:-34deg}51%{rotate:-9deg}}
+@keyframes knock-knee {0%,40%,56%,100%{rotate:0deg}49%{rotate:21deg}}
+@keyframes knock-shadow {0%,36%,55%,100%{scale:1;opacity:.92}46%{scale:.62;opacity:.38}}

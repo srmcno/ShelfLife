@@ -29,3 +29,29 @@ test('legacy imp body keeps a chosen face and boots, refreshes gait without rewr
 test('a first bite shows a readable capped reward',()=>{
   assert.equal(welcomeRewardLabel({food:8.210024500000003,discovery:1}),'+8.2 food · +1 discovery');
 });
+
+test('Oswald retains the illustrated ears, folded arms and expressive hands across a reload',()=>{
+  const c=arrivalDraft('oswald').creature;
+  const svg=renderCreatureSVG(JSON.parse(JSON.stringify(c)));
+  for(const name of ['folio-high','folio-low','folio-brow','folio-glance','folio-fold','folio-startle','folio-pack']) assert.ok(svg.includes(name),name);
+  const print=renderCreatureSVG(c,{still:true});
+  assert.doesNotMatch(print,/folio-startle|cr-expr/);
+  const early={...c,parts:{...c.parts,top:'crown',legs:'boots',arms:'noodle',tail:'none',detail:'cracks'}};
+  const before=structuredClone(early);
+  const old=renderCreatureSVG(early);
+  assert.deepEqual(early,before);
+  for(const id of ['crown','boots','noodle','cracks']) assert.ok(old.includes('data-variant="'+id+'"'));
+  const different=renderCreatureSVG(selectCreaturePart(c,'eyes','pair'));
+  assert.ok(!different.includes('folio-brow'));
+  assert.match(different,/data-variant="pair"/);
+});
+test('the special portraits still honor all nine separately edited body slots',()=>{
+  for(const id of ['mabel','pip','oswald']){
+    const c=arrivalDraft(id).creature;
+    for(const [slot,initial] of Object.entries(c.parts)){
+      const alt=listVariants(slot).find(v=>v.id!==initial&&v.id!=='none').id;
+      const svg=renderCreatureSVG(selectCreaturePart(c,slot,alt));
+      assert.ok(svg.includes('data-variant="'+alt+'"'),id+' '+slot+' '+alt);
+    }
+  }
+});

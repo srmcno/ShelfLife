@@ -1367,6 +1367,20 @@ export function previewMotion(host) {
   if (!el || typeof el.animate !== 'function' || el.classList.contains('sl-travel') || el.classList.contains('sl-asleep')) return false;
   cancelMove(el);
   prepSprite(el);
+  if (document.body.classList.contains('calm')) return false;
+  if (el.dataset.build === 'urn') {
+    // Listen, flinch, jump, then try very hard to look unimpressed.
+    const clock = clockForEl(el, Date.now());
+    if (el.classList.contains('sl-knock')) return false;
+    clock.busy = Date.now() + 2400;
+    clock.act = clock.busy + 1800;
+    clearTempExpr(el);
+    holdClass(el, 'sl-knock', 2400);
+    afterMotion(() => {
+      if (el.isConnected && el.classList.contains('sl-knock')) holdExpr(el,'shock',580);
+    }, 910);
+    return true;
+  }
   const gait = el.classList.contains('sl-can-flap') ? 'flap' : el.dataset.slGait || 'hop';
   const cls = 'sl-gait-' + gait;
   const ms = 3200, clock = clockForEl(el, Date.now());

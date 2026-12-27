@@ -781,7 +781,7 @@ export function itemIcon(slot, id) {
 // Explicit per-body tailoring table so every hat, coat, and charm conforms to
 // the exact silhouette of each of the 16 creature body plans.
 export const BODY_FIT = {
-  pear:     { hat:{x:0,y:-31,s:0.95},   wear:{x:0,y:11,w:1.22,h:1.15},   charm:{x:0,y:17,s:.68} },
+  pear:     { hat:{x:0,y:-31,s:0.95},   wear:{x:0,y:6,w:.88,h:1.12},   charm:{x:0,y:17,s:.68} },
   tower:    { hat:{x:1,y:-40,s:.74},   wear:{x:.5,y:-8,w:.88,h:1.45},     charm:{x:.5,y:-3,s:.62} },
   lump:     { hat:{x:3,y:-31,s:.86,r:5}, wear:{x:-2,y:14.5,w:1.30,h:1.02}, charm:{x:-1,y:18.5,s:.66} },
   bulb:     { hat:{x:0,y:-38,s:.94},   wear:{x:0,y:11,w:.62,h:1.18},      charm:{x:0,y:15.5,s:.54} },
@@ -789,12 +789,12 @@ export const BODY_FIT = {
   slug:     { hat:{x:-6,y:-6.5,s:.82,r:-6}, wear:{x:-6,y:25,w:1.24,h:.72}, charm:{x:-8,y:28.5,s:.58} },
   spindle:  { hat:{x:0,y:-41,s:0.65}, wear:{x:0,y:-12,w:.84,h:1.52},     charm:{x:0,y:-5,s:.56} },
   gown:     { hat:{x:0,y:-33.5,s:.86}, wear:{x:0,y:1,w:1.24,h:1.62},      charm:{x:0,y:6.5,s:.68} },
-  tuft:     { hat:{x:0,y:-27,s:0.98}, wear:{x:0,y:16,w:1.32,h:1.02},   charm:{x:0,y:20,s:.64} },
+  tuft:     { hat:{x:0,y:-27,s:0.98}, wear:{x:0,y:11,w:.91,h:.92},   charm:{x:0,y:20,s:.64} },
   stack:    { hat:{x:0,y:-39,s:0.8}, wear:{x:0,y:-6,w:1.32,h:1.62},    charm:{x:0,y:2,s:.68} },
   carapace: { hat:{x:0,y:-25,s:.78},   wear:{x:0,y:23,w:1.38,h:.53},    charm:{x:0,y:28,s:.48} },
   grub:     { hat:{x:0,y:-40,s:0.75}, wear:{x:0,y:-8,w:.96,h:1.39},     charm:{x:0,y:1,s:.58} },
   shard:    { hat:{x:0,y:-37,s:0.75},   wear:{x:0,y:-5,w:1.12,h:1.33},     charm:{x:0,y:3,s:.62} },
-  urn:      { hat:{x:0,y:-35,s:0.92}, wear:{x:0,y:10,w:1.11,h:1.12},      charm:{x:0,y:17,s:.55} },
+  urn:      { hat:{x:0,y:-26,s:0.84}, wear:{x:0,y:5,w:.79,h:1.04},        charm:{x:0,y:18,s:.54} },
   sprout:   { hat:{x:0,y:-23,s:0.92},   wear:{x:0,y:19,w:.95,h:0.77},      charm:{x:0,y:24,s:.43} },
   owlet:    { hat:{x:0,y:-23.5,s:.76}, wear:{x:0,y:14,w:1.32,h:1.04},     charm:{x:0,y:18,s:.66} },
 };
@@ -803,7 +803,7 @@ export const BODY_FIT = {
 // around the cheeks. Keep the centre clear for even the largest mouth pose.
 const shortCuts = {
   sprout: [23, 9, 10], carapace: [34, 15, 13], slug: [25, 15, 8],
-  urn: [21, 8, 10], tuft: [29, 10, 11], pear: [27, 9, 12],
+  urn: [13, 4, 7], tuft: [18, 6, 8], pear: [15, 4, 7],
   lump: [31, 10, 11], owlet: [29, 10, 12],
 };
 
