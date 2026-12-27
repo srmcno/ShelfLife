@@ -782,7 +782,7 @@ export function itemIcon(slot, id) {
 // the exact silhouette of each of the 16 creature body plans.
 export const BODY_FIT = {
   pear:     { hat:{x:0,y:-31,s:0.95},   wear:{x:0,y:6,w:.88,h:1.12},   charm:{x:0,y:17,s:.68} },
-  tower:    { hat:{x:1,y:-40,s:.74},   wear:{x:.5,y:-8,w:.88,h:1.45},     charm:{x:.5,y:-3,s:.62} },
+  tower:    { hat:{x:1,y:-37,s:.74},   wear:{x:.5,y:-8,w:.88,h:1.45},     charm:{x:.5,y:-3,s:.62} },
   lump:     { hat:{x:3,y:-31,s:.86,r:5}, wear:{x:-2,y:14.5,w:1.30,h:1.02}, charm:{x:-1,y:18.5,s:.66} },
   bulb:     { hat:{x:0,y:-38,s:.94},   wear:{x:0,y:11,w:.62,h:1.18},      charm:{x:0,y:15.5,s:.54} },
   bean:     { hat:{x:4,y:-35,s:.82,r:8}, wear:{x:-7,y:2,w:1.15,h:1.45,r:8}, charm:{x:-5,y:8.5,s:.62} },
@@ -793,10 +793,10 @@ export const BODY_FIT = {
   stack:    { hat:{x:0,y:-39,s:0.8}, wear:{x:0,y:-6,w:1.32,h:1.62},    charm:{x:0,y:2,s:.68} },
   carapace: { hat:{x:0,y:-25,s:.78},   wear:{x:0,y:23,w:1.38,h:.53},    charm:{x:0,y:28,s:.48} },
   grub:     { hat:{x:0,y:-40,s:0.75}, wear:{x:0,y:-8,w:.96,h:1.39},     charm:{x:0,y:1,s:.58} },
-  shard:    { hat:{x:0,y:-37,s:0.75},   wear:{x:0,y:-5,w:1.12,h:1.33},     charm:{x:0,y:3,s:.62} },
+  shard:    { hat:{x:0,y:-34,s:0.75},   wear:{x:0,y:-5,w:1.12,h:1.33},     charm:{x:0,y:3,s:.62} },
   urn:      { hat:{x:0,y:-26,s:0.84}, wear:{x:0,y:5,w:.79,h:1.04},        charm:{x:0,y:18,s:.54} },
-  sprout:   { hat:{x:0,y:-23,s:0.92},   wear:{x:0,y:19,w:.95,h:0.77},      charm:{x:0,y:24,s:.43} },
-  owlet:    { hat:{x:0,y:-23.5,s:.76}, wear:{x:0,y:14,w:1.32,h:1.04},     charm:{x:0,y:18,s:.66} },
+  sprout:   { hat:{x:0,y:-21,s:0.92},   wear:{x:0,y:19,w:.95,h:0.77},      charm:{x:0,y:24,s:.43} },
+  owlet:    { hat:{x:0,y:-21.5,s:.76}, wear:{x:0,y:14,w:1.32,h:1.04},     charm:{x:0,y:18,s:.66} },
 };
 
 // On low and round bodies the garment rises at the shoulders and opens
@@ -831,6 +831,7 @@ export function safeFitting(raw) {
     if (Number.isFinite(raw?.[key])) result[key] = clamp(Math.round(raw[key]), -20, 20);
   }
   if (['bounce','float','snoop'].includes(raw?.motion)) result.motion = raw.motion;
+  if (raw?.ink==='original') result.ink='original';
   return result;
 }
 function tailored(base, raw) {
@@ -855,7 +856,7 @@ function handDrawnFit(art) {
   let cheekY = 47 - height * 0.52;
   let markEdge = width * 0.22;
   const eyeStamp = frame && Array.isArray(art?.stamps)
-    ? art.stamps.find(s => s && (s.kind === 'eyes' || s.kind === 'bigeye' || s.kind === 'deadeyes') && Number.isFinite(s.x) && Number.isFinite(s.y))
+    ? art.stamps.find(s => s && (s.kind === 'eyes' || s.kind === 'bigeye' || s.kind === 'deadeyes' || s.kind === 'glower' || s.kind === 'wonder') && Number.isFinite(s.x) && Number.isFinite(s.y))
     : null;
   if (eyeStamp) {
     const sx = (frame.left + (eyeStamp.x / CANVAS_SIZE) * frame.scale) * 100 - 50;
@@ -882,7 +883,7 @@ function handDrawnFit(art) {
 // Match the creature renderer's hip, torso, and lean transforms so clothes
 // breathe and walk in lockstep with .cr-torso. Hand drawings use the measured
 // visible ink box (and placed eye stamps when present).
-export function wardrobeSVG(raw, art) {
+export function wardrobeSVG(raw, art, standalone = false) {
   const look = safeLook(raw);
   if (!look.hat && !look.wear && !look.charm && !look.aura && !look.mark) return '';
   const c = art?.creature && normalizeCreature(art.creature);
@@ -902,7 +903,7 @@ export function wardrobeSVG(raw, art) {
     const hatLayer = look.hat ? group('hat', fit.hat.x, fit.hat.y, fit.hat.s, fit.hat.s, hats[look.hat], fit.hat.r || 0) : '';
     const charmLayer = look.charm ? group('charm', fit.charm.x, fit.charm.y, fit.charm.s, fit.charm.s, charms[look.charm]) : '';
     const stretch = torsoScaleFor(c);
-    const clipId = 'wdc' + (++clipSeq);
+    const clipId = standalone ? 'wdprint' : 'wdc' + (++clipSeq);
     return '<svg xmlns="http://www.w3.org/2000/svg" class="wd-overlay" aria-hidden="true" viewBox="-72 -72 144 144" width="480" height="480">' +
       '<defs><clipPath id="' + clipId + '"><path d="' + body.path + '"/></clipPath></defs>' +
       '<g transform="translate(0 -40) scale(1 ' + stretch + ') translate(0 40)">' +

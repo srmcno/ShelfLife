@@ -134,13 +134,13 @@ body[data-effects="light"] .sl2:is(.sl-testifying,.sl-denying,.sl-confessing,.sl
 .sprite.sl2[data-expr="purr"] .cr-eye>:not(.cr-expr),
 .sprite.sl2[data-expr="shock"] .cr-eye>:not(.cr-expr){display:none}
 .sprite.sl2[data-expr] .cr-mouth>:not(.cr-expr){display:none}
-.sprite.sl2[data-expr="glee"] .sprite-stamp:is([data-kind="eyes"],[data-kind="bigeye"],[data-kind="grin"]) .st-base,
-.sprite.sl2[data-expr="purr"] .sprite-stamp:is([data-kind="eyes"],[data-kind="bigeye"],[data-kind="grin"]) .st-base,
-.sprite.sl2[data-expr="shock"] .sprite-stamp:is([data-kind="eyes"],[data-kind="bigeye"],[data-kind="grin"]) .st-base,
-.sprite.sl2[data-expr="chew"] .sprite-stamp[data-kind="grin"] .st-base,
-.sprite.sl2[data-expr="yawn"] .sprite-stamp[data-kind="grin"] .st-base,
-.sprite.sl2[data-expr="snore"] .sprite-stamp[data-kind="grin"] .st-base,
-.sprite.sl2[data-expr="glare"] .sprite-stamp[data-kind="grin"] .st-base{display:none}
+.sprite.sl2[data-expr="glee"] .sprite-stamp:is([data-kind="eyes"],[data-kind="bigeye"],[data-kind="grin"],[data-kind="wonder"],[data-kind="glower"],[data-kind="snaggle"]) .st-base,
+.sprite.sl2[data-expr="purr"] .sprite-stamp:is([data-kind="eyes"],[data-kind="bigeye"],[data-kind="grin"],[data-kind="wonder"],[data-kind="glower"],[data-kind="snaggle"]) .st-base,
+.sprite.sl2[data-expr="shock"] .sprite-stamp:is([data-kind="eyes"],[data-kind="bigeye"],[data-kind="grin"],[data-kind="wonder"],[data-kind="glower"],[data-kind="snaggle"]) .st-base,
+.sprite.sl2[data-expr="chew"] .sprite-stamp:is([data-kind="grin"],[data-kind="snaggle"]) .st-base,
+.sprite.sl2[data-expr="yawn"] .sprite-stamp:is([data-kind="grin"],[data-kind="snaggle"]) .st-base,
+.sprite.sl2[data-expr="snore"] .sprite-stamp:is([data-kind="grin"],[data-kind="snaggle"]) .st-base,
+.sprite.sl2[data-expr="glare"] .sprite-stamp:is([data-kind="grin"],[data-kind="snaggle"]) .st-base{display:none}
 
 .sprite.sl2:is([data-expr="glee"],[data-expr="purr"]) :is(.cr-expr-eye-glee,.cr-expr-mouth-glee,.st-expr-glee){display:inline}
 .sprite.sl2[data-expr="chew"] :is(.cr-expr-mouth-chew,.st-expr-chew){display:inline;transform-box:fill-box;transform-origin:center;animation:sl-jaw-chew .24s ease-in-out 7}

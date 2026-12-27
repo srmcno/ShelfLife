@@ -21,7 +21,7 @@ import {
   generateCreature, selectCreaturePart, listVariants, normalizeCreature, describeCreature, customizeCreature, resolveColors,
   SLOTS, SLOT_KEYS, PALETTES, PALETTE_IDS, BODY_IDS, BODIES
 } from './creatures.js';
-import { renderPetSprite } from './sprite.js';
+import { portraitSVG, renderPetSprite } from './sprite.js';
 import { itemIcon } from './wardrobe.js';
 import { sets, starterLook } from '../engine/wardrobe.js';
 import { isTester } from '../access.js';
@@ -131,6 +131,16 @@ export function initStudio({ onSave }) {
   let stampEls = [];
   const drawPreview = document.getElementById('drawPreview');
   let fitting = {};
+  const inkButton = document.getElementById('drawInk');
+  function showInk(){
+    if(!inkButton)return;
+    inkButton.setAttribute('aria-pressed',String(fitting.ink!=='original'));
+  }
+  inkButton?.addEventListener('click',()=>{
+    fitting=safeFitting({...fitting,ink:fitting.ink==='original'?undefined:'original'});
+    showInk();
+    previewDrawing();
+  });
   const fitPanel=document.createElement('details');
   fitPanel.className='studio-fitting';
   const fitFields={hatX:'Hat across',hatY:'Hat height',coatX:'Coat across',coatY:'Coat height',width:'Coat width'};
@@ -149,6 +159,7 @@ export function initStudio({ onSave }) {
     if(mode==='draw') previewDrawing();else fitPortrait({creature,fitting});
   };
   function syncFit() {
+    showInk();
     for (const el of fitPanel.querySelectorAll('select,input')) el.value=fitting[el.name] ?? (el.name==='motion'?'':0);
   }
   function showFit() {
@@ -159,7 +170,7 @@ export function initStudio({ onSave }) {
     fitting=safeFitting({...fitting,[el.name]:el.name==='motion'?el.value:el.valueAsNumber});
     showFit();
   };
-  fitPanel.querySelector('button').onclick=()=>{fitting={};syncFit();showFit();};
+  fitPanel.querySelector('button').onclick=()=>{fitting=safeFitting({ink:fitting.ink});syncFit();showFit();};
   function drawingArt() {
     return { fitting, body: padThumb(), stamps: stamps.map(s => ({ ...s })),
       bounds: drawingBounds(ctx.getImageData(0, 0, pad.width, pad.height).data, pad.width, pad.height, stamps, measureStampInk(stamps)) };
@@ -248,9 +259,7 @@ export function initStudio({ onSave }) {
     for (const button of outfits.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button===choice));
     if (mode==='generate') {
       renderPreview();
-      // Keep the outfit in sight even when a lower row received the tap.
-      const stage = genMount.closest('.gen-stage');
-      if (event.detail && stage && stage.getBoundingClientRect().top < 106) stage.scrollIntoView?.({block:'start'});
+      if (event.detail) revealStage();
     } else previewDrawing();
   });
   const personalityEditor = document.createElement('section');
@@ -301,6 +310,26 @@ export function initStudio({ onSave }) {
     genToolBlocks.slice(1).forEach(tb => genControlsCol.append(tb));
     genPanel.prepend(genStageCol, genControlsCol);
   }
+
+  // The title wraps on small screens. Pin the preview just below its
+  // measured height. For short landscape windows, scroll only the sheet.
+  const header = studioVeil.querySelector('.sheet-head');
+  if (typeof ResizeObserver !== 'undefined') {
+    const headerSize = new ResizeObserver(() => {
+      if (header.offsetHeight) studioVeil.style.setProperty('--studio-head', header.offsetHeight + 'px');
+    });
+    headerSize.observe(header);
+  }
+  function revealStage() {
+    if (!genStageEl || genPanel.hidden) return;
+    const top = header.getBoundingClientRect().bottom;
+    const rect = genStageEl.getBoundingClientRect();
+    const bottom = studioVeil.querySelector('.studio-actions').getBoundingClientRect().top;
+    if (rect.top < top - 1 || rect.bottom > bottom + 1) {
+      studioVeil.querySelector('.sheet').scrollTop += rect.top - top - 4;
+    }
+  }
+  document.getElementById('genMotion').addEventListener('click', revealStage, true);
 
   function syncBlurb() {
     studioBlurb.textContent = (!editingId && creationStep === 'identity') ? BLURB.identity : BLURB[mode];
@@ -468,6 +497,8 @@ export function initStudio({ onSave }) {
     if (knock) knock.hidden = creature.body !== 'urn';
     fitPortrait({creature,fitting});
     genDesc.textContent = describeCreature(creature);
+    previewChoices();
+
   }
 
   function setCreature(next, remember = true) {
@@ -483,6 +514,44 @@ export function initStudio({ onSave }) {
   function syncPalette() {
     genPalette.querySelectorAll('.sw').forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.palette === creature.palette));
+    });
+  }
+
+  // Compare neighbouring variants on this resident. Use still images so
+  // there is only one live skeleton in the editor, even on small screens.
+  const choices = document.getElementById('genChoices');
+  const choiceButtons = Array.from({length: 5}, () => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const image = new Image();
+    image.alt = '';
+    button.append(image);
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      setCreature(selectCreaturePart(creature, selectedPart, button.dataset.variant));
+    });
+    choices.append(button);
+    return button;
+  });
+  function previewChoices() {
+    if (!creature || mode !== 'generate') return;
+    const options = [...variantSelect.options];
+    if (!options.length) return;
+    const index = variantSelect.selectedIndex, count = Math.min(options.length, choiceButtons.length);
+    const start = Math.max(0, Math.min(index - 2, options.length - count));
+    const look = currentLook();
+    choiceButtons.forEach((button, i) => {
+      button.hidden = i >= count;
+      if (button.hidden) return;
+      const option = options[start + i];
+      const selected = index === start + i;
+      button.title = option.textContent;
+      button.setAttribute('aria-label', option.textContent);
+      button.setAttribute('aria-pressed', String(selected));
+      button.dataset.variant = option.value;
+      const sample = selected ? creature : selectCreaturePart(creature, selectedPart, option.value);
+      const svg = portraitSVG({art:{creature:sample, fitting}, look}, 156, true);
+      button.firstElementChild.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     });
   }
 
@@ -509,7 +578,7 @@ export function initStudio({ onSave }) {
     PART_CHIPS.forEach(({ key, label }) => {
       const b = document.createElement('button');
       b.className = 'chip'; b.type = 'button'; b.textContent = label; b.dataset.partKey = key;
-      b.addEventListener('click', () => { selectedPart = key; syncPartPicker(); syncLocks(); });
+      b.addEventListener('click', () => { selectedPart = key; syncPartPicker(); syncLocks(); previewChoices(); });
       genParts.appendChild(b);
     });
   }
@@ -593,7 +662,7 @@ export function initStudio({ onSave }) {
     syncQuickResident();
     syncBlurb();
     if (gen) {
-      genDesc.after(outfits,fitPanel);
+      genControlsCol.prepend(outfits,fitPanel);
       if (creature && isOpen()) renderPreview();
     } else {
       drawPanel.append(outfits,fitPanel);

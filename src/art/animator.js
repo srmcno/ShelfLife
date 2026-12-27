@@ -1391,16 +1391,20 @@ export function previewMotion(host) {
   if (act) act.style.animation = '';
   el.style.setProperty('--sl-gait-dur', gait === 'scuttle' ? '280ms' : '560ms');
   el.style.setProperty('--sl-travel-dur', ms + 'ms');
-  el.classList.add('sl-travel', cls);
+  el.classList.add('sl-travel', 'sl-sample', cls);
   face(el, 1, ms);
-  const turn = afterMotion(() => { if (visibleSprite(el)) face(el, -1, ms / 2); }, ms / 2);
+  const turn = afterMotion(() => {
+    if (!visibleSprite(el)) return;
+    blink(el);
+    face(el, -1, ms / 2);
+  }, ms / 2);
   const animation = el.animate([
     { translate: '0px 0px', offset: 0 },
     { translate: '20px 0px', offset: .46 },
     { translate: '20px 0px', offset: .54 },
     { translate: '0px 0px', offset: 1 }
   ], { duration: ms, easing: 'linear' });
-  const done = () => { cancelQueuedMotion(turn); el.classList.remove('sl-travel', cls); resetFace(el); };
+  const done = () => { cancelQueuedMotion(turn); el.classList.remove('sl-travel', 'sl-sample', cls); resetFace(el); };
   trackMove(el, animation, done);
   return true;
 }

@@ -1,3 +1,5 @@
+import { silhouettes } from './bestiary.js';
+import { portraitEyes } from './ink-parts.js';
 import { storybook } from './storybook.js';
 import { articulateLimb } from './joints.js';
 
@@ -128,61 +130,10 @@ export const PALETTE_IDS = Object.keys(PALETTES);
 export const COLOR_ROLES = ['body','bodyDark','bodyLight','accent','detail','ink','line','bone','none'];
 
 /* =============================================================================
-   2. SMALL PATH HELPERS
-   Run once at module load; still pure. Used where hand-typing 20 identical
-   scallops would be worse than describing them.
-   ============================================================================= */
-const r2 = n => Math.round(n * 100) / 100;
-
-/** A wavy hem: bumps hanging *down* while travelling from x0 to x1 at y. */
-function hem(x0, x1, y, bumps, amp) {
-  let d = '';
-  const step = (x1 - x0) / bumps;
-  for (let i = 0; i < bumps; i++) {
-    const a = x0 + step * i;
-    d += ` Q ${r2(a + step / 2)} ${r2(y + amp)} ${r2(a + step)} ${r2(y)}`;
-  }
-  return d;
-}
-
-/** A ring of organic asymmetric shaggy fur locks around an ellipse — drawn behind a body. */
-function shaggyFurRing(cx, cy, rx, ry, spikes, minLen, maxLen) {
-  let d = '';
-  for (let i = 0; i < spikes; i++) {
-    const a0 = (i / spikes) * Math.PI * 2 - Math.PI / 2;
-    const jitterA = Math.sin(i * 2.7 + 0.4) * 0.1 + Math.cos(i * 4.3) * 0.05;
-    const a1 = ((i + 0.5) / spikes) * Math.PI * 2 - Math.PI / 2 + jitterA;
-    const a2 = ((i + 1) / spikes) * Math.PI * 2 - Math.PI / 2;
-    const wave = 0.5 + 0.5 * (Math.sin(i * 2.3 + 0.8) * 0.58 + Math.cos(i * 5.1 + 1.4) * 0.42);
-    // Taper lower belly locks so feet stay grounded and total bounds stay inside [-44, 44].
-    const botTaper = Math.sin(a1) > 0.25 ? 1 - (Math.sin(a1) - 0.25) * 0.62 : 1;
-    const len = (minLen + (maxLen - minLen) * wave) * botTaper;
-    const valley = (i % 3 === 0 ? -1.2 : i % 2 === 0 ? 0.5 : -0.35) * botTaper;
-    const droop = Math.abs(Math.cos(a1)) * 1.4;
-    const rix = rx + valley, riy = ry + valley;
-    const px = cx + Math.cos(a1) * (rx + len);
-    const py = cy + Math.sin(a1) * (ry + len) + droop;
-    const nx = cx + Math.cos(a2) * rix;
-    const ny = cy + Math.sin(a2) * riy;
-    if (i === 0) {
-      d += `M ${r2(cx + Math.cos(a0) * (rx - 0.6))} ${r2(cy + Math.sin(a0) * (ry - 0.6))}`;
-    }
-    const c1x = cx + Math.cos(a0 + 0.09) * (rx + len * 0.58);
-    const c1y = cy + Math.sin(a0 + 0.09) * (ry + len * 0.58) + droop * 0.35;
-    const c2x = cx + Math.cos(a2 - 0.09) * (rx + len * 0.42);
-    const c2y = cy + Math.sin(a2 - 0.09) * (ry + len * 0.42) + droop * 0.4;
-    d += ` Q ${r2(c1x)} ${r2(c1y)} ${r2(px)} ${r2(py)} Q ${r2(c2x)} ${r2(c2y)} ${r2(nx)} ${r2(ny)}`;
-  }
-  return d + ' Z';
-}
-
-/* =============================================================================
    3. BODIES
    -----------------------------------------------------------------------------
    Each body carries:
      path      main silhouette (role 'body')
-     back      optional shape drawn BEHIND the body (fur, frill) — role bodyDark
-     shade     optional shapes drawn OVER the body (belly, seam, segment lines)
      tags      coherence hints, see BODY_TAGS below
      base      y of the lowest point of the silhouette (where it meets legs/shelf)
      anchors   where features attach:
@@ -213,347 +164,242 @@ export const BODIES = {
 
   pear: {
     id: 'pear', name: 'Hush mouse', tags: ['medium','round','bigFace'], base: 38,
-    path: 'M 0 -33 C 10 -33 15 -26 14 -18 C 13 -10 25 -6 27 8 C 29 25 17 35 0 35 C -17 35 -29 25 -27 8 C -25 -6 -13 -10 -14 -18 C -15 -26 -10 -33 0 -33 Z',
-    shade: [
-      { k:'path', d:'M -20 22 C -12 32 12 32 20 22 C 14 34 -14 34 -20 22 Z', fill:'bodyDark', op:.62 },
-      { k:'path', d:'M -16 14 C -15 2 15 2 16 14 C 17 26 9 33 0 33 C -9 33 -17 26 -16 14 Z', fill:'bodyLight', op:.48 },
-      { k:'path', d:'M -15.2 13.6 L -14.2 11.4 M -11.4 8.2 L -9.6 7.0 M -5.6 5.6 L -3.2 5.2 M 3.2 5.2 L 5.6 5.6 M 9.6 7.0 L 11.4 8.2 M 14.2 11.4 L 15.2 13.6 M -14.8 19.6 L -13.6 22.0 M -10.0 27.0 L -8.0 28.4 M -3.0 30.8 L -0.8 31.2 M 3.0 30.8 L 0.8 31.2 M 8.0 28.4 L 10.0 27.0 M 13.6 22.0 L 14.8 19.6', fill:'none', stroke:'detail', sw:1.05, cap:'round', op:.68 },
-      { k:'path', d:'M 0 -32 C -1.2 -24 0.8 -16 -0.4 -9 M -0.2 14 C 0.8 20 -0.6 27 0.2 34', fill:'none', stroke:'detail', sw:1.15, cap:'round', op:.66 },
-      { k:'path', d:'M -2.6 -27 L 2.4 -26.2 M -2.8 -21 L 2.6 -20.2 M -2.6 -15 L 2.6 -14.4 M -2.6 19 L 2.6 19.6 M -2.4 25 L 2.8 25.4 M -2.4 30.2 L 2.4 30.6', fill:'none', stroke:'ink', sw:1.05, cap:'round', op:.7 },
-      { k:'path', d:'M -13.4 -13.4 C -7 -8.8 7 -8.8 13.4 -13.4 C 6 -6.8 -6 -6.8 -13.4 -13.4 Z', fill:'bodyDark', op:.42 },
-      { k:'path', d:'M -17 17 L -11 15 L -11 23 L -17 24 Z', fill:'detail', stroke:'ink', sw:.7, op:.46 },
-      { k:'path', d:'M 18 11 L 22.6 7.4 M 18.8 15.6 L 23.6 11.8 M 17.6 20.6 L 22.4 16.8 M 15.4 25 L 19.8 21.6', fill:'none', stroke:'ink', sw:.9, cap:'round', op:.38 }
-    ],
+    path: silhouettes.pear,
     anchors: {
-      eyes:{x:0,y:-14,spread:9,scale:1}, mouth:{x:0,y:-5,scale:.82},
-      top:{x:0,y:-30,spread:8,scale:1}, ears:{x:0,y:-27,spread:17,scale:1.13},
+      eyes:{x:0,y:-14,spread:9,scale:1}, mouth:{x:0,y:-5,scale:0.85},
+      top:{x:0,y:-30,spread:7.74,scale:1}, ears:{x:0,y:-20,spread:14.76,scale:1.07},
       head:{x:0,y:-12,r:21},
       arms:[{x:-11,y:8,angle:-25},{x:11,y:8,angle:25}],
       legs:[{x:-11,y:32,angle:-4},{x:11,y:32,angle:4}],
       tail:{x:15,y:23,angle:-10,scale:1},
       wings:{x:0,y:-4,spread:15,scale:1,angle:0},
-      detail:{x:15,y:23,w:34,h:22}
+      detail:{x:0,y:22,w:24,h:18}
     }
   },
 
   tower: {
     id: 'tower', name: 'Reed stalker', tags: ['tall','thin','smallFace'], base: 36,
-    path: 'M-10 -32C-12 -11 -22 -7 -16 9C-7 17 -24 32 -7 35Q0 38 10 34C20 23 12 17 17 5Q20 -7 10 -27Q4 -43 -10 -32Z',
-    shade: [
-      { k:'path', d:'M -12 19 Q 0 37 12 20 Q 0 39 -12 19Z', fill:'bodyDark', op:.7 },
-      { k:'path', d:'M-8 21 Q0 0 8 21 Q0 38 -8 21Z', fill:'bodyLight', op:.62 },
-      { k:'path', d:'M -6 16 Q -3 20 0 16 Q 3 20 6 16 M -3 22 Q 0 26 3 22', stroke:'detail', fill:'none', sw:1.1, op:.62 }
-    ],
+    path: silhouettes.tower,
     anchors: {
-      eyes:{x:1,y:-25,spread:8,scale:0.88}, mouth:{x:1,y:-14,scale:0.79},
-      top:{x:1,y:-42,spread:8,scale:1}, ears:{x:1,y:-37,spread:14,scale:1.13},
+      eyes:{x:1,y:-24,spread:8,scale:0.88}, mouth:{x:1,y:-14,scale:0.75},
+      top:{x:1,y:-36,spread:6.88,scale:0.82}, ears:{x:1,y:-30,spread:13.12,scale:1.0},
       head:{x:1,y:-25,r:17},
-      arms:[{x:-16,y:2,angle:-25},{x:16,y:2,angle:25}],
+      arms:[{x:-12,y:0,angle:-25},{x:12,y:0,angle:25}],
       legs:[{x:-7,y:33,angle:-3},{x:7,y:33,angle:3}],
-      tail:{x:14,y:26,angle:-14,scale:.9},
+      tail:{x:11,y:27,angle:-14,scale:.9},
       wings:{x:0,y:-8,spread:12,scale:.95,angle:0},
-      detail:{x:1,y:12,w:24,h:26}
+      detail:{x:0,y:18,w:24,h:18}
     }
   },
 
   lump: {
     id: 'lump', name: 'Burrow beast', tags: ['medium','lumpy','bigFace'], base: 34,
-    path: 'M -5 -32 C 8 -37 20 -30 20 -19 C 20 -13 31 -14 32 -2 C 33 8 25 12 24 19 C 23 28 12 36 1 34 C -9 32 -13 25 -20 26 C -31 27 -34 13 -28 5 C -24 -1 -27 -7 -24 -14 C -21 -23 -15 -29 -5 -32 Z',
-    shade: [
-      { k:'path', d:'M -25 14 C -20 25 -8 31 3 30 C 13 29 19 24 22 18 C 21 27 12 35 1 34 C -9 32 -13 26 -20 26 C -25 26 -27 20 -25 14 Z', fill:'bodyDark', op:.6 },
-      { k:'path', d:'M -22 10 L -5 12 L -3 27 L -18 24 Z', fill:'bodyLight', op:.42 },
-      { k:'path', d:'M 14 -16 C 21 -14 27 -9 27 0 C 27 7 22 11 16 11 C 13 4 12 -6 14 -16 Z', fill:'detail', op:.34 },
-      { k:'path', d:'M -22 10 L -5 12 L -3 27 M -14 8 L -14.6 13.6 M -8 10 L -7.6 15.6 M -6.8 18 L -1.6 18.4 M -6.2 23.4 L -1.2 24', fill:'none', stroke:'ink', sw:1.05, cap:'round', op:.68 },
-      { k:'path', d:'M -16 -22 C -11 -18 -5 -16 2 -17 M 12 -14 C 14 -6 15 3 13 12', fill:'none', stroke:'bodyDark', sw:1.35, cap:'round', op:.62 },
-      { k:'path', d:'M 12.2 -9 L 17.8 -8.4 M 12.4 -3 L 18.2 -2.4 M 12.0 3.4 L 18.0 4 M 11.0 9.6 L 17.0 10.6', fill:'none', stroke:'ink', sw:1.05, cap:'round', op:.64 }
-    ],
+    path: silhouettes.lump,
     anchors: {
-      eyes:{x:-1,y:-6,spread:10,scale:1.05}, mouth:{x:-1,y:10,scale:1},
-      top:{x:3,y:-33,spread:9,scale:1}, ears:{x:1,y:-24,spread:16,scale:1},
+      eyes:{x:-1,y:-6,spread:10,scale:1.08}, mouth:{x:-1,y:6,scale:0.92},
+      top:{x:-1,y:-26,spread:8.6,scale:1}, ears:{x:-1,y:-12,spread:16.4,scale:1.07},
       head:{x:0,y:-13,r:18},
-      arms:[{x:-27,y:6,angle:-32},{x:30,y:0,angle:26}],
+      arms:[{x:-25,y:10,angle:-25},{x:25,y:10,angle:25}],
       legs:[{x:-12,y:31,angle:-6},{x:11,y:32,angle:5}],
-      tail:{x:28,y:16,angle:-24,scale:1},
+      tail:{x:25,y:18,angle:-24,scale:1},
       wings:{x:0,y:-8,spread:17,scale:1,angle:0},
-      detail:{x:-2,y:16,w:34,h:20}
+      detail:{x:0,y:22,w:24,h:18}
     }
   },
 
   bulb: {
     id: 'bulb', name: 'Moon mite', tags: ['medium','round','topHeavy','bigFace'], base: 36,
-    path: 'M-15 -23C-21 -6 -7 3 -11 15Q-16 36 0 36Q16 34 11 16C7 3 23 -5 15 -23Q1 -37 -15 -23Z',
-    shade: [
-      { k:'path', d:'M -9 19 Q 0 37 9 20 Q 0 39 -9 19Z', fill:'bodyDark', op:.7 },
-      { k:'path', d:'M-6 21 Q0 0 6 21 Q0 38 -6 21Z', fill:'bodyLight', op:.62 },
-      { k:'path', d:'M -6 16 Q -3 20 0 16 Q 3 20 6 16 M -3 22 Q 0 26 3 22', stroke:'detail', fill:'none', sw:1.1, op:.62 }
-    ],
+    path: silhouettes.bulb,
     anchors: {
-      eyes:{x:0,y:-17,spread:11,scale:1.23}, mouth:{x:0,y:-2,scale:1.05},
-      top:{x:0,y:-40,spread:8,scale:1}, ears:{x:0,y:-34,spread:19,scale:1.13},
+      eyes:{x:0,y:-17,spread:10,scale:1.14}, mouth:{x:0,y:-4,scale:0.97},
+      top:{x:0,y:-37,spread:8.6,scale:0.77}, ears:{x:0,y:-23,spread:16.4,scale:1.07},
       head:{x:0,y:-17,r:23},
-      arms:[{x:-11,y:14,angle:-25},{x:11,y:14,angle:25}],
+      arms:[{x:-11,y:11,angle:-25},{x:11,y:11,angle:25}],
       legs:[{x:-6,y:34,angle:-3},{x:6,y:34,angle:3}],
-      tail:{x:11,y:30,angle:-12,scale:.85},
+      tail:{x:8,y:26,angle:-12,scale:.85},
       wings:{x:0,y:0,spread:11,scale:.95,angle:0},
-      detail:{x:0,y:-26,w:30,h:14}
+      detail:{x:0,y:20,w:24,h:18}
     }
   },
 
   bean: {
     id: 'bean', name: 'Crooktail', tags: ['medium','lumpy','bigFace'], base: 36,
-    path: 'M 5 -38 C 19 -36 25 -23 21 -11 C 18 -2 11 3 7 11 C 3 20 7 30 -4 35 C -16 40 -27 32 -27 19 C -27 8 -21 1 -17 -8 C -21 -23 -11 -40 5 -38 Z',
-    shade: [
-      { k:'path', d:'M -24 18 C -23 28 -15 34 -6 33 C 1 32 5 28 6 23 C 6 30 3 34 -4 35 C -16 39 -26 31 -24 18 Z', fill:'bodyDark', op:.58 },
-      { k:'path', d:'M -18 10 C -11 5 -2 8 2 15 C 3 24 -4 31 -13 30 C -20 29 -23 20 -18 10 Z', fill:'bodyLight', op:.44 },
-      { k:'path', d:'M -16 4 C -9 1 0 3 5 9 M -14 1 L -12 5.4 M -7 0.2 L -6.2 4.8 M -1 1.6 L -2.2 6 M 3.4 4.8 L 0.8 8', fill:'none', stroke:'ink', sw:1.05, cap:'round', op:.68 },
-      { k:'path', d:'M -15 -14 C -8 -9.5 2 -7.5 10 -9.5', fill:'none', stroke:'detail', sw:1.25, cap:'round', op:.6 },
-      { k:'path', d:'M -18 22 L -14 20 M -17 26 L -12.6 24 M -14.5 29.6 L -10 27.6', fill:'none', stroke:'ink', sw:.9, cap:'round', op:.4 }
-    ],
+    path: silhouettes.bean,
     anchors: {
-      eyes:{x:3,y:-21,spread:8.5,scale:.95}, mouth:{x:2,y:-7,scale:.9},
-      top:{x:4,y:-37,spread:7.5,scale:.95}, ears:{x:3,y:-30,spread:14,scale:.95},
+      eyes:{x:3,y:-21,spread:8.7,scale:1}, mouth:{x:3,y:-10,scale:0.85},
+      top:{x:3,y:-35,spread:7.48,scale:0.86}, ears:{x:3,y:-27,spread:14.27,scale:1.07},
       head:{x:3,y:-23,r:15},
-      arms:[{x:-20,y:2,angle:-30},{x:21,y:-8,angle:24}],
+      arms:[{x:-22,y:3,angle:-25},{x:10,y:3,angle:25}],
       legs:[{x:-16,y:31,angle:-9},{x:-1,y:34,angle:3}],
-      tail:{x:5,y:30,angle:8,scale:.95},
+      tail:{x:6,y:26,angle:8,scale:.95},
       wings:{x:0,y:-16,spread:14,scale:.9,angle:0},
-      detail:{x:-10,y:16,w:28,h:18}
+      detail:{x:-9,y:17,w:24,h:18}
     }
   },
 
   slug: {
     id: 'slug', name: 'Mire slug', tags: ['squat','wide','sits','bigFace','noWings'], base: 41,
-    path: 'M -30 26 C -32 8 -22 -9 -5 -9 C 9 -9 19 -1 24 9 C 28 17 35 23 41 25 C 46 27 45 34 39 35 C 32 36 25 32 21 27 C 21 35 19 41 13 41 L -24 41 C -29 41 -30 34 -30 26 Z',
-    shade: [
-      { k:'path', d:'M -28 32 C -14 38 16 38 34 33 C 38 36 36 41 30 41 L -24 41 C -28 41 -29 37 -28 32 Z', fill:'bodyDark', op:.62 },
-      { k:'path', d:'M 8 1 C 14 4 19 10 21 17 C 16 14 10 10 8 1 Z', fill:'bodyDark', op:.38 },
-      { k:'path', d:'M 19 20 C 24 23 30 25 34 26 C 28 29 22 28 19 20 Z', fill:'bodyDark', op:.4 },
-      { k:'path', d:'M -22 6 C -19 -2 -12 -6 -4 -6.4 M 10 2 C 15 6 19 11 22 17', fill:'none', stroke:'bone', sw:1.85, cap:'round', op:.52 },
-      { k:'path', d:'M -23 37 C -18 39 -12 37 -7 39 C -2 41 4 37 10 39 C 15 41 18 38 20 35', fill:'none', stroke:'ink', sw:1.15, cap:'round', op:.58 },
-      { k:'path', d:'M 28 27 L 31 31 M 34 28.5 L 36 32', fill:'none', stroke:'ink', sw:.9, cap:'round', op:.46 }
-    ],
+    path: silhouettes.slug,
     anchors: {
-      eyes:{x:-10,y:6,spread:9,scale:1}, mouth:{x:-10,y:21,scale:.95},
-      top:{x:-8,y:-7,spread:7,scale:.95}, ears:{x:-8,y:0,spread:16,scale:.85},
+      eyes:{x:-10,y:6,spread:9,scale:1}, mouth:{x:-10,y:17,scale:0.85},
+      top:{x:-10,y:-11,spread:7.74,scale:1}, ears:{x:-10,y:0,spread:14.76,scale:1.07},
       head:{x:-10,y:6,r:17},
-      arms:[{x:-27,y:16,angle:-30},{x:12,y:14,angle:34}],
+      arms:[{x:-26,y:24,angle:-25},{x:11,y:20,angle:25}],
       legs:[], manyLegs:[{x:-22,y:38,angle:0},{x:-12,y:39,angle:0},{x:-1,y:39,angle:0},{x:10,y:39,angle:0},{x:21,y:38,angle:0}],
-      tail:{x:38,y:30,angle:-40,scale:.8},
+      tail:{x:31,y:28,angle:-40,scale:.8},
       wings:{x:-4,y:2,spread:14,scale:.8,angle:0},
-      detail:{x:8,y:22,w:30,h:16}
+      detail:{x:-2,y:29,w:24,h:12}
     }
   },
 
   spindle: {
     id: 'spindle', name: 'Night runner', tags: ['tall','thin','smallFace'], base: 34,
-    path: 'M-8 -31C-6 -12 -21 -3 -13 5C-4 17 -21 27 -7 33Q0 37 10 32C17 25 7 18 15 4Q11 -8 9 -29Q2 -39 -8 -31Z',
-    shade: [
-      { k:'path', d:'M -10 17 Q 0 35 10 18 Q 0 37 -10 17Z', fill:'bodyDark', op:.7 },
-      { k:'path', d:'M-7 19 Q0 -2 7 19 Q0 36 -7 19Z', fill:'bodyLight', op:.62 },
-      { k:'path', d:'M -6 14 Q -3 18 0 14 Q 3 18 6 14 M -3 20 Q 0 24 3 20', stroke:'detail', fill:'none', sw:1.1, op:.62 }
-    ],
+    path: silhouettes.spindle,
     anchors: {
-      eyes:{x:0,y:-29,spread:7,scale:0.8}, mouth:{x:0,y:-19,scale:0.69},
-      top:{x:0,y:-43,spread:8,scale:1}, ears:{x:0,y:-40,spread:12,scale:1.13},
+      eyes:{x:0,y:-28,spread:7.4,scale:0.84}, mouth:{x:0,y:-19,scale:0.71},
+      top:{x:0,y:-39,spread:6.36,scale:0.68}, ears:{x:0,y:-34,spread:12.14,scale:0.79},
       head:{x:0,y:-29,r:15},
-      arms:[{x:-14,y:2,angle:-25},{x:14,y:2,angle:25}],
+      arms:[{x:-11,y:-4,angle:-25},{x:11,y:-4,angle:25}],
       legs:[{x:-8,y:31,angle:-4},{x:8,y:31,angle:4}],
-      tail:{x:15,y:24,angle:-16,scale:.85},
+      tail:{x:11,y:24,angle:-16,scale:.85},
       wings:{x:0,y:-8,spread:11,scale:.95,angle:0},
-      detail:{x:0,y:16,w:24,h:20}
+      detail:{x:0,y:18,w:24,h:18}
     }
   },
 
   gown: {
     id: 'gown', name: 'Veil ray', tags: ['tall','round','sits','bigFace'], base: 41,
-    path: 'M-16 -23Q-25 -6 -24 4Q-25 15 -36 25Q-30 32 -17 25C-17 39 -3 44 4 37Q14 46 23 26Q32 32 36 23Q24 13 24 2Q21 -34 -16 -23Z',
-    shade: [
-      { k:'path', d:'M -18 24 Q 0 42 18 25 Q 0 44 -18 24Z', fill:'bodyDark', op:.7 },
-      { k:'path', d:'M-12 26 Q0 5 12 26 Q0 43 -12 26Z', fill:'bodyLight', op:.62 },
-      { k:'path', d:'M -6 21 Q -3 25 0 21 Q 3 25 6 21 M -3 27 Q 0 31 3 27', stroke:'detail', fill:'none', sw:1.1, op:.62 }
-    ],
+    path: silhouettes.gown,
     anchors: {
-      eyes:{x:0,y:-20,spread:8.5,scale:.95}, mouth:{x:0,y:-7,scale:.9},
-      top:{x:0,y:-35,spread:8,scale:.95}, ears:{x:0,y:-28,spread:14,scale:.95},
+      eyes:{x:0,y:-20,spread:9,scale:1}, mouth:{x:0,y:-9,scale:0.85},
+      top:{x:0,y:-32,spread:7.74,scale:1}, ears:{x:0,y:-26,spread:14.76,scale:1.07},
       head:{x:0,y:-22,r:15},
-      arms:[{x:-19,y:-6,angle:-24},{x:19,y:-6,angle:24}],
+      arms:[{x:-17,y:-1,angle:-25},{x:17,y:-1,angle:25}],
       legs:[], manyLegs:[{x:-19,y:33,angle:-16},{x:-9.5,y:35,angle:-8},{x:0,y:36,angle:0},{x:9.5,y:35,angle:8},{x:19,y:33,angle:16}],
-      tail:{x:24,y:16,angle:-20,scale:.85},
+      tail:{x:18,y:16,angle:-20,scale:.85},
       wings:{x:0,y:-10,spread:15,scale:1,angle:0},
-      detail:{x:0,y:22,w:36,h:16}
+      detail:{x:0,y:20,w:24,h:18}
     }
   },
 
   tuft: {
     id: 'tuft', name: 'Velvet moth', tags: ['medium','round','bigFace'], base: 35,
-    path: 'M 0 -28 C 17 -28 30 -15 30 3 C 30 21 18 36 0 36 C -18 36 -30 21 -30 3 C -30 -15 -17 -28 0 -28 Z',
-    back: shaggyFurRing(0, 4, 29.5, 31, 22, 3.2, 10.5),
-    shade: [
-      { k:'path', d:'M -22 20 C -14 30 14 30 22 20 C 18 32 6 36 0 36 C -6 36 -18 32 -22 20 Z', fill:'bodyDark', op:.58 },
-      { k:'path', d:'M -16 -22 C -11 -25 -5 -22 -2 -18 C -7 -17 -12 -18 -16 -22 Z M 6 -23 C 12 -25 18 -20 20 -15 C 14 -15 9 -18 6 -23 Z', fill:'bodyDark', op:.48 },
-      { k:'path', d:'M -24 -4 C -21 -8 -18 -6 -16 -1 C -20 0 -23 -1 -24 -4 Z M 19 -1 C 23 -5 27 -1 25 5 C 22 5 19 3 19 -1 Z', fill:'bodyDark', op:.42 },
-      { k:'path', d:'M -20 12 C -16 9 -11 10 -8 15 C -12 19 -18 18 -20 12 Z M 10 14 C 14 10 20 12 22 18 C 17 21 12 19 10 14 Z', fill:'detail', op:.32 },
-      { k:'path', d:'M -14 18 C -7 12 1 13 6 19 C -1 24 -10 23 -14 18 Z M -11 -15 C -4 -21 4 -20 9 -14 C 1 -15 -5 -14 -11 -15 Z', fill:'bodyLight', op:.44 },
-      { k:'path', d:'M -18 -14 L -22 -19 M -8 -20 L -9 -26 M 5 -21 L 7 -26 M 17 -14 L 22 -18 M -23 2 L -27 0 M -22 13 L -26 16 M 22 5 L 27 4 M 21 16 L 25 19 M -11 26 L -13 31 M 0 28 L 0 33 M 10 26 L 12 31', fill:'none', stroke:'ink', sw:1.05, cap:'round', op:.62 }
-    ],
+    path: silhouettes.tuft,
     anchors: {
-      eyes:{x:0,y:-10,spread:10,scale:1.1}, mouth:{x:0,y:2,scale:.82},
-      top:{x:0,y:-24,spread:8,scale:1}, ears:{x:0,y:-24,spread:19,scale:1.13},
+      eyes:{x:0,y:-10,spread:10,scale:1.1}, mouth:{x:0,y:2,scale:0.94},
+      top:{x:0,y:-24,spread:8.6,scale:1}, ears:{x:0,y:-16,spread:16.4,scale:1.07},
       head:{x:0,y:-7,r:23},
       arms:[{x:-16,y:8,angle:-25},{x:16,y:8,angle:25}],
       legs:[{x:-11,y:33,angle:-5},{x:11,y:33,angle:5}],
       tail:{x:16,y:19,angle:-22,scale:1},
       wings:{x:0,y:-4,spread:18,scale:1,angle:0},
-      detail:{x:16,y:19,w:32,h:16}
+      detail:{x:0,y:24,w:24,h:12}
     }
   },
 
   stack: {
     id: 'stack', name: 'Puff toad', tags: ['tall','round','smallFace'], base: 36,
-    path: 'M-13 -26Q-11 -12 -23 -8C-38 2 -32 32 -9 35Q10 40 26 27C37 11 28 -3 16 -10Q13 -35 -13 -26Z',
-    shade: [
-      { k:'path', d:'M -21 19 Q 0 37 21 20 Q 0 39 -21 19Z', fill:'bodyDark', op:.7 },
-      { k:'path', d:'M-15 21 Q0 0 15 21 Q0 38 -15 21Z', fill:'bodyLight', op:.62 },
-      { k:'path', d:'M -6 16 Q -3 20 0 16 Q 3 20 6 16 M -3 22 Q 0 26 3 22', stroke:'detail', fill:'none', sw:1.1, op:.62 }
-    ],
+    path: silhouettes.stack,
     anchors: {
-      eyes:{x:0,y:-24,spread:8.4,scale:0.93}, mouth:{x:0,y:-13,scale:0.8},
-      top:{x:0,y:-41,spread:8,scale:1}, ears:{x:0,y:-37,spread:15,scale:1.13},
+      eyes:{x:0,y:-25,spread:9.7,scale:1}, mouth:{x:0,y:-14,scale:0.85},
+      top:{x:0,y:-35,spread:8.34,scale:0.86}, ears:{x:0,y:-31,spread:15.91,scale:0.95},
       head:{x:0,y:-24,r:18},
-      arms:[{x:-26,y:9,angle:-25},{x:26,y:9,angle:25}],
+      arms:[{x:-22,y:5,angle:-25},{x:22,y:5,angle:25}],
       legs:[{x:-10,y:33,angle:-4},{x:10,y:33,angle:4}],
-      tail:{x:27,y:22,angle:-20,scale:.95},
+      tail:{x:23,y:20,angle:-20,scale:.95},
       wings:{x:0,y:-14,spread:15,scale:1,angle:0},
-      detail:{x:0,y:14,w:32,h:18}
+      detail:{x:0,y:19,w:24,h:18}
     }
   },
 
   carapace: {
     id: 'carapace', name: 'Shellback', tags: ['squat','wide','crawler','bigFace'], base: 33,
-    path: 'M -34 18 C -36 2 -28 -11 -15 -15 C -13 -22 -7 -27 0 -27 C 7 -27 13 -22 15 -15 C 28 -11 36 2 34 18 C 33 28 26 33 16 33 L -16 33 C -26 33 -33 28 -34 18 Z',
-    shade: [
-      { k:'path', d:'M -14 -14 C -6 -17 6 -17 14 -14 C 6 -10 -6 -10 -14 -14 Z', fill:'bodyDark', op:.62 },
-      { k:'path', d:'M 0 -11 C 2 -2 2 8 1 16 L -1 16 C -2 8 -2 -2 0 -11 Z', fill:'bodyDark', op:.58 },
-      { k:'path', d:'M -29 14 C -21 24 21 24 29 14 C 28 28 21 33 14 33 L -14 33 C -21 33 -28 28 -29 14 Z', fill:'bodyDark', op:.46 },
-      { k:'path', d:'M 0 -11 L 0 21 M -28 20 C -18 25 18 25 28 20 M -25 27 C -15 30 15 30 25 27', fill:'none', stroke:'ink', sw:1.15, cap:'round', op:.62 },
-      { k:'path', d:'M -26 2 C -24 -7 -17 -12 -10 -12.6 M -19 -2 C -17 -6 -13 -8 -9 -8.6 M 10 -12.4 C 17 -11.4 23 -6 25 2', fill:'none', stroke:'bone', sw:1.6, cap:'round', op:.48 },
-      { k:'path', d:'M -10 -19 L -9.8 -19.2 M 0 -22 L 0.2 -22.2 M 10 -19 L 10.2 -19.2 M -28 12 L -27.8 12.2 M 28 12 L 28.2 12.2', fill:'none', stroke:'accent', sw:2.8, cap:'round', op:.78 }
-    ],
+    path: silhouettes.carapace,
     anchors: {
-      eyes:{x:0,y:2,spread:11,scale:1.05}, mouth:{x:0,y:19,scale:1},
-      top:{x:0,y:-26,spread:8,scale:.95}, ears:{x:0,y:-14,spread:22,scale:.9},
+      eyes:{x:0,y:3,spread:10,scale:1.08}, mouth:{x:0,y:15,scale:0.92},
+      top:{x:0,y:-23,spread:8.6,scale:1}, ears:{x:0,y:-3,spread:16.4,scale:1.07},
       head:{x:0,y:4,r:20},
-      arms:[{x:-31,y:12,angle:-40},{x:31,y:12,angle:40}],
+      arms:[{x:-28,y:13,angle:-25},{x:28,y:13,angle:25}],
       legs:[{x:-16,y:30,angle:-10},{x:16,y:30,angle:10}],
       manyLegs:[{x:-28,y:22,angle:-34},{x:-19,y:29,angle:-16},{x:-8,y:32,angle:-5},{x:8,y:32,angle:5},{x:19,y:29,angle:16},{x:28,y:22,angle:34}],
-      tail:{x:31,y:20,angle:-30,scale:.8},
+      tail:{x:29,y:17,angle:-30,scale:.8},
       wings:{x:0,y:-8,spread:20,scale:1,angle:0},
-      detail:{x:0,y:-2,w:40,h:22}
+      detail:{x:0,y:26,w:24,h:12}
     }
   },
 
   grub: {
     id: 'grub', name: 'Gloom grub', tags: ['tall','round','crawler','smallFace','noWings'], base: 39,
-    path: 'M 0 -40 C 11 -40 16 -33 15 -27 C 20 -22 20 -14 15 -10 C 21 -5 21 4 15 8 C 21 13 21 22 15 26 C 21 31 20 37 13 39 C 5 40 -5 40 -13 39 C -20 37 -21 31 -15 26 C -21 22 -21 13 -15 8 C -21 4 -21 -5 -15 -10 C -20 -14 -20 -22 -15 -27 C -16 -33 -11 -40 0 -40 Z',
-    shade: [
-      { k:'path', d:'M -16 -9 C -8 -6 8 -6 16 -9 C 8 -2 -8 -2 -16 -9 Z', fill:'bodyDark', op:.58 },
-      { k:'path', d:'M -16 9 C -8 12 8 12 16 9 C 8 16 -8 16 -16 9 Z', fill:'bodyDark', op:.58 },
-      { k:'path', d:'M -16 27 C -8 30 8 30 16 27 C 8 34 -8 34 -16 27 Z', fill:'bodyDark', op:.58 },
-      { k:'path', d:'M -12 -16 C -6 -19 6 -19 11 -16 M -13 1 C -6 -2 6 -2 12 1 M -13 19 C -6 16 6 16 12 19', fill:'none', stroke:'bone', sw:1.55, cap:'round', op:.46 },
-      { k:'path', d:'M -14 -9 C -6 -6.5 6 -6.5 14 -9 M -14 9 C -6 11.5 6 11.5 14 9 M -14 27 C -6 29.5 6 29.5 14 27', fill:'none', stroke:'ink', sw:1.05, cap:'round', op:.56 },
-      { k:'path', d:'M -15 -18 L -18 -20 M 15 -18 L 18 -20 M -16 -1 L -19 -3 M 16 -1 L 19 -3 M -16 17 L -19 15 M 16 17 L 19 15 M -15 33 L -18 32 M 15 33 L 18 32', fill:'none', stroke:'ink', sw:1.0, cap:'round', op:.58 }
-    ],
+    path: silhouettes.grub,
     anchors: {
-      eyes:{x:0,y:-26,spread:8,scale:0.94}, mouth:{x:0,y:-15,scale:0.76},
-      top:{x:0,y:-42,spread:8,scale:1}, ears:{x:0,y:-38,spread:14,scale:1.13},
+      eyes:{x:0,y:-26,spread:8.5,scale:1}, mouth:{x:0,y:-14,scale:0.85},
+      top:{x:0,y:-39,spread:7.31,scale:0.68}, ears:{x:0,y:-32,spread:13.94,scale:0.89},
       head:{x:0,y:-26,r:17},
-      arms:[{x:-19,y:-5,angle:-25},{x:19,y:-5,angle:25}],
-      legs:[], manyLegs:[{x:-18,y:-6,angle:-70},{x:18,y:-6,angle:70},{x:-19,y:12,angle:-72},{x:19,y:12,angle:72},{x:-18,y:30,angle:-64},{x:18,y:30,angle:64}],
-      tail:{x:16,y:34,angle:-8,scale:.7},
+      arms:[{x:-16,y:-4,angle:-25},{x:16,y:-4,angle:25}],
+      legs:[], manyLegs:[{x:-15,y:29},{x:-9,y:31},{x:-3,y:32},{x:3,y:32},{x:9,y:31},{x:15,y:29}],
+      tail:{x:14,y:29,angle:-8,scale:.7},
       wings:{x:0,y:-12,spread:14,scale:.85,angle:0},
-      detail:{x:0,y:14,w:26,h:18}
+      detail:{x:0,y:12,w:24,h:18}
     }
   },
 
   shard: {
     id: 'shard', name: 'Ruffwing', tags: ['medium','thin','smallFace'], base: 34,
-    path: 'M-11 -24C-12 -10 -24 -11 -29 -1L-19 -2Q-28 29 -8 34Q20 39 20 17L18 -2L29 0Q24 -10 13 -13Q11 -34 -11 -24Z',
-    shade: [
-      { k:'path', d:'M -15 17 Q 0 35 15 18 Q 0 37 -15 17Z', fill:'bodyDark', op:.7 },
-      { k:'path', d:'M-10 19 Q0 -2 10 19 Q0 36 -10 19Z', fill:'bodyLight', op:.62 },
-      { k:'path', d:'M -6 14 Q -3 18 0 14 Q 3 18 6 14 M -3 20 Q 0 24 3 20', stroke:'detail', fill:'none', sw:1.1, op:.62 }
-    ],
+    path: silhouettes.shard,
     anchors: {
-      eyes:{x:0,y:-23,spread:8.4,scale:0.94}, mouth:{x:0,y:-11,scale:0.8},
-      top:{x:0,y:-39,spread:8,scale:1}, ears:{x:0,y:-35,spread:14,scale:1.13},
+      eyes:{x:0,y:-22,spread:8.5,scale:0.97}, mouth:{x:0,y:-11,scale:0.82},
+      top:{x:0,y:-35,spread:7.31,scale:0.86}, ears:{x:0,y:-28,spread:13.94,scale:1.07},
       head:{x:0,y:-23,r:17},
-      arms:[{x:-20,y:5,angle:-25},{x:20,y:5,angle:25}],
+      arms:[{x:-18,y:1,angle:-25},{x:18,y:1,angle:25}],
       legs:[{x:-9,y:32,angle:-5},{x:9,y:32,angle:5}],
-      tail:{x:19,y:26,angle:-18,scale:.9},
+      tail:{x:15,y:15,angle:-18,scale:.9},
       wings:{x:0,y:-6,spread:16,scale:1.05,angle:0},
-      detail:{x:0,y:16,w:28,h:16}
+      detail:{x:0,y:11,w:24,h:18}
     }
   },
 
   urn: {
     id: 'urn', name: 'Belfry imp', tags: ['tall','round','bigFace'], base: 35,
-    path: 'M-11 -26Q-24 -16 -17 0C-29 16 -22 37 -3 38C18 40 28 23 17 2Q24 -15 13 -26Q0 -36 -11 -26Z',
-    shade: [
-      { k:'path', d:'M -16 21 Q 0 39 16 22 Q 0 41 -16 21Z', fill:'bodyDark', op:.7 },
-      { k:'path', d:'M-11 23 Q0 2 11 23 Q0 40 -11 23Z', fill:'bodyLight', op:.62 },
-      { k:'path', d:'M -6 18 Q -3 22 0 18 Q 3 22 6 18 M -3 24 Q 0 28 3 24', stroke:'detail', fill:'none', sw:1.1, op:.62 }
-    ],
+    path: silhouettes.urn,
     anchors: {
-      eyes:{x:1,y:-14,spread:9,scale:1}, mouth:{x:0,y:-6,scale:.82},
-      top:{x:0,y:-25,spread:8,scale:1}, ears:{x:0,y:-22,spread:16,scale:1.13},
+      eyes:{x:1,y:-14,spread:9,scale:1}, mouth:{x:1,y:-6,scale:0.85},
+      top:{x:1,y:-25,spread:7.74,scale:1}, ears:{x:1,y:-20,spread:14.76,scale:1.07},
       head:{x:0,y:-15,r:22},
       arms:[{x:-10,y:8,angle:-25},{x:10,y:8,angle:25}],
       legs:[{x:-10,y:33,angle:-5},{x:10,y:33,angle:5}], manyLegs:[{x:-13,y:34,angle:-14},{x:-6.5,y:36,angle:-6},{x:0,y:37,angle:0},{x:6.5,y:36,angle:6},{x:13,y:34,angle:14}],
       tail:{x:12,y:24,angle:-20,scale:.95},
       wings:{x:0,y:2,spread:15,scale:1,angle:0},
-      detail:{x:12,y:24,w:30,h:19}
+      detail:{x:0,y:23,w:24,h:18}
     }
   },
 
   sprout: {
     id: 'sprout', name: 'Fen newt', tags: ['tall','round','bigFace'], base: 41,
-    path: 'M-12 -4Q-28 2 -26 22Q-23 42 2 41Q24 40 25 18Q24 -6 12 -8Q-7 -13 -12 -4Z',
-    shade: [
-      { k:'path', d:'M -18 24 Q 0 42 18 25 Q 0 44 -18 24Z', fill:'bodyDark', op:.7 },
-      { k:'path', d:'M-12 26 Q0 5 12 26 Q0 43 -12 26Z', fill:'bodyLight', op:.62 },
-      { k:'path', d:'M -6 21 Q -3 25 0 21 Q 3 25 6 21 M -3 27 Q 0 31 3 27', stroke:'detail', fill:'none', sw:1.1, op:.62 }
-    ],
+    path: silhouettes.sprout,
     anchors: {
-      eyes:{x:0,y:-4,spread:10.8,scale:1.16}, mouth:{x:0,y:10,scale:1},
-      top:{x:0,y:-26,spread:8,scale:1}, ears:{x:0,y:-21,spread:19,scale:1.13},
+      eyes:{x:0,y:-5,spread:10.6,scale:1.15}, mouth:{x:0,y:7,scale:0.98},
+      top:{x:0,y:-18,spread:9.12,scale:1}, ears:{x:0,y:-11,spread:17.38,scale:1.07},
       head:{x:0,y:-4,r:23},
-      arms:[{x:-24,y:14,angle:-25},{x:24,y:14,angle:25}],
+      arms:[{x:-20,y:17,angle:-25},{x:20,y:17,angle:25}],
       legs:[{x:-9,y:33,angle:-4},{x:9,y:33,angle:4}],
-      tail:{x:22,y:26,angle:-18,scale:.85},
+      tail:{x:19,y:22,angle:-18,scale:.85},
       wings:{x:0,y:2,spread:16,scale:.9,angle:0},
-      detail:{x:0,y:-1,w:26,h:13}
+      detail:{x:0,y:23,w:24,h:12}
     }
   },
 
   owlet: {
     id: 'owlet', name: 'Owlet', tags: ['medium','round','bigFace'], base: 34,
-    path: 'M -27 -33 L -19 -20 C -10 -25 10 -25 19 -20 L 27 -33 C 31 -22 32 -5 30 9 C 28 24 16 34 0 34 C -16 34 -28 24 -30 9 C -32 -5 -31 -22 -27 -33 Z',
-    shade: [
-      { k:'path', d:'M 0 -10 C 10 -10 16 -2 16 8 C 16 20 9 30 0 32 C -9 30 -16 20 -16 8 C -16 -2 -10 -10 0 -10 Z', fill:'bodyLight', op:.52 },
-      { k:'path', d:'M -22 -14 C -20 -19 -11 -21 -2 -16 C 6 -21 20 -19 22 -14', fill:'none', stroke:'bodyDark', sw:1.65, cap:'round', op:.6 },
-      { k:'path', d:'M -28 -4 C -23 -2 -19 4 -19 14 C -23 11 -27 5 -28 -4 Z M 28 -4 C 23 -2 19 4 19 14 C 23 11 27 5 28 -4 Z', fill:'bodyDark', op:.42 },
-      { k:'path', d:'M -9 16 C -7 20 -4 20 -2 16 M 2 16 C 4 20 7 20 9 16 M -11 22 C -8 26 -5 26 -3 22 M -2 22 C 0 26 2 26 4 22 M 5 22 C 7 26 10 26 12 22 M -6 28 C -3 31.5 0 31.5 3 28 M 3 28 C 5 30.5 7 30.5 9 28', fill:'none', stroke:'detail', sw:1.25, cap:'round', op:.72 },
-      { k:'path', d:'M -23 -27 L -20 -22 M 23 -27 L 20 -22 M 18 19 L 22 23 M -18 19 L -22 23', fill:'none', stroke:'ink', sw:.75, cap:'round', op:.36 }
-    ],
+    path: silhouettes.owlet,
     anchors: {
-      eyes:{x:0,y:-8,spread:11.5,scale:1.2}, mouth:{x:0,y:9,scale:.95},
-      top:{x:0,y:-23,spread:10,scale:.95}, ears:{x:0,y:-24,spread:20,scale:.95},
+      eyes:{x:0,y:-8,spread:11.1,scale:1.2}, mouth:{x:0,y:5,scale:1.02},
+      top:{x:0,y:-23,spread:9.55,scale:1}, ears:{x:0,y:-14,spread:18.2,scale:1.07},
       head:{x:0,y:-4,r:22},
-      arms:[{x:-28,y:6,angle:-30},{x:28,y:6,angle:30}],
+      arms:[{x:-24,y:7,angle:-25},{x:24,y:7,angle:25}],
       legs:[{x:-10,y:31,angle:-5},{x:10,y:31,angle:5}],
-      tail:{x:26,y:24,angle:-24,scale:.85},
+      tail:{x:22,y:20,angle:-24,scale:.85},
       wings:{x:0,y:-6,spread:19,scale:1,angle:0},
-      detail:{x:0,y:-20,w:30,h:12}
+      detail:{x:0,y:22,w:24,h:12}
     }
   }
 };
@@ -1820,21 +1666,7 @@ export function buildRig(creature) {
 }
 
 function eyeRig(c, body) {
-  const def = EYES[c.parts.eyes];
-  const an = body.anchors.eyes;
-  const spread = an.spread * c.tune.eyeSpread;
-  const scale = an.scale * c.tune.eyeScale;
-  if (def.mirror) {
-    return [
-      { id: 'eye-0', x: round2(an.x - spread), y: an.y, r: round2(6 * scale) },
-      { id: 'eye-1', x: round2(an.x + spread), y: an.y, r: round2(6 * scale) }
-    ];
-  }
-  const s = (spread / SPAN) * scale;
-  return (def.groups || []).map((g, i) => ({
-    id: `eye-${i}`, x: round2(an.x + (g.shapes[0].cx || 0) * s), y: round2(an.y + (g.shapes[0].cy || 0) * s),
-    r: round2((g.shapes[0].rx || g.shapes[0].r || 5) * s)
-  }));
+  return portraitEyes(c,body.anchors.eyes);
 }
 
 /** One-line, human-readable summary — handy for tooltips and debugging. */
@@ -1900,7 +1732,7 @@ function inkColor(colors) {
   return mixHex(colors.ink, colors.bodyDark, 0.24);
 }
 function shadingId(colors) {
-  return 'crg' + colors.body.slice(1) + colors.bodyDark.slice(1);
+  return 'crg' + [colors.body,colors.bodyDark,colors.accent,colors.detail,colors.line].map(x=>x.slice(1)).join('');
 }
 function shadingDefs(colors, shadeId = shadingId(colors), rimId = 'cr-rim') {
   const ink = inkColor(colors);
@@ -2000,52 +1832,6 @@ function paint(shape, colors, opts = null) {
   return out;
 }
 
-// Draw seams, feathers and ceramic inlay in the local body space so they
-// stay registered during squash, head tilts and wardrobe changes.
-// The skull pivots independently of the ribcage. Keep the selected eyes,
-// mouth, markings and palette, even for early saves with object-era body IDs.
-function portrait(c, body, col, ink) {
-  const a = body.anchors, e = a.eyes, id = body.id;
-  const width = {urn:26,pear:24,tuft:25,owlet:28,shard:19,grub:20,spindle:16,
-    tower:19,stack:21,gown:21,bean:21,lump:24,slug:20,carapace:25,bulb:24,sprout:25}[id];
-  const height = a.mouth.y - e.y + 7;
-  const bat = id === 'urn', mouse = id === 'pear', bird = id === 'owlet';
-  const tuft = id === 'tuft', amphibian = id === 'sprout' || id === 'stack';
-  const soft = mouse || bat || id === 'bean';
-  const mirror = path => path + '<g transform="scale(-1 1)">' + path + '</g>';
-  let silhouette = 'M-23 0 Q-23 -22 0 -21 Q23 -21 23 0 C26 16 12 21 0 21 Q-25 20 -23 0Z';
-  if (soft) silhouette = 'M-23 1 C-23 -12 -14 -21 -4 -21 L-7 -25 Q-1 -25 3 -20 Q22 -20 23 0 L27 4 L23 5 Q22 15 8 19 L1 22 Q-17 20 -23 8 L-27 5Z';
-  if (bird) silhouette = 'M-24 -23 L-12 -15 Q0 -19 12 -15 L24 -23 Q26 3 24 9 Q20 20 0 23 Q-20 20 -24 9Z';
-  if (tuft) silhouette = 'M-22 -3 L-25 -14 L-13 -12 L-15 -20 L-5 -17 L1 -23 L6 -16 L16 -19 L14 -12 L25 -14 L22 -2 L28 3 L22 6 L25 12 L16 12 L13 19 L6 17 L0 22 L-8 17 L-16 19 L-17 12 L-26 11 L-22 5 L-28 3Z';
-  if (amphibian) silhouette = 'M-23 -2 Q-23 -24 -11 -21 Q0 -15 11 -21 Q24 -23 23 -1 C33 26 -34 31 -23 -2Z';
-  const ear = '<path d="M-16 -9 Q-26 -26 -39 -28 Q-38 -13 -33 -8 L-36 -7 Q-30 4 -18 5Z" fill="'+col.body+'" stroke="'+ink+'" stroke-width="2"/><path d="M-21 -6 Q-27 -19 -35 -21 Q-31 -4 -22 -1Z" fill="'+col.accent+'" opacity=".77"/>';
-  let ears = '';
-  if (bat && c.parts.ears === 'none') ears = '<g class="imp-ear">'+ear+'</g><g transform="translate(4 -10) scale(-1 1) rotate(-30 -18 0)">'+ear+'</g>';
-  if (id === 'sprout') ears = mirror('<path d="M-17 8Q-34 5 -35 -8L-26 -4Q-35 -14 -31 -21L-20 -11L-21 -19Q-10 -12 -17 8" fill="'+col.accent+'" stroke="'+ink+'" stroke-width="1.7"/>');
-  const ruff = bird || tuft ? mirror('<path d="M0 1 Q-8 -19 -20 -8 Q-25 7 -13 13 L-14 8 Q-9 14 -4 12 Z" fill="'+col.bone+'" opacity=".5"/>') : '';
-  const snout = (soft || id==='bulb') && !['gape','tusks'].includes(c.parts.mouth) ?
-    '<path d="M-12 12Q-13 3 0 4Q13 3 12 12Q0 23 -12 12Z" fill="'+col.bone+'" opacity=".56"/><path d="M-3 6Q0 4 3 6Q2 9 0 9Q-2 9 -3 6Z" fill="'+ink+'"/>' : '';
-  const whiskers = mouse || id==='spindle' ? mirror('<path d="M-16 5L-31 2M-16 8L-29 11" fill="none" stroke="'+ink+'" stroke-width="1.1" stroke-linecap="round"/>') : '';
-  const constellations = mirror('<g fill="'+col.detail+'" opacity=".56"><circle cx="16" cy="7" r="1.2"/><circle cx="19" cy="5" r=".9"/><circle cx="18" cy="10" r=".7"/></g>');
-  return '<g class="cr-skull" transform="translate('+e.x+' '+e.y+') scale('+num(width/24)+' '+num(height/21)+')">'+ears+
-    '<path d="'+silhouette+'" stroke="'+ink+'" stroke-linejoin="round" stroke-width="1.7" fill="url(#'+SHADE_ID+')"/>'+
-    '<path d="M-17 -9Q-8 -20 5 -16Q-11 -15 -17 -9" fill="'+col.bodyLight+'" opacity=".85"/>'+
-    '<path d="M-15 14Q0 21 15 13Q0 25 -15 14Z" fill="'+ink+'" opacity=".16"/>'+ruff+snout+whiskers+constellations+
-    (bat ? '<path d="M-21 3L-17 9L-20 10L-14 15" stroke="#ffe199" stroke-width="1.8" fill="none"/><path d="M3 16L6 21L8 15Z" fill="'+col.bone+'" stroke="'+ink+'" stroke-width="1"/>' : '')+'</g>';
-}
-
-function surface(id, c, ink, head) {
-  const mirror = path => path + `<g transform="scale(-1 1)">${path}</g>`;
-  if (id === 'tuft') return `<g stroke-linecap="round">
-    ${mirror(`<path d="M-2 -17 Q-10 -19 -14 -15 Q-12 -19 -23 -14 M-12 16 Q-18 22 -25 14 Q-22 23 -17 24 Q-13 23 -12 16" fill="${c.bodyLight}" stroke="${c.bodyDark}" stroke-width="1.15"/>
-    <path d="M-26 3 l4 2 -5 1 M-24 9 l5 2 -3 1 M-16 26 l5 1 -1 2" fill="none" stroke="${c.bone}" stroke-width="1.6" opacity=".8"/>
-    <path d="M-1 24 Q-6 25 -10 21 Q-7 30 0 31" fill="${c.bodyLight}"/>`)}
-    <path d="M0 -12 Q-6 -18 -6 -22 L0 -19 6 -22 Q6 -18 0 -12" fill="${c.bodyLight}" stroke="${c.bodyDark}"/></g>`;
-  const r = head.r;
-  return `<g transform="translate(${num(head.x)} ${num(head.y)}) scale(${num(r/16)})" fill="${c.bone}" opacity=".46">
-    <ellipse cx="-7" cy="-10" rx="3" ry="1.2" transform="rotate(-27 -7 -10)"/><circle cx="-11" cy="-7" r=".92"/></g>`;
-}
-
 function shapeMarkup(shape, colors, opts = null) {
   const p = paint(shape, colors, opts);
   // Keep the reflected light in the same moving coordinate system as the iris.
@@ -2121,25 +1907,31 @@ export function renderCreatureSVG(creature, opts = {}) {
   const P = c.parts;
   const ink = inkColor(colors);
   const limbOpts = { structural: true };
-  const eyeOpts = { eye: true };
+
 
   /* --- legs (behind everything; NOT leaned, so feet stay planted) --------- */
   let legMarkup = '';
   const legDef = LEGS[P.legs];
-  if (P.legs !== 'none') {
+  if (!['none','boots','hoof','stubby'].includes(P.legs) && !(c.body==='tuft' && P.legs==='bird')) {
     const anchors = legAnchorsFor(body, P.legs);
     const inner = opts.flatJoints === true
       ? shapesMarkup(legDef.shapes, colors, limbOpts) + '<g class="cr-joint" data-joint="knee"></g>'
       : articulateLimb(shapesMarkup(legDef.shapes, colors, limbOpts), 'leg', P.legs, colors);
     anchors.forEach((an, i) => {
+      // Tie the upper leg into the belly even on an arched or tapered
+      // silhouette. Leave the ankle free to flex around its own hinge.
+      const narrow = anchors.length > 2 || ['spindly','bird','bony'].includes(P.legs);
+      const r = narrow ? 1.46 : 2.9;
+      const root = an.x > 0 && !legDef.mirror ? -1 : 1;
+      const socket = `<path d="M-${r} 0L${root*5-r} -13L${root*5+r} -13L${r} 0Q0 1.5 -${r} 0Z" fill="${colors.bodyDark}" stroke="${ink}" stroke-width=".65"/>`;
       legMarkup += mount({ part:'leg', index:i, side: an.x < 0 ? 'left' : 'right', variant:P.legs,
-        x:an.x, y:an.y, angle:an.angle || 0, flipX: an.x > 0 && legDef.mirror }, inner);
+        x:an.x, y:an.y, angle:an.angle || 0, flipX: an.x > 0 && legDef.mirror }, socket+inner);
     });
   }
 
   /* --- wings --------------------------------------------------------------- */
   let wingMarkup = '';
-  if (P.wings !== 'none') {
+  if (P.wings !== 'none' && !(c.body==='tuft' && P.wings==='moth')) {
     const def = WINGS[P.wings];
     const inner = shapesMarkup(def.shapes, colors, limbOpts);
     [-1, 1].forEach((side, i) => {
@@ -2158,7 +1950,7 @@ export function renderCreatureSVG(creature, opts = {}) {
 
   /* --- arms ---------------------------------------------------------------- */
   let armMarkup = '';
-  if (P.arms !== 'none') {
+  if (!['none','mitts','sleeves','noodle','claw','stubby'].includes(P.arms)) {
     const def = ARMS[P.arms];
     const inner = opts.flatJoints === true
       ? shapesMarkup(def.shapes, colors, limbOpts) + '<g class="cr-joint" data-joint="elbow"></g>'
@@ -2197,60 +1989,15 @@ export function renderCreatureSVG(creature, opts = {}) {
     });
   }
 
-  /* --- body ---------------------------------------------------------------- */
-  /* Rich storybook layering: plush back fur / sculpted handles (if any),
-     multi-stop volumetric fill, underside AO + top-left felt/ceramic highlight
-     curve, pen-and-ink crosshatching on lower-right, warm hand-inked contour,
-     and lamplight rim stroke last. */
-  const head = a.head;
-  const backUsesRim = !!(body.back && body.backRim !== false);
-  let bodyInner = '';
-  if (body.back) bodyInner += `<path d="${body.back}" fill="url(#${SHADE_ID})" stroke="${ink}" stroke-width="${num(OUTLINE_SW * 1.18)}" stroke-linejoin="round"/>`;
-  if (body.backShapes) bodyInner += shapesMarkup(body.backShapes, colors);
-  bodyInner += `<path d="${body.path}" fill="url(#${SHADE_ID})"/>`;
-  if (body.shade) bodyInner += shapesMarkup(body.shade, colors);
-  bodyInner += `<path d="${body.path}" fill="url(#${SHADE_ID}ao)"/>`;
-  bodyInner += `<path d="M ${num(head.x - head.r * 0.62)} ${num(head.y - head.r * 0.36)} Q ${num(head.x - head.r * 0.44)} ${num(head.y - head.r * 0.68)} ${num(head.x - head.r * 0.08)} ${num(head.y - head.r * 0.62)}" fill="none" stroke="${colors.bodyLight}" stroke-width="1.35" stroke-linecap="round" opacity="0.28"/>`;
-  bodyInner += surface(body.id, colors, ink, head);
-  const hx = num(head.x + Math.min(13, head.r * 0.56)), hy = num(body.base - 14);
-  const hxN = Number(hx), hyN = Number(hy);
-  bodyInner += `<path d="M ${hx} ${hy} L ${num(hxN + 3.4)} ${num(hyN - 2.8)} M ${num(hxN - 1.2)} ${num(hyN + 3.2)} L ${num(hxN + 2.8)} ${num(hyN - 0.1)} M ${num(hxN - 2.8)} ${num(hyN + 6.4)} L ${num(hxN + 1.4)} ${num(hyN + 2.9)} M ${num(hxN - 4.4)} ${num(hyN + 9.2)} L ${num(hxN - 0.6)} ${num(hyN + 6.0)}" fill="none" stroke="${ink}" stroke-width="0.82" stroke-linecap="round" opacity="0.26"/>`;
-  bodyInner += `<path d="M ${num(hxN - 2.2)} ${num(hyN + 2.4)} L ${num(hxN + 1.8)} ${num(hyN + 4.8)} M ${num(hxN - 3.6)} ${num(hyN + 5.8)} L ${num(hxN + 0.4)} ${num(hyN + 8.2)}" fill="none" stroke="${ink}" stroke-width="0.68" stroke-linecap="round" opacity="0.18"/>`;
-  if (backUsesRim) {
-    bodyInner += `<path d="${body.path}" fill="none" stroke="${ink}" stroke-width="${num(OUTLINE_SW * 0.7)}" opacity="0.16" stroke-linejoin="round"/>`;
-    bodyInner += `<path class="cr-rim" d="${body.back}" fill="none" stroke="url(#${rimId})" stroke-width="${num(OUTLINE_SW * 1.05)}" stroke-linejoin="round"/>`;
-  } else {
-    bodyInner += `<path d="${body.path}" fill="none" stroke="${ink}" stroke-width="${num(OUTLINE_SW * 1.25)}" stroke-linejoin="round"/>`;
-    bodyInner += `<path class="cr-rim" d="${body.path}" fill="none" stroke="url(#${rimId})" stroke-width="${num(OUTLINE_SW * 1.15)}" stroke-linejoin="round"/>`;
-  }
-  const bodyMarkup = mount({ part:'body', x:0, y:0 }, bodyInner);
-
-  /* --- blush (warm sculpted Victorian cheek rosettes + brow/chin contour) --- */
-  let blushMarkup = '';
-  if (!has(body, 'smallFace') && EYES[P.eyes].tags.indexOf('blind') === -1) {
-    const bx = a.eyes.spread * c.tune.eyeSpread * 1.28, by = a.eyes.y + 7.2 * a.eyes.scale, br = 2.65 * a.eyes.scale;
-    const cheek = sx => `<g transform="translate(${num(sx * bx)} 0)"><ellipse cx="0" cy="0" rx="${num(br * 1.45)}" ry="${num(br * 0.85)}" fill="${colors.accent}" opacity="0.28"/><ellipse cx="0" cy="0.2" rx="${num(br * 0.9)}" ry="${num(br * 0.52)}" fill="${colors.detail}" opacity="0.18"/><ellipse cx="${num(sx * -br * 0.35)}" cy="${num(-br * 0.25)}" rx="${num(br * 0.38)}" ry="${num(br * 0.22)}" fill="${colors.bone}" opacity="0.34"/></g>`;
-    const brow = `<path d="M ${num(-bx * 0.65)} ${num(-9.2 * a.eyes.scale)} Q 0 ${num(-7.2 * a.eyes.scale)} ${num(bx * 0.65)} ${num(-9.2 * a.eyes.scale)}" fill="none" stroke="${colors.bodyDark}" stroke-width="0.9" stroke-linecap="round" opacity="0.32"/>`;
-    blushMarkup = mount({ part:'blush', x:a.eyes.x, y:by }, cheek(-1) + cheek(1) + brow);
-  }
-  let rootShadows = '';
-  for (const an of (a.arms || [])) {
-    if (P.arms !== 'none') rootShadows += `<ellipse cx="${num(an.x * 0.86)}" cy="${num(an.y + 1)}" rx="3.4" ry="4.4" fill="${ink}" opacity="0.22"/>`;
-  }
-  const chinShadow = `<path d="M ${num(a.mouth.x - 4.2 * a.mouth.scale)} ${num(a.mouth.y + 6.4 * a.mouth.scale)} Q ${num(a.mouth.x)} ${num(a.mouth.y + 8.6 * a.mouth.scale)} ${num(a.mouth.x + 4.2 * a.mouth.scale)} ${num(a.mouth.y + 6.4 * a.mouth.scale)}" fill="none" stroke="${colors.bodyDark}" stroke-width="1.15" stroke-linecap="round" opacity="0.36"/>`;
-
   /* --- markings ------------------------------------------------------------ */
   let detailMarkup = '';
   if (P.detail !== 'none') {
     const d = a.detail;
     detailMarkup = mount({ part:'detail', variant:P.detail, x:d.x, y:d.y,
-      scale: Math.min(d.w, d.h) / 30 }, shapesMarkup(DETAILS[P.detail].shapes, colors));
+      scale: Math.min(d.w, d.h) / 27 }, shapesMarkup(DETAILS[P.detail].shapes, colors));
   }
 
   /* --- eyes ---------------------------------------------------------------- */
-  const eyeDef = EYES[P.eyes];
-  const eSpread = a.eyes.spread * c.tune.eyeSpread;
-  const eScale = a.eyes.scale * c.tune.eyeScale;
   const eyeExprOverlay = (side, cx = 0, cy = 0, r = 5.4) => {
     if (opts.still) return '';
     const browSlope = side === 'right' ? -1 : 1;
@@ -2270,27 +2017,6 @@ export function renderCreatureSVG(creature, opts = {}) {
       + `<circle cx="${num(r * 0.34)}" cy="${num(-r * 0.32)}" r="${num(Math.max(0.45, r * 0.1))}" fill="${colors.bone}"/>`
       + `</g>`;
   };
-  let eyeMarkup = '';
-  if (eyeDef.mirror) {
-    const baseInner = shapesMarkup(eyeDef.shapes, colors, eyeOpts);
-    [-1, 1].forEach((side, i) => {
-      const sideName = side < 0 ? 'left' : 'right';
-      const inner = baseInner + eyeExprOverlay(sideName);
-      eyeMarkup += mount({ part:'eye', index:i, side: sideName, variant:P.eyes,
-        x: a.eyes.x + side * eSpread, y: a.eyes.y, scale: eScale,
-        flipX: side > 0 && eyeDef.flip !== false }, inner);
-    });
-  } else {
-    const s = (eSpread / SPAN) * eScale;
-    (eyeDef.groups || []).forEach((g, i) => {
-      const sideName = g.id.indexOf('right') !== -1 ? 'right' : (g.id.indexOf('left') !== -1 ? 'left' : '');
-      const lead = g.shapes[0] || {};
-      const inner = shapesMarkup(g.shapes, colors, eyeOpts) + eyeExprOverlay(sideName, lead.cx || 0, lead.cy || 0, Math.min(8, lead.rx || lead.r || 5));
-      eyeMarkup += mount({ part:'eye', index:i, side: sideName,
-        variant:P.eyes, x:a.eyes.x, y:a.eyes.y, scale:s }, inner);
-    });
-  }
-
   /* --- mouth --------------------------------------------------------------- */
   const mouthExprOverlay =
     `<g class="cr-expr cr-expr-mouth-chew">`
@@ -2319,20 +2045,11 @@ export function renderCreatureSVG(creature, opts = {}) {
     + `<path d="M -2.8 -3.0 L 2.8 -3.0 L 2.2 -1.2 L -2.2 -1.2 Z" fill="${colors.bone}"/>`
     + `<ellipse cx="0" cy="6.1" rx="2.2" ry="1.3" fill="${colors.accent}"/>`
     + `</g>`;
-  const mouthMarkup = mount({ part:'mouth', variant:P.mouth, x:a.mouth.x, y:a.mouth.y,
-    scale: a.mouth.scale * c.tune.mouthScale }, shapesMarkup(MOUTHS[P.mouth].shapes, colors) + (opts.still ? '' : mouthExprOverlay));
-
-  const cheeks = portrait(c, body, colors, ink);
-  const book = storybook(c,colors,SHADE_ID,rimId,mixHex,mount,
+  const book = storybook(c,body,colors,SHADE_ID,rimId,mixHex,mount,
     { eye:eyeExprOverlay, mouth:opts.still ? '' : mouthExprOverlay },
-    { arms:armMarkup,legs:legMarkup,tail:tailMarkup,wings:wingMarkup,top:topMarkup,ears:earMarkup,
-      eyes:eyeMarkup,mouth:mouthMarkup,detail:detailMarkup });
-  if (book) legMarkup = book.legs;
-  const torso = book?.torso || `<g class="cr-torso" transform="rotate(${num(c.tune.lean)} 0 ${BASELINE})">`
-    + wingMarkup + tailMarkup + armMarkup + bodyMarkup + rootShadows + detailMarkup
-    + '<g class="cr-head">' + topMarkup + earMarkup + cheeks
-    + blushMarkup + eyeMarkup + chinShadow + mouthMarkup + '</g>'
-    + `</g>`;
+    { arms:armMarkup,legs:legMarkup,tail:tailMarkup,wings:wingMarkup,top:topMarkup,ears:earMarkup,detail:detailMarkup });
+  legMarkup = book.legs;
+  const torso = book.torso;
   const torsoScale = torsoScaleFor(c);
   // Make room for the full stride below the belly, keeping the head in frame.
   const standingTorso = `<g transform="translate(0 -40) scale(1 ${num(torsoScale)}) translate(0 40)">${torso}</g>`;
@@ -2385,28 +2102,10 @@ export function renderPartSVG(slot, variantId, opts = {}) {
   return `<svg ${attrs.join(' ')}>${shadingDefs(colors, pId, pId + 'r')}<g transform="scale(${num(scale)})">${inner}</g></svg>`;
 }
 
-/** Render just a body silhouette — for a body picker. */
+/** Preview a body with the same illustration the resident will use. */
 export function renderBodySVG(bodyId, opts = {}) {
-  const body = BODIES[bodyId];
-  if (!body) return '';
-  const pal = PALETTES[opts.palette] || PALETTES.bubblegum;
-  const colors = { body: pal.body, bodyDark: pal.bodyDark, bodyLight: pal.bodyLight,
-    accent: pal.accent, detail: pal.detail, ink: pal.ink,
-    line: pal.line || pal.ink, bone: pal.bone || BONE };
-  const prevShadeId = SHADE_ID;
-  const pId = 'crb' + (++previewSeq);
-  SHADE_ID = pId;
-  let inner = '';
-  try {
-    if (body.back) inner += `<path d="${body.back}" fill="url(#${pId}dk)" stroke="${inkColor(colors)}" stroke-width="1.2" stroke-linejoin="round"/>`;
-    if (body.backShapes) inner += shapesMarkup(body.backShapes, colors);
-    inner += `<path d="${body.path}" fill="url(#${pId})" stroke="${inkColor(colors)}" stroke-width="1.2" stroke-linejoin="round"/>`;
-    if (body.shade) inner += shapesMarkup(body.shade, colors);
-    inner += `<path d="${body.path}" fill="url(#${pId}ao)"/>`;
-  } finally {
-    SHADE_ID = prevShadeId;
-  }
-  const attrs = [`viewBox="${VIEWBOX}"`, 'xmlns="http://www.w3.org/2000/svg"', `class="${esc(opts.className || 'creature-body')}"`, 'overflow="visible"'];
-  if (opts.size) attrs.push(`width="${num(opts.size)}"`, `height="${num(opts.size)}"`);
-  return `<svg ${attrs.join(' ')}>${shadingDefs(colors, pId, pId + 'r')}<g data-part="body">${inner}</g></svg>`;
+  if (!Object.hasOwn(BODIES,bodyId)) return '';
+  return renderCreatureSVG(generateCreature({seed:'body-preview',body:bodyId,palette:opts.palette || 'bubblegum',
+    parts:{eyes:'pair',mouth:'smirk',arms:'mitts',legs:'stubby',ears:'none',top:'none',detail:'none',wings:'none',tail:'none'}}),
+    {...opts,still:true,idScope:'body'+(++previewSeq)});
 }

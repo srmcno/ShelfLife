@@ -1,3 +1,4 @@
+import { lightDrawing } from './ink-finish.js';
 import { wardrobeSVG } from './wardrobe.js';
 import { drawingBounds, drawingFrame, measureStampInk } from './drawing.js';
 import { STAMP_SVG, STAMP_ANIM_CLASS, CANVAS_SIZE, STAMP_SCALE } from './stamps.js';
@@ -106,6 +107,52 @@ function appendCreature(figure, creature) {
   return svg;
 }
 
+// One layer order for the live shelf, workshop and printed portraits.
+export function dressCreature(figure, base, pet, standalone = false) {
+  if (!pet.look) return;
+  const overlay = wardrobeSVG(pet.look, pet.art, standalone);
+  if (!overlay) return;
+  figure.insertAdjacentHTML('beforeend', overlay);
+  // One torso owns lean, breathing, turns and foot placement.
+  const layer = figure.lastElementChild;
+  const torso = base.querySelector('.cr-torso');
+  const attire = layer.querySelector('.wd-attire');
+  const head = torso.querySelector('.cr-head');
+  base.prepend(layer.querySelector('defs'));
+  torso.prepend(...Array.from(layer.querySelector('.cr-torso').parentNode.children)
+    .filter(node => !node.classList.contains('cr-torso')));
+  const fore = torso.querySelector('.folio-fore');
+  torso.insertBefore(attire, fore || head);
+  if (fore && (pet.look.wear || pet.look.charm)) fore.querySelector('.folio-collar')?.remove();
+  // Coats follow the ribcage. Face paint and hats turn with the skull.
+  if (head) {
+    const hat = attire.querySelector('.wd-hat');
+    const marks = [...attire.querySelectorAll('.wd-mark')];
+    if (hat) head.querySelectorAll('.cr-crest').forEach(part => part.closest('.cr-mount')?.remove());
+    if (hat || marks.length) {
+      const trim = attire.cloneNode(false);
+      trim.classList.replace('wd-attire', 'wd-headwear');
+      trim.append(...marks);
+      if (hat) trim.append(hat);
+      head.insertBefore(trim, head.querySelector('.cr-eye, .cr-mouth')?.closest('.cr-mount') || null);
+    }
+  }
+  layer.remove();
+}
+
+// Static thumbnails use a compact crop. Print needs room above tall hats.
+export function portraitSVG(pet, size, compact = false) {
+  const crop = compact ? '-58 -65 116 116' : '-72 -72 144 144';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + crop + '" width="' + size + '" height="' + size + '">' +
+    renderCreatureSVG(pet.art.creature, { inner: true, still: true }) + '</svg>';
+  if (!pet.look) return svg;
+  const figure = document.createElement('div');
+  figure.innerHTML = svg;
+  const base = figure.firstElementChild;
+  dressCreature(figure, base, pet, true);
+  return base.outerHTML;
+}
+
 const CONDITION_SVG = `<svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" overflow="visible">
   <g class="cond-grubby">
     <ellipse cx="-12" cy="18" rx="6.2" ry="3.2" fill="#4A3F2B" opacity=".52"/>
@@ -171,38 +218,7 @@ export function renderPetSprite(pet) {
     wrap.classList.add('sl-vector');
     wrap.dataset.build = creature.body;
     const base = appendCreature(figure, creature);
-    if (pet.look) {
-      const overlay = wardrobeSVG(pet.look, pet.art);
-      if (overlay) {
-        figure.insertAdjacentHTML('beforeend', overlay);
-        // One torso owns lean, breathing, turns and foot placement. Reuse
-        // the postcard renderer's parts without a second animation clock.
-        const layer = figure.lastElementChild;
-        const torso = base.querySelector('.cr-torso');
-        const attire = layer.querySelector('.wd-attire');
-        const head = torso.querySelector('.cr-head');
-        base.prepend(layer.querySelector('defs'));
-        torso.prepend(...Array.from(layer.querySelector('.cr-torso').parentNode.children)
-          .filter(node => !node.classList.contains('cr-torso')));
-        const fore = torso.querySelector('.folio-fore');
-        torso.insertBefore(attire, fore || head);
-        if (fore && (pet.look.wear || pet.look.charm)) fore.querySelector('.folio-collar')?.remove();
-        // Coats follow the ribcage. Face paint and hats turn with the skull.
-        if (head) {
-          const hat = attire.querySelector('.wd-hat');
-          const marks = [...attire.querySelectorAll('.wd-mark')];
-          if (hat) head.querySelectorAll('.cr-crest').forEach(part => part.closest('.cr-mount')?.remove());
-          if (hat || marks.length) {
-            const trim = attire.cloneNode(false);
-            trim.classList.replace('wd-attire', 'wd-headwear');
-            trim.append(...marks);
-            if (hat) trim.append(hat);
-            head.insertBefore(trim, head.querySelector('.cr-eye, .cr-mouth')?.closest('.cr-mount') || null);
-          }
-        }
-        layer.remove();
-      }
-    }
+    dressCreature(figure, base, pet);
     appendConditionLayer(figure);
     act.appendChild(figure);
     wrap.appendChild(act);
@@ -233,8 +249,7 @@ export function renderPetSprite(pet) {
   // Old saves have no bounds. Measure their local raster once and retain the
   // result on the art object; the next ordinary save persists this migration.
   img.onload = () => {
-    if (pet.art.bounds) return;
-    try {
+    if (!pet.art.bounds) try {
       const canvas = document.createElement('canvas');
       canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -242,6 +257,7 @@ export function renderPetSprite(pet) {
       const bounds = drawingBounds(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height, pet.art.stamps, measureStampInk(pet.art.stamps));
       if (bounds) { pet.art.bounds = bounds; fit(bounds); dress(); }
     } catch { /* A legacy external image can remain at its original framing. */ }
+    lightDrawing(img,pet.art);
   };
   if (pet.art.body) img.src = pet.art.body;
   else fit(pet.art.bounds || drawingBounds(null, 0, 0, pet.art.stamps, measureStampInk(pet.art.stamps)));

@@ -1,8 +1,10 @@
+import { illustrateSpecies, silhouettes } from './bestiary.js';
+import { paintFace, paintedLimbs } from './ink-parts.js';
+
 // Art in the same 100-unit space as the skeleton. Keep a single set of
 // editable parts. Each drawing can also be worn by a different resident.
-export function storybook(c, col, id, rimId, mix, mount, face, generic) {
+export function storybook(c, species, col, id, rimId, mix, mount, face, generic) {
   const imp = c.body === 'urn', mouse = c.body === 'pear', moth = c.body === 'tuft';
-  if (!imp && !mouse && !moth) return null;
   const P = c.parts, t = c.tune;
   const ink = mix(col.line, '#3b1426', .78);
   const sun = '#fff1bd', gold = '#ffbf48', coral = mix(col.accent, '#ff9b7e', .84);
@@ -29,8 +31,17 @@ export function storybook(c, col, id, rimId, mix, mount, face, generic) {
   const rim = d => path(d,'none',.77,'url(#'+rimId+')',' class="cr-rim"');
   const mirror = (side, art) => group('',art,`scale(${side} 1)`);
   const pupil = (x,y,r) => group('cr-pupil',dot(x,y,r)+dot(x-.36*r,y-.33*r,.21*r,sun)+dot(x+.3*r,y+.45*r,.11*r,coral));
-  let {arms,legs,tail,wings,top,ears,detail,eyes,mouth}=generic;
+  const pen={path,flat,line,shadow,glint,dot,group,at,mirror,rim,set,pupil,hinge,
+    base,shade,light,rose,ink,ear,claw,fur,iris,sun,gold,accent:col.accent,deep:mix(col.detail,ink,.37),cream:mix(sun,'#fff7ec',.43)};
+  let {arms,legs,tail,wings,top,ears,detail}=generic;
+  let {eyes,mouth}=paintFace(c,species.anchors,pen,face);
   let torso='',skull='',under='',front='',features='';
+  const limbs=paintedLimbs(c,pen);
+  if(limbs.legs) legs=limbs.legs;
+  if(limbs.arms) {
+    arms='';
+    front=group('an-paws',limbs.arms);
+  }
   // Painted paw, with a separately hinged ankle and the sole on y=42.
   function paws(talons) {
     return pair('leg',side=>mirror(side,
@@ -75,7 +86,7 @@ export function storybook(c, col, id, rimId, mix, mount, face, generic) {
         +group('folio-brow',flat('M-6 -5.4Q-2 -9.7 3 -5.7Q6 -3.5 6.5 -7.6Q7.6 -.7 3 -4.2Q-1 -8.5 -6 -5.4',ink))
         +line('M-4 4Q-1 6.5 3 4.1',.37,mix(shade,ink,.28)))
         +face.eye(i?'right':'left'),i,t.eyeScale)).join('');
-      features+=at(2.1,-11.6,nose);
+      if(!['gape','drool','tusks','chatter'].includes(P.mouth)) features+=at(2.1,-11.6,nose);
     }
     if (P.mouth==='frown') mouth=set('mouth',P.mouth,2.7,-7.5,frown+face.mouth,undefined,t.mouthScale);
     if (['freckles','cracks'].includes(P.detail)) {
@@ -94,7 +105,7 @@ export function storybook(c, col, id, rimId, mix, mount, face, generic) {
       +path('M-27 7Q-25 -2 -17 -3Q-11 -3 -10 1L-12 3Q-22 4 -27 7Z',claw)
       +line('M-25 3Q-21 -.6 -16 -.8',.86,sun)
       +path('M-26 6Q-19 1 -11 1L-11 3Q-21 4 -26 8Z',iris,.57));
-    const trunk='M-9 0Q-13 6 -12 13Q-12 19 -16 24Q-19 31 -13 34C-7 36 10 37 14 29C20 21 13 14 11 9Q10 4 6 2Z';
+    const trunk=silhouettes[c.body];
     torso=path(trunk)+shadow('M-14 31Q-7 31 -5 26Q-4 30 4 30Q12 29 15 25Q12 36 -4 35L-9 34Z')
       +shadow('M-10 2L7 3Q10 7 11 11Q-2 8 -4 13L-7 11L-12 12Z')+rim(trunk);
     if(under) torso+=path('M-14 18L-6 10L-3 13L-13 22Z','#79382d',.65)+path('M-12 17L-9 14.5L-7 16.6L-10 19Z',iris,.49)+line('M-10 17.2L-9 16',.89);
@@ -150,12 +161,12 @@ export function storybook(c, col, id, rimId, mix, mount, face, generic) {
         +flat('M-6 1Q-9 1 -11 -3Q-8 -1 -6 -2Q-8 -3 -8 -6Q-6 -3 -4 -4Z',ink)
         +group('folio-brow',flat('M-6 -7Q-1 -8 2 -12Q3 -8 -6 -7',ink)))
         +face.eye(i?'right':'left'),i,t.eyeScale)).join('');
-      features+=at(4,-10,nose,1.15);
+      if(!['gape','drool','tusks','chatter'].includes(P.mouth)) features+=at(4,-10,nose,1.15);
     }
     if(P.mouth==='smirk')mouth=set('mouth',P.mouth,4,-5,
       path('M-6 0Q-1 2 5 -2Q0 5 -6 0Z',ink,.35)+path('M.3 1L1.2 3L2.7 .3Z',sun,.43)+face.mouth,undefined,t.mouthScale);
     if(P.legs==='stubby') legs=paws(false);
-    const body='M-11 0Q-10 9 -17 19Q-23 36 -1 38Q21 37 17 23Q16 19 11 8L10 1Z';
+    const body=silhouettes[c.body];
     torso=path(body)+shadow('M-11 3L10 3L9 7L-.4 11Q-3 16 -6 20L-8 18Q-14 27 -8 31Q1 36 15 31C9 40 -20 41 -17 24Q-12 13 -11 3')+rim(body);
     if(P.detail==='stitches') {
       skull+=line('M-4 -31Q0 -24 3 -15M-5 -29L-1 -30M-2.5 -25L1 -26M-1 -21L2 -22M-13 -5L-21 -4M-17 -6L-16 -3M-14 -6L-13 -4',.6);
@@ -193,7 +204,7 @@ export function storybook(c, col, id, rimId, mix, mount, face, generic) {
       group('',path('M-6.9 .9C-7 -12 6 -12 7 -.4C8 10 -6 11 -6.9 .9Z',sun,1.02)
       +group('folio-glance',pupil(-side*2.4-1,2.4,4.4))+flat('M-7 -2Q-5 -13 3 -8Q-4 -10 -7 -2',ink),`rotate(${side*14})`)+face.eye(i?'right':'left'),i,t.eyeScale)).join('');
     if(P.mouth==='oh')mouth=set('mouth',P.mouth,-.7,.6,path('M-4 -2Q.7 -.6 3 -4Q5 -2 2 4Q0 6 -4 -2Z','#642332',.66)+flat('M-1 2Q3 0 2 3Q1.2 6 -1 2',coral)+face.mouth,undefined,t.mouthScale);
-    const belly='M-14 2Q-22 9 -18 18L-20 22L-16 21L-15 29L-11 27L-6 33L-3 31L1 36L6 30L9 32L12 26L15 27L15 22L20 22L18 17L21 18L19 6Z';
+    const belly=silhouettes[c.body];
     torso=path(belly,fur)+shadow('M-18 9Q-1 16 19 9L16 16L10 15L6 20L1 18L-3 21L-7 16L-12 19Z')+rim(belly)
       +flat('M-12 23L-8 24L-8 20L-1 25L5 22L5 25L12 21L8 28L6 26L1 32L-4 27L-6 29Z',chartreuse);
     if(P.legs==='bird') legs=pair('leg',side=>mirror(side,path('M7 25L11 34L14 33L11 24Z',claw,.7)
@@ -202,6 +213,19 @@ export function storybook(c, col, id, rimId, mix, mount, face, generic) {
       front=pair('arm',side=>mirror(side,path('M15 8Q21 13 14 17L9 14L11 9',fur,.73)+hinge(14,13,mitten(11,14,26))));
       arms='';
     }
+  }
+  if(!imp && !mouse && !moth) {
+    const drawing=illustrateSpecies(c,pen);
+    torso=drawing.torso;
+    skull=drawing.skull;
+    front=drawing.collar+front;
+  }
+  // Keep a muzzle under small mouths, leave space for oversized ones.
+  if(!['gape','beak','drool','moustache','tusks','chatter'].includes(P.mouth)
+    && !['cluster','cyclops'].includes(P.eyes) && !['owlet','shard','spindle','grub','stack','sprout','slug','carapace','gown','bulb'].includes(c.body)
+    && !(imp&&P.eyes==='sleepy') && !(mouse&&P.eyes==='lashes') && !moth) {
+    const m=species.anchors.mouth;
+    features+=at(m.x,m.y-3.3,nose,.77);
   }
   return { legs, torso: defs + group('cr-torso', wings+tail+under+arms+set('body',undefined,0,0,torso)+detail+group('folio-fore',front)+
       group('cr-head', ears+group('cr-skull',skull)+top+features+eyes+mouth),`rotate(${t.lean} 0 42)`) };

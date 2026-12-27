@@ -14,11 +14,19 @@
 //            is one short title and one or two sentences in the game's voice.
 // No DOM and no imports: safe to load anywhere, including Node.
 
-export const VERSION = '1.6.1';
+export const VERSION = '1.6.2';
 export const BUILD = '2026-12-26';
 export const COMMIT = '';
 
 export const CHANGES = [
+  {
+    version: '1.6.2', date: '2026-12-26',
+    items: [
+      { title: 'Every face on the shelf', text: 'All 16 families have their own illustrated features. Pick a face, fit a coat and see how your creature wears it. Old friends keep the parts you chose.' },
+      { title: 'Signs of life', text: 'Watch a newt fan its gills or a toad puff its throat. Try See it move while you build.' },
+      { title: 'Storybook ink', text: 'Give a drawing soft shadows and an outline, or keep your original strokes. Look for Scowl, Curious and Fangs on the stamp tray.' }
+    ]
+  },
   {
     version: '1.6.1', date: '2026-12-26',
     items: [

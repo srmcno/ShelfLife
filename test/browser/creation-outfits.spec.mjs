@@ -7,7 +7,7 @@ test('quick adoption keeps a selected free outfit through body edits and reload'
   await page.goto('/');
   await page.locator('[data-arrival="mabel"]').click();
   await expect(page.locator('#quickAdopt')).toHaveText('Meet Mabel');
-  await expect(page.locator('#studioOutfits button')).toHaveCount(8);
+  await expect(page.locator('#studioOutfits button')).toHaveCount(10);
   await expect(page.locator('[data-starter=coronet]')).toHaveCount(0);
   await page.locator('[data-starter=cap]').click();
   await expect(page.locator('#genMount .wd-wear')).toHaveCount(1);
@@ -56,4 +56,26 @@ test('drawing workbench offers starter outfits without clipping controls, and ed
   expect(await page.locator('#studioVeil .sheet').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
   await page.locator('#tabGenerate').click();
   await expect(page.locator('#genMount .wd-hat')).toHaveCount(1);
+});
+
+test('custom variations and movement stay in view after a wardrobe change', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await page.getByRole('button',{name:'Create someone entirely your own'}).click();
+  await page.locator('#genVariant').selectOption('sprout');
+  await page.locator('[data-starter=aircap]').click();
+  await page.locator('#genMotion').click();
+  const preview = page.locator('#genMount');
+  await expect(preview.locator('.an-gill')).toHaveCount(2);
+  await expect(preview.locator('.wd-hat')).toHaveCount(1);
+  await expect(preview).toBeInViewport({ratio:.94});
+  await page.locator('[data-part-key=eyes]').click();
+  await page.locator('#genVariant').selectOption('sleepy');
+  await expect(page.locator('#genChoices img')).toHaveCount(5);
+  await page.locator('#genChoices [data-variant=beady]').click();
+  await expect(preview.locator('.cr-eye[data-variant=beady]')).toHaveCount(2);
+  await expect(preview).toBeInViewport({ratio:.94});
+  await page.locator('#genUndo').click();
+  await expect(preview.locator('.cr-eye[data-variant=sleepy]')).toHaveCount(2);
+  await expect(preview.locator('.wd-hat')).toHaveCount(1);
 });

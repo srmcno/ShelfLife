@@ -188,6 +188,7 @@ export function blendCreatures(creatureA, creatureB, seed) {
 export const STAMP_PARTS = {
   horns: ['top', 'curled'], antlers: ['top', 'antlers'], halo: ['top', 'halo'], crown: ['top', 'crown'], wing: ['wings', 'bat'],
   tail: ['tail', 'curl'], ears: ['ears', 'pointy'], eyes: ['eyes', 'pair'], bigeye: ['eyes', 'cyclops'], deadeyes: ['eyes', 'dead'],
+  glower: ['eyes', 'slit'], wonder: ['eyes', 'pair'], snaggle: ['mouth', 'fangs'],
   thirdeye: ['eyes', 'triple'], grin: ['mouth', 'fangs'], tentacles: ['legs', 'tentacles'], stitches: ['detail', 'stitches'],
   spots: ['detail', 'spots'], arms: ['arms', 'noodle'], legs: ['legs', 'stubby']
 };

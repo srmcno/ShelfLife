@@ -11,12 +11,12 @@ export const CANVAS_SIZE = 640;
 // this same constant or the studio stops being WYSIWYG.
 export const STAMP_SCALE = 5;
 
-export const BASE_STAMPS = ['blob','eyes','bigeye','deadeyes','ears','horns','grin','arms','legs','tail','wing','bow','halo','stitches','spots'];
+export const BASE_STAMPS = ['blob','eyes','glower','wonder','bigeye','deadeyes','ears','horns','grin','snaggle','arms','legs','tail','wing','bow','halo','stitches','spots'];
 export const UNLOCK_STAMPS = [
   { at:20, stamps:['thirdeye','antlers'], label:'a third eye and antlers' },
   { at:45, stamps:['tentacles','crown'], label:'tentacles and a crown' }
 ];
-export const STAMP_LABELS = { blob:'Body', eyes:'Eyes', bigeye:'One eye', deadeyes:'X eyes', ears:'Ears', horns:'Horns', grin:'Teeth', arms:'Arms', legs:'Legs', tail:'Tail', wing:'Wing', bow:'Bow', halo:'Halo', stitches:'Stitches', spots:'Spots', thirdeye:'Third eye', antlers:'Antlers', tentacles:'Tentacles', crown:'Crown' };
+export const STAMP_LABELS = { blob:'Body', glower:'Scowl', wonder:'Curious', snaggle:'Fangs', eyes:'Eyes', bigeye:'One eye', deadeyes:'X eyes', ears:'Ears', horns:'Horns', grin:'Teeth', arms:'Arms', legs:'Legs', tail:'Tail', wing:'Wing', bow:'Bow', halo:'Halo', stitches:'Stitches', spots:'Spots', thirdeye:'Third eye', antlers:'Antlers', tentacles:'Tentacles', crown:'Crown' };
 export const DEFAULT_STAMP_SIZE = 40;
 
 // Each SVG uses fill/stroke=currentColor for the tinted parts and a fixed off-white
@@ -34,6 +34,9 @@ export const STAMP_SVG = {
 
   blob: `<svg viewBox="-30 -30 60 60" xmlns="http://www.w3.org/2000/svg">
   <path d="M 0 -19.5 C 21 -18.5 23.5 -2 21 11.5 C 18.8 19.5 9.5 21 0 20.5 C -11 21 -20 18.8 -21.5 9 C -23.5 -3 -19.5 -18.5 0 -19.5 Z" fill="currentColor" stroke="#201529" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M-21 1C-13 22 13 19 21 4Q22 22 1 20Q-20 22 -21 1Z" fill="#461f37" opacity=".28"/>
+  <path d="M-11 12Q-12 3 1 4T13 12Q5 19 -7 17Z" fill="#ffe0ad" opacity=".48"/>
+  <path d="M-18 -6Q-12 -21 6 -18Q-11 -15 -18 -6Z" fill="#ffe5b3" opacity=".49"/>
   <path d="M -11 -11.5 Q -5 -16.5 4 -15.5" fill="none" stroke="#F2E9DC" stroke-width="1.8" stroke-linecap="round" opacity=".32"/>
   <path d="M 6 15.5 L 14.5 7.5 M 10 17.5 L 17.5 10.5 M 14.5 16.5 L 19 12.2" fill="none" stroke="#201529" stroke-width="1.1" stroke-linecap="round" opacity=".34"/>
   <path d="M -15 -3 Q -11 -1 -9 2 M -13.5 -4.5 L -12 0 M -10.5 -2.5 L -9.5 1.8" fill="none" stroke="#201529" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>
@@ -78,12 +81,9 @@ export const STAMP_SVG = {
   <path d="M -10.5 8.5 Q -7.2 10 -3.8 8.5 M 3.8 8.5 Q 7.2 10 10.5 8.5" stroke="#201529" stroke-width="1.1" opacity=".55"/>
 </svg>`,
   ears: `<svg viewBox="-30 -30 60 60" xmlns="http://www.w3.org/2000/svg">
-  <path d="M -10.8 8.4 Q -15.4 -13.5 -2 -2.6 Z" fill="currentColor" stroke="#201529" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M -9.2 5.4 Q -11.8 -7.8 -4.4 -1.6 Z" fill="#201529" opacity=".28"/>
-  <path d="M -12.6 -3.8 L -9.2 -2.8" fill="none" stroke="#201529" stroke-width="1.4" stroke-linecap="round"/>
-  <path d="M 10.8 8.4 Q 15.4 -13.5 2 -2.6 Z" fill="currentColor" stroke="#201529" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M 9.2 5.4 Q 11.8 -7.8 4.4 -1.6 Z" fill="#201529" opacity=".28"/>
-  <path d="M 11.4 -4.2 L 9.8 -1.2 M 8.8 -2.8 L 12.2 -2.2" fill="none" stroke="#201529" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M-9 7Q-15 5 -15 -10Q-6 -8 -3 1ZM8 6Q17 4 15 -8Q5 -8 3 1Z" stroke="#351b29" stroke-width="1.2" fill="currentColor" stroke-linejoin="round"/>
+  <path d="M-10 3L-13 -7Q-8 -4 -7 1ZM7 2Q9 -4 13 -5Q13 1 7 2Z" fill="#e98273" stroke="#5c2736" stroke-width=".7"/>
+  <path d="M-14 -8L-11 -7M8 -4L11 -6" stroke="#ffe3a6" stroke-width=".7" stroke-linecap="round"/>
 </svg>`,
   horns: `<svg viewBox="-30 -30 60 60" xmlns="http://www.w3.org/2000/svg">
   <path d="M -6.2 7.4 Q -19 -2.8 -9.5 -15 Q -7 -1.5 -.6 7.4 Z" fill="currentColor" stroke="#201529" stroke-width="2" stroke-linejoin="round"/>
@@ -209,8 +209,32 @@ export const STAMP_SVG = {
 };
 
 export const STAMP_ANIM_CLASS = {
-  blob:'', arms:'', legs:'', eyes:'anim-blink', bigeye:'anim-blink', deadeyes:'anim-blink-slow', thirdeye:'anim-blink-slow',
+  glower:'anim-blink', wonder:'anim-blink', snaggle:'', blob:'', arms:'', legs:'', eyes:'anim-blink', bigeye:'anim-blink', deadeyes:'anim-blink-slow', thirdeye:'anim-blink-slow',
   ears:'anim-sway', wing:'anim-sway', tail:'anim-sway', antlers:'anim-sway-slow', tentacles:'anim-undulate',
   horns:'anim-twitch', stitches:'anim-twitch', halo:'anim-halo', crown:'anim-bob', bow:'anim-bob',
   grin:'', spots:''
 };
+
+// A different expression at rest keeps the familiar care reactions.
+function alternateStamp(source,art) {
+  const i=source.indexOf('<g class="st-base">');
+  const j=source.indexOf('<g class="st-expr ',i);
+  return source.slice(0,i)+'<g class="st-base">'+art+'</g>'+source.slice(j);
+}
+const twoEyes = (eye) => [-1,1].map(sign=>`<g transform="translate(${sign*7} 0) scale(${-sign} 1)">${eye}</g>`).join('');
+STAMP_SVG.glower=alternateStamp(STAMP_SVG.eyes,twoEyes(`
+  <path d="M-6 -1Q-4 9 6 0Q-1 -8 -6 -1Z" fill="#ffc459" stroke="#311522" stroke-width="1"/>
+  <g class="folio-glance"><circle cy=".1" r="2.6" fill="#331428"/><circle cx="-1" r=".64" fill="#fff3cd"/></g>
+  <path d="M-7 -2Q0 -10 6 0Q0 -2 -7 -2Z" fill="#ffddb3" stroke="#351821" stroke-width=".85"/>
+  <path d="M-7 -6Q-2 -10 3 -6Q6 -4 6 -8Q8 -2 3 -4Q-1 -9 -7 -6Z" fill="#341824"/>
+  <path d="M-4 4Q0 6 3 4" fill="none" stroke="currentColor" stroke-width=".83"/>`));
+STAMP_SVG.wonder=alternateStamp(STAMP_SVG.eyes,twoEyes(`
+  <path d="M-6 0C-6 -10 5 -11 6 -1Q7 7 1 7Q-6 7 -6 0Z" fill="#ffefc7" stroke="#301421" stroke-width="1"/>
+  <g class="folio-glance"><circle cx="1.8" cy="1" r="4" fill="currentColor" stroke="#32172a" stroke-width=".86"/><circle cx="2" cy=".7" r="3" fill="#341628"/>
+  <circle cx="1" cy="-.7" r=".97" fill="#fff4ca"/><circle cx="3" cy="1.7" r=".55" fill="#ffb876"/></g>
+  <path d="M-9 -5Q-6 -3 -3 -6Q-8 -3 -5 4Q-8 3 -9 1L-7 1Q-10 -2 -9 -5Z" fill="#34172a"/>`));
+STAMP_SVG.snaggle=alternateStamp(STAMP_SVG.grin,`
+  <path d="M-10 3Q-1 7 10 1Q0 12 -10 3" fill="#321621"/>
+  <path d="M-7 5L-4 6L-5 10ZM4 5L7 4L6 10Z" fill="#fff2cf" stroke="#321621" stroke-width=".78"/>
+  <path d="M-3 -1Q0 -5 3 -1Q1 3 0 1Q-3 0 -3 -1Z" fill="currentColor" stroke="#321621" stroke-width=".71"/>
+  <path d="M-2 -1L0 -2" stroke="#ffe4bc" stroke-width=".71"/>`);

@@ -1,3 +1,4 @@
+import { illustratedInk } from '../art/ink-finish.js';
 import { hasFounder } from '../access.js';
 // A postcard: the shelf, drawn to a canvas with a note and a caption, so a
 // player can send the residents somewhere they cannot follow. Everything is
@@ -13,9 +14,9 @@ import { state, save } from '../state.js';
 import { PROPS, PROP_ART } from '../content/props.js';
 import { POSTCARD_CAPTIONS } from '../content/postcards.js';
 import { MOOD_BUBBLES } from '../content/bubbles.js';
-import { renderCreatureSVG, normalizeCreature, PALETTES, BODIES } from '../art/creatures.js';
+import { normalizeCreature, PALETTES, BODIES } from '../art/creatures.js';
 import { TRAIT_BY_ID } from '../content/traits.js';
-import { footY } from '../art/sprite.js';
+import { portraitSVG, footY } from '../art/sprite.js';
 import { drawingFrame } from '../art/drawing.js';
 import { STAMP_SVG, CANVAS_SIZE, STAMP_SCALE } from '../art/stamps.js';
 import { moodOf, isAsleep } from '../engine/tick.js';
@@ -152,9 +153,8 @@ function propSvg(kind) {
   return withNs(raw.replace(/var\(--([a-z-]+)\)/g, (m, name) => cssVar('--' + name, PROP_FALLBACK[name] || '#888888')));
 }
 
-function creatureSvg(creature, size) {
-  const c = normalizeCreature(creature);
-  return { svg: '<svg xmlns="' + XMLNS + '" viewBox="-72 -72 144 144" width="' + size + '" height="' + size + '">' + renderCreatureSVG(c, { inner: true, still: true }) + '</svg>', foot: footY(c) };
+function creatureSvg(pet, size) {
+  return { svg: portraitSVG(pet, size), foot: footY(normalizeCreature(pet.art.creature)) };
 }
 
 export function roundRect(ctx, x, y, w, h, r) {
@@ -184,17 +184,16 @@ export async function loadFonts() {
 }
 
 export async function drawPet(ctx, pet, cx, plankY, size) {
-  const overlay=pet.look && wardrobeSVG(pet.look,pet.art);
-  const clothes=overlay ? await loadSvgCached(overlay) : null;
   if (pet.art && pet.art.creature) {
-    const { svg, foot } = creatureSvg(pet.art.creature, size);
+    const { svg, foot } = creatureSvg(pet, size);
     const image = await loadSvgCached(svg);
     if (!image) return;
     const unit = size / 144;
     ctx.drawImage(image, cx - size / 2, plankY - (foot + 72) * unit, size, size);
-    if(clothes)ctx.drawImage(clothes, cx-size/2, plankY-(foot+72)*unit, size,size);
     return;
   }
+  const overlay=pet.look && wardrobeSVG(pet.look,pet.art);
+  const clothes=overlay ? await loadSvgCached(overlay) : null;
   // A drawing: the raster body fitted the way the shelf fits it, then the
   // stamps in canvas space on top.
   const box = size * 0.86;
@@ -202,9 +201,9 @@ export async function drawPet(ctx, pet, cx, plankY, size) {
   const fr = drawingFrame(pet.art && pet.art.bounds) || { scale: 1, left: 0, top: 0 };
   const dw = fr.scale * box, dx = fx + fr.left * box, dy = fy + fr.top * box;
   const body = await loadUrlCached(pet.art && pet.art.body);
-  if (body) ctx.drawImage(body, dx, dy, dw, dw);
+  if (body) ctx.drawImage(illustratedInk(body,pet.art), dx, dy, dw, dw);
   for (const stamp of (pet.art && pet.art.stamps) || []) {
-    const raw = STAMP_SVG[stamp.kind];
+    const raw = STAMP_SVG[stamp.kind]?.replaceAll('class="st-expr ', 'display="none" class="st-expr ');
     if (!raw) continue;
     const px = stamp.size * STAMP_SCALE / CANVAS_SIZE * dw;
     const svg = withNs(raw).replace('<svg', '<svg style="color:' + (stamp.color || '#2B2028') + '" width="' + Math.ceil(px) + '" height="' + Math.ceil(px) + '"');
@@ -418,7 +417,7 @@ export async function renderPostcard(caption) {
   await Promise.all(state.slots.map(id => {
     const pet = id && state.pets.find(p => p.id === id);
     if (!pet) return null;
-    if (pet.art && pet.art.creature) return loadSvgCached(creatureSvg(pet.art.creature, petSize).svg);
+    if (pet.art && pet.art.creature) return loadSvgCached(creatureSvg(pet, petSize).svg);
     return loadUrlCached(pet.art && pet.art.body);
   }).filter(Boolean));
 
