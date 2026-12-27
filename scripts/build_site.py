@@ -140,6 +140,7 @@ def build(output=None, *, require_cloud=False, env=None):
     (output / ".nojekyll").touch()
     (output / "release.json").write_text(json.dumps({"revision": revision, "channel": channel}) + "\n")
     bundle_dist_assets(output)
+    version_game_assets(output, revision[:12] + suffix)
     return output
 
 
@@ -244,6 +245,26 @@ def bundle_dist_assets(output):
         html = html.replace("</head>", preload_tags + "\n</head>", 1)
 
     index_path.write_text(html, encoding="utf-8")
+
+
+# The 1.5 worker looks up unqualified module URLs in its previous cache,
+# even when the HTML came from the new deployment. Every dependency must
+# use the new key too. Browsers drop a parent module's query on resolution.
+_MODULE_URL = re.compile(r"""(\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])(\.\.?/[\w./-]+\.js)\2""")
+_ENTRY_URL = re.compile(r"""((?:src|href)=["'])(src/[\w./-]+\.js|css/app\.bundle\.css)(["'])""")
+
+
+def version_game_assets(output, key):
+    suffix = '?sl=' + key
+    for file in (output / "src").rglob("*.js"):
+        text = file.read_text(encoding="utf-8")
+        stamped = _MODULE_URL.sub(lambda m: m[1] + m[2] + m[3] + suffix + m[2], text)
+        if text != stamped:
+            file.write_text(stamped, encoding="utf-8")
+    for file in output.glob("*.html"):
+        html = file.read_text(encoding="utf-8")
+        html = _ENTRY_URL.sub(lambda m: m[1] + m[2] + suffix + m[3], html)
+        file.write_text(html, encoding="utf-8")
 
 
 if __name__ == "__main__":

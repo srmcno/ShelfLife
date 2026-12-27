@@ -8,6 +8,7 @@
 // open; a spec that tests them sets globalThis.SHELFLIFE_PROMPTS = true.
 
 import { VERSION, versionLine } from '../version.js';
+import { isNative } from '../native.js';
 import { testingState } from '../tester-state.js';
 import { clockOffset } from '../clock.js';
 import { createFeedback } from '../cloud/feedback.js';
@@ -36,6 +37,7 @@ function traySection() {
   section.innerHTML = '<h3 id="trayFeedback">Feedback &amp; version</h3><div class="tray-grid">' +
     '<button class="btn tray-item" id="feedbackBtn" type="button" aria-haspopup="dialog"><span>Report a problem</span><small id="feedbackBtnSub">Bugs, confusion, ideas, love</small></button>' +
     '<button class="btn tray-item" id="whatsNewBtn" type="button" aria-haspopup="dialog"><span>What’s new</span><small>In ' + esc(VERSION) + '</small></button>' +
+    (isNative() ? '' : '<button class="btn tray-item" id="checkGameUpdate" type="button"><span>Check for updates</span><small role="status">Keep your saved shelf</small></button>') +
     '<button class="btn tray-item" id="playDaysBtn" type="button" aria-pressed="true" hidden><span>Help improve the game</span><small id="playDaysSub">Count which days I play</small></button>' +
     '</div><p class="tray-version"><span id="versionLine" role="button" tabindex="0" aria-label="' + esc(versionLine()) + '">' + esc(versionLine()) + '</span></p>';
   const legal = tray.querySelector('.tray-legal');

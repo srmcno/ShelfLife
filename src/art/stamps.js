@@ -54,7 +54,7 @@ export const STAMP_SVG = {
   <path d="M -10.8 8.2 Q -6.8 9.8 -2.8 8.2 M 2.8 7.6 Q 6.8 9.2 10.6 7.4" fill="none" stroke="#201529" stroke-width="1.2" stroke-linecap="round" opacity=".68"/>
   <path d="M -12.6 -3.2 L -14.2 -5.4 M 12.2 -3.2 L 13.8 -5.4" fill="none" stroke="#201529" stroke-width="1.2" stroke-linecap="round"/>
   </g>
-  <g class="st-expr st-expr-glee"><path d="M -11.5 2.4 Q -6.8 -4.5 -2.1 2.4 M 2.1 2.2 Q 6.8 -4.5 11.5 2.2" fill="none" stroke="#201529" stroke-width="2.4" stroke-linecap="round"/></g>
+  <g class="st-expr st-expr-glee" fill="#fff1c7" stroke="#201529" stroke-width="1.6"><path d="M-13 -3Q-8 -4 -2 0Q-10 8 -13 -3ZM2 -.5Q8 -6 13 -5Q12 6 2 -.5Z"/><circle cx="-7" cy=".4" r="1.6" fill="#201529"/><circle cx="7" cy="-1" r="1.6" fill="#201529"/></g>
   <g class="st-expr st-expr-glare"><path d="M -12.5 -4.2 L -1.8 -0.8 M 12.5 -4.2 L 1.8 -0.8" fill="none" stroke="#201529" stroke-width="2.5" stroke-linecap="round"/></g>
   <g class="st-expr st-expr-shock"><ellipse cx="-6.8" cy="0.4" rx="5.8" ry="6.8" fill="#F2E9DC" stroke="#201529" stroke-width="1.9"/><ellipse cx="6.8" cy="0" rx="5.5" ry="6.4" fill="#F2E9DC" stroke="#201529" stroke-width="1.9"/><circle cx="-6.4" cy="0.8" r="1.2" fill="#201529"/><circle cx="6.6" cy="0.5" r="1.1" fill="#201529"/></g>
 </svg>`,
@@ -69,7 +69,7 @@ export const STAMP_SVG = {
   <path d="M -11 -2.8 Q 0 -9.8 11 -2.6" fill="none" stroke="#201529" stroke-width="2.1" stroke-linecap="round"/>
   <path d="M -9.2 11.2 Q 0 14 9.2 11.2 M -5.8 13.6 Q 0 15.2 5.8 13.6" fill="none" stroke="#201529" stroke-width="1.2" stroke-linecap="round" opacity=".62"/>
   </g>
-  <g class="st-expr st-expr-glee"><path d="M -9.8 2.6 Q 0 -7.6 9.8 2.6" fill="none" stroke="#201529" stroke-width="2.8" stroke-linecap="round"/></g>
+  <g class="st-expr st-expr-glee"><path d="M-11 -3Q-5 -7 10 -1Q-3 11 -11 -3Z" fill="#f9e5ba" stroke="#201529" stroke-width="2"/><circle cy="-.3" r="3.1" fill="#201529"/><circle cx="-1" cy="-1" r=".7" fill="#fff"/></g>
   <g class="st-expr st-expr-glare"><path d="M -11 -6.2 L 0 -2.6 L 11 -6.2" fill="none" stroke="#201529" stroke-width="2.7" stroke-linecap="round"/></g>
   <g class="st-expr st-expr-shock"><ellipse cx="0" cy="0" rx="12" ry="11" fill="#F2E9DC" stroke="#201529" stroke-width="2.2"/><circle cx="0" cy="0.2" r="1.8" fill="#201529"/><circle cx="3" cy="-2.8" r="1.1" fill="#F2E9DC"/></g>
 </svg>`,
@@ -105,7 +105,7 @@ export const STAMP_SVG = {
   <path d="M -14.2 3.4 L -12.8 .4 M 14.2 3.4 L 12.8 .4" fill="none" stroke="#201529" stroke-width="1.3" stroke-linecap="round"/>
   </g>
   <g class="st-expr st-expr-chew"><ellipse cx="0" cy="6.2" rx="9" ry="5" fill="#201529"/><path d="M -4.5 4.2 L -1.5 4.2 L -2 7 Z M 1.5 4.2 L 4.5 4.2 L 4 7 Z" fill="#F2E9DC"/><ellipse cx="0" cy="9" rx="3.8" ry="1.8" fill="#A32C3C"/></g>
-  <g class="st-expr st-expr-glee"><path d="M -10.5 3.2 Q -5.2 10.6 0 5.4 Q 5.2 10.6 10.5 3.2" fill="none" stroke="#201529" stroke-width="2.4" stroke-linecap="round"/><path d="M -3.4 7.6 Q 0 12.2 3.4 7.6 Z" fill="#A32C3C" stroke="#201529" stroke-width="1"/></g>
+  <g class="st-expr st-expr-glee"><path d="M-13 1Q-3 6 13 -3Q2 18 -13 1Z" stroke="#201529" stroke-width="1.8" fill="#401827"/><path d="M-9 3Q-1 5 9 0L7 5L5 2L3 6L1 3L-1 6L-3 4L-5 7L-6 4Z" fill="#ffe7ba"/></g>
   <g class="st-expr st-expr-glare"><path d="M -10 8.5 Q -1 1.6 10 8.5" fill="none" stroke="#201529" stroke-width="2.4" stroke-linecap="round"/><path d="M 4 5.4 L 6 10 L 7.8 6.4 Z" fill="#F2E9DC" stroke="#201529" stroke-width=".9"/></g>
   <g class="st-expr st-expr-yawn"><ellipse cx="0" cy="6.8" rx="7.6" ry="9.4" fill="#201529" stroke="#201529" stroke-width="1.4"/><ellipse cx="0" cy="12" rx="4.2" ry="2.6" fill="#A32C3C"/></g>
   <g class="st-expr st-expr-snore"><ellipse cx="0" cy="6.6" rx="3.6" ry="4.2" fill="#201529"/></g>

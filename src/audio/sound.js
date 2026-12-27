@@ -795,7 +795,7 @@ const BELL_BODIES = new Set(['urn', 'shard']);
 const SQUELCH_BODIES = new Set(['slug', 'grub']);
 const CLICK_BODIES = new Set(['carapace', 'spindle']);
 const CLICK_MOUTHS = new Set(['chatter', 'grin']);
-const PLUSH_BODIES = new Set(['pear', 'tuft', 'lump', 'bean', 'stack']);
+const PLUSH_BODIES = new Set(['teddy', 'hare', 'pear', 'tuft', 'lump', 'bean', 'stack']);
 
 export const TRAIT_VOICE_FAMILIES = Object.freeze({
   grand: Object.freeze({ pitchMul: 1.04, f1Mul: 1.08, f2Mul: 1.12, sweepMul: 1.24, cadenceMul: 1.12, countDelta: 1, gainMul: 1.04, inflect: 0.08, breath: 0, wobble: 0.4, roughBias: false }),
@@ -837,7 +837,7 @@ const BODY_MATERIAL = {
   urn: 'bell', shard: 'bell',
   slug: 'squelch', grub: 'squelch',
   carapace: 'click', spindle: 'click',
-  pear: 'plush', tuft: 'plush', lump: 'plush', bean: 'plush', stack: 'plush',
+  teddy: 'plush', hare: 'plush', pear: 'plush', tuft: 'plush', lump: 'plush', bean: 'plush', stack: 'plush',
   bulb: 'glass', gown: 'silk', tower: 'stone', sprout: 'leaf', owlet: 'feather'
 };
 

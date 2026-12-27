@@ -47,13 +47,13 @@ function dioramaHTML(episode, pet, { active = null, mini = false } = {}) {
   }
   const actTag = active
     ? (active.ready ? 'Act III · Choose the ending' : active.careDone ? 'Act II · Shared outing' : active.playDone ? 'Act I · Personal moment' : 'Act I · In progress')
-    : 'Stage prelude · Beat ' + (idx + 1) + '/' + beats.length;
+    : 'Prologue · ' + (idx + 1) + ' of ' + beats.length;
   return '<div class="escapade-diorama" data-beat="' + idx + '">' +
-    escapadeStageSVG(episode.id, { beatIndex: idx }) +
+    '<div class="theatre-picture">' + escapadeStageSVG(episode.id, { beatIndex: idx }) +
+    '<div class="escapade-dialog-portrait" aria-hidden="true"></div></div>' +
+    '<div class="escapade-stage-caption" role="status">' + esc(say(beat.text, pet.name)) + '</div>' +
     '<div class="escapade-stage-top"><span class="escapade-stage-pill">' + esc(actTag) + '</span>' +
     '<button type="button" class="escapade-beat-btn" data-escapade="beat">' + esc(nextBeat.label) + ' ›</button></div>' +
-    '<div class="escapade-dialog-portrait" aria-hidden="true"></div>' +
-    '<div class="escapade-stage-caption" role="status">' + esc(say(beat.text, pet.name)) + '</div>' +
     '</div>';
 }
 function actTrackHTML(active) {
@@ -218,7 +218,14 @@ export function initEscapades(state, refresh) {
       const pet = view.active?.pet || protagonist();
       const beats = activeBeats(ep);
       stageBeat = (stageBeat + 1) % beats.length;
-      paint(true);
+      // Keep the open scene, actor, scroll position and keyboard focus in
+      // place while searching the set. Leave the mission picker untouched.
+      const stage = content.querySelector('.escapade-diorama');
+      stage.dataset.beat = stageBeat;
+      stage.querySelector('.esg-svg').outerHTML = escapadeStageSVG(ep.id,{beatIndex:stageBeat});
+      stage.querySelector('.escapade-stage-caption').textContent = say(beats[stageBeat].text, pet.name);
+      stage.querySelector('.escapade-beat-btn').textContent = beats[(stageBeat+1)%beats.length].label + ' ›';
+      if (!view.active) stage.querySelector('.escapade-stage-pill').textContent = 'Prologue · ' + (stageBeat+1) + ' of ' + beats.length;
       const sprite = content.querySelector('.escapade-dialog-portrait .sprite');
       const b = beats[stageBeat];
       if (sprite && b.expr) holdExpr(sprite, b.expr, 1200);

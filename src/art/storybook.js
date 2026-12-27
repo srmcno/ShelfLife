@@ -1,4 +1,5 @@
 import { illustrateSpecies, silhouettes } from './bestiary.js';
+import { plushDrawing } from './plush.js';
 import { paintFace, paintedLimbs } from './ink-parts.js';
 
 // Art in the same 100-unit space as the skeleton. Keep a single set of
@@ -214,14 +215,24 @@ export function storybook(c, species, col, id, rimId, mix, mount, face, generic)
       arms='';
     }
   }
-  if(!imp && !mouse && !moth) {
+  const plush=species.tags.includes('plush');
+  if(plush) {
+    const cloth=plushDrawing(c,pen,pair,silhouettes[c.body]);
+    torso=cloth.torso;
+    skull=cloth.skull;
+    ears=cloth.ears ?? ears;
+    detail=cloth.seamArt ?? detail;
+    legs=cloth.feet ?? legs;
+    front=(cloth.arms ?? front)+cloth.collar;
+    features=cloth.nose;
+  } else if(!imp && !mouse && !moth) {
     const drawing=illustrateSpecies(c,pen);
     torso=drawing.torso;
     skull=drawing.skull;
     front=drawing.collar+front;
   }
   // Keep a muzzle under small mouths, leave space for oversized ones.
-  if(!['gape','beak','drool','moustache','tusks','chatter'].includes(P.mouth)
+  if(!plush && !['gape','beak','drool','moustache','tusks','chatter'].includes(P.mouth)
     && !['cluster','cyclops'].includes(P.eyes) && !['owlet','shard','spindle','grub','stack','sprout','slug','carapace','gown','bulb'].includes(c.body)
     && !(imp&&P.eyes==='sleepy') && !(mouse&&P.eyes==='lashes') && !moth) {
     const m=species.anchors.mouth;

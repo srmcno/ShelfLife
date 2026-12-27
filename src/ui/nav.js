@@ -216,7 +216,7 @@ if (tray) {
     const b = e.target.closest('button');
     // Toggles (Sound, Narrator) show their new state in place; anything
     // that opens a sheet closes the tray first.
-    if (b && b.id !== 'moreClose' && !b.hasAttribute('aria-pressed')) setTray(false);
+    if (b && b.id !== 'moreClose' && b.id !== 'checkGameUpdate' && !b.hasAttribute('aria-pressed')) setTray(false);
   }, true);
 }
 

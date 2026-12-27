@@ -1,5 +1,6 @@
 // SVG catalogue. The only information received from visiting shelves is an
 // allowlisted item name. No SVG, styling or external URLs are imported.
+import { paintedSet } from './stage-art.js';
 import { BASELINE, BODIES, normalizeCreature, torsoScaleFor } from './creatures.js';
 import { drawingFrame } from './drawing.js';
 import { CANVAS_SIZE } from './stamps.js';
@@ -702,6 +703,7 @@ export function roomScene(raw) {
   const { room, furniture: item } = safeLook(raw);
   const [top, bottom, trim, light] = rooms[room || 'attic'];
   const uid = 'wdr' + (++roomSeq) + '-';
+  const backdrop = paintedSet(room || 'attic',320,160);
   const ornament = room === 'squall'
     ? `<path d="M90 117V48Q160 -31 230 48V117Z" stroke="#9acfcb" stroke-width="4" fill="#22566c"/>
        <path d="M90 69H230M160 9V117" stroke="#9acfcb" stroke-width="3"/>
@@ -758,12 +760,12 @@ export function roomScene(raw) {
     '<circle cx="257" cy="48" r="24" fill="'+light+'" opacity=".14"/>' +
     '<path fill="'+light+'" d="M257 0v30l6 5v17h-12V35l6-5V0ZM101 43l2 6 4 2-4 1-2 6-2-6-4-1 4-2Z"/>' +
     '<path d="M251 35h12m-12 17h12" stroke="#26192c" stroke-width="1.6"/>'+
-    ornament+
+    ornament+backdrop+
     '<path fill="url(#'+uid+'glow)" d="M0 0h320v160H0Z"/>' +
     '<path fill="url(#'+uid+'vig)" d="M0 0h320v160H0Z"/>' +
-    '<path d="M0 139h320v21H0Z" fill="'+trim+'"/>' +
+    (backdrop ? '' : '<path d="M0 139h320v21H0Z" fill="'+trim+'"/>' +
     '<path d="M0 142h320M110 142l-12 18m112-18 12 18" stroke="'+light+'" stroke-width="2"/>' +
-    '<path d="M22 151h64m58 4h52m64-7h42" stroke="#26192c" stroke-width="1.1" opacity=".28"/></svg>'+
+    '<path d="M22 151h64m58 4h52m64-7h42" stroke="#26192c" stroke-width="1.1" opacity=".28"/>')+'</svg>'+
     (item ? furnitureIcon(item) : '')+'</div>';
 }
 function furnitureIcon(id) {
@@ -779,8 +781,10 @@ export function itemIcon(slot, id) {
 }
 
 // Explicit per-body tailoring table so every hat, coat, and charm conforms to
-// the exact silhouette of each of the 16 creature body plans.
+// the silhouette of each creature body plan.
 export const BODY_FIT = {
+  teddy:    { hat:{x:0,y:-33,s:.94}, wear:{x:0,y:9,w:.91,h:1.04}, charm:{x:0,y:18,s:.65} },
+  hare:     { hat:{x:0,y:-28,s:.76}, wear:{x:0,y:9,w:.79,h:1.12}, charm:{x:0,y:18,s:.59} },
   pear:     { hat:{x:0,y:-31,s:0.95},   wear:{x:0,y:6,w:.88,h:1.12},   charm:{x:0,y:17,s:.68} },
   tower:    { hat:{x:1,y:-37,s:.74},   wear:{x:.5,y:-8,w:.88,h:1.45},     charm:{x:.5,y:-3,s:.62} },
   lump:     { hat:{x:3,y:-31,s:.86,r:5}, wear:{x:-2,y:14.5,w:1.30,h:1.02}, charm:{x:-1,y:18.5,s:.66} },
@@ -802,6 +806,7 @@ export const BODY_FIT = {
 // On low and round bodies the garment rises at the shoulders and opens
 // around the cheeks. Keep the centre clear for even the largest mouth pose.
 const shortCuts = {
+  teddy: [16, 5, 8], hare: [13, 5, 7],
   sprout: [23, 9, 10], carapace: [34, 15, 13], slug: [25, 15, 8],
   urn: [13, 4, 7], tuft: [18, 6, 8], pear: [15, 4, 7],
   lump: [31, 10, 11], owlet: [29, 10, 12],

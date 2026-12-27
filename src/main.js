@@ -1,3 +1,5 @@
+import { initWebUpdates } from './ui/updates.js';
+import { COMMIT } from './version.js';
 // First, before anything reads the time or can break: the tester clock and the error buffer.
 import './clock.js';
 import './errors.js';
@@ -47,7 +49,7 @@ import {
   state, save, addNote, pick, defaultNeeds, normalizeState, normalizePetArt, HOUR, Store, RECOVERY_KEY, loadFailed, backupDue
 } from './state.js';
 import { TRAIT_BY_ID } from './content/traits.js';
-import { FALLBACK_NAMES } from './content/copy.js';
+import { suggestName } from './content/copy.js';
 import { arrivalDraft } from './content/arrivals.js';
 import { resolvePersonality } from './engine/creation.js';
 import { tick, isNight, timePhase } from './engine/tick.js';
@@ -104,7 +106,7 @@ const studio = initStudio({
     }
     const slot = state.slots.indexOf(null);
     if (slot === -1) { toast('The shelf is full. Rehome someone first.'); return; }
-    const finalName = (name || '').trim() || pick(FALLBACK_NAMES);
+    const finalName = (name || '').trim() || suggestName(personalityDraft?.seed, state.pets);
     const personality = resolvePersonality(personalityDraft);
     const traits = personality.traits;
     const pet = {
@@ -671,36 +673,5 @@ window.addEventListener('shelflife:resume', comingBack);
 initNative({ closeSheet: dialogs.closeActive, save: () => { lifeState(state).lastSeen = Date.now(); save(); } });
 hideSplash();
 
-// ---------- service worker ----------
-// Without this the manifest still makes the game "installable", but there is no
-// offline support and no caching at all — service-worker.js was dead code.
-// Registered last so a failure here can never block the game from booting.
-// The installed app ships its own files and updates through the store, so it
-// has no worker and never offers "Save & refresh".
-if ('serviceWorker' in navigator && !isNative()) {
-  // Listen from the first moment: a fresh worker can finish installing before
-  // this page's own load event, and a controllerchange with nobody listening
-  // is an update the player is never told about.
-  let wasControlled = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!navigator.serviceWorker.controller) return;
-    if (wasControlled) document.getElementById('updateBanner').hidden = false;
-    // First installation is silent, but this tab is now eligible for later
-    // update notices even if the player has never reloaded it.
-    wasControlled = true;
-  });
-  const registerWorker = () => {
-    // Registration already checks for updates. A second request can race an immediate reload in WebKit.
-    navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).catch(() => {
-      // Offline first visits may not have an update available.
-    });
-  };
-  if (document.readyState === 'complete') registerWorker();
-  else window.addEventListener('load', registerWorker, { once: true });
-}
-
-document.getElementById('refreshGame').addEventListener('click', () => {
-  if (document.querySelector('.veil.open')) { toast('Finish this little interaction first, then refresh.'); return; }
-  if (!save()) { toast('Back up your shelf before refreshing: this browser could not save.'); return; }
-  window.location.reload();
-});
+// Installed native apps get updates through their store.
+if (!isNative()) initWebUpdates({ window, document, commit: COMMIT, save, toast });

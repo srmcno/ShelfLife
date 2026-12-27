@@ -190,7 +190,19 @@ class DeploymentBuildTests(unittest.TestCase):
             output = site_build.build(Path(directory) / "dist", env=self.env(), require_cloud=True)
             html = (output / "index.html").read_text(encoding="utf-8")
             css_links = re.findall(r'<link\s+rel="stylesheet"\s+href="([^"]+)">', html)
-            self.assertEqual(css_links, ["css/app.bundle.css"])
+            worker = (output / 'service-worker.js').read_text()
+            key = re.search(r"const CACHE_VERSION = 'shelflife-([^']+)'", worker)[1]
+            tag = '?sl=' + key
+            self.assertEqual(css_links, ["css/app.bundle.css" + tag])
+            entries = re.findall(r'<script type="module" src="([^"]+)"', html)
+            self.assertIn('src/main.js' + tag, entries)
+            self.assertTrue(all(url.endswith(tag) for url in entries))
+            for file in (output / 'src').rglob('*.js'):
+                # Include dynamic imports, re-exports and multiline imports.
+                for url in re.findall(r"""['"](\.\.?/[\w./-]+\.js(?:\?[^'"]*)?)['"]""", file.read_text()):
+                    self.assertTrue(url.endswith(tag), (file.name, url))
+                    self.assertTrue((file.parent / url.split('?')[0]).exists(), url)
+
             bundle = (output / "css/app.bundle.css").read_text(encoding="utf-8")
             self.assertIn("/* === css/fonts.css === */", bundle)
             self.assertIn("/* === css/polish.css === */", bundle)
@@ -200,6 +212,8 @@ class DeploymentBuildTests(unittest.TestCase):
             self.assertNotIn('"./css/polish.css"', (output / "service-worker.js").read_text(encoding="utf-8"))
             self.assertIn('"./css/app.bundle.css"', (output / "service-worker.js").read_text(encoding="utf-8"))
             preloads = re.findall(r'<link\s+rel="modulepreload"\s+href="([^"]+)">', html)
+            self.assertTrue(all(url.endswith(tag) for url in preloads))
+            preloads = [url.split('?')[0] for url in preloads]
             self.assertIn("src/main.js", preloads)
             self.assertIn("src/state.js", preloads)
             self.assertIn("src/engine/shelf-combos.js", preloads)

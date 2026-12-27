@@ -118,7 +118,7 @@
   </div>
 </header>
 
-<div class="update-banner" id="updateBanner" hidden><span>A fresh edition of the shelf is ready.</span><button class="btn btn-sm" id="refreshGame">Save & refresh</button></div>
+<div class="update-banner" id="updateBanner" hidden><span role="status">An update is ready. Save your shelf to load it.</span><button class="btn btn-sm" id="refreshGame">Save & refresh</button></div>
 <div class="update-banner summons-notice" id="summonsNotice" hidden><span id="summonsNoticeText" role="status" aria-live="polite" aria-atomic="true"></span><button class="btn btn-sm" id="summonsNoticeOpen" type="button" aria-haspopup="dialog">Open Shelf Court</button><button class="btn btn-ghost btn-sm" id="summonsNoticePostbox" type="button" aria-haspopup="dialog" hidden>Open the postbox</button></div>
 <div class="update-banner" id="backupBanner" hidden><span id="backupBannerText">This shelf only exists in this browser. Keep a copy.</span><button class="btn btn-sm" id="backupNow">Back up</button><button class="btn btn-ghost btn-sm" id="backupLater">Not now</button></div>
 <div class="update-banner cloud-nudge" id="cloudNudge" hidden><span id="cloudNudgeText"></span><button class="btn btn-sm" id="cloudNudgeOpen">Cloud save</button><button class="btn btn-ghost btn-sm" id="cloudNudgeLater">Not now</button></div>
@@ -450,8 +450,8 @@
 
     <div class="tool-block">
       <label class="tool-label" for="petName">Name</label>
-      <input type="text" id="petName" maxlength="22" placeholder="Bartholomew, Gnash, Miss Teeth..." autocomplete="off">
-      <div class="hint" id="petNameHint">Leave it blank and one gets picked for you. You may regret that.</div>
+      <input type="text" id="petName" maxlength="22" placeholder="Lenore, Grimble, Mortimer…" autocomplete="off">
+      <div class="hint" id="petNameHint">Use the suggested name or type your own.</div>
     </div>
     <div class="studio-actions">
       <button class="btn btn-ghost" id="cancelPet">Cancel</button>

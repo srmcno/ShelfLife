@@ -1039,31 +1039,49 @@ export const TEMPLATE_SUBS = {
 
 /* ================= NAMING + BIO ================= */
 export const FALLBACK_NAMES = [
-  'Bartholomew', 'Gnash', 'Miss Teeth', 'Pudding', 'The Reverend', 'Snaggle', 'Doreen', 'Wretch',
-  'Buttons', 'Mildew', 'Sir Nibbles', 'Grandma', 'Tuesday', 'Hex', 'Marshmallow', 'Custard',
-  'The Landlord', 'Prudence', 'Gob', 'Winifred', 'Beverly', 'The Widow', 'Gravy',
-  'Nubbins', 'Small Kevin', 'Aunt Vera', 'Chompy', 'Poultice', 'Dread Nancy', 'Bisque', 'Moth',
-  'Gristle', 'Peaches', 'Uncle Bramble', 'Sister Margaret', 'The Auditor', 'Vellum',
-  'The Understudy', 'Cutlet', 'Miss Fortune', 'Gizzard', 'The Sublet', 'Old Nana',
-  'Weevil', 'The Deposit', 'Corncob', 'Sourdough', 'The Notary', 'Bramwell', 'Mothball',
-  'The Intern', 'Reverend Tuesday', 'The Estate', 'Buttercream', 'Doily',
-  'The Codicil', 'Aunt Ruth', 'Great Aunt Something', 'The Second Mrs. Hobbs',
-  'Nobody You Know', 'The Executor', 'Little Consequence', 'Mrs. Pilchard', 'The Deceased',
-  'Prognosis', 'Nurse Fenwick', 'The Locum', 'Matron', 'Lozenge', 'Second Opinion', 'Tincture',
-  'Ointment', 'The Verger', 'Councillor Pest', 'The Sexton', 'The Curate', 'Alderman Grubb',
-  'The Beadle', 'HOA Notice', 'Deacon Mottle', 'Drizzle', 'Condensation', 'Sleet',
-  'Rising Damp', 'Overcast', 'Mizzle', 'Black Ice', 'The Under-Butler', 'Second Footman',
-  'The Night Porter', 'The Governess', 'Scullery', 'The Boot Boy', 'The Housekeeper',
-  'Bite Risk', 'Trip Hazard', 'Splinter', 'Nettle', 'Papercut', 'Small Print', 'Form 12B',
-  'Exhibit A', 'Annex C', 'The Appendix', 'Clause 9', 'Pending', 'The Invoice',
-  'Reference Number', 'The Buffet', 'Leftovers', 'Vol-au-Vent', 'Coleslaw', 'Aspic', 'Suet',
-  'Dripping', 'Cold Cuts', 'Dumpling', 'The Jell-O', 'Little Sorrow', 'Poor Edwin', 'Tallow',
-  'Tuppence', 'Master Nobody', 'Young Regret', 'Little Wick', 'Small Grief', 'Moist',
-  'Recently', 'Nearly', 'Adjacent', 'Formerly', 'Ajar', 'Tepid', 'Overdue', 'Clammy',
-  'Meanwhile', 'Ongoing', 'Beige', 'The Bereaved', 'Probate', 'Wreath', 'The Plot',
-  'Saint Ordinary', 'Auntie Blight', 'Cousin Damp', 'Aunt Enid', 'Acting Manager',
-  'Sub-Warden', 'The Deputy'
+  'Absalom', 'Agatha', 'Albie', 'Algernon', 'Ambrose', 'Amos', 'Annabel', 'Ansel',
+  'Arabella', 'Archibald', 'Artemisia', 'Asa', 'Aster', 'Augusta', 'Aurelia', 'Avis',
+  'Balthazar', 'Barnaby', 'Basil', 'Beatrix', 'Bela', 'Belladonna', 'Benedict', 'Bertram',
+  'Bessie', 'Betony', 'Blanche', 'Blythe', 'Bram', 'Bramwell', 'Briar', 'Briony',
+  'Cadmus', 'Calla', 'Carmilla', 'Caspar', 'Cassius', 'Cecily', 'Claribel', 'Claude',
+  'Clementine', 'Clove', 'Constance', 'Corbin', 'Cordelia', 'Cornelius', 'Cressida', 'Cyril',
+  'Dahlia', 'Damaris', 'Dante', 'Daphne', 'Della', 'Desdemona', 'Dexter', 'Digby',
+  'Dolores', 'Dorcas', 'Dorian', 'Drusilla', 'Edgar', 'Edith', 'Edmund', 'Edwin',
+  'Effie', 'Eldon', 'Eleanor', 'Elspeth', 'Elvira', 'Emery', 'Enoch', 'Ernest',
+  'Esme', 'Esther', 'Ethel', 'Eudora', 'Eugenia', 'Euphemia', 'Evander', 'Evelyn',
+  'Felix', 'Fenwick', 'Fern', 'Florence', 'Florent', 'Flossie', 'Francis', 'Gideon',
+  'Gilly', 'Gladys', 'Godfrey', 'Greta', 'Griffin', 'Hattie', 'Hazel', 'Hester',
+  'Horace', 'Hugo', 'Hyacinth', 'Ida', 'Imogen', 'Inky', 'Iris', 'Isidore',
+  'Ivor', 'Jasper', 'Jemima', 'Jethro', 'Josephine', 'Josiah', 'Juniper', 'Lenore',
+  'Leopold', 'Lilith', 'Lionel', 'Lottie', 'Lovelace', 'Lucian', 'Lucretia', 'Lydia',
+  'Lysander', 'Mab', 'Maud', 'Melvin', 'Mercy', 'Minerva', 'Mirabel', 'Miriam',
+  'Mordecai', 'Morgana', 'Morwenna', 'Myrtle', 'Nell', 'Nettle', 'Neville', 'Nigel',
+  'Nim', 'Nox', 'Octavia', 'Olive', 'Opal', 'Orson', 'Otis', 'Ottilie',
+  'Perdita', 'Percy', 'Peregrine', 'Petra', 'Phineas', 'Poe', 'Poppy', 'Primrose',
+  'Prudence', 'Quentin', 'Rasmus', 'Remy', 'Rook', 'Rosamund', 'Rowena', 'Rue',
+  'Salem', 'Selma', 'Silas', 'Simeon', 'Solomon', 'Sybil', 'Sylvie', 'Tabitha',
+  'Thaddeus', 'Tobias', 'Ursula', 'Valentine', 'Vera', 'Victor', 'Violet', 'Virgil',
+  'Waldo', 'Walter', 'Wilfred', 'Winifred', 'Wolfgang', 'Wren', 'Zachariah', 'Zella',
+  'Alaric', 'Agnes', 'Barnabas', 'Beryl', 'Claudette', 'Dottie', 'Evangeline', 'Fable',
+  'Batsy', 'Bixby', 'Blight', 'Bramble', 'Bristle', 'Clatter', 'Cobweb', 'Cricket',
+  'Crook', 'Crow', 'Crumb', 'Dredge', 'Dustwick', 'Fen', 'Fester', 'Flinch',
+  'Gallows', 'Gloomby', 'Gnash', 'Gossamer', 'Graves', 'Grimble', 'Griselda', 'Hemlock',
+  'Hettie', 'Hex', 'Hush', 'Iggy', 'Jinx', 'Knell', 'Lace', 'Lark',
+  'Lurchkin', 'Marrow', 'Merle', 'Mildew', 'Mim', 'Minnie', 'Morrow', 'Mort',
+  'Moss', 'Moth', 'Mumble', 'Murk', 'Nightshade', 'Nix', 'Nyx', 'Oddwick',
+  'Patch', 'Peep', 'Penance', 'Pipkin', 'Pook', 'Puck', 'Quill', 'Rattle',
+  'Scamp', 'Scratch', 'Snaggle', 'Soot', 'Stitch', 'Thorn', 'Twitch', 'Wick'
 ];
+
+// A full circuit of the list before repeating a suggestion. Keep the preview
+// and both adoption paths in agreement even if the name was left blank.
+export function suggestName(seed, residents = [], turn = 0) {
+  const taken = new Set(residents.map(p => p?.name?.trim().toLowerCase()));
+  const pool = FALLBACK_NAMES.filter(n => !taken.has(n.toLowerCase()));
+  const choices = pool.length ? pool : FALLBACK_NAMES;
+  const start = (seed >>> 0) % choices.length;
+  return choices[(start + turn) % choices.length];
+}
 
 export const ORIGINS = [
   'Found at a yard sale in a town nobody names.',

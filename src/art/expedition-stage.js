@@ -1,5 +1,6 @@
 // Authored miniature sets. The route chooses the material, light and scale;
 // the actual saved crew and recovered objects are mounted by the view.
+import { paintedSet } from './stage-art.js';
 const DRAWER = `
  <path fill="#261820" d="M0 0h1000v500H0z"/>
  <path fill="#5a3730" stroke="#201529" stroke-width="6" d="M22 20h956v356H22z"/>
@@ -118,7 +119,8 @@ export function expeditionSet(route, scope = '') {
  const lightId=scope?baseId+'-'+scope:baseId;
  const glow=key==='drawer'?'#edcb8e':key==='fridge'?'#f0f4c6':'#f3dba3';
  const body=scope?(key==='drawer'?DRAWER:key==='fridge'?FRIDGE:CUPBOARD).replaceAll('url(#'+baseId+')','url(#'+lightId+')'):(key==='drawer'?DRAWER:key==='fridge'?FRIDGE:CUPBOARD);
- return '<svg class="expedition-set" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="'+lightId+'"><stop stop-color="'+glow+'" stop-opacity=".22"/><stop offset="1" stop-color="'+glow+'" stop-opacity="0"/></radialGradient></defs>'+body+'</svg>';
+ return '<svg class="expedition-set" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="'+lightId+'"><stop stop-color="'+glow+'" stop-opacity=".22"/><stop offset="1" stop-color="'+glow+'" stop-opacity="0"/></radialGradient></defs>'+body+paintedSet(key,1000,500)+
+  '<g class="trail-air" fill="'+glow+'" opacity=".68"><circle cx="327" cy="182" r="3"/><circle cx="460" cy="232" r="2"/><circle cx="596" cy="124" r="3"/><circle cx="742" cy="232" r="2"/><circle cx="228" cy="308" r="2"/></g></svg>';
 }
 
 export function expeditionTool(gear) {

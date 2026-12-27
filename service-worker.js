@@ -1,5 +1,5 @@
 // Bump for every release that changes the application shell.
-const CACHE_VERSION = 'shelflife-v99';
+const CACHE_VERSION = 'shelflife-v100';
 const CACHE_PREFIX = 'shelflife-';
 const SHELL = [
   "./src/engine/weather.js",
@@ -285,6 +285,10 @@ const SHELL = [
   "./src/art/animator.js",
   "./src/art/creatures.js",
   "./src/art/storybook.js",
+  "./src/art/stage-art.js",
+  "./assets/stages/house.webp",
+  "./assets/stages/theatre.webp",
+  "./src/art/plush.js",
   "./src/art/bestiary.js",
   "./src/art/ink-parts.js",
   "./src/art/ink-finish.js",
@@ -325,6 +329,7 @@ const SHELL = [
   "./src/engine/tick.js",
   "./src/engine/unlocks.js",
   "./src/main.js",
+  "./src/ui/updates.js",
   "./src/life-state.js",
   "./src/engine/life.js",
   "./src/content/life.js",
@@ -389,33 +394,40 @@ self.addEventListener('fetch', event => {
   // Account callbacks and invitation links must never become cache keys.
   // They use the clean shell if the device loses its connection.
   const hasQuery = !!url.search;
-    const isCode = /\.(js|css|html|webmanifest)$/i.test(url.pathname) || request.mode === 'navigate' || url.pathname.endsWith('/');
-    const isDynamicConfig = /\/src\/(cloud\/deployment-config|move-config)\.js$/i.test(url.pathname);
-    const isImmutableShell = !hasQuery && !isDynamicConfig && request.mode !== 'navigate' && SHELL_URLS.has(url.origin + url.pathname);
-    if (!isCode && !SHELL_URLS.has(url.origin + url.pathname)) return;
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_VERSION);
-      // Netlify can shorten links to these two documents in served HTML.
-      // Both forms must find the preinstalled file before the first online visit.
-      const relative = url.pathname.slice(new URL(self.registration.scope).pathname.length);
-      const page = request.mode === 'navigate' && (relative === 'privacy' || relative === 'delete-account');
-      const cached = await cache.match(request, { ignoreSearch: true }) ||
-        (page ? await cache.match('./' + relative + '.html') : undefined);
-      // Versioned shell assets (JS/CSS/fonts/icons) are cache-first for instant boot.
-      // Config files, query-string URLs, and navigations stay network-first.
-      if (cached && (!isCode || isImmutableShell)) return cached;
-    // A stalled connection should not strand an installed offline game.
+  const navigation = request.mode === 'navigate';
+  const code = /\.(js|css|html|webmanifest)$/i.test(url.pathname) || navigation || url.pathname.endsWith('/');
+  const config = /\/src\/(cloud\/deployment-config|move-config)\.js$/i.test(url.pathname);
+  const installed = SHELL_URLS.has(url.origin + url.pathname);
+  if (!code && !installed) return;
+  const tagged = url.searchParams.has('sl') && /\.(js|css)$/i.test(url.pathname);
+  const matches = url.search === '?sl=' + CACHE_VERSION.slice(CACHE_PREFIX.length);
+  // A deployment can precede activation by an entire visit. Never answer
+  // a request for a new module with a different release from this cache.
+  if (tagged && !matches) {
+    event.respondWith(fetch(request, { cache: 'no-store' }).catch(() =>
+      new Response('Reconnect to load this edition.', { status: 503 })));
+    return;
+  }
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+    const relative = url.pathname.slice(new URL(self.registration.scope).pathname.length);
+    const page = navigation && (relative === 'privacy' || relative === 'delete-account');
+    const cached = await cache.match(request, { ignoreSearch: true }) ||
+      (page ? await cache.match('./' + relative + '.html') : undefined);
+    if (cached && (!code || (installed && !config && !navigation && (!hasQuery || matches)))) return cached;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 4000);
     try {
-      const response = await fetch(request, { signal: controller.signal, cache: isCode ? 'no-cache' : 'default' });
+      const response = await fetch(request, { signal: controller.signal, cache: navigation ? 'no-store' : (code ? 'no-cache' : 'default') });
       if (response.ok) {
-        if (!hasQuery) event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
+        // The install owns the HTML and its matching modules. Do not mix
+        // a later online document into the previous offline edition.
+        if (!hasQuery && !navigation && !installed) event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
         return response;
       }
       return cached || response;
     } catch {
-      return cached || (request.mode === 'navigate' && await cache.match('./index.html')) ||
+      return cached || (navigation && await cache.match('./index.html')) ||
         new Response('Shelf Life could not load this file. Reconnect and try again.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
     } finally { clearTimeout(timeout); }
   })());

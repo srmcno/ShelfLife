@@ -1,6 +1,7 @@
 // Bespoke wide storybook diorama backdrops for the Adventures theatre sheet.
 // Every render scopes its gradient IDs so a hub banner and open sheet never
 // collide inside the same document.
+import { paintedSet, cue } from './stage-art.js';
 let stageSerial = 0;
 
 const STAGE_PALETTES = {
@@ -205,16 +206,17 @@ export function escapadeStageSVG(episodeId, { beatIndex = 0 } = {}) {
   const pal = STAGE_PALETTES[key];
   const uid = 'esg' + (++stageSerial) + '-';
   const spotX = beatIndex === 1 ? '62%' : beatIndex === 2 ? '50%' : '30%';
-  const spotOpacity = beatIndex === 2 ? '.34' : '.24';
+  const spotOpacity = beatIndex === 2 ? '.16' : '.09';
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 168" class="esg-svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
     '<defs>' +
     '<linearGradient id="' + uid + 'bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + pal.sky[0] + '"/><stop offset="1" stop-color="' + pal.sky[1] + '"/></linearGradient>' +
     '<linearGradient id="' + uid + 'fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + pal.floor + '"/><stop offset="1" stop-color="#170e12"/></linearGradient>' +
     '<radialGradient id="' + uid + 'sp" cx="' + spotX + '" cy="58%" r="48%"><stop offset="0" stop-color="' + pal.glow + '" stop-opacity="' + spotOpacity + '"/><stop offset="1" stop-color="' + pal.glow + '" stop-opacity="0"/></radialGradient>' +
     '<linearGradient id="' + uid + 'vg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#07040b" stop-opacity=".55"/><stop offset=".18" stop-color="#07040b" stop-opacity="0"/><stop offset=".82" stop-color="#07040b" stop-opacity="0"/><stop offset="1" stop-color="#07040b" stop-opacity=".55"/></linearGradient>' +
+    '<radialGradient id="' + uid + 'cue"><stop stop-color="#fff6ae" stop-opacity=".46"/><stop offset="1" stop-color="#ffd162" stop-opacity="0"/></radialGradient>' +
     '</defs>' +
     '<rect width="360" height="168" fill="url(#' + uid + 'bg)"/>' +
-    SCENES[key](uid, pal.glow) +
+    SCENES[key](uid, pal.glow) + paintedSet(key,360,168) + cue(key,beatIndex,uid) +
     '<rect width="360" height="168" fill="url(#' + uid + 'sp)"/>' +
     '<rect width="360" height="168" fill="url(#' + uid + 'vg)"/>' +
     '</svg>';

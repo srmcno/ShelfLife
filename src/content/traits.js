@@ -230,7 +230,7 @@ export const TRAITS = [
     stats:{menace:3,mystique:1}, care:{fuss:1.2},
     notes:['Used your full name. You have not heard your full name since school.','Learned your middle name somewhere. You have never said it in this house.','Says your name the way your mother says it. Exactly that way.','Wrote your name out in full and put the date beside it.','Has not used your name at all today.'],
     social:['Called {n} by a name {n} has not used in years.','Said {n}\'s full name out loud. {n} sat up immediately.','Knows something {n} is called that {n} has never mentioned.',"Called {n} by a number. Said the names are just for visiting hours."] },
-  { id:'auditor', name:'The Auditor', blurb:'Has your receipts. All of them. Yes, that one.',
+  { id:'auditor', name:'Keeps Receipts', blurb:'Has your receipts. All of them. Yes, that one.',
     stats:{menace:2,mystique:2,cute:-1}, care:{fuss:1.2},
     notes:['Went through the receipts. Found something. Has not said what.','Asked about a purchase from March. You do not remember March.','Says the numbers do not reconcile. There are no numbers.','Has flagged something. The flag is a torn piece of napkin.','Said this would only take a moment. It has been a week.'],
     social:['Requested documentation from {n}. {n} is a small animal.','Found a discrepancy in {n}\'s snacks and opened a file.','Told {n} it is "nothing to worry about," which is how these start.','Cleared {n} of everything and scheduled a follow-up anyway.'] },

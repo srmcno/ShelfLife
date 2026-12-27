@@ -43,15 +43,15 @@
 #escapadeContent h3 { font:23px/1.2 var(--display); color:#ffe9c4; }
 
 /* Live interactive diorama stage */
-.escapade-diorama { position:relative; border-radius:12px; overflow:hidden; border:2px solid #c4985a99; background:#120d1a; margin:0 0 14px; aspect-ratio:360 / 168; min-height:192px; max-height:290px; width:100%; box-shadow:0 14px 32px -12px #000, inset 0 0 0 1px #ffe2aa2e; isolation:isolate; }
+.escapade-diorama { position:relative; border-radius:12px; overflow:hidden; border:2px solid #c4985a99; background:#120d1a; margin:0 0 14px;  width:100%; box-shadow:0 14px 32px -12px #000, inset 0 0 0 1px #ffe2aa2e; isolation:isolate; }
 .escapade-diorama .esg-svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
-.escapade-stage-top { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; z-index:4; pointer-events:none; }
+.escapade-stage-top { padding:6px 12px; background:linear-gradient(115deg,#301e2c,#191324); border-top:1px solid #e6ac6b55; display:flex; justify-content:space-between; align-items:center; gap:8px; z-index:4; pointer-events:none; }
 .escapade-stage-pill { display:inline-flex; align-items:center; padding:5px 10px; border-radius:99px; background:#130c1cc9; border:1px solid #e3b86866; color:#ffe6b5; font:700 11px/1.1 var(--body); letter-spacing:.04em; }
 .escapade-beat-btn { pointer-events:auto; min-height:44px; padding:6px 13px; border-radius:99px; border:1px solid #f0c97e99; background:#2b1a2ee6; color:#fff0cb; font:700 12px/1.15 var(--body); cursor:pointer; box-shadow:0 4px 12px #0008; transition:background .15s,border-color .15s,transform .15s; }
 .escapade-beat-btn:hover { background:#4b2b46; border-color:#ffe3a3; transform:translateY(-1px); }
 .escapade-dialog-portrait { position:absolute; left:clamp(14px, 7%, 58px); bottom:32px; width:clamp(108px, 24%, 148px); height:clamp(108px, 56%, 148px); display:grid; place-items:end center; z-index:3; pointer-events:none; }
 .escapade-dialog-portrait .sprite { width:100%; --pet-h:118px; }
-.escapade-stage-caption { position:absolute; left:10px; right:10px; bottom:9px; z-index:4; padding:7px 12px; border-radius:8px; background:linear-gradient(135deg,#f5e7cfd9,#e2cfaee8); color:#2e1d26; border:1px solid #a68058; font:17px/1.25 var(--hand); box-shadow:0 6px 16px #0008; }
+.escapade-stage-caption { position:relative; padding:10px 16px; border-top:1px solid #cb985c; font:italic 17px/1.36 Georgia,serif; color:#fff1db; background:linear-gradient(100deg,#291726,#3a2230); overflow-wrap:anywhere }
 
 .escapade-story-lead { margin:0 0 12px; }
 .escapade-story-lead p, .escapade-pitch { font:15px/1.55 var(--body); color:var(--ink-2); margin:5px 0 12px; }
@@ -88,7 +88,7 @@
 .escapade-chapter-card.done small { color:var(--mint); }
 .escapade-chapter-thumb { display:block; aspect-ratio:360 / 168; border-radius:5px; overflow:hidden; background:#0d0914; }
 .escapade-chapter-thumb .esg-svg { display:block; width:100%; height:100%; }
-.escapade-chapter-card b { font:12px/1.2 var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.escapade-chapter-card b { font:14px/1.2 var(--display); white-space:normal; overflow-wrap:anywhere; }
 .escapade-chapter-card small { font:600 11px/1.1 var(--body); color:var(--ink-3); }
 
 .escapade-footer { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; margin-top:20px; padding-top:14px; border-top:1px solid var(--hair); }
@@ -165,11 +165,11 @@ body:not([data-effects="light"],.calm,.ink-contrast,.app-hidden) .esg-svg .esg-f
   .escapade-shelf-keepsake { padding:10px 16px; gap:10px; }
   .escapade-mini-art { width:58px; }
   #escapadeVeil .sheet-head h2 { font-size:25px; }
-  .escapade-diorama { min-height:218px; }
+  .escapade-diorama { margin-bottom:12px }
   .escapade-dialog-portrait { left:12px; bottom:56px; width:84px; height:84px; }
   .escapade-dialog-portrait .sprite { --pet-h:78px; }
-  .escapade-stage-caption { font-size:14.5px; padding:6px 9px; line-height:1.25; }
-  .escapade-stage-top { top:6px; left:6px; right:6px; }
+  .escapade-stage-caption { font-size:15px; padding:9px 12px; line-height:1.36; }
+  .escapade-stage-top { padding:5px 8px; }
   .escapade-beat-btn { font-size:11px; padding:5px 10px; }
   .escapade-act-track li { padding:6px 7px; font-size:11px; }
   .escapade-storyboard { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -199,3 +199,34 @@ body[data-effects="light"] #escapadeVeil { backdrop-filter:none; -webkit-backdro
 
 .escapade-hub-copy, .escapade-shelf-keepsake, #escapadeContent,
 .escapade-care-note, .escapade-game-purpose, .shelf-brief > div { overflow-wrap:anywhere; }
+
+/* Keep the whole set visible. The text and the next action have their own
+   rows, so larger type and long player names cannot cover the actors. */
+.theatre-picture { position:relative; width:100%; aspect-ratio:360/168; overflow:hidden; border-radius:10px 10px 0 0 }
+.theatre-picture .escapade-dialog-portrait { left:4%;bottom:3%;width:32%;height:88%;place-items:center }
+.theatre-picture .escapade-dialog-portrait .sprite { width:100%;height:100%;--pet-h:100%;filter:drop-shadow(1px 3px 2px #10081999) }
+.escapade-stage-pill { font-size:12px; background:none; border:none; padding:4px 0; color:#e6b77d }
+.escapade-stage-top .escapade-beat-btn { max-width:65%;color:#ffe3ab;border-radius:9px;font-size:13px;line-height:1.25;box-shadow:none;background:#452438 }
+.escapade-stage-top .escapade-beat-btn:hover {background:#683347}
+.escapade-hub-stage {height:auto;aspect-ratio:360/168}
+.escapade-hub .escapade-hub-stage .escapade-portrait {left:5%;bottom:4%;width:30%;height:86%}
+.escapade-hub .escapade-hub-stage .escapade-portrait .sprite {width:100%;--pet-h:100%;height:100%}
+@media(min-width:820px) {
+  .escapade-hub:not([hidden]) {display:grid;grid-template-columns:54% 1fr;align-items:stretch}
+  .escapade-hub-stage {height:100%;width:100%;min-height:198px;aspect-ratio:auto;border:0}
+  .escapade-hub-body {padding-inline:18px}
+  .escapade-hub .escapade-shelf-keepsake {grid-column:1/-1}
+}
+@media(max-width:500px){
+  .escapade-storyboard {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .escapade-stage-top .escapade-stage-pill {font-size:11px;line-height:1.3}
+}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.calm,.ink-contrast,.app-hidden,[data-effects=light]) :is(.theatre-picture,.escapade-hub-stage) .theatre-dust {animation:theatre-drift 6s linear infinite}
+  body:not(.calm,.ink-contrast,.app-hidden,[data-effects=light]) .theatre-picture .theatre-glint {transform-origin:0 0;transform-box:view-box;animation:theatre-shimmer 2.6s ease-in-out infinite}
+  body:not(.calm,.ink-contrast,.app-hidden,[data-effects=light]) .theatre-picture .theatre-rain {animation:theatre-drip .82s linear infinite}
+  body:not(.calm,.ink-contrast,.app-hidden,[data-effects=light]) .expedition-stage .trail-air {animation:theatre-drift 7s linear infinite}
+}
+@keyframes theatre-drift{0%{transform:translate(-4px,14px);opacity:0}40%{opacity:.74}100%{transform:translate(6px,-14px);opacity:0}}
+@keyframes theatre-shimmer{0%,100%{opacity:.2;transform:scale(.6)}45%{opacity:1;transform:scale(1.3)}}
+@keyframes theatre-drip{0%{transform:translateY(-5px);opacity:0}30%{opacity:.8}100%{transform:translateY(20px);opacity:0}}

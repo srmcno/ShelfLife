@@ -14,11 +14,20 @@
 //            is one short title and one or two sentences in the game's voice.
 // No DOM and no imports: safe to load anywhere, including Node.
 
-export const VERSION = '1.6.2';
+export const VERSION = '1.6.3';
 export const BUILD = '2026-12-26';
 export const COMMIT = '';
 
 export const CHANGES = [
+  {
+    version: '1.6.3', date: '2026-12-26',
+    items: [
+      { title: 'Stitches for company', text: 'Mortimer and Thimble have crawled out of the toy box. Meet the stuffed animals or try either pattern in the studio. One button has given notice.' },
+      { title: 'After dark', text: 'Eight adventures, three expeditions and five rooms have new scenery. Follow the glint. Something in the cupboard just tapped the glass.' },
+      { title: 'A better alias', text: 'Try 256 names or write your own. Everyone already here keeps the name on their headstone.' },
+      { title: 'A fresher shelf', text: 'Safari now picks up the latest character art when the game opens online. Use Check for updates under More to check an open game without clearing your shelf.' }
+    ]
+  },
   {
     version: '1.6.2', date: '2026-12-26',
     items: [

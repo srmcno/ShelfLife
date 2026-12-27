@@ -164,6 +164,9 @@ test('offline requests serve cached modules and navigation, or an explicit failu
     return answer;
   }
   assert.equal((await request('src/art/drawing.js?v=2')).status, 200);
+  const tag = sw.match(/CACHE_VERSION = 'shelflife-([^']+)'/)[1];
+  assert.equal((await request('src/art/drawing.js?sl='+tag)).status, 200);
+  assert.equal((await request('src/art/drawing.js?sl=another-release')).status, 503);
   assert.equal((await request('resume', 'navigate')).status, 200);
   assert.equal((await request('missing.js')).status, 503);
 });

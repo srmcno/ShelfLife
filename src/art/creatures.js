@@ -401,6 +401,28 @@ export const BODIES = {
       wings:{x:0,y:-6,spread:19,scale:1,angle:0},
       detail:{x:0,y:22,w:24,h:12}
     }
+  },
+  teddy: {
+    id:'teddy', name:'Wake bear', tags:['medium','round','bigFace','plush'], base:37,
+    path:silhouettes.teddy,
+    anchors:{
+      eyes:{x:0,y:-11,spread:11.3,scale:.83}, mouth:{x:.6,y:-1,scale:.90},
+      top:{x:0,y:-34,spread:8,scale:1}, ears:{x:0,y:-26,spread:20,scale:1.05},
+      head:{x:0,y:-12,r:24}, arms:[{x:-13,y:10,angle:-24},{x:13,y:10,angle:24}],
+      legs:[{x:-12,y:33,angle:-4},{x:12,y:33,angle:4}], tail:{x:14,y:25,angle:-12,scale:.86},
+      wings:{x:0,y:5,spread:15,scale:1,angle:0}, detail:{x:0,y:23,w:22,h:17}
+    }
+  },
+  hare: {
+    id:'hare', name:'Mourning hare', tags:['medium','round','plush'], base:38,
+    path:silhouettes.hare,
+    anchors:{
+      eyes:{x:0,y:-10,spread:9.7,scale:.83}, mouth:{x:.2,y:-.8,scale:.82},
+      top:{x:0,y:-29,spread:6.7,scale:.9}, ears:{x:0,y:-24,spread:12,scale:1},
+      head:{x:0,y:-10,r:20}, arms:[{x:-11,y:9,angle:-21},{x:11,y:9,angle:21}],
+      legs:[{x:-10,y:33,angle:-6},{x:10,y:33,angle:6}], tail:{x:13,y:26,angle:-16,scale:.76},
+      wings:{x:0,y:5,spread:12,scale:.9,angle:0}, detail:{x:0,y:24,w:19,h:16}
+    }
   }
 };
 export const BODY_IDS = Object.keys(BODIES);
@@ -417,6 +439,10 @@ export const BODY_IDS = Object.keys(BODIES);
    mirror:false -> whole cluster authored across +-SPAN, scaled by spread/SPAN.
 --------------------------------------------------------------------------- */
 export const EYES = {
+  buttons: { id:'buttons', name:'Loose buttons', mirror:true, flip:false, tags:['sewn','sinister'], shapes:[
+    { k:'ellipse', cx:0, cy:0, rx:6, ry:6, fill:'ink', stroke:'detail', sw:1.3 },
+    { k:'path', d:'M-2 -2L2 2M2 -2L-2 2', fill:'none', stroke:'bone', sw:1.2, cap:'round' }
+  ] },
   pair: { id:'pair', name:'Pair', mirror:true, flip:false, tags:['plain'], shapes:[
     { k:'ellipse', cx:0, cy:0.6, rx:6.8, ry:7.4, fill:'detail', op:.34 },
     { k:'path', d:'M -5.6 4.2 Q 0 8.8 5.6 4.2', fill:'none', stroke:'ink', sw:1.1, cap:'round', op:.52 },
@@ -1297,6 +1323,7 @@ const has = (body, tag) => body.tags.indexOf(tag) !== -1;
 
 /** Eye variants that suit a body: small faces can't hold clusters. */
 function eyeChoices(body) {
+  if (has(body,'plush')) return [['buttons',7],['hollow',1],['sleepy',1],['pair',1]];
   const small = has(body, 'smallFace');
   const base = [['pair', 5], ['beady', 3], ['sleepy', 2.5], ['slit', 2], ['shut', 1.2], ['dead', 1.4], ['manic', 2],
     ['lashes', 1.6], ['weepy', 1.4], ['wink', 1.3], ['hollow', 1.1]];
@@ -1423,10 +1450,16 @@ function bodyPlan(rng, body) {
 export function generateCreature(opts = {}) {
   const seed = opts.seed == null ? makeSeed() : String(opts.seed);
   const rng = makeRng(seed);
-  const forced = opts.parts || {};
+  const requested = opts.parts || {};
 
   const bodyId = opts.body && BODIES[opts.body] ? opts.body : pick(rng, BODY_IDS);
   const body = BODIES[bodyId];
+  // Only the two complete studio patterns use the tailored pose. A remix with
+  // locked parts must still be free to vary every other part.
+  const forced = has(body,'plush') && !opts.parts && opts.body ? {
+    eyes:'buttons', mouth:'stitched', ears:bodyId==='hare'?'droopy':'round', top:'none',
+    arms:'mitts', legs:'stubby', wings:'none', tail:'none', detail:'stitches'
+  } : requested;
   const paletteId = opts.palette && PALETTES[opts.palette] ? opts.palette : pick(rng, PALETTE_IDS);
 
   const eyes = forced.eyes && EYES[forced.eyes] ? forced.eyes : pickWeighted(rng, eyeChoices(body));
@@ -2003,10 +2036,11 @@ export function renderCreatureSVG(creature, opts = {}) {
     const browSlope = side === 'right' ? -1 : 1;
     const t = (cx || cy) ? ` transform="translate(${num(cx)} ${num(cy)})"` : '';
     const ry = num(r * 0.92), rx = num(r * 0.95);
+    const lift = side === 'right' ? -1.6 : .65;
     return `<g class="cr-expr cr-expr-eye-glee"${t}>`
-      + `<path d="M ${num(-rx * 0.9)} ${num(ry * 0.2)} Q 0 ${num(-ry * 0.85)} ${num(rx * 0.9)} ${num(ry * 0.2)}" fill="none" stroke="${colors.line}" stroke-width="2" stroke-linecap="round"/>`
-      + `<path d="M ${num(-rx * 0.55)} ${num(-ry * 0.45)} L ${num(-rx * 0.72)} ${num(-ry * 0.76)} M ${num(rx * 0.55)} ${num(-ry * 0.45)} L ${num(rx * 0.72)} ${num(-ry * 0.76)}" fill="none" stroke="${colors.line}" stroke-width="0.9" stroke-linecap="round" opacity="0.6"/>`
-      + `</g>`
+      + `<g transform="translate(0 ${lift}) scale(${browSlope} 1)"><path d="M-6 -2Q-3 -4 5 -.2Q2 5 -3 3Q-6 2 -6 -2Z" fill="#ffedbc" stroke="#25131d" stroke-width="1.05"/>`
+      + `<circle cx=".4" cy="1" r="2.05" fill="#231624"/><circle cx="-.2" cy=".4" r=".55" fill="#fff6dc"/>`
+      + `<path d="M-6 -4Q-4 -7 1 -4L5 -2Q0 -3 -6 -4Z" fill="${colors.line}"/></g></g>`
       + `<g class="cr-expr cr-expr-eye-glare"${t}>`
       + `<path d="M ${num(-rx * 1.15)} ${num(browSlope < 0 ? -ry * 0.2 : -ry * 0.95)} L ${num(rx * 1.15)} ${num(browSlope < 0 ? -ry * 0.95 : -ry * 0.2)}" fill="none" stroke="${colors.line}" stroke-width="2.1" stroke-linecap="round"/>`
       + `<path d="M ${num(-rx * 1.05)} ${num(browSlope < 0 ? -ry * 0.05 : -ry * 0.8)} L ${num(rx * 1.05)} ${num(browSlope < 0 ? -ry * 0.8 : -ry * 0.05)} L ${num(rx * 1.05)} ${num(-ry * 1.15)} L ${num(-rx * 1.05)} ${num(-ry * 1.15)} Z" fill="${colors.bodyDark}" opacity="0.88"/>`
@@ -2025,9 +2059,9 @@ export function renderCreatureSVG(creature, opts = {}) {
     + `<ellipse cx="0" cy="3.1" rx="2.6" ry="1.2" fill="${colors.accent}"/>`
     + `</g>`
     + `<g class="cr-expr cr-expr-mouth-glee">`
-    + `<path d="M -6.8 -0.6 Q -3.4 4.2 0 0.6 Q 3.4 4.2 6.8 -0.6" fill="none" stroke="${colors.line}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`
-    + `<path d="M -2.2 2.4 Q 0 5.4 2.2 2.4 Z" fill="${colors.accent}" stroke="${ink}" stroke-width="0.65" stroke-linejoin="round"/>`
-    + `</g>`
+    + `<path d="M-10 -1Q-4 2 3 -.5Q8 -1.5 10 -4Q7 4 1 5Q-6 6 -10 -1Z" fill="#351527" stroke="${colors.line}" stroke-width="1.08" stroke-linejoin="round"/>`
+    + `<path d="M-8 .3Q-4 1.4 2 .1L7.9 -2L6.3 2.2L5.4 -.3L4.1 2.4L2.5 1L1.8 2.5L.3 1L-1 3L-3 1.4L-4 2.8L-5 1.2L-6 3ZM-2 4.3L-.8 3.1L0 4L1 3L2 4Z" fill="#f6dfb0"/>`
+    + `<path d="M-10 .7L-9 -2M8 -4L11 -3.6" fill="none" stroke="${colors.line}" stroke-width="1.05" stroke-linecap="round"/></g>`
     + `<g class="cr-expr cr-expr-mouth-glare">`
     + `<path d="M -6.4 2.4 Q -1.2 -1.8 6.2 2.6" fill="none" stroke="${colors.line}" stroke-width="1.9" stroke-linecap="round"/>`
     + `<path d="M 2.8 0.8 L 4.0 3.8 L 5.0 1.6 Z" fill="${colors.bone}" stroke="${ink}" stroke-width="0.6" stroke-linejoin="round"/>`
@@ -2106,6 +2140,6 @@ export function renderPartSVG(slot, variantId, opts = {}) {
 export function renderBodySVG(bodyId, opts = {}) {
   if (!Object.hasOwn(BODIES,bodyId)) return '';
   return renderCreatureSVG(generateCreature({seed:'body-preview',body:bodyId,palette:opts.palette || 'bubblegum',
-    parts:{eyes:'pair',mouth:'smirk',arms:'mitts',legs:'stubby',ears:'none',top:'none',detail:'none',wings:'none',tail:'none'}}),
+    parts:has(BODIES[bodyId],'plush') ? undefined : {eyes:'pair',mouth:'smirk',arms:'mitts',legs:'stubby',ears:'none',top:'none',detail:'none',wings:'none',tail:'none'}}),
     {...opts,still:true,idScope:'body'+(++previewSeq)});
 }

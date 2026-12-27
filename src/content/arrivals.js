@@ -12,7 +12,11 @@ export const ARRIVALS = [
     parts: { eyes: 'pair', mouth: 'oh', top: 'antennae', ears: 'none', legs: 'bird', arms: 'stubby', wings: 'moth', tail: 'none', detail: 'none' } },
   { id: 'oswald', name: 'Oswald', line: 'Hears through walls. Knocks back. Refuses to say who answers.',
     traits: ['spiteful', 'porcelain'], seed: 9034, body: 'urn', palette: 'amber',
-    parts: { eyes: 'sleepy', mouth: 'frown', top: 'none', ears: 'none', legs: 'stubby', arms: 'mitts', wings: 'none', tail: 'curl', detail: 'freckles' } }
+    parts: { eyes: 'sleepy', mouth: 'frown', top: 'none', ears: 'none', legs: 'stubby', arms: 'mitts', wings: 'none', tail: 'curl', detail: 'freckles' } },
+  { id:'mortimer', name:'Mortimer', line:'Sits up with the dead. Occasionally they sit up with him.',
+    traits:['unblinking','undertaker'], seed:1763, body:'teddy', palette:'bone' },
+  { id:'thimble', name:'Thimble', line:'Was buried with her owner. Came back for the other slipper.',
+    traits:['nocturnal','magpie'], seed:249, body:'hare', palette:'drowned' }
 ];
 
 export function arrivalDraft(id) {

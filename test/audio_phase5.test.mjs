@@ -156,10 +156,10 @@ test('all 65 traits map 1:1 to voice modifiers and vary voiceProfile meaningfull
   assert.equal(g3.wave, 'sawtooth');
 });
 
-test('all 16 BODY_IDS and hand-drawn creatures have distinct material foley without throwing', async t => {
+test('all 18 BODY_IDS and hand-drawn creatures have distinct material foley without throwing', async t => {
   const env = withAudioEnv(t);
   const { voiceProfile, playCreatureVoice } = await import('../src/audio/sound.js?bodies-' + Date.now());
-  assert.equal(BODY_IDS.length, 16);
+  assert.equal(BODY_IDS.length, 18);
   for (const body of BODY_IDS) {
     env.created.contexts.forEach(ctx => { ctx.currentTime += 1; });
     const pet = { id: 'body-' + body, traits: ['clean'], art: { creature: { body, parts: {} } } };

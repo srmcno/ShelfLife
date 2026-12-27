@@ -1,6 +1,8 @@
 // Costume masks and visible torsos share one outline. Coordinates are the
 // game's pen units. Preserve all saved species IDs and every optional part.
 export const silhouettes = {
+  teddy:'M-9 0Q-18 6 -17 17C-22 31 -14 37 -3 37Q14 39 17 29Q21 19 14 8L9 0Z',
+  hare:'M-9 -1C-12 5 -12 10 -15 18C-21 34 -9 38 1 38Q16 38 16 27Q16 13 9 0Z',
   pear:'M-11 0Q-10 9 -17 19Q-23 36 -1 38Q21 37 17 23Q16 19 11 8L10 1Z',
   tuft:'M-14 2Q-22 9 -18 18L-20 22L-16 21L-15 29L-11 27L-6 33L-3 31L1 36L6 30L9 32L12 26L15 27L15 22L20 22L18 17L21 18L19 6Z',
   urn:'M-9 0Q-13 6 -12 13Q-12 19 -16 24Q-19 31 -13 34C-7 36 10 37 14 29C20 21 13 14 11 9Q10 4 6 2Z',

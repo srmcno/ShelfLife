@@ -1,3 +1,4 @@
+import { arrivalDraft } from '../content/arrivals.js';
 import { safeFitting } from './wardrobe.js';
 // The studio: two equal ways to make a pet, sharing one name field and one
 // "Move it in" button.
@@ -31,7 +32,7 @@ import { reactTo } from './animator.js';
 import { toast } from '../ui/toast.js';
 import { remixCreature } from './studio-model.js';
 import { TRAITS, TRAIT_BY_ID } from '../content/traits.js';
-import { FALLBACK_NAMES } from '../content/copy.js';
+import { suggestName } from '../content/copy.js';
 import { createPersonalityDraft, normalizePersonalityDraft, resolvePersonality, creationCareRates, ORIGIN_LIMIT, CREATION_STATS } from '../engine/creation.js';
 
 // Ported verbatim from ~/Documents/shelf-life.html (lines ~475-480). Studio-only concern:
@@ -339,17 +340,33 @@ export function initStudio({ onSave }) {
   quickResident.innerHTML='<div><b>Ready to cause trouble</b><small class="quick-identity"></small><small>Keep this character now. You can change its appearance and name later.</small></div><button type="button" class="btn quick-adopt-btn" id="quickAdopt">Meet this resident</button>';
   steps.after(quickResident);
   const quickAdopt=quickResident.querySelector('button');
+  let suggested = '', nameSeed = 0, suggestionIndex = 0;
+  const rerollName = document.createElement('button');
+  rerollName.type = 'button';
+  rerollName.className = 'btn btn-sm';
+  rerollName.id = 'anotherName';
+  rerollName.textContent = 'Another name';
+  petName.after(rerollName);
+  rerollName.addEventListener('click', () => {
+    const previous = (petName.value.trim() || suggested).toLowerCase();
+    do {
+      suggested = suggestName(nameSeed, state.pets, ++suggestionIndex);
+    } while (suggested.toLowerCase() === previous && suggestionIndex < 256);
+    petName.value = suggested;
+    petName.placeholder = suggested;
+    syncQuickResident();
+  });
   function syncQuickResident(){
     quickResident.hidden=!!editingId||creationStep==='identity'||mode==='draw';
     if(editingId||!personalityDraft)return;
-    const name=petName.value.trim()||FALLBACK_NAMES[personalityDraft.seed%FALLBACK_NAMES.length];
+    const name=petName.value.trim()||suggested;
     quickResident.querySelector('.quick-identity').textContent=name+' · '+personalityDraft.traits.map(id=>TRAIT_BY_ID[id]?.name).filter(Boolean).join(' / ');
     quickAdopt.textContent='Meet '+name;
   }
   quickAdopt.addEventListener('click',()=>{
     if(savePet.disabled)return;
     if(mode==='draw'&&isEmpty()&&!stamps.length){toast('Draw a body or place a stamp first.');return;}
-    if(!petName.value.trim())petName.value=FALLBACK_NAMES[personalityDraft.seed%FALLBACK_NAMES.length];
+    if(!petName.value.trim())petName.value=suggested;
     setCreationStep('identity');savePet.click();
   });
   petName.addEventListener('input',syncQuickResident);
@@ -646,6 +663,25 @@ export function initStudio({ onSave }) {
   });
   document.getElementById('genResetDetails').addEventListener('click', () => setCreature({ ...creature, colors: undefined, tune: {} }));
 
+  // Presets change the artwork only. Preserve name, life history and clothes.
+  const plush = document.createElement('div');
+  plush.className = 'plush-patterns';
+  plush.setAttribute('role','group');
+  plush.setAttribute('aria-label','Stuffed animals');
+  for (const [id,label] of [['mortimer','Wake bear'],['thimble','Mourning hare']]) {
+    const preset = document.createElement('button');
+    preset.type = 'button';
+    preset.className = 'btn btn-sm';
+    preset.textContent = label;
+    preset.dataset.pattern = id;
+    preset.addEventListener('click', () => {
+      selectedPart = 'body';
+      setCreature(arrivalDraft(id).creature);
+      syncLocks();
+    });
+    plush.append(preset);
+  }
+  genParts.before(plush);
   genSurprise.addEventListener('click', () => setCreature(lockedParts.size ? remixCreature(creature, lockedParts) : generateCreature()));
 
   // ---- tabs ---------------------------------------------------------------
@@ -1065,7 +1101,7 @@ export function initStudio({ onSave }) {
     fitting=safeFitting(existing?.art?.fitting); fitPanel.open=false; syncFit();
     buildOutfits();
     studioVeil.querySelector('h2').textContent=existing?'Edit '+existing.name:'Make a pet';
-    document.getElementById('petNameHint').textContent=existing?'Appearance changes keep their traits, needs and history. Rename them from their resident card.':'Leave it blank and one gets picked for you. You may regret that.';
+    document.getElementById('petNameHint').textContent=existing?'Appearance changes keep their traits, needs and history. Rename them from their resident card.':'Use the suggested name or type your own.';
     savePet.disabled=false; savePet.textContent=existing?"Save appearance":"Move it in";
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, pad.width, pad.height);
@@ -1078,6 +1114,11 @@ export function initStudio({ onSave }) {
     petName.value = existing?.name || draft?.name || ''; petName.disabled=!!existing;
     personalityEditor.hidden = !!existing;
     personalityDraft = existing ? null : draft?.personality ? normalizePersonalityDraft(draft.personality) : createPersonalityDraft();
+    nameSeed = personalityDraft?.seed || 0;
+    suggestionIndex = 0;
+    suggested = suggestName(nameSeed, state.pets);
+    petName.placeholder = suggested;
+    rerollName.hidden = !!existing;
     originInput.value = personalityDraft?.origin || '';
     personalityEditor.querySelector('.personality-introduction').open = false;
     if (!existing) syncPersonality();
@@ -1134,7 +1175,7 @@ export function initStudio({ onSave }) {
       if (mode === 'draw' && isEmpty() && !stamps.length) { toast('Draw a body or place a stamp first. It needs something to inhabit.'); return; }
       setCreationStep('identity', true); return;
     }
-    const name = (petName.value || '').trim();
+    const name = petName.value.trim() || suggested;
     if (mode === 'generate') {
       if (!creature) return;
       onSave({ creature, fitting }, name, editingId, editingId ? null : normalizePersonalityDraft(personalityDraft), outfitId);

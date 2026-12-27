@@ -1,3 +1,5 @@
+import { buttonLens } from './plush.js';
+
 // Shared portrait parts. All variants fit the same face space, including
 // the five-eye cluster. The skeleton and the SVG use the same eye centres.
 export function portraitEyes(c, a) {
@@ -25,6 +27,7 @@ export function paintFace(c, a, pen, expressions) {
     const heavy=c.body==='lump'||c.body==='owlet'||c.body==='spindle'||c.body==='shard';
     const timid=c.body==='slug'||c.body==='grub'||c.body==='tower';
     const right=i===1||i===4;
+    if(e==='buttons') return set('eye',e,x,y,buttonLens(right,pen)+expressions.eye(right?'right':'left'),i,r/6.8);
     const shut=e==='shut'||(e==='wink'&&right);
     const socket='M-6 1C-7 -8 4 -10 6 -1C8 8 -5 10 -6 1Z';
     let art=flat('M-7 -.6C-7 -10 6 -11 7 0C7 9 -5 10 -7 -.6Z',shade);
@@ -74,7 +77,9 @@ export function paintFace(c, a, pen, expressions) {
       case 'gape':case 'drool':return path('M-7 -3Q1 -5 7 -3Q8 5 1 6Q-7 5 -7 -3Z',ink,.69)
         +flat('M-4 3Q0 1 5 3Q0 8 -4 3',rose)+at(0,-2,teeth,.9)
         +(P.mouth==='drool'?path('M3 4Q6 3 6 1Q8 5 7 9Q5 11 4.5 8Z','#a2e6ce',.6)+dot(5.8,7,.56,sun):'');
-      case 'stitched':return line('M-9 -1Q0 3 9 -2M-6 -2L-5 2M-1 -1L0 3M4 -1L5 2',1.19);
+      case 'stitched':
+        if(c.body==='teddy'||c.body==='hare')return line('M-9 -1Q-5 4 .6 -.3Q5 3 10 -3M-10 0L-8 -2M-6 -.3L-7 2M-3 0L-3 2M5 -.7L6 1M8 -2.7L10 -.8',.96);
+        return line('M-9 -1Q0 3 9 -2M-6 -2L-5 2M-1 -1L0 3M4 -1L5 2',1.19);
       case 'beak':return path('M-6 -1Q0 -5 6 -1Q4 4 -.6 6Q-2 5 -6 -1Z',iris,.86)+line('M-5 0L.4 1L5 -.3',.69)+glint('M-3 -1L0 -2');
       case 'smirk':return flat('M-8 0Q0 2 7 -3Q1 5 -8 0',ink)+path('M1 1L2 3L3 .1Z',sun,.44)+line('M5 -3L8 -2',.77);
       case 'fangs':return flat('M-8 -1.5Q0 1 8 -2Q.4 4 -8 -1.5',ink)+teeth;

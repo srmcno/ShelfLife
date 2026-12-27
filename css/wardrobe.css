@@ -419,3 +419,49 @@ body.calm #genKnock:not([hidden]) {display:none}
   #studioVeil .gen-mount .sprite {--pet-h:clamp(86px,33dvh,152px)}
   #studioVeil #genPanel .gen-stage-col {position:static}
 }
+
+/* The toy box. One undoable pattern choice, no second editor. */
+.plush-patterns {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.plush-patterns .btn {flex:1 1 auto;font-size:13px;min-height:40px}
+.arrival-invitation .arrival-cast.plush-cast {grid-template-columns:repeat(2,minmax(0,1fr));max-width:490px;margin-inline:auto}
+.arrival-footer .btn {margin:3px}
+.sprite.sl2 .cr-eye[data-variant=buttons] {animation:none!important;scale:1!important}
+.sprite.sl2:is([data-expr=glee],[data-expr=purr],[data-expr=shock]) .cr-eye[data-variant=buttons]>:not(.cr-expr) {display:inline}
+.sprite.sl2:is([data-expr=glee],[data-expr=purr],[data-expr=shock]) .cr-eye[data-variant=buttons]>.cr-expr {display:none}
+.plush-thread {transform:scaleY(0)}
+/* The knot and disk share a rotating parent at the original eye centre.
+   Lengthen the thread by exactly the drop of the disk. */
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.calm,.app-hidden,[data-effects=light]) .sl2:not(.sl-still,.sl-asleep) {
+    --loose-cycle:12.8s cubic-bezier(.36,.04,.47,.98) var(--sl-phase,0s) infinite;
+  }
+  body:not(.calm,.app-hidden,[data-effects=light]) .sl2[data-build=hare]:not(.sl-still,.sl-asleep) {
+    --loose-cycle:15.4s cubic-bezier(.36,.04,.47,.98) var(--sl-phase,0s) infinite;
+  }
+  .sl2 :is(.plush-pendulum,.plush-button,.plush-thread,.plush-ear-low,.plush-ear-high) {transform-box:view-box;transform-origin:0 0}
+  .sl2 .plush-button {animation:button-drop var(--loose-cycle)}
+  .sl2 .plush-thread {animation:thread-unwind var(--loose-cycle)}
+  .sl2 .plush-pendulum {animation:button-swing var(--loose-cycle)}
+  .sl2 .plush-lift {animation:plush-suspicion var(--loose-cycle)}
+  .sl2 .plush-ear-high {animation:plush-listen var(--loose-cycle)}
+  .sl2 .plush-ear-low {animation:plush-lag var(--loose-cycle)}
+  .sl2 .plush-paw {transform-box:fill-box;transform-origin:50% 9%;animation:plush-pat var(--loose-cycle)}
+  body:not(.calm,.app-hidden,[data-effects=light]) .sl2:is([data-build=teddy],[data-build=hare]):not(.sl-still,.sl-asleep,.sl-controlled,.sl-travel,[data-expr]) .cr-head {
+    transform-box:fill-box;transform-origin:50% 89%;animation:plush-tilt var(--loose-cycle)
+  }
+  .sl2:is([data-expr=glee],[data-expr=purr]) .plush-lift {translate:0 -1.2px}
+}
+@keyframes button-drop{
+  0%,18%,46%,100%{transform:translateY(0) rotate(0)}
+  19%{transform:translateY(2.8px) rotate(12deg)}
+  21%,41%{transform:translateY(14px) rotate(47deg)}
+  43%{transform:translateY(11.2px) rotate(20deg)}
+  45%{transform:translateY(-.5px) rotate(-6deg)}
+}
+@keyframes thread-unwind{0%,18%,45%,46%,100%{transform:scaleY(0)}19%{transform:scaleY(.2)}21%,41%{transform:scaleY(1)}43%{transform:scaleY(.8)}}
+@keyframes button-swing{0%,18%,42%,100%{transform:rotate(0)}21%{transform:rotate(-46deg)}24%{transform:rotate(9deg)}27%{transform:rotate(-27deg)}30%{transform:rotate(2deg)}33%{transform:rotate(-15deg)}36%{transform:rotate(-4deg)}39%{transform:rotate(-9deg)}}
+@keyframes plush-tilt{0%,13%,49%,73%,100%{transform:rotate(-4deg)}17%{transform:rotate(-10deg)}21%,32%{transform:rotate(5deg)}41%{transform:rotate(1deg)}45%{transform:rotate(-8deg)}78%,86%{transform:rotate(-11deg)}}
+@keyframes plush-suspicion{0%,21%,46%,70%,98%,100%{transform:none}23%,36%,77%,86%{transform:translateY(-1.9px)}}
+@keyframes plush-listen{0%,17%,23%,72%,78%,82%,100%{transform:none}20%,75%,80%{transform:rotate(11deg)}}
+@keyframes plush-lag{0%,18%,31%,45%,52%,100%{transform:none}23%,48%{transform:rotate(13deg)}27%{transform:rotate(-6deg)}}
+@keyframes plush-pat{0%,39%,50%,100%{transform:none}43%{transform:rotate(-23deg)}46%{transform:rotate(7deg)}}
