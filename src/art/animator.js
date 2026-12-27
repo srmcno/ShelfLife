@@ -1361,6 +1361,20 @@ export function createPuppet(el) {
   };
 }
 
+function impKnock(el) {
+  // Listen, flinch, jump, then try very hard to look unimpressed.
+  const clock = clockForEl(el, Date.now());
+  if (el.classList.contains('sl-knock')) return false;
+  clock.busy = Date.now() + 2400;
+  clock.act = clock.busy + 1800;
+  clearTempExpr(el);
+  holdClass(el, 'sl-knock', 2400);
+  afterMotion(() => {
+    if (el.isConnected && el.classList.contains('sl-knock')) holdExpr(el,'shock',580);
+  }, 910);
+  return true;
+}
+
 export function previewMotion(host) {
   if (!host || document.hidden || reduced?.matches) return false;
   const el = host.querySelector('.sprite.sl2');
@@ -1368,19 +1382,7 @@ export function previewMotion(host) {
   cancelMove(el);
   prepSprite(el);
   if (document.body.classList.contains('calm')) return false;
-  if (el.dataset.build === 'urn') {
-    // Listen, flinch, jump, then try very hard to look unimpressed.
-    const clock = clockForEl(el, Date.now());
-    if (el.classList.contains('sl-knock')) return false;
-    clock.busy = Date.now() + 2400;
-    clock.act = clock.busy + 1800;
-    clearTempExpr(el);
-    holdClass(el, 'sl-knock', 2400);
-    afterMotion(() => {
-      if (el.isConnected && el.classList.contains('sl-knock')) holdExpr(el,'shock',580);
-    }, 910);
-    return true;
-  }
+  if (el.dataset.build === 'urn') return impKnock(el);
   const gait = el.classList.contains('sl-can-flap') ? 'flap' : el.dataset.slGait || 'hop';
   const cls = 'sl-gait-' + gait;
   const ms = 3200, clock = clockForEl(el, Date.now());
@@ -1525,15 +1527,18 @@ export function emote(id, kind, opts = {}) {
     if (!visibleSprite(el) || el.dataset.slControlled === '1' || el.closest('[data-sl-theatre="1"]')) return;
     if (moodOfEl(el) === 'asleep' && kind !== 'startled') return;
     if (!el.dataset.slPrep) prepSprite(el);
-    playAnim(el, r.clip, r.ms, r.ease, r.dir);
-    (r.hold || []).forEach(cls => holdClass(el, cls, r.ms));
+    const startled = kind === 'startled' && el.dataset.build === 'urn' &&
+      !document.body.classList.contains('calm') && !el.classList.contains('sl-asleep') && !el.classList.contains('sl-travel');
+    if (startled) impKnock(el);
+    else playAnim(el, r.clip, r.ms, r.ease, r.dir);
+    if (!startled) (r.hold || []).forEach(cls => holdClass(el, cls, r.ms));
     if (r.squint) holdClass(el, 'sl-squint', r.ms);
     if (kind === 'happy' || kind === 'proud') holdExpr(el, 'glee', 1400);
-    else if (kind === 'startled') holdExpr(el, 'shock', 950);
+    else if (!startled && kind === 'startled') holdExpr(el, 'shock', 950);
     else if (kind === 'grossed') holdExpr(el, 'glare', 1100);
     gazeFor(el, r.gaze);
     const c = clocks.get(id);
-    if (c) { c.act = Date.now() + r.ms + rand(700, 1800); c.busy = Date.now() + r.ms; }
+    if (c && !startled) { c.act = Date.now() + r.ms + rand(700, 1800); c.busy = Date.now() + r.ms; }
     if (opts.burst !== false) {
       const rect = el.getBoundingClientRect();
       const at = { x: rect.left + rect.width / 2, y: rect.top + rect.height * 0.32 };

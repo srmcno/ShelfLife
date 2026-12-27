@@ -203,8 +203,8 @@ body.ink-contrast #studioOutfits button { background:var(--night-2); border-colo
 
 /* In the workshop the full character needs enough room to spring clear
    of the shelf. Keep the same foot line when changing residents. */
-#studioVeil .gen-mount .sprite { --pet-h:clamp(180px,29vh,272px); margin-bottom:5px }
-#studioVeil .gen-stage { min-height:0; height:auto; padding-top:26px }
+#studioVeil .gen-mount .sprite { --pet-h:clamp(180px,29vh,272px); margin-bottom:19px }
+#studioVeil .gen-stage { min-height:0; height:auto; scroll-margin-top:108px; padding-top:26px }
 #genMount { cursor:pointer }
 #genKnock:not([hidden]) {position:absolute;top:8px;right:8px;min-height:40px;padding:0 10px;
   font:700 12px Karla,sans-serif;color:#ffdfac;background:#241426e8;border:1px solid #f1ba747d;border-radius:12px;z-index:2}
@@ -215,7 +215,7 @@ body.calm #genKnock:not([hidden]) {display:none}
   #studioVeil .gen-stage {max-width:none;padding-top:30px}
 }
 @media (max-height:700px) {
-  #studioVeil #genPanel:has(.gen-details[open]) .gen-stage {height:140px}
+  #studioVeil #genPanel:has(.gen-details[open]) .gen-stage {height:156px}
   #studioVeil #genPanel:has(.gen-details[open]) .gen-mount .sprite {--pet-h:116px}
 }
 @media (prefers-reduced-motion:reduce) {#genKnock:not([hidden]){display:none}}
@@ -249,23 +249,23 @@ body.calm #genKnock:not([hidden]) {display:none}
   body:not(.calm,.app-hidden) :is(.arrival-portrait,.gen-mount,.portrait-stage) .sl2[data-build=pear]:not(.sl-asleep,.sl-still,.sl-travel) .folio-fore .cr-arm[data-side=right] {
     transform-box:view-box;transform-origin:0 0;animation:folio-wave var(--pulse)
   }
-  body:not(.calm,.app-hidden) #genMount .sl2.sl-knock {
+  body:not(.calm,.app-hidden) .sprite.sl2.sl-knock[data-build=urn]:not(.sl-still,.sl-asleep,.sl-travel) {
     --pulse:2.4s cubic-bezier(.38,0,.23,1) both;
   }
-  body:not(.calm,.app-hidden) #genMount .sl2.sl-knock .cr-figure {
+  body:not(.calm,.app-hidden) .sprite.sl2.sl-knock .cr-figure {
     transform-box:fill-box;transform-origin:50% 100%;animation:knock-leap var(--pulse)
   }
-  body:not(.calm,.app-hidden) #genMount .sl2.sl-knock .cr-head {transform-box:fill-box;transform-origin:49% 87%;animation:knock-turn var(--pulse)}
-  #genMount .sl-knock .folio-high { animation:knock-ear var(--pulse) }
-  #genMount .sl-knock .folio-low { animation:knock-droop var(--pulse) }
-  #genMount .sl-knock .folio-fold { animation:knock-unfold 2.4s steps(1,end) both }
-  #genMount .sl-knock .folio-startle { animation:knock-spread 2.4s steps(1,end) both }
-  #genMount .sl-knock .folio-reach { animation:knock-reach var(--pulse) }
-  #genMount .sl-knock .folio-pack {animation:knock-pack var(--pulse)}
-  #genMount .sl-knock .cr-leg[data-part=leg] {transform-box:view-box;transform-origin:0 0;animation:knock-kick var(--pulse)}
-  #genMount .sl-knock .cr-leg[data-side=right] { animation-name:knock-backkick }
-  #genMount .sl-knock .cr-joint[data-joint=knee] { animation:knock-knee var(--pulse) }
-  #genMount .sl-knock .sprite-shadow {transform-origin:50% 50%;animation:knock-shadow var(--pulse)}
+  body:not(.calm,.app-hidden) .sprite.sl2.sl-knock .cr-head {transform-box:fill-box;transform-origin:49% 87%;animation:knock-turn var(--pulse)}
+  .sprite.sl2.sl-knock .folio-high { animation:knock-ear var(--pulse) }
+  .sprite.sl2.sl-knock .folio-low { animation:knock-droop var(--pulse) }
+  .sprite.sl2.sl-knock .folio-fold { animation:knock-unfold 2.4s steps(1,end) both }
+  .sprite.sl2.sl-knock .folio-startle { animation:knock-spread 2.4s steps(1,end) both }
+  .sprite.sl2.sl-knock .folio-reach { animation:knock-reach var(--pulse) }
+  .sprite.sl2.sl-knock .folio-pack {animation:knock-pack var(--pulse)}
+  .sprite.sl2.sl-knock .cr-leg[data-part=leg] {transform-box:view-box;transform-origin:0 0;animation:knock-kick var(--pulse)}
+  .sprite.sl2.sl-knock .cr-leg[data-side=right] { animation-name:knock-backkick }
+  .sprite.sl2.sl-knock .cr-joint[data-joint=knee] { animation:knock-knee var(--pulse) }
+  .sprite.sl2.sl-knock .sprite-shadow {transform-origin:50% 50%;animation:knock-shadow var(--pulse)}
 }
 @keyframes folio-listen {
   0%,12%,60%,100% {rotate:0deg;translate:0 0}

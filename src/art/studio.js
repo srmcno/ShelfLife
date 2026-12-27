@@ -246,7 +246,12 @@ export function initStudio({ onSave }) {
     }
     outfitId = id;
     for (const button of outfits.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button===choice));
-    if (mode==='generate') renderPreview(); else previewDrawing();
+    if (mode==='generate') {
+      renderPreview();
+      // Keep the outfit in sight even when a lower row received the tap.
+      const stage = genMount.closest('.gen-stage');
+      if (event.detail && stage && stage.getBoundingClientRect().top < 106) stage.scrollIntoView?.({block:'start'});
+    } else previewDrawing();
   });
   const personalityEditor = document.createElement('section');
   personalityEditor.className = 'personality-editor';
